@@ -69,8 +69,26 @@ def save_site_data(data_path, data, fwd):
     write_json(detail_path(data_path), detail)
 
 
+def _margin(m):
+    """'by 5 wickets' / 'by 23 runs' from the match row, or '' when it can't be worked out (draws, abandoned, gaps)."""
+    res, first = m.get("Result"), m.get("Bat/Field First")
+    us, them = m.get("Runs Scored"), m.get("Runs Conceded")
+    wl, wt = m.get("Wickets Lost"), m.get("Wickets Taken")
+    num = lambda *v: all(isinstance(x, (int, float)) for x in v)
+    plural = lambda n, w: f"by {n} {w}" + ("" if n == 1 else "s")
+    if res == "W" and first == "Bat" and num(us, them) and us > them:
+        return plural(int(us - them), "run")
+    if res == "W" and first == "Field" and num(wl) and wl < 10:
+        return plural(int(10 - wl), "wicket")
+    if res == "L" and first == "Field" and num(us, them) and them > us:
+        return plural(int(them - us), "run")
+    if res == "L" and first == "Bat" and num(wt) and wt < 10:
+        return plural(int(10 - wt), "wicket")
+    return ""
+
+
 def write_new_results(data, report, days=7):
-    """pipeline/new_results.json: one line per newly added recent game, for the result alerts (pipeline/notify.py).
+    """pipeline/new_results.json: one entry per newly added recent game, for the result alerts (pipeline/notify.py).
     Only games from the last week, so a backfill of old seasons doesn't send a flood of alerts."""
     today = date.fromisoformat(os.environ["PIPELINE_TODAY"]) if os.environ.get("PIPELINE_TODAY") else date.today()
     motm = {(r["Date"], r["Team"]): r.get("MOTM") for r in data.get("motm", [])}
@@ -85,16 +103,24 @@ def write_new_results(data, report, days=7):
         m = next((x for x in data["matches"] if x["Date"] == d and x["Team"] == team and label.endswith(" v " + x["Opponent"])), None)
         if not m:
             continue
+
         def sc(r, w, o):
             if not isinstance(r, (int, float)):
                 return "?"
             return f"{r}{'' if w == 10 else '/' + str(w)}" + (f" ({o})" if o not in (None, "") else "")
-        word = {"W": "beat", "L": "lost to"}.get(m.get("Result"), "v")
-        ours, theirs = sc(m.get("Runs Scored"), m.get("Wickets Lost"), m.get("Overs Batted")), sc(m.get("Runs Conceded"), m.get("Wickets Taken"), m.get("Overs Bowled"))
-        line = f"{team} XI {word} {m['Opponent']}: Hessle {ours}, {m['Opponent']} {theirs}"
-        if motm.get((d, team)):
-            line += f". MoTM {motm[(d, team)]}"
-        out.append(line)
+        res = m.get("Result")
+        word = {"W": "beat", "L": "lost to", "D": "drew with", "T": "tied with"}.get(res, "v")
+        opp = m["Opponent"]
+        ours = "Hessle " + sc(m.get("Runs Scored"), m.get("Wickets Lost"), m.get("Overs Batted"))
+        theirs = opp + " " + sc(m.get("Runs Conceded"), m.get("Wickets Taken"), m.get("Overs Bowled"))
+        out.append({
+            "result": res or "",
+            "icon": {"W": "\u2705", "L": "\u274c"}.get(res, "\u2796"),
+            "headline": f"{team} XI {word} {opp}",
+            "margin": _margin(m),
+            "score": (theirs + " \u00b7 " + ours) if m.get("Bat/Field First") == "Field" else (ours + " \u00b7 " + theirs),
+            "motm": motm.get((d, team)) or "",
+        })
     write_json(os.path.join(HERE, "new_results.json"), out, compact=False)
 
 

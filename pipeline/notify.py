@@ -46,6 +46,23 @@ def latest_result_line():
         return json.load(f)
 
 
+def compose(games, test=False):
+    """The notification. One game: the result as the title, then margin, score and MoTM.
+    Several: the weekend's record as the title and one short line per game (tap to see the scores)."""
+    pre = "Test \u00b7 " if test else ""
+    if len(games) == 1:
+        g = games[0]
+        body = [x for x in (({"W": "Won ", "L": "Lost "}.get(g.get("result"), "") + g["margin"] if g.get("margin") else ""), g.get("score", ""), ("Man of the Match: " + g["motm"]) if g.get("motm") else "") if x]
+        return pre + g["icon"] + " " + g["headline"], "\n".join(body)
+    w = sum(g.get("result") == "W" for g in games)
+    l = sum(g.get("result") == "L" for g in games)
+    other = len(games) - w - l
+    rec = ", ".join(x for x in (f"{w} win" + ("" if w == 1 else "s") if w else "", f"{l} loss" + ("" if l == 1 else "es") if l else "",
+                                 f"{other} other" if other else "") if x)
+    lines = [g["icon"] + " " + g["headline"] + (" " + g["margin"].replace("wickets", "wkts").replace("wicket", "wkt") if g.get("margin") else "") for g in games]
+    return pre + "Hessle CC: " + rec, "\n".join(lines)
+
+
 def main():
     test = "--test" in sys.argv
     need = ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "VAPID_PRIVATE_KEY")
@@ -71,8 +88,8 @@ def main():
     except Exception as e:
         print(f"Result alerts: couldn't read the sign-up list ({e}). Has alerts/push_setup.sql been run?", file=sys.stderr)
         return
-    title = ("Test: " if test else "") + "Hessle CC result" + ("s" if len(lines) > 1 else "")
-    payload = json.dumps({"title": title, "body": "\n".join(lines),
+    title, body = compose(lines, test)
+    payload = json.dumps({"title": title, "body": body,
                           "url": (os.environ.get("SITE_URL") or "./").strip(), "tag": "hessle-results"})
     contact = (os.environ.get("ALERTS_CONTACT") or "mailto:noreply@example.com").strip()
     sent = gone = failed = 0
@@ -95,7 +112,7 @@ def main():
         except Exception:
             failed += 1
     print(f"Result alerts: sent to {sent} of {len(subs)} subscriber(s)" + (f", removed {gone} no longer in use" if gone else "")
-          + (f", {failed} failed" if failed else "") + ". Message: " + " | ".join(lines))
+          + (f", {failed} failed" if failed else "") + ". Message: " + title + " / " + body.replace("\n", " / "))
 
 
 if __name__ == "__main__":
