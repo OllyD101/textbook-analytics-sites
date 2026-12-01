@@ -341,6 +341,28 @@ def _fow_entries(inn, tag, issues):
     return sorted(out)
 
 
+def partnership_problems(parts, wickets_lost, runs_by, not_outs, total):
+    """Why a game's partnerships can't be right (an empty list means they pass). Used on new scorecards and, every
+    publish, on partnerships already on the site. parts: rows with Wicket, Runs, Batter1, Batter2, Unbroken;
+    runs_by: each Hessle batter's runs; not_outs: the batters the scorecard shows as not out."""
+    why = []
+    done = [p for p in parts if not p.get("Unbroken")]
+    unbroken = [p for p in parts if p.get("Unbroken")]
+    if isinstance(wickets_lost, (int, float)) and len(done) != wickets_lost:
+        why.append(f"{len(done)} stands end in a wicket but {int(wickets_lost)} wickets fell (fall of wickets incomplete)")
+    if unbroken and len(not_outs) == 2 and {unbroken[0]["Batter1"], unbroken[0]["Batter2"]} != set(not_outs):
+        why.append("the unbroken stand isn't between the two not-out batters")
+    if isinstance(total, (int, float)):
+        if sum(p["Runs"] for p in parts) != total:
+            why.append(f"stands add up to {sum(p['Runs'] for p in parts)}, not the total {total}")
+        extras = max(0, total - sum(runs_by.values()))
+        for p in parts:
+            if p["Runs"] > runs_by.get(p["Batter1"], 0) + runs_by.get(p["Batter2"], 0) + extras:
+                why.append(f"a {p['Runs']} stand is more than {p['Batter1']} and {p['Batter2']} scored plus extras")
+                break
+    return why
+
+
 def _partnerships(order, fow, total, base, tag, issues):
     """Hessle partnerships from the batting order and the fall of wickets (who was out at each wicket).
     Returns [] (with a note) if it doesn't add up to the team total."""
@@ -418,6 +440,19 @@ def scorecard_detail(h_inn, o_inn, base, names, bat_inn_no, bowl_inn_no, h_runs,
             who = (names.player(out_name, out_id) if out_name else None) if ours else out_name
             fow.append(dict(key, Innings=inn_no, Side=side, Wicket=wkt, Runs=runs, Out=who, OutId=out_id))
     partnerships = _partnerships(order, [(w, r, (names.player(n, i) if n else None), i) for w, r, n, i in h_fow], h_runs, key, tag, issues)
+    if partnerships:   # only keep them if every check passes
+        runs_by, not_outs = {}, set()
+        for b in h_inn.get("bat") or []:
+            nm = names.player(b.get("batsman_name"), b.get("batsman_id")) if (b.get("batsman_name") or "").strip() else None
+            kind = HOW_OUT.get(_code(b.get("how_out")))
+            if nm and kind != "DNB":
+                runs_by[nm] = num(b.get("runs")) or 0
+                if kind in ("Not Out", "Retired Not Out"):
+                    not_outs.add(nm)
+        why = partnership_problems(partnerships, num(h_inn.get("wickets")), runs_by, not_outs, h_runs)
+        if why:
+            issues.append(f"{tag}: partnerships left out ({'; '.join(why)})")
+            partnerships = []
     compact = lambda rows: [{k: v for k, v in r.items() if v is not None and v != ""} for r in rows]
     return {"opp_batting": compact(opp_batting), "opp_bowling": compact(opp_bowling), "dismissals": compact(dismissals),
             "partnerships": compact(partnerships), "fow": fow}

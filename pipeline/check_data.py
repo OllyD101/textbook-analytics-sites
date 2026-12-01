@@ -10,10 +10,10 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from run import expand, load_json
+from run import load_site_data, load_json
 _fwd = load_json(os.path.join(HERE, 'key_map.json'))
 _path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), 'docs', 'data.json')
-d = expand(json.load(open(_path, encoding='utf-8')), {v: k for k, v in _fwd.items()})
+d = load_site_data(_path, {v: k for k, v in _fwd.items()})
 F = defaultdict(list)
 key = lambda r: (r['Date'], r['Team'])
 lab = lambda k: f"{k[0]} {k[1]} XI"

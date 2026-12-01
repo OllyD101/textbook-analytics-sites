@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from pc_api import FixtureClient, PlayCricketClient, PlayCricketError  # noqa: E402
-from transform import Names, convert, overs_to_balls, valid_overs, r2, norm_name, DETAIL_SETS  # noqa: E402
+from transform import Names, convert, overs_to_balls, valid_overs, r2, norm_name, DETAIL_SETS, partnership_problems  # noqa: E402
 from awards import award_match_of_the_match, award_player_of_the_month, recheck_potm_for_teams, drop_placeholder_awards  # noqa: E402
 
 DATASETS = ("matches", "batting", "bowling", "fielding", "keeping") + DETAIL_SETS
@@ -42,6 +42,60 @@ def write_meta(path, data):
     """docs/data-meta.json: when the data last changed, for the dashboard's "Updated" stamp."""
     now = os.environ.get("PIPELINE_NOW") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")   # PIPELINE_NOW: tests only
     write_json(path, {"updated": now, "latest_match": max((m["Date"] for m in data["matches"]), default=None)}, compact=False)
+
+
+def detail_path(data_path):
+    """docs/data-detail.json: the full-scorecard detail, kept apart so the dashboard's first load is smaller."""
+    return os.path.join(os.path.dirname(data_path), "data-detail.json")
+
+
+def load_site_data(data_path, rev):
+    """data.json plus data-detail.json. A set already in data.json (older files, tests) wins over the detail file."""
+    raw = load_json(data_path)
+    if raw is None:
+        return None
+    dp = detail_path(data_path)
+    if os.path.exists(dp):
+        for k, v in load_json(dp).items():
+            raw.setdefault(k, v)
+    return expand(raw, rev)
+
+
+def save_site_data(data_path, data, fwd):
+    """Write data.json (what the dashboard needs first) and data-detail.json (opposition, dismissals, partnerships)."""
+    sh = shrink(data, fwd)
+    detail = {k: sh.pop(k) for k in DETAIL_SETS if k in sh}
+    write_json(data_path, sh)
+    write_json(detail_path(data_path), detail)
+
+
+def write_new_results(data, report, days=7):
+    """pipeline/new_results.json: one line per newly added recent game, for the result alerts (pipeline/notify.py).
+    Only games from the last week, so a backfill of old seasons doesn't send a flood of alerts."""
+    today = date.fromisoformat(os.environ["PIPELINE_TODAY"]) if os.environ.get("PIPELINE_TODAY") else date.today()
+    motm = {(r["Date"], r["Team"]): r.get("MOTM") for r in data.get("motm", [])}
+    out = []
+    for label in report.get("added", []):
+        d, team = label.split(" ")[0], label.split(" ")[1]
+        try:
+            if (today - date.fromisoformat(d)).days > days:
+                continue
+        except ValueError:
+            continue
+        m = next((x for x in data["matches"] if x["Date"] == d and x["Team"] == team and label.endswith(" v " + x["Opponent"])), None)
+        if not m:
+            continue
+        def sc(r, w, o):
+            if not isinstance(r, (int, float)):
+                return "?"
+            return f"{r}{'' if w == 10 else '/' + str(w)}" + (f" ({o})" if o not in (None, "") else "")
+        word = {"W": "beat", "L": "lost to"}.get(m.get("Result"), "v")
+        ours, theirs = sc(m.get("Runs Scored"), m.get("Wickets Lost"), m.get("Overs Batted")), sc(m.get("Runs Conceded"), m.get("Wickets Taken"), m.get("Overs Bowled"))
+        line = f"{team} XI {word} {m['Opponent']}: Hessle {ours}, {m['Opponent']} {theirs}"
+        if motm.get((d, team)):
+            line += f". MoTM {motm[(d, team)]}"
+        out.append(line)
+    write_json(os.path.join(HERE, "new_results.json"), out, compact=False)
 
 
 def write_json(path, obj, compact=True):
@@ -378,6 +432,30 @@ def enrich_detail(new, data):
     return changed
 
 
+def prune_partnerships(data, report):
+    """Recheck the partnerships already on the site and remove any game's that can't be right (for example a fall of
+    wickets that only listed some of the wickets). Runs every publish; returns how many games were cleaned."""
+    num = lambda x: x if isinstance(x, (int, float)) and not isinstance(x, bool) else 0
+    by = {}
+    for p in data.get("partnerships", []):
+        by.setdefault((p["Date"], p["Team"]), []).append(p)
+    bad = set()
+    for k, parts in by.items():
+        m = next((x for x in data["matches"] if (x["Date"], x["Team"]) == k), None)
+        if not m:
+            bad.add(k); continue
+        bat = [r for r in data["batting"] if (r["Date"], r["Team"]) == k and r.get("Dismissal") != "DNB"]
+        runs_by = {r["Batter"]: num(r.get("Runs")) for r in bat}
+        not_outs = {r["Batter"] for r in bat if r.get("Dismissal") in ("Not Out", "Retired Not Out")}
+        why = partnership_problems(parts, m.get("Wickets Lost"), runs_by, not_outs, m.get("Runs Scored"))
+        if why:
+            bad.add(k)
+            report["warnings"].append(f"{k[0]} {k[1]} XI v {m['Opponent']}: partnerships removed ({why[0]})")
+    if bad:
+        data["partnerships"] = [p for p in data["partnerships"] if (p["Date"], p["Team"]) not in bad]
+    return len(bad)
+
+
 def apply_manual(data, report):
     """MoTM and PotM aren't on Play-Cricket scorecards, so they come from two small CSVs."""
     motm_path = os.path.join(HERE, "manual", "motm.csv")
@@ -471,7 +549,7 @@ def main():
     state_path = os.path.join(HERE, "state.json")
     fwd = load_json(os.path.join(HERE, "key_map.json"))
     rev = {v: k for k, v in fwd.items()}
-    data = expand(load_json(data_path), rev)
+    data = load_site_data(data_path, rev)
     for ds in DATASETS:
         data.setdefault(ds, [])   # the full-scorecard sets are new: older data files don't have them yet
     state = load_json(state_path, {"last_run": None, "matches": {}, "players": {}})
@@ -605,6 +683,7 @@ def main():
         # automatic awards first (Match Value, frozen once given), then any captain overrides
         acfg = cfg["awards"]
         today = date.fromisoformat(os.environ["PIPELINE_TODAY"]) if os.environ.get("PIPELINE_TODAY") else None  # tests only
+        report["pruned"] = prune_partnerships(data, report)
         n_awards = drop_placeholder_awards(data, report)
         n_awards += award_match_of_the_match(data, acfg, report, today=today) + award_player_of_the_month(data, acfg, report, today=today) \
             + recheck_potm_for_teams(data, acfg, report)
@@ -614,8 +693,9 @@ def main():
             report["errors"] += problems
             write_report(report, names)
             sys.exit("Blocking data problems - nothing was published. See the report.")
-        if report["added"] or report["amended"] or report["removed"] or report["enriched"] or n_awards or os.environ.get("FORCE_WRITE"):
-            write_json(data_path, shrink(data, fwd))
+        if report["added"] or report["amended"] or report["removed"] or report["enriched"] or report.get("pruned") or n_awards or os.environ.get("FORCE_WRITE"):
+            save_site_data(data_path, data, fwd)
+            write_new_results(data, report)
             write_meta(os.path.join(os.path.dirname(data_path), "data-meta.json"), data)
         if report["league"] or any(": saved" in x for x in report["league_history"]):
             league["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -673,7 +753,8 @@ def write_report(report, names):
         L += [f"- Added: **{len(report['added'])}**  ", f"- Amended: **{len(report['amended'])}**  ",
               f"- Unchanged since last run: {len(report['unchanged'])}",
               f"- Fetched but identical to the site: {len(report.get('identical', []))}",
-              f"- Full scorecard detail added (opposition, dismissals, partnerships): {len(report.get('enriched', []))}", ""]
+              f"- Full scorecard detail added (opposition, dismissals, partnerships): {len(report.get('enriched', []))}",
+              f"- Games whose partnerships failed the checks and were removed: {report.get('pruned', 0)}", ""]
         L += [f"- added {x}" for x in report["added"]] + [f"- amended {x}" for x in report["amended"]] + [""]
     if report.get("awards"):
         L += ["## Awards (Match Value)", ""] + [f"- {a}" for a in report["awards"]] + [""]

@@ -22,7 +22,7 @@ import openpyxl
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from run import expand, load_json, shrink, write_json  # noqa: E402
+from run import expand, load_json, shrink, write_json, load_site_data, save_site_data  # noqa: E402
 
 
 def read_pivots(path):
@@ -67,7 +67,7 @@ def main():
     start = cfg["awards"]["match_value_from"]
     fwd = load_json(os.path.join(HERE, "key_map.json"))
     data_path = os.path.join(ROOT, cfg["data_path"])
-    data = expand(load_json(data_path), {v: k for k, v in fwd.items()})
+    data = load_site_data(data_path, {v: k for k, v in fwd.items()})
     wb_motm, wb_potm = read_pivots(args.workbook)
 
     have = {(r["Date"], r["Team"]): r for r in data["motm"]}
@@ -118,7 +118,7 @@ def main():
         L += ["## Matches with no award in the workbook either", ""] + [f"- {x}" for x in missing_in_wb] + [""]
     print("\n".join(L))
     if args.apply and (added or p_added):
-        write_json(data_path, shrink(data, fwd))
+        save_site_data(data_path, data, fwd)
         print(f"Wrote {cfg['data_path']}")
 
 

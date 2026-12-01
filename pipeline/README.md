@@ -132,3 +132,20 @@ python tests/test_dry_run_report.py                             # 5 tests: batti
 python tests/test_scorecard_detail.py                           # 5 tests: partnerships, dismissals, opposition players
 python pipeline/check_data.py                                   # consistency checks on docs/data.json (changes nothing)
 ```
+
+## Data files (from December 2026)
+
+The site's data is split in two so the first page opens faster on phones:
+
+- `docs/data.json` - matches, batting, bowling, fielding, keeping and awards (what every page needs first)
+- `docs/data-detail.json` - the full-scorecard detail: opposition batting and bowling, how our batters got out, partnerships
+
+The dashboard shows the first file straight away and loads the second just after. Both are written by every publish.
+
+## Result alerts
+
+After a publish that adds games from the last week, `pipeline/notify.py` posts them to a free ntfy.sh topic.
+To switch it on: GitHub > Settings > Secrets and variables > Actions > Variables, add
+`NTFY_TOPIC` = `hessle-cc-results` (the same name as `alertsTopic` in `docs/index.html`) and `SITE_URL` = the dashboard's address.
+Followers install the ntfy app (or open ntfy.sh/hessle-cc-results) and subscribe to that topic; the "Result alerts" link
+above the latest results takes them there.
