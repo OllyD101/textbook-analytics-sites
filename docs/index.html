@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hessle CC · Analytics</title>
+<link rel="manifest" href="dashboard.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0c1016">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hessle CC">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1123,6 +1128,14 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .lr-new{font-size:0.66rem;font-weight:700;color:#0c1016;background:var(--accent2);border-radius:999px;padding:1px 7px;letter-spacing:.4px;}
 .lr-top .lr-new{order:2;}
 .lr-top .lr-res{order:3;}
+
+.lr-alerts{background:none;border:1px solid var(--border);color:var(--accent2);font:inherit;font-size:0.78rem;font-weight:600;border-radius:999px;padding:4px 11px;cursor:pointer;min-height:30px;}
+.lr-alerts:hover{border-color:var(--accent2);}
+.lr-alerts.on{color:var(--green);border-color:rgba(63,176,106,.5);}
+.lr-alerts:disabled{opacity:.6;cursor:wait;}
+#siteToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(440px,calc(100vw - 32px));background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-size:0.88rem;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10001;}
+#siteToast.on{opacity:1;transform:translate(-50%,0);}
+@media(max-width:768px){#siteToast{bottom:calc(76px + env(safe-area-inset-bottom));}}
 </style>
 </head>
 <body>
@@ -11499,11 +11512,11 @@ var SITE_CONFIG = {
   // Visitor counts (GoatCounter, free, no cookies). Make an account at goatcounter.com, then put your code here,
   // e.g. 'hesslecc' for hesslecc.goatcounter.com. Blank = nothing is counted.
   goatcounter: 'textbookanalytics',
-  // Result alerts: the ntfy topic the automation posts new results to (GitHub variable NTFY_TOPIC must match).
-  alertsTopic: 'hessle-cc-results',
-  // Fantasy: the same public Supabase details as fantasy.html (read-only use here)
-  fantasyUrl: 'https://jsnjgqhkicsyjvwvazah.supabase.co',
-  fantasyKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzbmpncWhraWNzeWp2d3ZhemFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyNzI2MTcsImV4cCI6MjEwNzg0ODYxN30.R4BNMVn4yseMHcdL40FvaKTtAGvjo3f9pymjNUU5sMU'
+  // Result alerts: the public half of the notification key pair (the private half is the GitHub secret VAPID_PRIVATE_KEY)
+  vapidKey: 'BPrz_EhtZspc9epU4prXWdFg54UyrRwfxBf1nT9U5L85PybXpHeVKLLfr5j4Dmpb7yJ4OJ8kLDzgh7pcn_VbLcA',
+  // The club's Supabase project (same public details as fantasy.html): fantasy standings and the alerts sign-up list
+  supabaseUrl: 'https://jsnjgqhkicsyjvwvazah.supabase.co',
+  supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzbmpncWhraWNzeWp2d3ZhemFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyNzI2MTcsImV4cCI6MjEwNzg0ODYxN30.R4BNMVn4yseMHcdL40FvaKTtAGvjo3f9pymjNUU5sMU'
 };
 
 // ── Visitor counts: one count per page (and tab) viewed
@@ -11528,9 +11541,9 @@ async function renderFantasyCard() {
   var el = document.getElementById('ov-fantasy'); if (!el) return;
   var mo = new Date().getMonth(), forced = /[?&]fantasy=1/.test(location.search);
   if (!forced && (mo < 3 || mo > 8)) { el.style.display = 'none'; return; }
-  if (!SITE_CONFIG.fantasyUrl || !SITE_CONFIG.fantasyKey) { el.style.display = 'none'; return; }
+  if (!SITE_CONFIG.supabaseUrl || !SITE_CONFIG.supabaseKey) { el.style.display = 'none'; return; }
   var get = async function(path) {
-    var r = await fetch(SITE_CONFIG.fantasyUrl + '/rest/v1/' + path, { headers: { apikey: SITE_CONFIG.fantasyKey, Authorization: 'Bearer ' + SITE_CONFIG.fantasyKey } });
+    var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/' + path, { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey } });
     if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
   };
   try {
@@ -11559,8 +11572,7 @@ function pfAvatar(player) {
 function addResultExtras() {
   var card = document.querySelector('#latest-results-card .lr-card'); if (!card) return;
   var head = card.querySelector('.lr-record');
-  if (head && SITE_CONFIG.alertsTopic && !head.querySelector('.lr-alerts'))
-    head.insertAdjacentHTML('afterbegin', '<a class="lr-all lr-alerts" href="https://ntfy.sh/' + encodeURIComponent(SITE_CONFIG.alertsTopic) + '" target="_blank" rel="noopener" title="Get a notification when new results are published">&#128276; Result alerts</a> &middot; ');
+  if (head && !head.querySelector('.lr-alerts')) { head.insertAdjacentHTML('afterbegin', '<button type="button" class="lr-alerts" onclick="toggleResultAlerts(this)">&#128276; Alert me</button> &middot; '); updateAlertButton(); }
   var seen = null; try { seen = localStorage.getItem('hessle.lastSeenResult'); } catch (e) {}
   var newest = '';
   card.querySelectorAll('.lr-row').forEach(function(r) {
@@ -11573,6 +11585,65 @@ function addResultExtras() {
   var _rlr = renderLatestResults;
   renderLatestResults = function() { var r = _rlr.apply(this, arguments); try { addResultExtras(); } catch (e) {} return r; };
 })();
+
+// ── Result alerts: one tap. The browser asks to allow notifications, and the phone or computer is added to the
+// list the automation sends new results to (Supabase push_subscriptions, via push_subscribe / push_unsubscribe).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', function() { navigator.serviceWorker.register('sw.js').catch(function() {}); });
+}
+function _isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function _isInstalled() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function _alertsPossible() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function _b64ToBytes(b64) {
+  var pad = '='.repeat((4 - b64.length % 4) % 4), raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  var out = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out;
+}
+function _alertsRpc(fn, body) {
+  return fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST',
+    headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body) }).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); });
+}
+function siteToast(msg, ms) {
+  var t = document.getElementById('siteToast');
+  if (!t) { t = document.createElement('div'); t.id = 'siteToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function() { t.classList.remove('on'); }, ms || 5000);
+}
+async function _alertSub() {
+  if (!_alertsPossible()) return null;
+  var reg = await navigator.serviceWorker.getRegistration(); return reg ? reg.pushManager.getSubscription() : null;
+}
+async function updateAlertButton() {
+  var b = document.querySelector('.lr-alerts'); if (!b) return;
+  var on = false; try { on = !!(await _alertSub()) && Notification.permission === 'granted'; } catch (e) {}
+  b.classList.toggle('on', on);
+  b.innerHTML = on ? '&#128276; Alerts on' : '&#128276; Alert me';
+  b.title = on ? 'You’ll get a notification when new results are in. Tap to turn off.' : 'Get a notification when new results are in';
+}
+async function toggleResultAlerts(btn) {
+  if (_isIOS() && !_isInstalled()) {
+    siteToast('<b>On iPhone:</b> tap the Share button, then <b>Add to Home Screen</b>. Open Hessle CC from your home screen and tap Alert me again.', 9000); return;
+  }
+  if (!_alertsPossible()) { siteToast('This browser can’t show notifications. Try Chrome, Edge or Safari.'); return; }
+  btn.disabled = true;
+  try {
+    var existing = await _alertSub();
+    if (existing && Notification.permission === 'granted') {
+      await _alertsRpc('push_unsubscribe', { p_endpoint: existing.endpoint }).catch(function() {});
+      await existing.unsubscribe();
+      siteToast('Result alerts turned off.');
+    } else {
+      var perm = await Notification.requestPermission();
+      if (perm !== 'granted') { siteToast('Notifications are blocked for this site. You can allow them in your browser’s site settings.', 7000); return; }
+      var reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+      var sub = existing || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: _b64ToBytes(SITE_CONFIG.vapidKey) });
+      var j = sub.toJSON();
+      await _alertsRpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+      siteToast('Done. You’ll get a notification when new results are in.');
+    }
+  } catch (e) {
+    console.warn('alerts', e); siteToast('Sorry, alerts couldn’t be switched on just now. Please try again later.');
+  } finally { btn.disabled = false; updateAlertButton(); }
+}
 </script>
 </body>
 </html>
