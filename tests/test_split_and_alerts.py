@@ -58,7 +58,7 @@ def test_alerts_only_for_recent_games():
     finally:
         del os.environ["PIPELINE_TODAY"]
     lines = json.load(open(os.path.join(tmp, "pipeline", "new_results.json")))
-    assert lines and all("Hessle" in x for x in lines), lines
+    assert lines and all("Hessle" in x["score"] and x["headline"] for x in lines), lines
     # same again, but a month later: too old to alert about
     tmp2 = sandbox(); _drop_latest(tmp2)
     os.environ["PIPELINE_TODAY"] = (date.fromisoformat(latest) + timedelta(days=30)).isoformat()
@@ -67,7 +67,13 @@ def test_alerts_only_for_recent_games():
     finally:
         del os.environ["PIPELINE_TODAY"]
     assert json.load(open(os.path.join(tmp2, "pipeline", "new_results.json"))) == [], "old games shouldn't alert"
-    return "alert lines: " + " | ".join(lines)
+    import importlib, sys as _s
+    _s.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pipeline"))
+    notify = importlib.import_module("notify")
+    one = notify.compose(lines[:1]); many = notify.compose(lines)
+    assert one[0].startswith(lines[0]["icon"]) and "Hessle" in one[1], one
+    assert many[0].startswith("Hessle CC: ") and many[1].count("\n") == len(lines) - 1, many
+    return "one game -> " + repr(one) + " | several -> " + repr(many)
 
 
 if __name__ == "__main__":
