@@ -91,13 +91,19 @@ def main():
     title, body = compose(lines, test)
     payload = json.dumps({"title": title, "body": body,
                           "url": (os.environ.get("SITE_URL") or "./").strip(), "tag": "hessle-results"})
-    contact = (os.environ.get("ALERTS_CONTACT") or "mailto:noreply@example.com").strip()
+    # Apple checks this contact: it must be a real https address or mailto, so use the site's address when there is one
+    site = (os.environ.get("SITE_URL") or "").strip()
+    from urllib.parse import urlparse
+    origin = ("https://" + urlparse(site).netloc) if site.startswith("https://") and urlparse(site).netloc else ""
+    contact = (os.environ.get("ALERTS_CONTACT") or origin or "mailto:alerts@hesslecc.co.uk").strip()
     sent = gone = failed = 0
+    why = []
     for s in subs:
         try:
             webpush(subscription_info={"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}},
                     data=payload, vapid_private_key=os.environ["VAPID_PRIVATE_KEY"].strip(),
-                    vapid_claims={"sub": contact}, ttl=12 * 3600, timeout=20)
+                    vapid_claims={"sub": contact}, ttl=12 * 3600, timeout=20,
+                    headers={"Urgency": "high"})   # deliver straight away, even when the phone is saving battery
             sent += 1
         except WebPushException as e:
             code = getattr(getattr(e, "response", None), "status_code", None)
@@ -109,10 +115,12 @@ def main():
                     pass
             else:
                 failed += 1
-        except Exception:
+                why.append(f"{code}: {str(e)[:160]}")
+        except Exception as e:
             failed += 1
+            why.append(str(e)[:160])
     print(f"Result alerts: sent to {sent} of {len(subs)} subscriber(s)" + (f", removed {gone} no longer in use" if gone else "")
-          + (f", {failed} failed" if failed else "") + ". Message: " + title + " / " + body.replace("\n", " / "))
+          + (f", {failed} failed ({why[0]})" if failed else "") + ". Message: " + title + " / " + body.replace("\n", " / "))
 
 
 if __name__ == "__main__":
