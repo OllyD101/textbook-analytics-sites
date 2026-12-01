@@ -1,0 +1,25 @@
+name: Send a test result alert
+
+# Actions tab > "Send a test result alert" > Run workflow. Sends the latest result on the site to everyone who
+# has tapped "Alert me", with "Test:" in the title, so you can check alerts work without waiting for a game.
+on:
+  workflow_dispatch:
+
+jobs:
+  test-alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send the test alert
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          pip install --quiet pywebpush==2.0.3
+          python pipeline/notify.py --test
