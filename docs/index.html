@@ -11608,13 +11608,31 @@ function siteToast(msg, ms) {
   if (!t) { t = document.createElement('div'); t.id = 'siteToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.innerHTML = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function() { t.classList.remove('on'); }, ms || 5000);
 }
+function _withTimeout(promise, ms, step) {
+  return Promise.race([promise, new Promise(function(_, rej) { setTimeout(function() { rej(new Error(step + ' took too long')); }, ms); })]);
+}
+// The worker that receives alerts, active and ready: register (or reuse) it and wait for it to switch on, up to 15s
+async function _alertWorker() {
+  var reg = await _withTimeout(navigator.serviceWorker.register('sw.js'), 15000, 'Setting up');
+  if (reg.active) return reg;
+  var w = reg.installing || reg.waiting;
+  if (w) await _withTimeout(new Promise(function(res) {
+    if (w.state === 'activated') return res();
+    w.addEventListener('statechange', function() { if (w.state === 'activated') res(); });
+  }), 15000, 'Switching on');
+  if (!reg.active) throw new Error('Switching on did not finish');
+  return reg;
+}
 async function _alertSub() {
   if (!_alertsPossible()) return null;
   var reg = await navigator.serviceWorker.getRegistration(); return reg ? reg.pushManager.getSubscription() : null;
 }
+function _alertsSaved(v) {
+  try { if (v === undefined) return localStorage.getItem('hessle.alertsSaved') === '1'; localStorage.setItem('hessle.alertsSaved', v ? '1' : '0'); } catch (e) { return false; }
+}
 async function updateAlertButton() {
   var b = document.querySelector('.lr-alerts'); if (!b) return;
-  var on = false; try { on = !!(await _alertSub()) && Notification.permission === 'granted'; } catch (e) {}
+  var on = false; try { on = !!(await _withTimeout(_alertSub(), 5000, 'Checking')) && Notification.permission === 'granted' && _alertsSaved(); } catch (e) {}
   b.classList.toggle('on', on);
   b.innerHTML = on ? '&#128276; Alerts on' : '&#128276; Alert me';
   b.title = on ? 'You’ll get a notification when new results are in. Tap to turn off.' : 'Get a notification when new results are in';
@@ -11625,23 +11643,33 @@ async function toggleResultAlerts(btn) {
   }
   if (!_alertsPossible()) { siteToast('This browser can’t show notifications. Try Chrome, Edge or Safari.'); return; }
   btn.disabled = true;
+  var step = 'Checking';
   try {
-    var existing = await _alertSub();
-    if (existing && Notification.permission === 'granted') {
-      await _alertsRpc('push_unsubscribe', { p_endpoint: existing.endpoint }).catch(function() {});
-      await existing.unsubscribe();
+    var existing = await _withTimeout(_alertSub(), 8000, 'Checking');
+    if (existing && Notification.permission === 'granted' && _alertsSaved()) {
+      step = 'Turning off';
+      await _withTimeout(_alertsRpc('push_unsubscribe', { p_endpoint: existing.endpoint }), 10000, step).catch(function() {});
+      await existing.unsubscribe().catch(function() {});
+      _alertsSaved(false);
       siteToast('Result alerts turned off.');
-    } else {
-      var perm = await Notification.requestPermission();
-      if (perm !== 'granted') { siteToast('Notifications are blocked for this site. You can allow them in your browser’s site settings.', 7000); return; }
-      var reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      var sub = existing || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: _b64ToBytes(SITE_CONFIG.vapidKey) });
-      var j = sub.toJSON();
-      await _alertsRpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
-      siteToast('Done. You’ll get a notification when new results are in.');
+      return;
     }
+    step = 'Asking permission';
+    var perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (perm !== 'granted') { siteToast('Notifications are blocked. On iPhone: Settings › Notifications › Hessle CC › Allow Notifications. Elsewhere: the site settings in your browser.', 9000); return; }
+    step = 'Setting up';
+    var reg = await _alertWorker();
+    step = 'Getting this phone’s alert address';
+    var sub = existing || await reg.pushManager.getSubscription() ||
+      await _withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: _b64ToBytes(SITE_CONFIG.vapidKey) }), 20000, step);
+    var j = sub.toJSON();
+    step = 'Saving';
+    await _withTimeout(_alertsRpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }), 15000, step);
+    _alertsSaved(true);
+    siteToast('Done. You’ll get a notification when new results are in.');
   } catch (e) {
-    console.warn('alerts', e); siteToast('Sorry, alerts couldn’t be switched on just now. Please try again later.');
+    console.warn('alerts', step, e);
+    siteToast('Sorry, alerts couldn’t be switched on. <small style="display:block;opacity:.75;margin-top:4px">Stopped at: ' + _esc(step) + ' (' + _esc((e && (e.name && e.name !== 'Error' ? e.name + ': ' : '') + (e.message || e)) || 'unknown') + ')</small>', 12000);
   } finally { btn.disabled = false; updateAlertButton(); }
 }
 </script>

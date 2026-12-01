@@ -1,9 +1,12 @@
 // Hessle CC (dashboard and fantasy): lets the pages open with a poor signal, and shows result alerts.
 // Pages and files from this site: try the network first (so updates show straight away), fall back to the last
 // copy saved on the phone. Nothing from Supabase (teams, points, the league) is ever cached: that's always live.
-const CACHE = 'hessle-fantasy-v1';
-const CORE = ['fantasy.html', 'logo.png', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
+const CACHE = 'hessle-v2';
+const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(f => c.add(f).catch(() => {})))).catch(() => {}));
+});
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -14,7 +17,7 @@ self.addEventListener('fetch', e => {
     fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match('fantasy.html') : Response.error())))
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match(/fantasy/.test(url.pathname) ? 'fantasy.html' : 'index.html') : Response.error())))
   );
 });
 
