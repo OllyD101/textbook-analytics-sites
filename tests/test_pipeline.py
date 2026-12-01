@@ -46,7 +46,12 @@ def run(tmp, *extra, ok=True):
 
 
 def data(tmp):
-    return expand(json.load(open(os.path.join(tmp, "docs", "data.json"))), REV)
+    raw = json.load(open(os.path.join(tmp, "docs", "data.json")))
+    dp = os.path.join(tmp, "docs", "data-detail.json")
+    if os.path.exists(dp):
+        for k, v in json.load(open(dp)).items():
+            raw.setdefault(k, v)
+    return expand(raw, REV)
 
 
 def put(tmp, d):

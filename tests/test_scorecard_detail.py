@@ -108,9 +108,39 @@ def test_older_memory_triggers_one_refetch():
     return "matches remembered from before the detail existed are fetched once more"
 
 
+def test_incomplete_fall_of_wickets_rejected():
+    # 3 wickets fell, but the fall of wickets only lists the first: the old code made one huge "unbroken" stand
+    h = innings([b(1, "Al Ant", "b", 15, "Opp One", bid="901"), b(2, "Bo Bee", "ct", 44, "Opp Two", "Opp Three"),
+                 b(3, "Cy Cat", "lbw", 12, "Opp One"), b(4, "Di Dog", "no", 25), b(5, "Ed Eel", "no", 18)],
+                [{"runs": "20", "wickets": "1", "batsman_out_name": "Al Ant", "batsman_out_id": "Al"}])
+    o = innings([], [], runs="99")
+    issues = []
+    d = scorecard_detail(h, o, BASE, names(), 1, 2, 120, "test", issues)
+    assert d["partnerships"] == [], d["partnerships"]
+    assert any("wickets fell" in i for i in issues), issues
+    return "fall of wickets listing 1 of 3 wickets -> no partnerships kept, with the reason in the report"
+
+
+def test_bad_stored_partnerships_removed():
+    tmp = sandbox(); run(tmp, "publish"); d = data(tmp)
+    m = next(x for x in d["matches"] if x["Date"].startswith("2026") and isinstance(x.get("Wickets Lost"), int) and x["Wickets Lost"] >= 3)
+    bat = sorted([r for r in d["batting"] if (r["Date"], r["Team"]) == (m["Date"], m["Team"]) and r["Dismissal"] != "DNB"], key=lambda r: r["Pos"] or 99)
+    key = {"Date": m["Date"], "Team": m["Team"], "Opponent": m["Opponent"]}
+    d.setdefault("partnerships", []).extend([dict(key, Wicket=1, Runs=10, Batter1=bat[0]["Batter"], Batter2=bat[1]["Batter"], Unbroken=False),
+                                             dict(key, Wicket=2, Runs=m["Runs Scored"] - 10, Batter1=bat[1]["Batter"], Batter2=bat[2]["Batter"], Unbroken=True)])
+    from test_pipeline import put
+    put(tmp, d)
+    rep = run(tmp, "publish"); after = data(tmp); shutil.rmtree(tmp)
+    left = [p for p in after.get("partnerships", []) if (p["Date"], p["Team"]) == (m["Date"], m["Team"])]
+    assert not left, left
+    assert "partnerships removed" in rep and "failed the checks and were removed: 1" in rep, rep[:900]
+    return f"{m['Date']} {m['Team']} XI: a made-up {m['Runs Scored'] - 10}-run 'unbroken' stand on the site is removed by the next publish"
+
+
 if __name__ == "__main__":
     ok = 0; tests = [test_partnerships_from_fall_of_wickets, test_other_fall_of_wickets_field_names, test_partnerships_that_dont_add_up_are_left_out,
-                     test_existing_games_get_detail_once, test_older_memory_triggers_one_refetch]
+                     test_existing_games_get_detail_once, test_older_memory_triggers_one_refetch,
+                     test_incomplete_fall_of_wickets_rejected, test_bad_stored_partnerships_removed]
     for t in tests:
         try:
             print("PASS", t.__name__, "-", t()); ok += 1
