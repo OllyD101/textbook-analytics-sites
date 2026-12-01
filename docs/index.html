@@ -1000,7 +1000,8 @@ body{font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.5;-we
 .header::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--club-red) 0 33.3%,var(--club-blue) 33.3% 66.6%,var(--club-green) 66.6%);}
 .nav-btn,.nav-dropdown-btn{font-size:0.85rem;}
 .nav-btn.active,.nav-dropdown-btn.active{color:var(--text);background:var(--surface2);box-shadow:inset 0 -2px 0 var(--accent);}
-.filters{background:transparent;border-bottom:1px solid var(--border);}
+.filters{background:var(--bg);border-bottom:1px solid var(--border);}
+@media(max-width:768px){.filters{position:static !important;top:auto;}}
 /* page frame */
 .main{max-width:1480px;margin:0 auto;padding:24px 28px 40px;}
 .pg-head{border-bottom:0;padding-bottom:0;margin-bottom:14px;}
