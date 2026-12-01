@@ -144,8 +144,16 @@ The dashboard shows the first file straight away and loads the second just after
 
 ## Result alerts
 
-After a publish that adds games from the last week, `pipeline/notify.py` posts them to a free ntfy.sh topic.
-To switch it on: GitHub > Settings > Secrets and variables > Actions > Variables, add
-`NTFY_TOPIC` = `hessle-cc-results` (the same name as `alertsTopic` in `docs/index.html`) and `SITE_URL` = the dashboard's address.
-Followers install the ntfy app (or open ntfy.sh/hessle-cc-results) and subscribe to that topic; the "Result alerts" link
-above the latest results takes them there.
+Visitors tap **Alert me** above the latest results and allow notifications; after a publish that adds games from the
+last week, `pipeline/notify.py` sends each of them one notification. On iPhone the site has to be added to the
+Home Screen first (the button explains this). Tapping **Alerts on** turns them off again.
+
+Set up once:
+1. Supabase > SQL Editor > New query: paste `alerts/push_setup.sql` and Run.
+2. GitHub > Settings > Secrets and variables > Actions:
+   - Secret `VAPID_PRIVATE_KEY`: the private notification key (the public half is `vapidKey` in `docs/index.html`;
+     if you ever make a new pair, change both)
+   - Variable `SITE_URL`: the dashboard's address
+   (`SUPABASE_URL` and `SUPABASE_SERVICE_KEY` are the ones already used by fantasy.)
+3. To check it works: tap Alert me on your phone, then Actions > "Send a test result alert" > Run workflow.
+   The run's log says how many phones it was sent to.
