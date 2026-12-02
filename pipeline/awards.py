@@ -224,3 +224,68 @@ def recheck_potm_for_teams(data, cfg, report):
             f"replaces {cur} ({cur_total:.0f})")
     data["potm"] = sorted([r for r in data["potm"] if r["wins"] > 0], key=lambda r: (-r["wins"], r["player"]))
     return changed
+
+
+# ---------------------------------------------------------------- awards from the match ratings
+# With "method": "ratings" in config.json (awards), every Man of the Match and Player of the Month comes from the
+# match ratings out of 10 that the dashboard shows (pipeline/ratings.py), worked out again on every run so the
+# site, the awards and the Form page always agree. A captain's line in pipeline/manual/*.csv still wins (applied after).
+from ratings import game_ratings, index_by_game, best as best_rated  # noqa: E402
+
+
+def award_by_ratings(data, cfg, report, today=None):
+    today = today or date.today()
+    ix = index_by_game(data)
+    before_motm = {(r["Date"], r["Team"]): r for r in data.get("motm", [])}
+    before_potm = {m: r["player"] for r in data.get("potm", []) for m in r["months"]}
+    motm, changes, kept = [], [], 0
+    month_r = defaultdict(lambda: defaultdict(list))
+    for m in sorted(data["matches"], key=lambda m: (m["Date"], m["Team"])):
+        k = (m["Date"], m["Team"])
+        rt = game_ratings(ix[k]) if k in ix else {}
+        for p, x in rt.items():
+            month_r[_month_label(m["Date"])][p].append(x["rating"])
+        if not rt:
+            if k in before_motm and before_motm[k].get("Source") != "Captain":
+                motm.append(before_motm[k]); kept += 1   # no scorecard to rate: the existing award stays
+            else:
+                report["warnings"].append(f"{m['Date']} {m['Team']} XI v {m['Opponent']}: no scorecard rows, so no Man of the Match yet")
+            continue
+        order = best_rated(rt)
+        win = order[0]
+        motm.append({"Date": m["Date"], "Opponent": m["Opponent"], "Team": m["Team"], "MOTM": win, "Source": "Rating", "Rating": rt[win]["rating"]})
+        was = before_motm.get(k, {}).get("MOTM")
+        if was != win:
+            changes.append(f"{m['Date']} {m['Team']} XI v {m['Opponent']}: {win} ({rt[win]['rating']:.1f})" + (f", was {was}" if was else ""))
+    data["motm"] = motm
+    # Player of the Month: best average rating across all XIs in a finished month (2 games or more if anyone has them)
+    grace = timedelta(days=cfg.get("potm_grace_days", 3))
+    months = defaultdict(list)
+    mchanges = []
+    for lab in sorted(month_r, key=lambda s: datetime.strptime(s, "%b %Y")):
+        first = datetime.strptime(lab, "%b %Y").date()
+        nxt = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
+        if today < nxt + grace:
+            continue
+        pl = month_r[lab]
+        pool = {p: v for p, v in pl.items() if len(v) >= 2} or pl
+        win = sorted(pool, key=lambda p: (-round(sum(pool[p]) / len(pool[p]), 6), -len(pool[p]), p))[0]
+        months[win].append(lab)
+        if before_potm.get(lab) != win:
+            avg = sum(pool[win]) / len(pool[win])
+            mchanges.append(f"{lab}: {win} ({avg:.2f} over {len(pool[win])} games)" + (f", was {before_potm[lab]}" if before_potm.get(lab) else ""))
+    # months that had an award but no rated games keep it
+    for lab, p in before_potm.items():
+        if lab not in month_r and not any(lab in v for v in months.values()):
+            months[p].append(lab)
+    data["potm"] = sorted([{"player": p, "wins": len(ms), "months": ms} for p, ms in months.items()], key=lambda r: (-len(r["months"]), r["player"]))
+    aw = report.setdefault("awards", [])
+    if changes:
+        aw.append(f"Man of the Match from the ratings: {len(changes)} game(s) changed" + (" (first-time ratings run)" if len(changes) > 20 else ""))
+        aw += ["  " + c for c in changes[:20]] + ([f"  ...and {len(changes) - 20} more"] if len(changes) > 20 else [])
+    if mchanges:
+        aw.append(f"Player of the Month from the ratings: {len(mchanges)} month(s) changed")
+        aw += ["  " + c for c in mchanges[:20]] + ([f"  ...and {len(mchanges) - 20} more"] if len(mchanges) > 20 else [])
+    if kept:
+        aw.append(f"{kept} older game(s) have no scorecard to rate, so they keep their existing Man of the Match")
+    return len(changes) + len(mchanges)

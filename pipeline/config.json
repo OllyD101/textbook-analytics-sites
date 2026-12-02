@@ -14,7 +14,9 @@
   "extra_bank_holidays": [],
   "not_bank_holidays": [],
   "awards": {
-    "_help": "Man of the Match / Player of the Month by Match Value from this date. Earlier awards are never changed.",
+    "_help_method": "ratings: every Man of the Match and Player of the Month comes from the match ratings out of 10 shown on the site (pipeline/ratings.py), worked out again on each run. Player of the Month = best average rating in a finished month, 2 games or more. Set to match_value to go back to the older rules below.",
+    "method": "ratings",
+    "_help": "Used only with method match_value: Man of the Match / Player of the Month by Match Value from this date. Earlier awards are never changed.",
     "match_value_from": "2027-01-01",
     "wicket_value": 15,
     "catch_share": 0.25,

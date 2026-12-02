@@ -1,0 +1,4573 @@
+{
+ "note": "Man of the Match and Player of the Month as they stood before awards switched to the match ratings (2 Dec 2026). Kept for reference only; nothing reads this file.",
+ "motm": [
+  {
+   "Date": "2018-05-05",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Ian Dows"
+  },
+  {
+   "Date": "2018-05-05",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls"
+  },
+  {
+   "Date": "2018-05-12",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2018-05-12",
+   "Opponent": "Beverley Town",
+   "Team": "2nd",
+   "MOTM": "Craig Elder"
+  },
+  {
+   "Date": "2018-05-19",
+   "Opponent": "Brandesburton CC",
+   "Team": "2nd",
+   "MOTM": "Steven Cooper"
+  },
+  {
+   "Date": "2018-05-19",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls"
+  },
+  {
+   "Date": "2018-05-26",
+   "Opponent": "South Holderness",
+   "Team": "1st",
+   "MOTM": "Luke Picken"
+  },
+  {
+   "Date": "2018-05-26",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Charles Merryfield"
+  },
+  {
+   "Date": "2018-05-28",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Scott Page"
+  },
+  {
+   "Date": "2018-06-02",
+   "Opponent": "Pelican CC",
+   "Team": "2nd",
+   "MOTM": "Ian Dows"
+  },
+  {
+   "Date": "2018-06-09",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Christopher Broadley"
+  },
+  {
+   "Date": "2018-06-09",
+   "Opponent": "Middleton & ND",
+   "Team": "2nd",
+   "MOTM": "Steven Cooper"
+  },
+  {
+   "Date": "2018-06-16",
+   "Opponent": "Gilberdyke",
+   "Team": "2nd",
+   "MOTM": "John Marrow"
+  },
+  {
+   "Date": "2018-06-23",
+   "Opponent": "Newport CC",
+   "Team": "1st",
+   "MOTM": "Mark Rudston"
+  },
+  {
+   "Date": "2018-06-23",
+   "Opponent": "Walkington",
+   "Team": "2nd",
+   "MOTM": "Ian Holdstock"
+  },
+  {
+   "Date": "2018-06-30",
+   "Opponent": "Hull Strikers CC",
+   "Team": "2nd",
+   "MOTM": "Christopher Inglis"
+  },
+  {
+   "Date": "2018-06-30",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Scott Page"
+  },
+  {
+   "Date": "2018-07-14",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Ian Dows"
+  },
+  {
+   "Date": "2018-07-14",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Craig Elder"
+  },
+  {
+   "Date": "2018-07-21",
+   "Opponent": "Brandesburton CC",
+   "Team": "2nd",
+   "MOTM": "Charles Merryfield"
+  },
+  {
+   "Date": "2018-07-21",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2018-07-28",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Kashyap Gaddam"
+  },
+  {
+   "Date": "2018-08-04",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Charles Merryfield"
+  },
+  {
+   "Date": "2018-08-11",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2018-08-18",
+   "Opponent": "Hull Zingari",
+   "Team": "1st",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2018-08-25",
+   "Opponent": "Walkington",
+   "Team": "2nd",
+   "MOTM": "Simon Davison"
+  },
+  {
+   "Date": "2018-09-01",
+   "Opponent": "South Holderness",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2018-09-09",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Joe Hudson"
+  },
+  {
+   "Date": "2018-09-15",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Christopher Inglis"
+  },
+  {
+   "Date": "2019-05-04",
+   "Opponent": "Hull Zingari",
+   "Team": "1st",
+   "MOTM": "Steven Cooper"
+  },
+  {
+   "Date": "2019-05-04",
+   "Opponent": "Walkington",
+   "Team": "2nd",
+   "MOTM": "Oliver Davison"
+  },
+  {
+   "Date": "2019-05-11",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2019-05-18",
+   "Opponent": "Brandesburton CC",
+   "Team": "1st",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2019-05-18",
+   "Opponent": "Middleton & ND",
+   "Team": "2nd",
+   "MOTM": "Mark Rudston"
+  },
+  {
+   "Date": "2019-05-25",
+   "Opponent": "Brandesburton CC",
+   "Team": "2nd",
+   "MOTM": "Mark Rudston"
+  },
+  {
+   "Date": "2019-05-27",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Tariq Mehmood"
+  },
+  {
+   "Date": "2019-06-01",
+   "Opponent": "Humbleton",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2019-06-01",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Mark Rudston"
+  },
+  {
+   "Date": "2019-06-08",
+   "Opponent": "Hull Strikers CC",
+   "Team": "2nd",
+   "MOTM": "Ian Dows"
+  },
+  {
+   "Date": "2019-06-08",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Joe Hudson"
+  },
+  {
+   "Date": "2019-06-15",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Graham Broadley"
+  },
+  {
+   "Date": "2019-06-15",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Craig Elder"
+  },
+  {
+   "Date": "2019-06-22",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Kashyap Gaddam"
+  },
+  {
+   "Date": "2019-06-22",
+   "Opponent": "Pelican CC",
+   "Team": "2nd",
+   "MOTM": "Glen Merryfield"
+  },
+  {
+   "Date": "2019-06-29",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2019-06-29",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2019-07-06",
+   "Opponent": "Hull Zingari",
+   "Team": "1st",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2019-07-06",
+   "Opponent": "Walkington",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2019-07-13",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Charles Merryfield"
+  },
+  {
+   "Date": "2019-07-20",
+   "Opponent": "Brandesburton CC",
+   "Team": "1st",
+   "MOTM": "Craig Elder"
+  },
+  {
+   "Date": "2019-07-20",
+   "Opponent": "Middleton & ND",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2019-07-27",
+   "Opponent": "Brandesburton CC",
+   "Team": "2nd",
+   "MOTM": "Ian Holdstock"
+  },
+  {
+   "Date": "2019-08-03",
+   "Opponent": "Humbleton",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2019-08-03",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Joe Hudson"
+  },
+  {
+   "Date": "2019-08-10",
+   "Opponent": "Hull Strikers CC",
+   "Team": "2nd",
+   "MOTM": "Ian Dows"
+  },
+  {
+   "Date": "2019-08-10",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Jason Hellwig"
+  },
+  {
+   "Date": "2019-08-17",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Paul Hellwig"
+  },
+  {
+   "Date": "2019-08-17",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Mike Sikala"
+  },
+  {
+   "Date": "2019-08-24",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Steven Cooper"
+  },
+  {
+   "Date": "2019-08-24",
+   "Opponent": "Pelican CC",
+   "Team": "2nd",
+   "MOTM": "Paul Hellwig"
+  },
+  {
+   "Date": "2019-08-31",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Mike Sikala"
+  },
+  {
+   "Date": "2019-08-31",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Clarke Brown"
+  },
+  {
+   "Date": "2019-09-07",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Adrian Chatha"
+  },
+  {
+   "Date": "2019-09-14",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2020-07-18",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2020-07-25",
+   "Opponent": "Hutton Cranswick",
+   "Team": "2nd",
+   "MOTM": "Christopher Inglis"
+  },
+  {
+   "Date": "2020-07-25",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2020-08-01",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2020-08-01",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2020-08-08",
+   "Opponent": "Cherry Burton CC",
+   "Team": "2nd",
+   "MOTM": "Jason Kemp"
+  },
+  {
+   "Date": "2020-08-08",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "James Adams"
+  },
+  {
+   "Date": "2020-08-15",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2020-08-15",
+   "Opponent": "Kirkella CC",
+   "Team": "2nd",
+   "MOTM": "Jason Kemp"
+  },
+  {
+   "Date": "2020-08-22",
+   "Opponent": "Bransholme",
+   "Team": "2nd",
+   "MOTM": "Craig Elder"
+  },
+  {
+   "Date": "2020-08-22",
+   "Opponent": "Hull Zingari",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2020-08-29",
+   "Opponent": "Dalton Holme",
+   "Team": "2nd",
+   "MOTM": "Luke Jones"
+  },
+  {
+   "Date": "2020-09-05",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2020-09-12",
+   "Opponent": "South Holderness",
+   "Team": "1st",
+   "MOTM": "Greg Fewster"
+  },
+  {
+   "Date": "2021-04-24",
+   "Opponent": "Skirlaugh",
+   "Team": "2nd",
+   "MOTM": "Clarke Brown"
+  },
+  {
+   "Date": "2021-04-24",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2021-05-01",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Steven Cooper"
+  },
+  {
+   "Date": "2021-05-15",
+   "Opponent": "Eastrington CC",
+   "Team": "2nd",
+   "MOTM": "Graham Broadley"
+  },
+  {
+   "Date": "2021-05-15",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2021-05-22",
+   "Opponent": "Brandesburton CC",
+   "Team": "2nd",
+   "MOTM": "Graham Broadley"
+  },
+  {
+   "Date": "2021-05-22",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2021-05-29",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2021-06-05",
+   "Opponent": "Brandesburton CC",
+   "Team": "1st",
+   "MOTM": "Steven Cooper"
+  },
+  {
+   "Date": "2021-06-05",
+   "Opponent": "Old Hymerians CC",
+   "Team": "2nd",
+   "MOTM": "Graham Broadley"
+  },
+  {
+   "Date": "2021-06-12",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2021-06-12",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls"
+  },
+  {
+   "Date": "2021-06-19",
+   "Opponent": "Newport CC",
+   "Team": "1st",
+   "MOTM": "James Adams"
+  },
+  {
+   "Date": "2021-06-19",
+   "Opponent": "Swanland",
+   "Team": "2nd",
+   "MOTM": "Ben Rogers"
+  },
+  {
+   "Date": "2021-06-26",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Joe Hudson"
+  },
+  {
+   "Date": "2021-06-26",
+   "Opponent": "Skirlaugh",
+   "Team": "2nd",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2021-07-10",
+   "Opponent": "South Holderness",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2021-07-17",
+   "Opponent": "Eastrington CC",
+   "Team": "2nd",
+   "MOTM": "Ben Rogers"
+  },
+  {
+   "Date": "2021-07-17",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Charles Merryfield"
+  },
+  {
+   "Date": "2021-07-24",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Luke Jones"
+  },
+  {
+   "Date": "2021-07-31",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2021-07-31",
+   "Opponent": "Swanland",
+   "Team": "2nd",
+   "MOTM": "Graham Broadley"
+  },
+  {
+   "Date": "2021-08-07",
+   "Opponent": "Brandesburton CC",
+   "Team": "2nd",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2021-08-07",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2021-08-14",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2021-08-14",
+   "Opponent": "Cherry Burton CC",
+   "Team": "2nd",
+   "MOTM": "Jack Rudston"
+  },
+  {
+   "Date": "2021-08-21",
+   "Opponent": "Brandesburton CC",
+   "Team": "1st",
+   "MOTM": "Jack Rudston"
+  },
+  {
+   "Date": "2021-08-28",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2021-08-28",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Sydur Rayman"
+  },
+  {
+   "Date": "2021-08-30",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2021-09-04",
+   "Opponent": "Newport CC",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2021-09-11",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2022-04-23",
+   "Opponent": "Dalton Holme",
+   "Team": "2nd",
+   "MOTM": "Hafiz Ahmad"
+  },
+  {
+   "Date": "2022-04-24",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2022-04-30",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2022-04-30",
+   "Opponent": "Old Hymerians CC",
+   "Team": "2nd",
+   "MOTM": "Ethan Chappell"
+  },
+  {
+   "Date": "2022-05-07",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2022-05-08",
+   "Opponent": "Skirlaugh",
+   "Team": "2nd",
+   "MOTM": "Luke Picken"
+  },
+  {
+   "Date": "2022-05-14",
+   "Opponent": "Hornsea CC",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2022-05-14",
+   "Opponent": "Hornsea CC",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2022-05-21",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2022-05-21",
+   "Opponent": "Gilberdyke",
+   "Team": "2nd",
+   "MOTM": "Lohith Reddy"
+  },
+  {
+   "Date": "2022-05-28",
+   "Opponent": "Brandesburton CC",
+   "Team": "2nd",
+   "MOTM": "Jacob Hudson"
+  },
+  {
+   "Date": "2022-05-28",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2022-06-04",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2022-06-04",
+   "Opponent": "Swanland",
+   "Team": "2nd",
+   "MOTM": "Jack Rudston"
+  },
+  {
+   "Date": "2022-06-11",
+   "Opponent": "Hull Zingari",
+   "Team": "2nd",
+   "MOTM": "Clarke Brown"
+  },
+  {
+   "Date": "2022-06-11",
+   "Opponent": "Newport CC",
+   "Team": "1st",
+   "MOTM": "James Adams"
+  },
+  {
+   "Date": "2022-06-18",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2022-06-18",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Clarke Brown"
+  },
+  {
+   "Date": "2022-06-25",
+   "Opponent": "Hull Zingari",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2022-06-25",
+   "Opponent": "Kirkella CC",
+   "Team": "2nd",
+   "MOTM": "Luke Jones"
+  },
+  {
+   "Date": "2022-07-02",
+   "Opponent": "Bransholme",
+   "Team": "2nd",
+   "MOTM": "Lohith Reddy"
+  },
+  {
+   "Date": "2022-07-02",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2022-07-09",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Charles Merryfield"
+  },
+  {
+   "Date": "2022-07-16",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Luke Picken"
+  },
+  {
+   "Date": "2022-07-16",
+   "Opponent": "Old Hymerians CC",
+   "Team": "2nd",
+   "MOTM": "Clarke Brown"
+  },
+  {
+   "Date": "2022-07-23",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2022-07-23",
+   "Opponent": "Skirlaugh",
+   "Team": "2nd",
+   "MOTM": "Lohith Reddy"
+  },
+  {
+   "Date": "2022-07-30",
+   "Opponent": "Hornsea CC",
+   "Team": "1st",
+   "MOTM": "James Adams"
+  },
+  {
+   "Date": "2022-08-06",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Paul Johnson"
+  },
+  {
+   "Date": "2022-08-13",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2022-08-20",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Joe Hudson"
+  },
+  {
+   "Date": "2022-08-27",
+   "Opponent": "Newport CC",
+   "Team": "1st",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2022-08-29",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2022-09-10",
+   "Opponent": "Hull Zingari",
+   "Team": "1st",
+   "MOTM": "Zaheer Butt"
+  },
+  {
+   "Date": "2023-04-22",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2023-04-29",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Sydur Rayman"
+  },
+  {
+   "Date": "2023-04-29",
+   "Opponent": "Hornsea CC",
+   "Team": "2nd",
+   "MOTM": "Jason Kemp"
+  },
+  {
+   "Date": "2023-05-06",
+   "Opponent": "Hull Strikers CC",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2023-05-06",
+   "Opponent": "Kirkella CC",
+   "Team": "2nd",
+   "MOTM": "Craig Elder"
+  },
+  {
+   "Date": "2023-05-13",
+   "Opponent": "Hull Zingari",
+   "Team": "2nd",
+   "MOTM": "Craig Elder"
+  },
+  {
+   "Date": "2023-05-13",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2023-05-20",
+   "Opponent": "Dalton Holme",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2023-05-20",
+   "Opponent": "Filey CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2023-05-27",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2023-05-27",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Ben Rogers"
+  },
+  {
+   "Date": "2023-06-03",
+   "Opponent": "Hutton Cranswick",
+   "Team": "2nd",
+   "MOTM": "Craig Asquith"
+  },
+  {
+   "Date": "2023-06-03",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Jacob Hudson"
+  },
+  {
+   "Date": "2023-06-10",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Steven Cooper"
+  },
+  {
+   "Date": "2023-06-10",
+   "Opponent": "Skirlaugh",
+   "Team": "2nd",
+   "MOTM": "Ben Rogers"
+  },
+  {
+   "Date": "2023-06-17",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Craig Elder"
+  },
+  {
+   "Date": "2023-06-17",
+   "Opponent": "Newport CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2023-06-24",
+   "Opponent": "Londesborough Park CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2023-07-01",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2023-07-01",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Luke Picken"
+  },
+  {
+   "Date": "2023-07-08",
+   "Opponent": "Bransholme",
+   "Team": "2nd",
+   "MOTM": "Ben Rogers"
+  },
+  {
+   "Date": "2023-07-15",
+   "Opponent": "Hornsea CC",
+   "Team": "2nd",
+   "MOTM": "Clarke Brown"
+  },
+  {
+   "Date": "2023-07-29",
+   "Opponent": "Hull Zingari",
+   "Team": "2nd",
+   "MOTM": "Joe Broadley"
+  },
+  {
+   "Date": "2023-07-29",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Jonny Leighton"
+  },
+  {
+   "Date": "2023-08-12",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Luke Picken"
+  },
+  {
+   "Date": "2023-08-12",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2023-08-19",
+   "Opponent": "Hutton Cranswick",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2023-08-19",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2023-08-26",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Matthew Stevenson"
+  },
+  {
+   "Date": "2023-08-26",
+   "Opponent": "Skirlaugh",
+   "Team": "2nd",
+   "MOTM": "Kieran Hudson"
+  },
+  {
+   "Date": "2023-08-28",
+   "Opponent": "Newport CC",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2023-09-02",
+   "Opponent": "Londesborough Park CC",
+   "Team": "1st",
+   "MOTM": "James Adams"
+  },
+  {
+   "Date": "2023-09-09",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Sukhjit Singh"
+  },
+  {
+   "Date": "2023-09-09",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "James Adams"
+  },
+  {
+   "Date": "2024-05-04",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Adnan Khan"
+  },
+  {
+   "Date": "2024-05-11",
+   "Opponent": "Swanland",
+   "Team": "1st",
+   "MOTM": "Hamed Khan"
+  },
+  {
+   "Date": "2024-05-18",
+   "Opponent": "Hutton Cranswick",
+   "Team": "2nd",
+   "MOTM": "Ethan Chappell"
+  },
+  {
+   "Date": "2024-05-18",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2024-05-25",
+   "Opponent": "Hornsea CC",
+   "Team": "1st",
+   "MOTM": "Hamed Khan"
+  },
+  {
+   "Date": "2024-05-25",
+   "Opponent": "Hull Zingari",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2024-05-27",
+   "Opponent": "Brandesburton CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2024-06-01",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Hamed Khan"
+  },
+  {
+   "Date": "2024-06-08",
+   "Opponent": "Cherry Burton CC",
+   "Team": "1st",
+   "MOTM": "Joe Hudson"
+  },
+  {
+   "Date": "2024-06-08",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Jack Rudston"
+  },
+  {
+   "Date": "2024-06-22",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Matthew Stevenson"
+  },
+  {
+   "Date": "2024-06-22",
+   "Opponent": "Gilberdyke",
+   "Team": "2nd",
+   "MOTM": "Ben Rogers"
+  },
+  {
+   "Date": "2024-06-29",
+   "Opponent": "Hull Strikers CC",
+   "Team": "1st",
+   "MOTM": "Hamed Khan"
+  },
+  {
+   "Date": "2024-06-29",
+   "Opponent": "Hull Zingari",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2024-07-07",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Craig Asquith"
+  },
+  {
+   "Date": "2024-07-13",
+   "Opponent": "Newport CC",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2024-07-20",
+   "Opponent": "Humbleton",
+   "Team": "2nd",
+   "MOTM": "Andrew Jude"
+  },
+  {
+   "Date": "2024-07-20",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Ethan Chappell"
+  },
+  {
+   "Date": "2024-07-27",
+   "Opponent": "Swanland",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2024-07-28",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Jason Kemp"
+  },
+  {
+   "Date": "2024-08-03",
+   "Opponent": "Hutton Cranswick",
+   "Team": "2nd",
+   "MOTM": "Payman Naseri"
+  },
+  {
+   "Date": "2024-08-03",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Hamed Khan"
+  },
+  {
+   "Date": "2024-08-10",
+   "Opponent": "Hornsea CC",
+   "Team": "1st",
+   "MOTM": "Luke Picken"
+  },
+  {
+   "Date": "2024-08-10",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2024-08-17",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Jack Rudston"
+  },
+  {
+   "Date": "2024-08-17",
+   "Opponent": "Humbleton",
+   "Team": "2nd",
+   "MOTM": "Oliver Davison"
+  },
+  {
+   "Date": "2024-08-24",
+   "Opponent": "Cherry Burton CC",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2024-08-24",
+   "Opponent": "Gilberdyke",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2024-08-31",
+   "Opponent": "Kirkella CC",
+   "Team": "2nd",
+   "MOTM": "Andrew Jude"
+  },
+  {
+   "Date": "2024-08-31",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Luke Picken"
+  },
+  {
+   "Date": "2024-09-07",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2025-04-26",
+   "Opponent": "Hornsea CC",
+   "Team": "1st",
+   "MOTM": "James Adams"
+  },
+  {
+   "Date": "2025-05-03",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Craig Asquith"
+  },
+  {
+   "Date": "2025-05-03",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Adnan Khan"
+  },
+  {
+   "Date": "2025-05-10",
+   "Opponent": "Cherry Burton CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2025-05-17",
+   "Opponent": "Eastrington CC",
+   "Team": "2nd",
+   "MOTM": "Navin Sharma"
+  },
+  {
+   "Date": "2025-05-17",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Matthew Stevenson"
+  },
+  {
+   "Date": "2025-05-24",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Luke Picken"
+  },
+  {
+   "Date": "2025-05-24",
+   "Opponent": "South Cave & Brantingham CC",
+   "Team": "2nd",
+   "MOTM": "Narinder Deodhar"
+  },
+  {
+   "Date": "2025-05-26",
+   "Opponent": "Hull Zingari",
+   "Team": "1st",
+   "MOTM": "Jacob Hudson"
+  },
+  {
+   "Date": "2025-05-31",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2025-05-31",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Craig Asquith"
+  },
+  {
+   "Date": "2025-06-07",
+   "Opponent": "Humbleton",
+   "Team": "2nd",
+   "MOTM": "Najeeb Shah"
+  },
+  {
+   "Date": "2025-06-14",
+   "Opponent": "Beverley Town",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2025-06-14",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Matthew Stevenson"
+  },
+  {
+   "Date": "2025-06-21",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2025-06-28",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2025-06-28",
+   "Opponent": "Kirkella CC",
+   "Team": "2nd",
+   "MOTM": "Craig Asquith"
+  },
+  {
+   "Date": "2025-07-05",
+   "Opponent": "Hornsea CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2025-07-05",
+   "Opponent": "South Cave & Brantingham CC",
+   "Team": "2nd",
+   "MOTM": "Andrew Jude"
+  },
+  {
+   "Date": "2025-07-12",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2025-07-26",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Ethan Chappell"
+  },
+  {
+   "Date": "2025-07-26",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Joe Hudson"
+  },
+  {
+   "Date": "2025-08-02",
+   "Opponent": "Middleton & ND",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2025-08-02",
+   "Opponent": "Old Hymerians CC",
+   "Team": "2nd",
+   "MOTM": "Narinder Deodhar"
+  },
+  {
+   "Date": "2025-08-09",
+   "Opponent": "Dalton Holme",
+   "Team": "2nd",
+   "MOTM": "Narinder Deodhar"
+  },
+  {
+   "Date": "2025-08-09",
+   "Opponent": "Hull Zingari",
+   "Team": "1st",
+   "MOTM": "Steven Cooper"
+  },
+  {
+   "Date": "2025-08-16",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Joel Connell"
+  },
+  {
+   "Date": "2025-08-23",
+   "Opponent": "Humbleton",
+   "Team": "2nd",
+   "MOTM": "Navin Sharma"
+  },
+  {
+   "Date": "2025-08-23",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Jonny Leighton"
+  },
+  {
+   "Date": "2025-08-30",
+   "Opponent": "Beverley Town",
+   "Team": "2nd",
+   "MOTM": "Navin Sharma"
+  },
+  {
+   "Date": "2025-08-30",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Mike Sikala"
+  },
+  {
+   "Date": "2025-09-06",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Najeeb Shah"
+  },
+  {
+   "Date": "2025-09-13",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2026-04-25",
+   "Opponent": "Beverley Town",
+   "Team": "2nd",
+   "MOTM": "Narinder Deodhar"
+  },
+  {
+   "Date": "2026-04-25",
+   "Opponent": "Walkington",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2026-05-02",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Jonny Leighton"
+  },
+  {
+   "Date": "2026-05-02",
+   "Opponent": "Dalton Holme",
+   "Team": "2nd",
+   "MOTM": "Narinder Deodhar"
+  },
+  {
+   "Date": "2026-05-09",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Andrew Jude"
+  },
+  {
+   "Date": "2026-05-09",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Matthew Stevenson"
+  },
+  {
+   "Date": "2026-05-16",
+   "Opponent": "Hull Strikers CC",
+   "Team": "1st",
+   "MOTM": "Matthew Stevenson"
+  },
+  {
+   "Date": "2026-05-16",
+   "Opponent": "Humbleton",
+   "Team": "2nd",
+   "MOTM": "Abdullah Zubair"
+  },
+  {
+   "Date": "2026-05-23",
+   "Opponent": "Kirkella CC",
+   "Team": "2nd",
+   "MOTM": "Jason Kemp"
+  },
+  {
+   "Date": "2026-05-25",
+   "Opponent": "Cherry Burton CC",
+   "Team": "1st",
+   "MOTM": "Joe Hudson"
+  },
+  {
+   "Date": "2026-05-30",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Jonny Leighton"
+  },
+  {
+   "Date": "2026-05-30",
+   "Opponent": "Londesborough Park CC",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2026-06-06",
+   "Opponent": "Brandesburton CC",
+   "Team": "1st",
+   "MOTM": "James Adams"
+  },
+  {
+   "Date": "2026-06-06",
+   "Opponent": "Hutton Cranswick",
+   "Team": "2nd",
+   "MOTM": "Ethan Chappell"
+  },
+  {
+   "Date": "2026-06-13",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Steven Cooper"
+  },
+  {
+   "Date": "2026-06-13",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Peter Shally"
+  },
+  {
+   "Date": "2026-06-20",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Alex Waterson"
+  },
+  {
+   "Date": "2026-06-27",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2026-06-27",
+   "Opponent": "South Cave & Brantingham CC",
+   "Team": "2nd",
+   "MOTM": "Jason Kemp"
+  },
+  {
+   "Date": "2026-07-04",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Owen Waterson"
+  },
+  {
+   "Date": "2026-07-11",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Jacob Hudson"
+  },
+  {
+   "Date": "2026-07-11",
+   "Opponent": "Londesborough Park CC",
+   "Team": "2nd",
+   "MOTM": "Ben Rogers"
+  },
+  {
+   "Date": "2026-07-18",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Andrew Jude"
+  },
+  {
+   "Date": "2026-07-18",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis"
+  },
+  {
+   "Date": "2026-07-25",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Jacob Hudson"
+  },
+  {
+   "Date": "2026-07-25",
+   "Opponent": "Kirkella CC",
+   "Team": "2nd",
+   "MOTM": "Kieran Hudson"
+  },
+  {
+   "Date": "2026-08-01",
+   "Opponent": "Hutton Cranswick",
+   "Team": "2nd",
+   "MOTM": "Abdullah Zubair"
+  },
+  {
+   "Date": "2026-08-08",
+   "Opponent": "Cherry Burton CC",
+   "Team": "1st",
+   "MOTM": "Najeeb Shah"
+  },
+  {
+   "Date": "2026-08-08",
+   "Opponent": "South Cave & Brantingham CC",
+   "Team": "2nd",
+   "MOTM": "Mark Chappell"
+  },
+  {
+   "Date": "2026-08-15",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Adnan Khan"
+  },
+  {
+   "Date": "2026-08-22",
+   "Opponent": "Brandesburton CC",
+   "Team": "1st",
+   "MOTM": "Adnan Khan"
+  },
+  {
+   "Date": "2026-08-29",
+   "Opponent": "Eastrington CC",
+   "Team": "2nd",
+   "MOTM": "Tariq Mehmood"
+  },
+  {
+   "Date": "2026-09-05",
+   "Opponent": "Old Hymerians CC",
+   "Team": "2nd",
+   "MOTM": "Navin Sharma"
+  },
+  {
+   "Date": "2026-09-05",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Joe Hudson"
+  },
+  {
+   "Date": "2026-09-12",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Owen Waterson"
+  },
+  {
+   "Date": "2026-09-12",
+   "Opponent": "Swanland",
+   "Team": "2nd",
+   "MOTM": "Sam Asquith"
+  },
+  {
+   "Date": "2018-05-13",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 79.1
+  },
+  {
+   "Date": "2018-05-20",
+   "Opponent": "Carlton Towers CC",
+   "Team": "3rd",
+   "MOTM": "Paul Hellwig",
+   "Source": "Match Value",
+   "Match Value": 41.8
+  },
+  {
+   "Date": "2018-06-03",
+   "Opponent": "Beverley Town",
+   "Team": "3rd",
+   "MOTM": "Mark Rudston",
+   "Source": "Match Value",
+   "Match Value": 70.9
+  },
+  {
+   "Date": "2018-06-10",
+   "Opponent": "Patrington CC",
+   "Team": "3rd",
+   "MOTM": "Gareth Fox",
+   "Source": "Match Value",
+   "Match Value": 39.5
+  },
+  {
+   "Date": "2018-06-17",
+   "Opponent": "Drax CC",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 71.8
+  },
+  {
+   "Date": "2018-06-24",
+   "Opponent": "Sutton",
+   "Team": "3rd",
+   "MOTM": "Clarke Brown",
+   "Source": "Match Value",
+   "Match Value": 37.1
+  },
+  {
+   "Date": "2018-07-01",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 111.2
+  },
+  {
+   "Date": "2018-07-08",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Mark Chappell",
+   "Source": "Match Value",
+   "Match Value": 68.5
+  },
+  {
+   "Date": "2018-07-15",
+   "Opponent": "Eastrington CC",
+   "Team": "3rd",
+   "MOTM": "Greg Fewster",
+   "Source": "Match Value",
+   "Match Value": 140.6
+  },
+  {
+   "Date": "2018-08-05",
+   "Opponent": "Patrington CC",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 51.6
+  },
+  {
+   "Date": "2018-09-02",
+   "Opponent": "Goole Town CC",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 51.0
+  },
+  {
+   "Date": "2018-09-09",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 46.5
+  },
+  {
+   "Date": "2019-04-28",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 26.4
+  },
+  {
+   "Date": "2019-05-05",
+   "Opponent": "Beverley Town",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 58.5
+  },
+  {
+   "Date": "2019-05-12",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 69.9
+  },
+  {
+   "Date": "2019-05-19",
+   "Opponent": "Sutton",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 89.7
+  },
+  {
+   "Date": "2019-06-02",
+   "Opponent": "Drax CC",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 80.4
+  },
+  {
+   "Date": "2019-06-09",
+   "Opponent": "Patrington CC",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 78.4
+  },
+  {
+   "Date": "2019-06-16",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Mark Chappell",
+   "Source": "Match Value",
+   "Match Value": 38.1
+  },
+  {
+   "Date": "2019-06-30",
+   "Opponent": "Goole Town CC",
+   "Team": "3rd",
+   "MOTM": "Tariq Mehmood",
+   "Source": "Match Value",
+   "Match Value": 114.8
+  },
+  {
+   "Date": "2019-07-14",
+   "Opponent": "Carlton Towers CC",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 104.8
+  },
+  {
+   "Date": "2019-07-21",
+   "Opponent": "Goole Town CC",
+   "Team": "3rd",
+   "MOTM": "John Marrow",
+   "Source": "Match Value",
+   "Match Value": 62.1
+  },
+  {
+   "Date": "2019-07-28",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Tariq Mehmood",
+   "Source": "Match Value",
+   "Match Value": 51.9
+  },
+  {
+   "Date": "2019-08-11",
+   "Opponent": "Goole Town CC",
+   "Team": "3rd",
+   "MOTM": "Jack Rudston",
+   "Source": "Match Value",
+   "Match Value": 74.0
+  },
+  {
+   "Date": "2019-08-18",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Ian Dows",
+   "Source": "Match Value",
+   "Match Value": 30.0
+  },
+  {
+   "Date": "2019-09-01",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Jason Kemp",
+   "Source": "Match Value",
+   "Match Value": 42.5
+  },
+  {
+   "Date": "2020-07-19",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 73.8
+  },
+  {
+   "Date": "2020-07-26",
+   "Opponent": "Brandesburton CC",
+   "Team": "3rd",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 156.9
+  },
+  {
+   "Date": "2020-08-02",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Tom Biglin",
+   "Source": "Match Value",
+   "Match Value": 75.7
+  },
+  {
+   "Date": "2020-08-09",
+   "Opponent": "Patrington CC",
+   "Team": "3rd",
+   "MOTM": "Tariq Mehmood",
+   "Source": "Match Value",
+   "Match Value": 60.8
+  },
+  {
+   "Date": "2020-08-16",
+   "Opponent": "Sutton",
+   "Team": "3rd",
+   "MOTM": "Ethan Chappell",
+   "Source": "Match Value",
+   "Match Value": 39.8
+  },
+  {
+   "Date": "2020-08-23",
+   "Opponent": "Carlton Towers CC",
+   "Team": "3rd",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 101.0
+  },
+  {
+   "Date": "2020-08-30",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 153.6
+  },
+  {
+   "Date": "2020-09-13",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Danny Hudson",
+   "Source": "Match Value",
+   "Match Value": 81.7
+  },
+  {
+   "Date": "2021-05-02",
+   "Opponent": "Sutton",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 29.4
+  },
+  {
+   "Date": "2021-05-09",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Jason Kemp",
+   "Source": "Match Value",
+   "Match Value": 56.3
+  },
+  {
+   "Date": "2021-05-23",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Tariq Mehmood",
+   "Source": "Match Value",
+   "Match Value": 81.6
+  },
+  {
+   "Date": "2021-05-30",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Mark Chappell",
+   "Source": "Match Value",
+   "Match Value": 29.6
+  },
+  {
+   "Date": "2021-06-13",
+   "Opponent": "Beverley Town",
+   "Team": "3rd",
+   "MOTM": "Tariq Mehmood",
+   "Source": "Match Value",
+   "Match Value": 48.9
+  },
+  {
+   "Date": "2021-06-20",
+   "Opponent": "Carlton Towers CC",
+   "Team": "3rd",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 92.1
+  },
+  {
+   "Date": "2021-06-27",
+   "Opponent": "Drax CC",
+   "Team": "3rd",
+   "MOTM": "Mark Chappell",
+   "Source": "Match Value",
+   "Match Value": 61.2
+  },
+  {
+   "Date": "2021-07-04",
+   "Opponent": "Patrington CC",
+   "Team": "3rd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 83.6
+  },
+  {
+   "Date": "2021-07-11",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Jason Kemp",
+   "Source": "Match Value",
+   "Match Value": 57.4
+  },
+  {
+   "Date": "2021-07-18",
+   "Opponent": "Brandesburton CC",
+   "Team": "3rd",
+   "MOTM": "John Marrow",
+   "Source": "Match Value",
+   "Match Value": 79.8
+  },
+  {
+   "Date": "2021-07-25",
+   "Opponent": "Hull Strikers CC",
+   "Team": "3rd",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 92.7
+  },
+  {
+   "Date": "2021-08-01",
+   "Opponent": "Drax CC",
+   "Team": "3rd",
+   "MOTM": "Salman Malik",
+   "Source": "Match Value",
+   "Match Value": 55.1
+  },
+  {
+   "Date": "2021-08-08",
+   "Opponent": "Pelican CC",
+   "Team": "3rd",
+   "MOTM": "Ethan Chappell",
+   "Source": "Match Value",
+   "Match Value": 63.5
+  },
+  {
+   "Date": "2021-08-15",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Salman Malik",
+   "Source": "Match Value",
+   "Match Value": 38.3
+  },
+  {
+   "Date": "2021-08-29",
+   "Opponent": "Carlton Towers CC",
+   "Team": "3rd",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 99.8
+  },
+  {
+   "Date": "2021-09-12",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 116.8
+  },
+  {
+   "Date": "2022-05-08",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 60.8
+  },
+  {
+   "Date": "2022-05-15",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 79.5
+  },
+  {
+   "Date": "2022-05-22",
+   "Opponent": "Carlton Towers CC",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 68.4
+  },
+  {
+   "Date": "2022-05-29",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 87.4
+  },
+  {
+   "Date": "2022-06-05",
+   "Opponent": "Beverley Town",
+   "Team": "3rd",
+   "MOTM": "Salman Malik",
+   "Source": "Match Value",
+   "Match Value": 62.0
+  },
+  {
+   "Date": "2022-06-12",
+   "Opponent": "Drax CC",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 98.7
+  },
+  {
+   "Date": "2022-06-26",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Jacob Hudson",
+   "Source": "Match Value",
+   "Match Value": 74.6
+  },
+  {
+   "Date": "2022-07-03",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Shamsher Akhtar",
+   "Source": "Match Value",
+   "Match Value": 57.0
+  },
+  {
+   "Date": "2022-07-10",
+   "Opponent": "Carlton Towers CC",
+   "Team": "3rd",
+   "MOTM": "Mark Chappell",
+   "Source": "Match Value",
+   "Match Value": 64.6
+  },
+  {
+   "Date": "2022-07-17",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 166.5
+  },
+  {
+   "Date": "2022-07-24",
+   "Opponent": "Beverley Town",
+   "Team": "3rd",
+   "MOTM": "Mark Chappell",
+   "Source": "Match Value",
+   "Match Value": 99.6
+  },
+  {
+   "Date": "2022-08-07",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 128.3
+  },
+  {
+   "Date": "2022-08-14",
+   "Opponent": "Cottingham CC",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 72.9
+  },
+  {
+   "Date": "2022-08-21",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Oliver Davison",
+   "Source": "Match Value",
+   "Match Value": 56.4
+  },
+  {
+   "Date": "2022-09-04",
+   "Opponent": "Sutton",
+   "Team": "3rd",
+   "MOTM": "Salman Malik",
+   "Source": "Match Value",
+   "Match Value": 61.3
+  },
+  {
+   "Date": "2023-04-30",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Matthew Stevenson",
+   "Source": "Match Value",
+   "Match Value": 35.2
+  },
+  {
+   "Date": "2023-05-14",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 103.0
+  },
+  {
+   "Date": "2023-05-21",
+   "Opponent": "Kirkella CC",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 58.7
+  },
+  {
+   "Date": "2023-06-04",
+   "Opponent": "Patrington CC",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 72.7
+  },
+  {
+   "Date": "2023-06-11",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 131.1
+  },
+  {
+   "Date": "2023-06-18",
+   "Opponent": "Pelican CC",
+   "Team": "3rd",
+   "MOTM": "Salman Malik",
+   "Source": "Match Value",
+   "Match Value": 77.0
+  },
+  {
+   "Date": "2023-06-25",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 51.7
+  },
+  {
+   "Date": "2023-07-09",
+   "Opponent": "Beverley Town",
+   "Team": "3rd",
+   "MOTM": "Simranjeet Singh",
+   "Source": "Match Value",
+   "Match Value": 59.1
+  },
+  {
+   "Date": "2023-07-16",
+   "Opponent": "Carlton Towers CC",
+   "Team": "3rd",
+   "MOTM": "Zaheer Butt",
+   "Source": "Match Value",
+   "Match Value": 67.3
+  },
+  {
+   "Date": "2023-08-13",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Mark Chappell",
+   "Source": "Match Value",
+   "Match Value": 94.0
+  },
+  {
+   "Date": "2023-08-20",
+   "Opponent": "Goole Town CC",
+   "Team": "3rd",
+   "MOTM": "Salman Malik",
+   "Source": "Match Value",
+   "Match Value": 76.5
+  },
+  {
+   "Date": "2024-05-12",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Salman Malik",
+   "Source": "Match Value",
+   "Match Value": 50.2
+  },
+  {
+   "Date": "2024-05-19",
+   "Opponent": "Kirkella CC",
+   "Team": "3rd",
+   "MOTM": "Hamed Khan",
+   "Source": "Match Value",
+   "Match Value": 93.4
+  },
+  {
+   "Date": "2024-06-02",
+   "Opponent": "Patrington CC",
+   "Team": "3rd",
+   "MOTM": "Oliver Davison",
+   "Source": "Match Value",
+   "Match Value": 65.3
+  },
+  {
+   "Date": "2024-06-09",
+   "Opponent": "Pelican CC",
+   "Team": "3rd",
+   "MOTM": "Salman Malik",
+   "Source": "Match Value",
+   "Match Value": 96.5
+  },
+  {
+   "Date": "2024-06-23",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Mark Chappell",
+   "Source": "Match Value",
+   "Match Value": 52.1
+  },
+  {
+   "Date": "2024-06-30",
+   "Opponent": "Beverley Town",
+   "Team": "3rd",
+   "MOTM": "Clarke Brown",
+   "Source": "Match Value",
+   "Match Value": 95.5
+  },
+  {
+   "Date": "2024-07-07",
+   "Opponent": "Brandesburton CC",
+   "Team": "3rd",
+   "MOTM": "Tariq Mehmood",
+   "Source": "Match Value",
+   "Match Value": 50.1
+  },
+  {
+   "Date": "2024-08-04",
+   "Opponent": "Drax CC",
+   "Team": "3rd",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 61.9
+  },
+  {
+   "Date": "2024-08-18",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Shamsher Akhtar",
+   "Source": "Match Value",
+   "Match Value": 76.0
+  },
+  {
+   "Date": "2024-08-25",
+   "Opponent": "Goole Town CC",
+   "Team": "3rd",
+   "MOTM": "Matthew Stevenson",
+   "Source": "Match Value",
+   "Match Value": 60.4
+  },
+  {
+   "Date": "2024-09-01",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 54.3
+  },
+  {
+   "Date": "2025-05-04",
+   "Opponent": "North Ferriby",
+   "Team": "3rd",
+   "MOTM": "Tariq Mehmood",
+   "Source": "Match Value",
+   "Match Value": 48.4
+  },
+  {
+   "Date": "2025-05-11",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 34.7
+  },
+  {
+   "Date": "2025-05-18",
+   "Opponent": "Walkington",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 52.9
+  },
+  {
+   "Date": "2025-06-01",
+   "Opponent": "Brandesburton CC",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 89.6
+  },
+  {
+   "Date": "2025-06-08",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 110.2
+  },
+  {
+   "Date": "2025-06-15",
+   "Opponent": "Cottingham CC",
+   "Team": "3rd",
+   "MOTM": "Pete Walker",
+   "Source": "Match Value",
+   "Match Value": 73.9
+  },
+  {
+   "Date": "2025-06-22",
+   "Opponent": "Kirkella CC",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 107.7
+  },
+  {
+   "Date": "2025-06-29",
+   "Opponent": "Drax CC",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 162.5
+  },
+  {
+   "Date": "2025-07-13",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Clarke Brown",
+   "Source": "Match Value",
+   "Match Value": 158.5
+  },
+  {
+   "Date": "2025-08-10",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Ethan Chappell",
+   "Source": "Match Value",
+   "Match Value": 51.1
+  },
+  {
+   "Date": "2025-08-24",
+   "Opponent": "Kirkella CC",
+   "Team": "3rd",
+   "MOTM": "Jonny Leighton",
+   "Source": "Match Value",
+   "Match Value": 61.2
+  },
+  {
+   "Date": "2025-08-25",
+   "Opponent": "Brandesburton CC",
+   "Team": "3rd",
+   "MOTM": "Narinder Deodhar",
+   "Source": "Match Value",
+   "Match Value": 45.5
+  },
+  {
+   "Date": "2025-08-31",
+   "Opponent": "Drax CC",
+   "Team": "3rd",
+   "MOTM": "Alex Waterson",
+   "Source": "Match Value",
+   "Match Value": 105.8
+  },
+  {
+   "Date": "2025-09-07",
+   "Opponent": "Cottingham CC",
+   "Team": "3rd",
+   "MOTM": "Tariq Mehmood",
+   "Source": "Match Value",
+   "Match Value": 53.6
+  },
+  {
+   "Date": "2026-05-03",
+   "Opponent": "Cottingham CC",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 122.2
+  },
+  {
+   "Date": "2026-05-10",
+   "Opponent": "Drax CC",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 100.2
+  },
+  {
+   "Date": "2026-05-17",
+   "Opponent": "Hensall CC",
+   "Team": "3rd",
+   "MOTM": "Tariq Mehmood",
+   "Source": "Match Value",
+   "Match Value": 73.1
+  },
+  {
+   "Date": "2026-05-31",
+   "Opponent": "Walkington",
+   "Team": "3rd",
+   "MOTM": "Salman Malik",
+   "Source": "Match Value",
+   "Match Value": 61.9
+  },
+  {
+   "Date": "2026-06-07",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Alex Waterson",
+   "Source": "Match Value",
+   "Match Value": 124.1
+  },
+  {
+   "Date": "2026-06-14",
+   "Opponent": "Kirkella CC",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 158.8
+  },
+  {
+   "Date": "2026-06-21",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 92.6
+  },
+  {
+   "Date": "2026-06-28",
+   "Opponent": "North Ferriby",
+   "Team": "3rd",
+   "MOTM": "Umair Farooq",
+   "Source": "Match Value",
+   "Match Value": 88.0
+  },
+  {
+   "Date": "2026-07-05",
+   "Opponent": "Brandesburton CC",
+   "Team": "3rd",
+   "MOTM": "Craig Asquith",
+   "Source": "Match Value",
+   "Match Value": 88.5
+  },
+  {
+   "Date": "2026-07-12",
+   "Opponent": "Cottingham CC",
+   "Team": "3rd",
+   "MOTM": "M Khan",
+   "Source": "Match Value",
+   "Match Value": 48.1
+  },
+  {
+   "Date": "2026-07-19",
+   "Opponent": "Drax CC",
+   "Team": "3rd",
+   "MOTM": "Craig Asquith",
+   "Source": "Match Value",
+   "Match Value": 70.1
+  },
+  {
+   "Date": "2026-07-26",
+   "Opponent": "Hensall CC",
+   "Team": "3rd",
+   "MOTM": "Joseph Freeman",
+   "Source": "Match Value",
+   "Match Value": 64.7
+  },
+  {
+   "Date": "2026-08-02",
+   "Opponent": "Walkington",
+   "Team": "3rd",
+   "MOTM": "Muneeb Shah",
+   "Source": "Match Value",
+   "Match Value": 70.8
+  },
+  {
+   "Date": "2026-08-09",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Alex Goodare",
+   "Source": "Match Value",
+   "Match Value": 22.4
+  },
+  {
+   "Date": "2026-08-16",
+   "Opponent": "Kirkella CC",
+   "Team": "3rd",
+   "MOTM": "Aamir Farooq",
+   "Source": "Match Value",
+   "Match Value": 151.9
+  },
+  {
+   "Date": "2026-08-23",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Aamir Farooq",
+   "Source": "Match Value",
+   "Match Value": 160.4
+  },
+  {
+   "Date": "2026-09-06",
+   "Opponent": "North Ferriby",
+   "Team": "3rd",
+   "MOTM": "Shamsher Akhtar",
+   "Source": "Match Value",
+   "Match Value": 63.7
+  },
+  {
+   "Date": "2026-09-13",
+   "Opponent": "Brandesburton CC",
+   "Team": "3rd",
+   "MOTM": "Aamir Farooq",
+   "Source": "Match Value",
+   "Match Value": 53.3
+  },
+  {
+   "Date": "2011-04-23",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Scott Page",
+   "Source": "Match Value",
+   "Match Value": 32.2
+  },
+  {
+   "Date": "2011-04-30",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 84.0
+  },
+  {
+   "Date": "2011-04-30",
+   "Opponent": "Hutton Cranswick",
+   "Team": "2nd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 57.3
+  },
+  {
+   "Date": "2011-05-07",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Mark Rudston",
+   "Source": "Match Value",
+   "Match Value": 41.7
+  },
+  {
+   "Date": "2011-05-07",
+   "Opponent": "Walkington",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 70.4
+  },
+  {
+   "Date": "2011-05-14",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Scott Page",
+   "Source": "Match Value",
+   "Match Value": 98.0
+  },
+  {
+   "Date": "2011-05-14",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Luke Southern",
+   "Source": "Match Value",
+   "Match Value": 119.9
+  },
+  {
+   "Date": "2011-05-14",
+   "Opponent": "Newport CC",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 71.9
+  },
+  {
+   "Date": "2011-05-21",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Paul Leeman",
+   "Source": "Match Value",
+   "Match Value": 82.5
+  },
+  {
+   "Date": "2011-05-21",
+   "Opponent": "South Holderness",
+   "Team": "3rd",
+   "MOTM": "Joe Walkington",
+   "Source": "Match Value",
+   "Match Value": 95.4
+  },
+  {
+   "Date": "2011-05-28",
+   "Opponent": "Airmyn CC",
+   "Team": "1st",
+   "MOTM": "Leigh Page",
+   "Source": "Match Value",
+   "Match Value": 80.0
+  },
+  {
+   "Date": "2011-05-28",
+   "Opponent": "Patrington CC",
+   "Team": "2nd",
+   "MOTM": "Joe Walkington",
+   "Source": "Match Value",
+   "Match Value": 40.7
+  },
+  {
+   "Date": "2011-05-28",
+   "Opponent": "North Dalton CC",
+   "Team": "3rd",
+   "MOTM": "Ian Holdstock",
+   "Source": "Match Value",
+   "Match Value": 74.0
+  },
+  {
+   "Date": "2011-06-04",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Matt Fyvie",
+   "Source": "Match Value",
+   "Match Value": 53.0
+  },
+  {
+   "Date": "2011-06-04",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 44.5
+  },
+  {
+   "Date": "2011-06-04",
+   "Opponent": "Middleton on the Wolds CC",
+   "Team": "3rd",
+   "MOTM": "Jonny Leighton",
+   "Source": "Match Value",
+   "Match Value": 49.8
+  },
+  {
+   "Date": "2011-06-11",
+   "Opponent": "Humbleton",
+   "Team": "1st",
+   "MOTM": "Joel Connell",
+   "Source": "Match Value",
+   "Match Value": 108.9
+  },
+  {
+   "Date": "2011-06-11",
+   "Opponent": "Brandesburton CC",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 60.6
+  },
+  {
+   "Date": "2011-06-18",
+   "Opponent": "Hull CC",
+   "Team": "1st",
+   "MOTM": "Matt Fyvie",
+   "Source": "Match Value",
+   "Match Value": 66.0
+  },
+  {
+   "Date": "2011-06-18",
+   "Opponent": "Nafferton CC",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 112.6
+  },
+  {
+   "Date": "2011-06-25",
+   "Opponent": "Hill Top CC",
+   "Team": "1st",
+   "MOTM": "Joel Connell",
+   "Source": "Match Value",
+   "Match Value": 46.0
+  },
+  {
+   "Date": "2011-06-25",
+   "Opponent": "Swanland",
+   "Team": "2nd",
+   "MOTM": "Craig Elder",
+   "Source": "Match Value",
+   "Match Value": 102.3
+  },
+  {
+   "Date": "2011-06-25",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 122.4
+  },
+  {
+   "Date": "2011-07-02",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 11.0
+  },
+  {
+   "Date": "2011-07-02",
+   "Opponent": "Bransholme",
+   "Team": "2nd",
+   "MOTM": "Dan Sayer",
+   "Source": "Match Value",
+   "Match Value": 87.8
+  },
+  {
+   "Date": "2011-07-02",
+   "Opponent": "Old Hymerians CC",
+   "Team": "3rd",
+   "MOTM": "Ian Holdstock",
+   "Source": "Match Value",
+   "Match Value": 84.0
+  },
+  {
+   "Date": "2011-07-09",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Josh Thompson",
+   "Source": "Match Value",
+   "Match Value": 38.5
+  },
+  {
+   "Date": "2011-07-09",
+   "Opponent": "Walkington",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 68.8
+  },
+  {
+   "Date": "2011-07-10",
+   "Opponent": "Hutton Cranswick",
+   "Team": "2nd",
+   "MOTM": "Dan Sayer",
+   "Source": "Match Value",
+   "Match Value": 83.9
+  },
+  {
+   "Date": "2011-07-23",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Josh Thompson",
+   "Source": "Match Value",
+   "Match Value": 36.8
+  },
+  {
+   "Date": "2011-07-23",
+   "Opponent": "Gilberdyke",
+   "Team": "2nd",
+   "MOTM": "Patrick Noble",
+   "Source": "Match Value",
+   "Match Value": 37.0
+  },
+  {
+   "Date": "2011-07-30",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Ross Chaplin",
+   "Source": "Match Value",
+   "Match Value": 61.0
+  },
+  {
+   "Date": "2011-07-30",
+   "Opponent": "East Halton CC",
+   "Team": "2nd",
+   "MOTM": "Tom Walkington",
+   "Source": "Match Value",
+   "Match Value": 93.0
+  },
+  {
+   "Date": "2011-07-30",
+   "Opponent": "Newport CC",
+   "Team": "3rd",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 85.7
+  },
+  {
+   "Date": "2011-08-06",
+   "Opponent": "Roos CC",
+   "Team": "2nd",
+   "MOTM": "Dan Sayer",
+   "Source": "Match Value",
+   "Match Value": 61.3
+  },
+  {
+   "Date": "2011-08-06",
+   "Opponent": "South Holderness",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 85.0
+  },
+  {
+   "Date": "2011-08-13",
+   "Opponent": "Airmyn CC",
+   "Team": "1st",
+   "MOTM": "Mike Sikala",
+   "Source": "Match Value",
+   "Match Value": 188.5
+  },
+  {
+   "Date": "2011-08-13",
+   "Opponent": "North Dalton CC",
+   "Team": "3rd",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 31.8
+  },
+  {
+   "Date": "2011-08-20",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Scott Page",
+   "Source": "Match Value",
+   "Match Value": 60.0
+  },
+  {
+   "Date": "2011-08-20",
+   "Opponent": "Middleton on the Wolds CC",
+   "Team": "3rd",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 21.2
+  },
+  {
+   "Date": "2011-08-27",
+   "Opponent": "Humbleton",
+   "Team": "1st",
+   "MOTM": "Joel Connell",
+   "Source": "Match Value",
+   "Match Value": 143.8
+  },
+  {
+   "Date": "2011-08-27",
+   "Opponent": "East Halton CC",
+   "Team": "2nd",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 67.2
+  },
+  {
+   "Date": "2011-08-29",
+   "Opponent": "Swanland",
+   "Team": "2nd",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 148.0
+  },
+  {
+   "Date": "2011-09-03",
+   "Opponent": "Hull CC",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 26.8
+  },
+  {
+   "Date": "2011-09-03",
+   "Opponent": "Gilberdyke",
+   "Team": "2nd",
+   "MOTM": "Mark Rudston",
+   "Source": "Match Value",
+   "Match Value": 126.2
+  },
+  {
+   "Date": "2011-09-10",
+   "Opponent": "Hill Top CC",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 154.5
+  },
+  {
+   "Date": "2012-05-05",
+   "Opponent": "Hull CC",
+   "Team": "2nd",
+   "MOTM": "Steve Shungles",
+   "Source": "Match Value",
+   "Match Value": 34.8
+  },
+  {
+   "Date": "2012-05-07",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 66.5
+  },
+  {
+   "Date": "2012-05-12",
+   "Opponent": "South Holderness",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 54.3
+  },
+  {
+   "Date": "2012-05-12",
+   "Opponent": "Humbleton",
+   "Team": "2nd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 41.2
+  },
+  {
+   "Date": "2012-05-12",
+   "Opponent": "Roos CC",
+   "Team": "3rd",
+   "MOTM": "Mark Goodare",
+   "Source": "Match Value",
+   "Match Value": 144.6
+  },
+  {
+   "Date": "2012-05-19",
+   "Opponent": "Airmyn CC",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 51.3
+  },
+  {
+   "Date": "2012-05-19",
+   "Opponent": "Pelican CC",
+   "Team": "2nd",
+   "MOTM": "Paul Leeman",
+   "Source": "Match Value",
+   "Match Value": 70.0
+  },
+  {
+   "Date": "2012-05-19",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Duncan Lawman",
+   "Source": "Match Value",
+   "Match Value": 58.4
+  },
+  {
+   "Date": "2012-05-26",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 46.7
+  },
+  {
+   "Date": "2012-05-26",
+   "Opponent": "Skirlaugh",
+   "Team": "2nd",
+   "MOTM": "Paul Leeman",
+   "Source": "Match Value",
+   "Match Value": 70.8
+  },
+  {
+   "Date": "2012-06-02",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Mike Sikala",
+   "Source": "Match Value",
+   "Match Value": 23.5
+  },
+  {
+   "Date": "2012-06-02",
+   "Opponent": "Sutton",
+   "Team": "2nd",
+   "MOTM": "Joe Walkington",
+   "Source": "Match Value",
+   "Match Value": 78.3
+  },
+  {
+   "Date": "2012-06-02",
+   "Opponent": "Dalton Holme",
+   "Team": "3rd",
+   "MOTM": "Patrick Noble",
+   "Source": "Match Value",
+   "Match Value": 27.4
+  },
+  {
+   "Date": "2012-06-04",
+   "Opponent": "Newland CC, Yorks",
+   "Team": "1st",
+   "MOTM": "Joe Walkington",
+   "Source": "Match Value",
+   "Match Value": 57.9
+  },
+  {
+   "Date": "2012-06-16",
+   "Opponent": "Fenner CC",
+   "Team": "3rd",
+   "MOTM": "Ged Gillen",
+   "Source": "Match Value",
+   "Match Value": 7.0
+  },
+  {
+   "Date": "2012-06-23",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Dan Sayer",
+   "Source": "Match Value",
+   "Match Value": 51.2
+  },
+  {
+   "Date": "2012-06-30",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 99.7
+  },
+  {
+   "Date": "2012-06-30",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Craig Elder",
+   "Source": "Match Value",
+   "Match Value": 47.8
+  },
+  {
+   "Date": "2012-07-01",
+   "Opponent": "South Cave & Brantingham CC",
+   "Team": "3rd",
+   "MOTM": "Jonny Leighton",
+   "Source": "Match Value",
+   "Match Value": 92.9
+  },
+  {
+   "Date": "2012-07-07",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 121.8
+  },
+  {
+   "Date": "2012-07-14",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Dan Sayer",
+   "Source": "Match Value",
+   "Match Value": 83.5
+  },
+  {
+   "Date": "2012-07-21",
+   "Opponent": "Hill Top CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 50.9
+  },
+  {
+   "Date": "2012-07-21",
+   "Opponent": "Pelican CC",
+   "Team": "2nd",
+   "MOTM": "Glen Merryfield",
+   "Source": "Match Value",
+   "Match Value": 68.2
+  },
+  {
+   "Date": "2012-07-28",
+   "Opponent": "South Holderness",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 132.3
+  },
+  {
+   "Date": "2012-07-28",
+   "Opponent": "Humbleton",
+   "Team": "2nd",
+   "MOTM": "Dan Sayer",
+   "Source": "Match Value",
+   "Match Value": 92.1
+  },
+  {
+   "Date": "2012-07-28",
+   "Opponent": "Roos CC",
+   "Team": "3rd",
+   "MOTM": "Ben Rogers",
+   "Source": "Match Value",
+   "Match Value": 41.9
+  },
+  {
+   "Date": "2012-08-04",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 77.2
+  },
+  {
+   "Date": "2012-08-04",
+   "Opponent": "Beverley Town",
+   "Team": "2nd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 96.1
+  },
+  {
+   "Date": "2012-08-11",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Joe Walkington",
+   "Source": "Match Value",
+   "Match Value": 50.8
+  },
+  {
+   "Date": "2012-08-11",
+   "Opponent": "Skirlaugh",
+   "Team": "2nd",
+   "MOTM": "Charles Merryfield",
+   "Source": "Match Value",
+   "Match Value": 53.5
+  },
+  {
+   "Date": "2012-08-11",
+   "Opponent": "Leven CC",
+   "Team": "3rd",
+   "MOTM": "Shadmann Islam",
+   "Source": "Match Value",
+   "Match Value": 43.8
+  },
+  {
+   "Date": "2012-08-18",
+   "Opponent": "Newland CC, Yorks",
+   "Team": "1st",
+   "MOTM": "Joe Walkington",
+   "Source": "Match Value",
+   "Match Value": 128.7
+  },
+  {
+   "Date": "2012-08-18",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 61.4
+  },
+  {
+   "Date": "2012-08-25",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Joel Connell",
+   "Source": "Match Value",
+   "Match Value": 90.3
+  },
+  {
+   "Date": "2012-08-25",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Dave Bannigan",
+   "Source": "Match Value",
+   "Match Value": 32.0
+  },
+  {
+   "Date": "2012-09-01",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Mark Rudston",
+   "Source": "Match Value",
+   "Match Value": 39.9
+  },
+  {
+   "Date": "2012-09-01",
+   "Opponent": "Sutton",
+   "Team": "2nd",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 75.6
+  },
+  {
+   "Date": "2013-04-27",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 61.0
+  },
+  {
+   "Date": "2013-04-28",
+   "Opponent": "Dalton Holme",
+   "Team": "3rd",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 37.1
+  },
+  {
+   "Date": "2013-05-04",
+   "Opponent": "Airmyn CC",
+   "Team": "1st",
+   "MOTM": "Scott Page",
+   "Source": "Match Value",
+   "Match Value": 91.0
+  },
+  {
+   "Date": "2013-05-04",
+   "Opponent": "Pelican CC",
+   "Team": "2nd",
+   "MOTM": "Paul Leeman",
+   "Source": "Match Value",
+   "Match Value": 65.0
+  },
+  {
+   "Date": "2013-05-06",
+   "Opponent": "East Halton CC",
+   "Team": "2nd",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 96.4
+  },
+  {
+   "Date": "2013-05-11",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 64.2
+  },
+  {
+   "Date": "2013-05-11",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Dan Sayer",
+   "Source": "Match Value",
+   "Match Value": 89.0
+  },
+  {
+   "Date": "2013-05-11",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Jimmy Wheldale",
+   "Source": "Match Value",
+   "Match Value": 35.0
+  },
+  {
+   "Date": "2013-05-18",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 36.0
+  },
+  {
+   "Date": "2013-05-25",
+   "Opponent": "Humbleton",
+   "Team": "1st",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 80.1
+  },
+  {
+   "Date": "2013-05-25",
+   "Opponent": "Hull CC",
+   "Team": "2nd",
+   "MOTM": "Dan Sayer",
+   "Source": "Match Value",
+   "Match Value": 62.0
+  },
+  {
+   "Date": "2013-05-25",
+   "Opponent": "South Holderness",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 49.8
+  },
+  {
+   "Date": "2013-05-27",
+   "Opponent": "Eastrington CC",
+   "Team": "1st",
+   "MOTM": "Scott Page",
+   "Source": "Match Value",
+   "Match Value": 87.0
+  },
+  {
+   "Date": "2013-05-27",
+   "Opponent": "Patrington CC",
+   "Team": "2nd",
+   "MOTM": "Craig Elder",
+   "Source": "Match Value",
+   "Match Value": 60.2
+  },
+  {
+   "Date": "2013-06-01",
+   "Opponent": "Hill Top CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 98.2
+  },
+  {
+   "Date": "2013-06-01",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Paul Leeman",
+   "Source": "Match Value",
+   "Match Value": 104.0
+  },
+  {
+   "Date": "2013-06-02",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Jimmy Wheldale",
+   "Source": "Match Value",
+   "Match Value": 17.0
+  },
+  {
+   "Date": "2013-06-08",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 62.0
+  },
+  {
+   "Date": "2013-06-08",
+   "Opponent": "Skidby CC",
+   "Team": "3rd",
+   "MOTM": "Ben Rogers",
+   "Source": "Match Value",
+   "Match Value": 40.5
+  },
+  {
+   "Date": "2013-06-15",
+   "Opponent": "South Holderness",
+   "Team": "1st",
+   "MOTM": "Joel Connell",
+   "Source": "Match Value",
+   "Match Value": 55.9
+  },
+  {
+   "Date": "2013-06-15",
+   "Opponent": "Driffield Town",
+   "Team": "2nd",
+   "MOTM": "Ross Chaplin",
+   "Source": "Match Value",
+   "Match Value": 55.0
+  },
+  {
+   "Date": "2013-06-15",
+   "Opponent": "Newport CC",
+   "Team": "3rd",
+   "MOTM": "Joe Burton",
+   "Source": "Match Value",
+   "Match Value": 105.8
+  },
+  {
+   "Date": "2013-06-22",
+   "Opponent": "North Ferriby",
+   "Team": "1st",
+   "MOTM": "Shaun Drewery",
+   "Source": "Match Value",
+   "Match Value": 93.6
+  },
+  {
+   "Date": "2013-06-22",
+   "Opponent": "East Halton CC",
+   "Team": "2nd",
+   "MOTM": "Kalum Tambavita",
+   "Source": "Match Value",
+   "Match Value": 30.0
+  },
+  {
+   "Date": "2013-06-23",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Patrick Noble",
+   "Source": "Match Value",
+   "Match Value": 35.6
+  },
+  {
+   "Date": "2013-06-29",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 50.3
+  },
+  {
+   "Date": "2013-06-29",
+   "Opponent": "Skidby CC",
+   "Team": "3rd",
+   "MOTM": "Dan Mcloughlin",
+   "Source": "Match Value",
+   "Match Value": 56.2
+  },
+  {
+   "Date": "2013-06-30",
+   "Opponent": "Gilberdyke",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 17.9
+  },
+  {
+   "Date": "2013-07-06",
+   "Opponent": "Airmyn CC",
+   "Team": "1st",
+   "MOTM": "Shaun Drewery",
+   "Source": "Match Value",
+   "Match Value": 84.8
+  },
+  {
+   "Date": "2013-07-06",
+   "Opponent": "Pelican CC",
+   "Team": "2nd",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 72.9
+  },
+  {
+   "Date": "2013-07-06",
+   "Opponent": "Newport CC",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 95.0
+  },
+  {
+   "Date": "2013-07-13",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Mike Sikala",
+   "Source": "Match Value",
+   "Match Value": 80.0
+  },
+  {
+   "Date": "2013-07-13",
+   "Opponent": "Beverley Town",
+   "Team": "2nd",
+   "MOTM": "Dave Bannigan",
+   "Source": "Match Value",
+   "Match Value": 70.0
+  },
+  {
+   "Date": "2013-07-20",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Scott Page",
+   "Source": "Match Value",
+   "Match Value": 19.0
+  },
+  {
+   "Date": "2013-07-20",
+   "Opponent": "Skirlaugh",
+   "Team": "2nd",
+   "MOTM": "Kalum Tambavita",
+   "Source": "Match Value",
+   "Match Value": 97.0
+  },
+  {
+   "Date": "2013-07-21",
+   "Opponent": "Hornsea CC",
+   "Team": "3rd",
+   "MOTM": "Ben Rogers",
+   "Source": "Match Value",
+   "Match Value": 45.4
+  },
+  {
+   "Date": "2013-07-27",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 70.9
+  },
+  {
+   "Date": "2013-08-03",
+   "Opponent": "Roos CC",
+   "Team": "3rd",
+   "MOTM": "Patrick Noble",
+   "Source": "Match Value",
+   "Match Value": 64.8
+  },
+  {
+   "Date": "2013-08-04",
+   "Opponent": "Sutton",
+   "Team": "2nd",
+   "MOTM": "Danny Mackintyre",
+   "Source": "Match Value",
+   "Match Value": 68.8
+  },
+  {
+   "Date": "2013-08-10",
+   "Opponent": "Humbleton",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 112.0
+  },
+  {
+   "Date": "2013-08-10",
+   "Opponent": "Hull CC",
+   "Team": "2nd",
+   "MOTM": "Mark Rudston",
+   "Source": "Match Value",
+   "Match Value": 44.2
+  },
+  {
+   "Date": "2013-08-10",
+   "Opponent": "South Holderness",
+   "Team": "3rd",
+   "MOTM": "Patrick Noble",
+   "Source": "Match Value",
+   "Match Value": 48.2
+  },
+  {
+   "Date": "2013-08-11",
+   "Opponent": "Patrington CC",
+   "Team": "2nd",
+   "MOTM": "Tom Walkington",
+   "Source": "Match Value",
+   "Match Value": 47.0
+  },
+  {
+   "Date": "2013-08-17",
+   "Opponent": "Hill Top CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 49.2
+  },
+  {
+   "Date": "2013-08-17",
+   "Opponent": "Driffield Town",
+   "Team": "3rd",
+   "MOTM": "Clarke Brown",
+   "Source": "Match Value",
+   "Match Value": 58.8
+  },
+  {
+   "Date": "2013-08-18",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Paul Leeman",
+   "Source": "Match Value",
+   "Match Value": 68.0
+  },
+  {
+   "Date": "2013-08-24",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 106.7
+  },
+  {
+   "Date": "2013-08-26",
+   "Opponent": "Beverley Town",
+   "Team": "2nd",
+   "MOTM": "Kalum Tambavita",
+   "Source": "Match Value",
+   "Match Value": 54.6
+  },
+  {
+   "Date": "2013-08-31",
+   "Opponent": "South Holderness",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 122.2
+  },
+  {
+   "Date": "2013-08-31",
+   "Opponent": "Driffield Town",
+   "Team": "2nd",
+   "MOTM": "Dan Sayer",
+   "Source": "Match Value",
+   "Match Value": 24.0
+  },
+  {
+   "Date": "2013-09-01",
+   "Opponent": "Eastrington CC",
+   "Team": "1st",
+   "MOTM": "Joel Connell",
+   "Source": "Match Value",
+   "Match Value": 97.7
+  },
+  {
+   "Date": "2013-09-07",
+   "Opponent": "Cottingham CC",
+   "Team": "1st",
+   "MOTM": "Mark Rudston",
+   "Source": "Match Value",
+   "Match Value": 63.4
+  },
+  {
+   "Date": "2013-09-08",
+   "Opponent": "Skirlaugh",
+   "Team": "2nd",
+   "MOTM": "Craig Elder",
+   "Source": "Match Value",
+   "Match Value": 68.8
+  },
+  {
+   "Date": "2013-09-14",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Josh Thompson",
+   "Source": "Match Value",
+   "Match Value": 33.2
+  },
+  {
+   "Date": "2013-09-14",
+   "Opponent": "Sutton",
+   "Team": "2nd",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 69.4
+  },
+  {
+   "Date": "2014-05-03",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 98.2
+  },
+  {
+   "Date": "2014-05-03",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Mark Rudston",
+   "Source": "Match Value",
+   "Match Value": 93.2
+  },
+  {
+   "Date": "2014-05-04",
+   "Opponent": "Roos CC",
+   "Team": "3rd",
+   "MOTM": "Ben Rogers",
+   "Source": "Match Value",
+   "Match Value": 107.4
+  },
+  {
+   "Date": "2014-05-10",
+   "Opponent": "North Ferriby",
+   "Team": "2nd",
+   "MOTM": "Charles Merryfield",
+   "Source": "Match Value",
+   "Match Value": 72.7
+  },
+  {
+   "Date": "2014-05-10",
+   "Opponent": "NCCE",
+   "Team": "3rd",
+   "MOTM": "Ian Dows",
+   "Source": "Match Value",
+   "Match Value": 63.4
+  },
+  {
+   "Date": "2014-07-27",
+   "Opponent": "NCCE",
+   "Team": "3rd",
+   "MOTM": "Ben Rogers",
+   "Source": "Match Value",
+   "Match Value": 157.0
+  },
+  {
+   "Date": "2014-08-09",
+   "Opponent": "North Dalton CC",
+   "Team": "1st",
+   "MOTM": "Shaun Drewery",
+   "Source": "Match Value",
+   "Match Value": 76.7
+  },
+  {
+   "Date": "2014-08-17",
+   "Opponent": "Cottingham CC",
+   "Team": "3rd",
+   "MOTM": "Anthony Murray",
+   "Source": "Match Value",
+   "Match Value": 75.3
+  },
+  {
+   "Date": "2014-08-23",
+   "Opponent": "Dalton Holme",
+   "Team": "2nd",
+   "MOTM": "Simon Aitken",
+   "Source": "Match Value",
+   "Match Value": 77.8
+  },
+  {
+   "Date": "2015-05-09",
+   "Opponent": "Hornsea CC",
+   "Team": "1st",
+   "MOTM": "Josh Thompson",
+   "Source": "Match Value",
+   "Match Value": 88.0
+  },
+  {
+   "Date": "2015-05-23",
+   "Opponent": "North Dalton CC",
+   "Team": "1st",
+   "MOTM": "Craig Elder",
+   "Source": "Match Value",
+   "Match Value": 62.0
+  },
+  {
+   "Date": "2015-05-30",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 61.0
+  },
+  {
+   "Date": "2015-06-28",
+   "Opponent": "NCCE",
+   "Team": "3rd",
+   "MOTM": "Leigh Page",
+   "Source": "Match Value",
+   "Match Value": 91.0
+  },
+  {
+   "Date": "2015-07-25",
+   "Opponent": "Hornsea CC",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 190.2
+  },
+  {
+   "Date": "2015-08-08",
+   "Opponent": "North Dalton CC",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 81.5
+  },
+  {
+   "Date": "2015-08-15",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 199.5
+  },
+  {
+   "Date": "2015-09-06",
+   "Opponent": "NCCE",
+   "Team": "3rd",
+   "MOTM": "Leigh Page",
+   "Source": "Match Value",
+   "Match Value": 85.2
+  },
+  {
+   "Date": "2016-05-14",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Jason Hellwig",
+   "Source": "Match Value",
+   "Match Value": 90.3
+  },
+  {
+   "Date": "2016-05-28",
+   "Opponent": "Hornsea CC",
+   "Team": "1st",
+   "MOTM": "Jason Hellwig",
+   "Source": "Match Value",
+   "Match Value": 119.8
+  },
+  {
+   "Date": "2016-06-19",
+   "Opponent": "NCCE",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 115.7
+  },
+  {
+   "Date": "2016-07-30",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Jason Hellwig",
+   "Source": "Match Value",
+   "Match Value": 67.1
+  },
+  {
+   "Date": "2016-07-30",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Kashyap Gaddam",
+   "Source": "Match Value",
+   "Match Value": 114.8
+  },
+  {
+   "Date": "2016-08-13",
+   "Opponent": "Hornsea CC",
+   "Team": "1st",
+   "MOTM": "Luke Picken",
+   "Source": "Match Value",
+   "Match Value": 73.2
+  },
+  {
+   "Date": "2016-08-21",
+   "Opponent": "NCCE",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 45.0
+  },
+  {
+   "Date": "2017-04-22",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Joel Connell",
+   "Source": "Match Value",
+   "Match Value": 78.6
+  },
+  {
+   "Date": "2017-04-23",
+   "Opponent": "Patrington CC",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 57.9
+  },
+  {
+   "Date": "2017-04-29",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 65.5
+  },
+  {
+   "Date": "2017-04-29",
+   "Opponent": "Beverley Town",
+   "Team": "2nd",
+   "MOTM": "Craig Elder",
+   "Source": "Match Value",
+   "Match Value": 26.2
+  },
+  {
+   "Date": "2017-04-30",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 39.1
+  },
+  {
+   "Date": "2017-05-06",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Leigh Page",
+   "Source": "Match Value",
+   "Match Value": 121.5
+  },
+  {
+   "Date": "2017-05-07",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 90.8
+  },
+  {
+   "Date": "2017-05-13",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 59.8
+  },
+  {
+   "Date": "2017-05-13",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Mark Rudston",
+   "Source": "Match Value",
+   "Match Value": 57.1
+  },
+  {
+   "Date": "2017-05-20",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Tom Walkington",
+   "Source": "Match Value",
+   "Match Value": 78.4
+  },
+  {
+   "Date": "2017-05-21",
+   "Opponent": "NCCE",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 76.2
+  },
+  {
+   "Date": "2017-05-27",
+   "Opponent": "Pocklington CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 141.4
+  },
+  {
+   "Date": "2017-05-28",
+   "Opponent": "Sutton",
+   "Team": "3rd",
+   "MOTM": "Paul Hellwig",
+   "Source": "Match Value",
+   "Match Value": 50.1
+  },
+  {
+   "Date": "2017-06-03",
+   "Opponent": "Hull Zingari",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 103.8
+  },
+  {
+   "Date": "2017-06-10",
+   "Opponent": "South Holderness",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 74.8
+  },
+  {
+   "Date": "2017-06-10",
+   "Opponent": "South Holderness",
+   "Team": "2nd",
+   "MOTM": "Chirantha Kariyawasan",
+   "Source": "Match Value",
+   "Match Value": 41.1
+  },
+  {
+   "Date": "2017-06-11",
+   "Opponent": "Patrington CC",
+   "Team": "3rd",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 109.3
+  },
+  {
+   "Date": "2017-06-17",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Christopher Inglis",
+   "Source": "Match Value",
+   "Match Value": 114.5
+  },
+  {
+   "Date": "2017-06-18",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Ian Dows",
+   "Source": "Match Value",
+   "Match Value": 10.2
+  },
+  {
+   "Date": "2017-06-24",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 77.4
+  },
+  {
+   "Date": "2017-06-24",
+   "Opponent": "Middleton & ND",
+   "Team": "2nd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 104.4
+  },
+  {
+   "Date": "2017-06-25",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Eddie Dixon",
+   "Source": "Match Value",
+   "Match Value": 31.0
+  },
+  {
+   "Date": "2017-07-01",
+   "Opponent": "Welton CC",
+   "Team": "1st",
+   "MOTM": "Dave Bannigan",
+   "Source": "Match Value",
+   "Match Value": 38.8
+  },
+  {
+   "Date": "2017-07-02",
+   "Opponent": "Beverley Town",
+   "Team": "2nd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 46.0
+  },
+  {
+   "Date": "2017-07-08",
+   "Opponent": "NCCE",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 78.8
+  },
+  {
+   "Date": "2017-07-08",
+   "Opponent": "NCCE",
+   "Team": "2nd",
+   "MOTM": "Tom Walkington",
+   "Source": "Match Value",
+   "Match Value": 99.2
+  },
+  {
+   "Date": "2017-07-15",
+   "Opponent": "Patrington CC",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 111.7
+  },
+  {
+   "Date": "2017-07-15",
+   "Opponent": "North Cave CC",
+   "Team": "2nd",
+   "MOTM": "Tom Walkington",
+   "Source": "Match Value",
+   "Match Value": 66.7
+  },
+  {
+   "Date": "2017-07-16",
+   "Opponent": "Sutton",
+   "Team": "3rd",
+   "MOTM": "Ian Dows",
+   "Source": "Match Value",
+   "Match Value": 31.1
+  },
+  {
+   "Date": "2017-07-22",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Graham Broadley",
+   "Source": "Match Value",
+   "Match Value": 54.7
+  },
+  {
+   "Date": "2017-07-29",
+   "Opponent": "Pocklington CC",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 74.3
+  },
+  {
+   "Date": "2017-07-30",
+   "Opponent": "Patrington CC",
+   "Team": "3rd",
+   "MOTM": "Ian Dows",
+   "Source": "Match Value",
+   "Match Value": 65.5
+  },
+  {
+   "Date": "2017-08-05",
+   "Opponent": "Hull Zingari",
+   "Team": "1st",
+   "MOTM": "Joel Connell",
+   "Source": "Match Value",
+   "Match Value": 78.6
+  },
+  {
+   "Date": "2017-08-05",
+   "Opponent": "Walkington",
+   "Team": "2nd",
+   "MOTM": "Mark Rudston",
+   "Source": "Match Value",
+   "Match Value": 22.3
+  },
+  {
+   "Date": "2017-08-06",
+   "Opponent": "Welton CC",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 139.3
+  },
+  {
+   "Date": "2017-08-12",
+   "Opponent": "South Holderness",
+   "Team": "1st",
+   "MOTM": "Jordan Callis",
+   "Source": "Match Value",
+   "Match Value": 111.5
+  },
+  {
+   "Date": "2017-08-13",
+   "Opponent": "Hull Zingari",
+   "Team": "3rd",
+   "MOTM": "Steven Cooper",
+   "Source": "Match Value",
+   "Match Value": 70.0
+  },
+  {
+   "Date": "2017-08-19",
+   "Opponent": "Sutton",
+   "Team": "1st",
+   "MOTM": "Gaz Nicholls",
+   "Source": "Match Value",
+   "Match Value": 113.1
+  },
+  {
+   "Date": "2017-08-19",
+   "Opponent": "Middleton & ND",
+   "Team": "2nd",
+   "MOTM": "Ian Dows",
+   "Source": "Match Value",
+   "Match Value": 37.8
+  },
+  {
+   "Date": "2017-08-26",
+   "Opponent": "Driffield Town",
+   "Team": "1st",
+   "MOTM": "Joel Connell",
+   "Source": "Match Value",
+   "Match Value": 110.5
+  },
+  {
+   "Date": "2017-09-03",
+   "Opponent": "Beverley Town",
+   "Team": "1st",
+   "MOTM": "Andy Bannigan",
+   "Source": "Match Value",
+   "Match Value": 37.1
+  },
+  {
+   "Date": "2017-09-03",
+   "Opponent": "Sutton",
+   "Team": "3rd",
+   "MOTM": "Ian Dows",
+   "Source": "Match Value",
+   "Match Value": 36.2
+  },
+  {
+   "Date": "2017-09-10",
+   "Opponent": "Kirkella CC",
+   "Team": "1st",
+   "MOTM": "Paul Hellwig",
+   "Source": "Match Value",
+   "Match Value": 49.5
+  },
+  {
+   "Date": "2012-07-22",
+   "Opponent": "Hornsea CC",
+   "Team": "3rd",
+   "MOTM": "Glen Merryfield",
+   "Source": "Match Value",
+   "Match Value": 32.8
+  },
+  {
+   "Date": "2016-06-04",
+   "Opponent": "Cottingham CC",
+   "Team": "2nd",
+   "MOTM": "Paul Hellwig",
+   "Source": "Match Value",
+   "Match Value": 61.6
+  },
+  {
+   "Date": "2024-05-05",
+   "Opponent": "Walkington",
+   "Team": "3rd",
+   "MOTM": "Ethan Chappell",
+   "Source": "Match Value",
+   "Match Value": 52.8
+  }
+ ],
+ "potm": [
+  {
+   "player": "Jordan Callis",
+   "wins": 10,
+   "months": [
+    "Sep 2018",
+    "Apr 2022",
+    "Apr 2023",
+    "May 2025",
+    "Jul 2025",
+    "Sep 2025",
+    "Apr 2013",
+    "Jun 2013",
+    "Jul 2013",
+    "May 2017"
+   ]
+  },
+  {
+   "player": "Luke Picken",
+   "wins": 9,
+   "months": [
+    "Jul 2020",
+    "Aug 2020",
+    "Sep 2021",
+    "Apr 2011",
+    "Sep 2011",
+    "May 2012",
+    "Jul 2012",
+    "Aug 2013",
+    "Aug 2016"
+   ]
+  },
+  {
+   "player": "Zaheer Butt",
+   "wins": 6,
+   "months": [
+    "Sep 2022",
+    "Jul 2023",
+    "May 2022",
+    "Jul 2022",
+    "Aug 2022",
+    "Jun 2023"
+   ]
+  },
+  {
+   "player": "Graham Broadley",
+   "wins": 5,
+   "months": [
+    "Jul 2021",
+    "Apr 2019",
+    "Jun 2019",
+    "Jul 2019",
+    "Jul 2018"
+   ]
+  },
+  {
+   "player": "Joel Connell",
+   "wins": 5,
+   "months": [
+    "May 2018",
+    "May 2023",
+    "Sep 2013",
+    "Apr 2017",
+    "Aug 2017"
+   ]
+  },
+  {
+   "player": "Mark Chappell",
+   "wins": 4,
+   "months": [
+    "Jul 2024",
+    "Aug 2024",
+    "Sep 2024",
+    "Aug 2023"
+   ]
+  },
+  {
+   "player": "Andy Bannigan",
+   "wins": 3,
+   "months": [
+    "Jul 2011",
+    "Sep 2012",
+    "Sep 2017"
+   ]
+  },
+  {
+   "player": "Christopher Inglis",
+   "wins": 3,
+   "months": [
+    "May 2011",
+    "Jun 2011",
+    "Jun 2017"
+   ]
+  },
+  {
+   "player": "Gaz Nicholls",
+   "wins": 3,
+   "months": [
+    "Jul 2015",
+    "Aug 2015",
+    "Jul 2017"
+   ]
+  },
+  {
+   "player": "Umair Farooq",
+   "wins": 3,
+   "months": [
+    "Jun 2025",
+    "May 2026",
+    "Jun 2026"
+   ]
+  },
+  {
+   "player": "Ben Rogers",
+   "wins": 2,
+   "months": [
+    "May 2014",
+    "Jul 2014"
+   ]
+  },
+  {
+   "player": "Clarke Brown",
+   "wins": 2,
+   "months": [
+    "Apr 2021",
+    "Jun 2022"
+   ]
+  },
+  {
+   "player": "Hamed Khan",
+   "wins": 2,
+   "months": [
+    "May 2024",
+    "Jun 2024"
+   ]
+  },
+  {
+   "player": "James Adams",
+   "wins": 2,
+   "months": [
+    "Sep 2023",
+    "Apr 2025"
+   ]
+  },
+  {
+   "player": "Jason Hellwig",
+   "wins": 2,
+   "months": [
+    "Aug 2019",
+    "May 2016"
+   ]
+  },
+  {
+   "player": "Joe Walkington",
+   "wins": 2,
+   "months": [
+    "Jun 2012",
+    "Aug 2012"
+   ]
+  },
+  {
+   "player": "Leigh Page",
+   "wins": 2,
+   "months": [
+    "Jun 2015",
+    "Sep 2015"
+   ]
+  },
+  {
+   "player": "Mark Rudston",
+   "wins": 2,
+   "months": [
+    "Jun 2018",
+    "May 2019"
+   ]
+  },
+  {
+   "player": "Owen Waterson",
+   "wins": 2,
+   "months": [
+    "Jul 2026",
+    "Sep 2026"
+   ]
+  },
+  {
+   "player": "Paul Johnson",
+   "wins": 2,
+   "months": [
+    "May 2021",
+    "Jun 2021"
+   ]
+  },
+  {
+   "player": "Aamir Farooq",
+   "wins": 1,
+   "months": [
+    "Aug 2026"
+   ]
+  },
+  {
+   "player": "Adrian Chatha",
+   "wins": 1,
+   "months": [
+    "Sep 2019"
+   ]
+  },
+  {
+   "player": "Charles Merryfield",
+   "wins": 1,
+   "months": [
+    "Aug 2018"
+   ]
+  },
+  {
+   "player": "Dan Sayer",
+   "wins": 1,
+   "months": [
+    "Aug 2011"
+   ]
+  },
+  {
+   "player": "Danny Hudson",
+   "wins": 1,
+   "months": [
+    "Sep 2020"
+   ]
+  },
+  {
+   "player": "Jack Rudston",
+   "wins": 1,
+   "months": [
+    "Aug 2021"
+   ]
+  },
+  {
+   "player": "Josh Thompson",
+   "wins": 1,
+   "months": [
+    "May 2015"
+   ]
+  },
+  {
+   "player": "Kashyap Gaddam",
+   "wins": 1,
+   "months": [
+    "Jul 2016"
+   ]
+  },
+  {
+   "player": "Narinder Deodhar",
+   "wins": 1,
+   "months": [
+    "Apr 2026"
+   ]
+  },
+  {
+   "player": "Navin Sharma",
+   "wins": 1,
+   "months": [
+    "Aug 2025"
+   ]
+  },
+  {
+   "player": "Scott Page",
+   "wins": 1,
+   "months": [
+    "May 2013"
+   ]
+  },
+  {
+   "player": "Simon Aitken",
+   "wins": 1,
+   "months": [
+    "Aug 2014"
+   ]
+  },
+  {
+   "player": "Steven Cooper",
+   "wins": 1,
+   "months": [
+    "Jun 2016"
+   ]
+  }
+ ]
+}

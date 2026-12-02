@@ -24,6 +24,22 @@ from datetime import date, datetime, timedelta
 import bank_holidays
 import fixtures
 
+# Man of the Match switched to the match ratings in Dec 2026. Fantasy seasons already played keep the awards they were
+# scored with (pipeline/awards_before_ratings.json), so their final standings don't change; later seasons use the ratings.
+RATINGS_FANTASY_FROM = '2027-01-01'
+_OLD = None
+
+
+def _old_motm():
+    global _OLD
+    if _OLD is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'awards_before_ratings.json')
+        try:
+            _OLD = {(r['Date'], r['Team']): r['MOTM'] for r in json.load(open(path, encoding='utf-8'))['motm']}
+        except (OSError, ValueError, KeyError):
+            _OLD = {}
+    return _OLD
+
 # ---------------------------------------------------------------- scoring
 POINTS = {
     'run': 1, 'six': 2, 'fifty': 10, 'hundred': 20, 'duck': -8,
@@ -112,6 +128,8 @@ def match_points(data, d, team):
         for p in played:
             add(p, 'win', POINTS['win'])
     motm = next((x['MOTM'] for x in data.get('motm', []) if (x['Date'], x['Team']) == k), None)
+    if k[0] < RATINGS_FANTASY_FROM and k in _old_motm():   # finished fantasy seasons keep the award they were scored with
+        motm = _old_motm()[k]
     if motm in played:
         add(motm, 'motm', POINTS['motm'])
     for p in played:          # a player who appeared but scored nothing still "played" (0 points)
