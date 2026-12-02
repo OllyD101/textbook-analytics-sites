@@ -24,4 +24,299 @@ DTSTART:19701025T020000
 RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
 END:STANDARD
 END:VTIMEZONE
+BEGIN:VEVENT
+UID:pc-7352258@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Walkington CC (H)
+DTSTART;TZID=Europe/London:20260425T130000
+DTEND;TZID=Europe/London:20260425T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Lost: Hessle 134\, Walkington 135/2\nDivision 1 Holderness\nHom
+ e game\nHessle CC stats\, live scores and streams: https://textbookanalyti
+ cs.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352265@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Cottingham CC (H)
+DTSTART;TZID=Europe/London:20260502T130000
+DTEND;TZID=Europe/London:20260502T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Lost: Hessle 47\, Cottingham CC 333/6\nDivision 1 Holderness\nH
+ ome game\nHessle CC stats\, live scores and streams: https://textbookanaly
+ tics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7527412@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Hull Strikers CC (H)
+DTSTART;TZID=Europe/London:20260504T110000
+DTEND;TZID=Europe/London:20260504T170000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Edward Readman Memorial Trophy\nHome game\nHessle CC stats\, li
+ ve scores and streams: https://textbookanalytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352272@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v North Ferriby CC (A)
+DTSTART;TZID=Europe/London:20260509T130000
+DTEND;TZID=Europe/London:20260509T190000
+LOCATION:The Cricket Pavillion\, North Ferriby CC
+GEO:53.717962;-0.503458
+DESCRIPTION:Won: Hessle 130/4\, North Ferriby 129\nDivision 1 Holderness\nA
+ way game\nHessle CC stats\, live scores and streams: https://textbookanaly
+ tics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352276@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Hull Strikers CC (H)
+DTSTART;TZID=Europe/London:20260516T130000
+DTEND;TZID=Europe/London:20260516T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Won: Hessle 111/2\, Hull Strikers CC 108\nDivision 1 Holderness
+ \nHome game\nHessle CC stats\, live scores and streams: https://textbookan
+ alytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352284@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Kirkella CC (A)
+DTSTART;TZID=Europe/London:20260523T130000
+DTEND;TZID=Europe/London:20260523T190000
+LOCATION:Well Lane\, Kirkella CC
+GEO:53.761252;-0.440773
+DESCRIPTION:Division 1 Holderness\nAway game\nHessle CC stats\, live scores
+  and streams: https://textbookanalytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352287@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Cherry Burton CC (A)
+DTSTART;TZID=Europe/London:20260525T130000
+DTEND;TZID=Europe/London:20260525T190000
+LOCATION:Cherry Burton Sportsfield\, Cherry Burton CC
+GEO:53.864486;-0.497407
+DESCRIPTION:Won: Hessle 153/4\, Cherry Burton CC 152\nDivision 1 Holderness
+ \nAway game\nHessle CC stats\, live scores and streams: https://textbookan
+ alytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352294@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Driffield Town CC 3rd XI (H)
+DTSTART;TZID=Europe/London:20260530T130000
+DTEND;TZID=Europe/London:20260530T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Won: Hessle 80/1\, Driffield Town 76\nDivision 1 Holderness\nHo
+ me game\nHessle CC stats\, live scores and streams: https://textbookanalyt
+ ics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352298@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Brandesburton CC 2nd XI (A)
+DTSTART;TZID=Europe/London:20260606T130000
+DTEND;TZID=Europe/London:20260606T190000
+LOCATION:Rial Cricket Ground\, Brandesburton CC
+GEO:53.907059;-0.300441
+DESCRIPTION:Won: Hessle 183/1\, Brandesburton CC 179\nDivision 1 Holderness
+ \nAway game\nHessle CC stats\, live scores and streams: https://textbookan
+ alytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352309@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Welton CC 2nd XI (A)
+DTSTART;TZID=Europe/London:20260613T130000
+DTEND;TZID=Europe/London:20260613T190000
+LOCATION:Welton Cricket Club\, Welton CC
+GEO:53.729801;-0.553346
+DESCRIPTION:Lost: Hessle 81\, Welton CC 83/3\nDivision 1 Holderness\nAway g
+ ame\nHessle CC stats\, live scores and streams: https://textbookanalytics.
+ co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352312@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Sutton-on-Hull CC 2nd XI (H)
+DTSTART;TZID=Europe/London:20260620T130000
+DTEND;TZID=Europe/London:20260620T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Won: Hessle 268/4\, Sutton 252/7\nDivision 1 Holderness\nHome g
+ ame\nHessle CC stats\, live scores and streams: https://textbookanalytics.
+ co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352316@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Beverley Town CC 3rd XI (A)
+DTSTART;TZID=Europe/London:20260627T130000
+DTEND;TZID=Europe/London:20260627T190000
+LOCATION:Norwood Park\, Beverley Town CC
+GEO:53.848214;-0.428539
+DESCRIPTION:Won: Hessle 180/9\, Beverley Town 179\nDivision 1 Holderness\nA
+ way game\nHessle CC stats\, live scores and streams: https://textbookanaly
+ tics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352325@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v North Ferriby CC (H)
+DTSTART;TZID=Europe/London:20260704T130000
+DTEND;TZID=Europe/London:20260704T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Won: Hessle 130/5\, North Ferriby 127\nDivision 1 Holderness\nH
+ ome game\nHessle CC stats\, live scores and streams: https://textbookanaly
+ tics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352329@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Cottingham CC (A)
+DTSTART;TZID=Europe/London:20260711T130000
+DTEND;TZID=Europe/London:20260711T190000
+LOCATION:The New Hill Top Club\, Cottingham CC
+GEO:53.770934;-0.443659
+DESCRIPTION:Lost: Hessle 114\, Cottingham CC 251/6\nDivision 1 Holderness\n
+ Away game\nHessle CC stats\, live scores and streams: https://textbookanal
+ ytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352336@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Welton CC 2nd XI (H)
+DTSTART;TZID=Europe/London:20260718T130000
+DTEND;TZID=Europe/London:20260718T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Won: Hessle 206/7\, Welton CC 201/9\nDivision 1 Holderness\nHom
+ e game\nHessle CC stats\, live scores and streams: https://textbookanalyti
+ cs.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352342@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Kirkella CC (H)
+DTSTART;TZID=Europe/London:20260725T130000
+DTEND;TZID=Europe/London:20260725T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Lost: Hessle 169\, Kirkella CC 180\nDivision 1 Holderness\nHome
+  game\nHessle CC stats\, live scores and streams: https://textbookanalytic
+ s.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352351@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Walkington CC (A)
+DTSTART;TZID=Europe/London:20260801T130000
+DTEND;TZID=Europe/London:20260801T190000
+LOCATION:Walkington Playing Field\, Walkington CC
+GEO:53.819565;-0.480971
+DESCRIPTION:Division 1 Holderness\nAway game\nHessle CC stats\, live scores
+  and streams: https://textbookanalytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352354@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Cherry Burton CC (H)
+DTSTART;TZID=Europe/London:20260808T130000
+DTEND;TZID=Europe/London:20260808T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Won: Hessle 229/7\, Cherry Burton CC 226/7\nDivision 1 Holderne
+ ss\nHome game\nHessle CC stats\, live scores and streams: https://textbook
+ analytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352360@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Driffield Town CC 3rd XI (A)
+DTSTART;TZID=Europe/London:20260815T130000
+DTEND;TZID=Europe/London:20260815T190000
+LOCATION:Driffield Town Cricket & Recreational Club\, Driffield Town CC
+GEO:54.003979;-0.447551
+DESCRIPTION:Won: Hessle 400/8\, Driffield Town 228/9\nDivision 1 Holderness
+ \nAway game\nHessle CC stats\, live scores and streams: https://textbookan
+ alytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352366@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Brandesburton CC 2nd XI (H)
+DTSTART;TZID=Europe/London:20260822T130000
+DTEND;TZID=Europe/London:20260822T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Won: Hessle 178/5\, Brandesburton CC 176/9\nDivision 1 Holderne
+ ss\nHome game\nHessle CC stats\, live scores and streams: https://textbook
+ analytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352373@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Hull Strikers CC (A)
+DTSTART;TZID=Europe/London:20260829T130000
+DTEND;TZID=Europe/London:20260829T190000
+LOCATION:Walkington Playing Fields\, Hull Strikers CC
+GEO:53.819565;-0.480971
+DESCRIPTION:Division 1 Holderness\nAway game\nHessle CC stats\, live scores
+  and streams: https://textbookanalytics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352381@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Sutton-on-Hull CC 2nd XI (A)
+DTSTART;TZID=Europe/London:20260905T130000
+DTEND;TZID=Europe/London:20260905T190000
+LOCATION:Netherhall\, Sutton-on-Hull CC
+GEO:53.781398;-0.312409
+DESCRIPTION:Won: Hessle 185\, Sutton 179\nDivision 1 Holderness\nAway game\
+ nHessle CC stats\, live scores and streams: https://textbookanalytics.co.u
+ k/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
+BEGIN:VEVENT
+UID:pc-7352384@hesslecc-stats
+DTSTAMP:20261202T010907Z
+SUMMARY:Hessle 1st XI v Beverley Town CC 3rd XI (H)
+DTSTART;TZID=Europe/London:20260912T130000
+DTEND;TZID=Europe/London:20260912T190000
+LOCATION:Hessle Cricket Club
+GEO:53.718740;-0.428772
+DESCRIPTION:Won: Hessle 134/5\, Beverley Town 133\nDivision 1 Holderness\nH
+ ome game\nHessle CC stats\, live scores and streams: https://textbookanaly
+ tics.co.uk/
+URL:https://textbookanalytics.co.uk/
+END:VEVENT
 END:VCALENDAR
