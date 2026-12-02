@@ -218,7 +218,7 @@ def update_live(now_live, path=LIVE_PATH, alert=None, now=None):
         _write(path, {"live": True, "id": now_live["id"], "title": now_live["title"], "team": team, "opponent": opp, "since": now})
         if alert:
             label = f"{team} XI v {opp}" if team and opp else now_live["title"]
-            alert("\U0001f534 Live now: " + label, "Watch the stream on the Hessle CC site.")
+            alert("\U0001f534 Live now: " + label, "Watch the stream on the Hessle CC site.", team)
         return "went live: " + now_live["title"]
     if prev.get("live"):
         _write(path, {"live": False, "last": prev.get("id"), "ended": now})
@@ -241,10 +241,12 @@ def main():
         except Exception as e:
             print(f"Live check: couldn't reach YouTube ({e})."); return
         site = (os.environ.get("SITE_URL") or "./").strip()
-        def alert(title, body):
+        def alert(title, body, team=None):
             sys.path.insert(0, HERE)
             from notify import push_all
-            print("Live alert: " + push_all(title, body, site.rstrip("/") + "/?page=watch" if site.startswith("http") else "./?page=watch", tag="hessle-live"))
+            want = lambda p: (title, body) if p["stream"] and (not team or team in p["xis"]) else None
+            print("Live alert: " + push_all(title, body, site.rstrip("/") + "/?page=watch" if site.startswith("http") else "./?page=watch",
+                                            tag="hessle-live", build=want))
         print("Live check: " + update_live(now_live, alert=alert))
         if now_live:   # so the stream is in the replay list straight away
             update_videos([{"id": now_live["id"], "title": now_live["title"], "start": datetime.now(timezone.utc).isoformat()}], load_matches())

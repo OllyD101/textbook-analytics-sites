@@ -115,6 +115,7 @@ def write_new_results(data, report, days=7):
         theirs = opp + " " + sc(m.get("Runs Conceded"), m.get("Wickets Taken"), m.get("Overs Bowled"))
         out.append({
             "result": res or "",
+            "team": team,
             "icon": {"W": "\u2705", "L": "\u274c"}.get(res, "\u2796"),
             "headline": f"{team} XI {word} {opp}",
             "margin": _margin(m),

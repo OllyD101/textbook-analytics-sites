@@ -46,6 +46,18 @@ def latest_result_line():
         return json.load(f)
 
 
+# What someone gets when they haven't changed anything (the site shows the same defaults)
+DEFAULT_PREFS = {"xis": ["1st", "2nd", "3rd"], "results": True, "stream": True, "breaks": True,
+                 "milestones": True, "wickets": False, "overs": False}
+
+
+def prefs_of(sub):
+    p = dict(DEFAULT_PREFS)
+    if isinstance(sub.get("prefs"), dict):
+        p.update({k: v for k, v in sub["prefs"].items() if k in DEFAULT_PREFS})
+    return p
+
+
 def compose(games, test=False):
     """The notification. One game: the result as the title, then margin, score and MoTM.
     Several: the weekend's record as the title and one short line per game (tap to see the scores)."""
@@ -78,12 +90,15 @@ def main():
     if not lines:
         print("Result alerts: no new games - nothing sent.")
         return
-    title, body = compose(lines, test)
-    print("Result alerts: " + push_all(title, body, (os.environ.get("SITE_URL") or "./").strip()))
+    def build(p):   # each person: only the XIs they follow, if they want result round-ups
+        mine = [g for g in lines if not g.get("team") or g["team"] in p["xis"]]
+        return compose(mine, test) if (p["results"] or test) and mine else None
+    print("Result alerts: " + push_all(None, None, (os.environ.get("SITE_URL") or "./").strip(), build=build))
 
 
-def push_all(title, body, url, tag="hessle-results"):
-    """Send one notification to everyone on the alerts list. Returns a one-line summary; never raises."""
+def push_all(title, body, url, tag="hessle-results", build=None):
+    """Send a notification to everyone on the alerts list who wants it. Returns a one-line summary; never raises.
+    build(prefs) -> (title, body) or None tailors it to each person's choices; without it everyone gets title/body."""
     if not all((os.environ.get(k) or "").strip() for k in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "VAPID_PRIVATE_KEY")):
         return "not set up yet - nothing sent."
     try:
@@ -91,17 +106,28 @@ def push_all(title, body, url, tag="hessle-results"):
     except ImportError:
         return "pywebpush isn't installed - nothing sent."
     try:
-        subs = _supabase("GET", "push_subscriptions?select=endpoint,p256dh,auth") or []
-    except Exception as e:
-        return f"couldn't read the sign-up list ({e}). Has alerts/push_setup.sql been run?"
-    payload = json.dumps({"title": title, "body": body, "url": url, "tag": tag})
+        subs = _supabase("GET", "push_subscriptions?select=endpoint,p256dh,auth,prefs") or []
+    except Exception:
+        try:   # alerts/notification_choices.sql not run yet: everyone gets the defaults
+            subs = _supabase("GET", "push_subscriptions?select=endpoint,p256dh,auth") or []
+        except Exception as e:
+            return f"couldn't read the sign-up list ({e}). Has alerts/push_setup.sql been run?"
+    build = build or (lambda p: (title, body))
+    skipped = 0
     site = (os.environ.get("SITE_URL") or "").strip()
     from urllib.parse import urlparse
     origin = ("https://" + urlparse(site).netloc) if site.startswith("https://") and urlparse(site).netloc else ""
     contact = (os.environ.get("ALERTS_CONTACT") or origin or "mailto:alerts@hesslecc.co.uk").strip()
     sent = gone = failed = 0
     why = []
+    last = (title, body)
     for s in subs:
+        msg = build(prefs_of(s))
+        if not msg:
+            skipped += 1
+            continue
+        last = msg
+        payload = json.dumps({"title": msg[0], "body": msg[1], "url": url, "tag": tag})
         try:
             webpush(subscription_info={"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}},
                     data=payload, vapid_private_key=os.environ["VAPID_PRIVATE_KEY"].strip(),
@@ -122,8 +148,9 @@ def push_all(title, body, url, tag="hessle-results"):
         except Exception as e:
             failed += 1
             why.append(str(e)[:160])
-    return (f"sent to {sent} of {len(subs)} subscriber(s)" + (f", removed {gone} no longer in use" if gone else "")
-            + (f", {failed} failed ({why[0]})" if failed else "") + ". Message: " + title + " / " + body.replace("\n", " / "))
+    return (f"sent to {sent} of {len(subs)} subscriber(s)" + (f" ({skipped} chose not to get this)" if skipped else "")
+            + (f", removed {gone} no longer in use" if gone else "")
+            + (f", {failed} failed ({why[0]})" if failed else "") + ". Message: " + str(last[0]) + " / " + str(last[1] or "").replace("\n", " / "))
 
 if __name__ == "__main__":
     main()

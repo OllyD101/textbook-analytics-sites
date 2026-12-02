@@ -187,3 +187,11 @@ Every update run writes `docs/calendar/hessle-all.ics` and one per XI from Play-
 grounds, results once played). The "Fixtures calendar" button on the site lets people subscribe in Apple, Google or
 Outlook calendar; their calendars then follow any changes. Games in `docs/fixtures.csv` that Play-Cricket hasn't
 listed yet are included as all-day events.
+
+## Notification choices
+
+The bell ("Alert me" / "Alerts on") opens a panel where each person picks their teams (1st, 2nd, 3rd XI) and what
+they hear about: results round-up, stream starting, innings breaks / tight finishes / final score, milestones
+(50s, 100s, five-fors), every wicket, and the score every 10 overs. Live updates for a game share one notification
+headed with the score. Choices are saved with their sign-up; `pipeline/notify.py` sends each person only their picks.
+Set up once: Supabase > SQL Editor > paste `alerts/notification_choices.sql` > Run. (Until then everyone gets the defaults.)

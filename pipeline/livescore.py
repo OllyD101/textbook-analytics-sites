@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
@@ -40,6 +41,26 @@ def _short(name):
 
 
 AT_CREASE = {"not out", "no", "retired not out", ""}
+NOT_BATTED = {"did not bat", "dnb", "absent", ""}
+
+
+def how_text(b):
+    """'c Smith b Jones', 'lbw b Jones', 'run out (Smith)' from a Play-Cricket batting row."""
+    h = (b.get("how_out") or "").strip().lower()
+    f, w = _short(b.get("fielder_name")), _short(b.get("bowler_name"))
+    if h in ("ct", "caught", "c"):
+        return f"c & b {w}" if f and f == w else f"c {f} b {w}" if f else f"c ? b {w}"
+    if h in ("b", "bowled"):
+        return f"b {w}"
+    if h == "lbw":
+        return f"lbw b {w}"
+    if h in ("st", "stumped"):
+        return f"st {f} b {w}"
+    if "run" in h:
+        return f"run out ({f})" if f else "run out"
+    if "hit" in h:
+        return f"hit wicket b {w}"
+    return h
 
 
 def summarise(md, listing, cfg, now=None):
@@ -62,8 +83,12 @@ def summarise(md, listing, cfg, now=None):
         us = str(i.get("team_batting_id")) == us_id or club in (i.get("team_batting_name") or "").lower()
         batters = [b for b in bat if (b.get("how_out") or "").strip().lower() in AT_CREASE and ((_n(b.get("balls")) or 0) > 0 or (_n(b.get("runs")) or 0) > 0)]
         bowl = sorted(i.get("bowl") or [], key=lambda b: (-(_n(b.get("wickets")) or 0), _n(b.get("runs")) or 0))
+        played = [b for b in bat if (b.get("how_out") or "").strip().lower() not in NOT_BATTED or (_n(b.get("balls")) or 0) > 0 or (_n(b.get("runs")) or 0) > 0]
         inns.append({"side": "Hessle" if us else opp, "us": us, "runs": runs or 0, "wkts": wk or 0, "overs": i.get("overs") or "0",
                      "declared": bool(i.get("declared")),
+                     "card": [{"n": b.get("batsman_name"), "r": _n(b.get("runs")) or 0, "b": _n(b.get("balls")),
+                               "out": (b.get("how_out") or "").strip().lower() not in AT_CREASE, "how": how_text(b)} for b in played],
+                     "bowling": [{"n": b.get("bowler_name"), "w": _n(b.get("wickets")) or 0, "r": _n(b.get("runs")) or 0} for b in (i.get("bowl") or [])],
                      "batters": [{"name": b.get("batsman_name"), "runs": _n(b.get("runs")) or 0, "balls": _n(b.get("balls"))} for b in batters[:2]],
                      "best_bowler": ({"name": bowl[0].get("bowler_name"), "w": _n(bowl[0].get("wickets")) or 0, "r": _n(bowl[0].get("runs")) or 0} if bowl else None)})
     result = (md.get("result_description") or "").strip()
@@ -84,6 +109,84 @@ def summarise(md, listing, cfg, now=None):
     return {"key": f"{md.get('match_date') or (listing or {}).get('match_date')}|{team}", "team": team, "opponent": opp, "home": home,
             "status": status, "result": result, "max_overs": max_overs, "innings": inns, "chase": chase, "match_id": md.get("id"),
             "updated": (now or datetime.now(timezone.utc)).replace(microsecond=0).isoformat().replace("+00:00", "Z")}
+
+
+def score_line(g):
+    """'98/4 (25.2)' for the innings in progress (or the last one)."""
+    if not g.get("innings"):
+        return ""
+    i = g["innings"][-1]
+    return f"{i['runs']}" + ("" if i["wkts"] >= 10 else f"/{i['wkts']}") + f" ({i['overs']})"
+
+
+def events(prev, cur):
+    """What happened between two score checks: [(kind, text)], kind = wickets / milestones / overs / breaks.
+    Nothing for a game seen for the first time (no flood of everything that happened before the first check)."""
+    if not prev:
+        return []
+    out = []
+    for n, ci in enumerate(cur.get("innings") or []):
+        pi = (prev.get("innings") or [])[n] if n < len(prev.get("innings") or []) else {"card": [], "bowling": [], "overs": "0", "runs": 0}
+        before = {b["n"]: b for b in pi.get("card") or []}
+        for b in ci.get("card") or []:
+            p = before.get(b["n"], {"r": 0, "out": False})
+            if b["out"] and not p.get("out"):
+                who = "Hessle" if ci["us"] else ci["side"]
+                out.append(("wickets", f"Wicket: {b['n']} {b['how']} {b['r']}" + (f" ({b['b']})" if b.get("b") is not None else "")
+                            + f" - {who} {ci['runs']}/{ci['wkts']}"))
+            for mark in (50, 100, 150):
+                if p.get("r", 0) < mark <= b["r"]:
+                    out.append(("milestones", f"{mark} for {b['n']}" + (f" off {b['b']} balls" if b.get("b") else "")
+                                + (" \U0001f44f" if ci["us"] else "")))
+        bow_before = {b["n"]: b for b in pi.get("bowling") or []}
+        for b in ci.get("bowling") or []:
+            if bow_before.get(b["n"], {"w": 0})["w"] < 5 <= b["w"]:
+                out.append(("milestones", f"Five wickets for {b['n']} ({b['w']}/{b['r']})" + (" \U0001f44f" if not ci["us"] else "")))
+        if cur.get("status") == "live" and n == len(cur["innings"]) - 1:
+            if _balls(ci["overs"]) // 60 > _balls(pi.get("overs", "0")) // 60:
+                out.append(("overs", f"After {_balls(ci['overs']) // 60 * 10} overs: {ci['side']} {ci['runs']}/{ci['wkts']}"))
+    if cur.get("status") == "innings break" and prev.get("status") != "innings break" and cur.get("innings"):
+        i = cur["innings"][0]
+        out.append(("breaks", f"Innings break: {i['side']} {i['runs']}" + ("" if i["wkts"] >= 10 else f"/{i['wkts']}")
+                    + f" - {'Hessle' if not i['us'] else cur['opponent']} need {i['runs'] + 1} to win"))
+    ch, pch = cur.get("chase"), prev.get("chase")
+    tight = lambda c: c and c.get("balls_left") is not None and c["need"] > 0 and (c["balls_left"] <= 30 or c["need"] <= 15)
+    if tight(ch) and not tight(pch):
+        out.append(("breaks", f"Tight finish: {ch['batting']} need {ch['need']} from {ch['balls_left']} balls"))
+    if cur.get("status") == "result" and prev.get("status") != "result":
+        out.append(("breaks", "Result: " + (cur.get("result") or "match over")))
+    return out
+
+
+def notify(game, evs):
+    """One notification per game per check, with only the moments each person chose; the title is the live score."""
+    if not evs:
+        return "nothing new"
+    sys.path.insert(0, HERE)
+    from notify import push_all
+    title = f"{game['team']} XI v {game['opponent']} \u00b7 " + (score_line(game) if game.get("status") != "result" else "Result")
+    def build(p):
+        if game["team"] not in p["xis"]:
+            return None
+        lines = [t for k, t in evs if p.get(k)]
+        return (title, "\n".join(lines)) if lines else None
+    site = (os.environ.get("SITE_URL") or "./").strip()
+    return push_all(title, "", site, tag=f"hessle-live-{game['team']}-{game['key'].split('|')[0].replace('/', '')}", build=build)
+
+
+def previous(keys):
+    """The last saved state of these games (to see what's changed since)."""
+    url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
+    if not url or not key or not keys:
+        return {}
+    q = urllib.parse.urlencode({"select": "game_key,data", "game_key": "in.(" + ",".join('"' + k.replace('"', "") + '"' for k in keys) + ")"})
+    req = urllib.request.Request(url + "/rest/v1/live_scores?" + q)
+    req.add_header("apikey", key); req.add_header("Authorization", "Bearer " + key)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return {x["game_key"]: x["data"] for x in json.loads(r.read() or b"[]")}
+    except Exception:
+        return {}
 
 
 def save(rows):
@@ -134,7 +237,15 @@ def main():
     for r in rows:
         line = " / ".join(f"{i['side']} {i['runs']}/{i['wkts']} ({i['overs']})" for i in r["innings"]) or "not started"
         print(f"  {r['team']} XI v {r['opponent']}: {r['status']} - {line}")
-    print("Live scores: " + ("dry run, nothing saved." if a.dry else save(rows)))
+    if a.dry:
+        print("Live scores: dry run, nothing saved."); return
+    before = previous([r["key"] for r in rows])
+    print("Live scores: " + save(rows))
+    for r in rows:
+        evs = events(before.get(r["key"]), r)
+        if evs:
+            print(f"  {r['team']} XI updates: " + " | ".join(t for _, t in evs))
+            print("  Live alert: " + notify(r, evs))
 
 
 if __name__ == "__main__":
