@@ -39,7 +39,7 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         n = int(self.headers.get("Content-Length", 0)); self.rfile.read(n)
-        LOG["push"].append((self.path, self.headers.get("Authorization", ""), self.headers.get("Content-Encoding", "")))
+        LOG["push"].append((self.path, self.headers.get("Authorization", ""), self.headers.get("Content-Encoding", ""), self.headers.get("Urgency", "")))
         self.send_response(410 if self.path.endswith("gone") else 201); self.end_headers()
 
     def do_DELETE(self):
@@ -64,7 +64,7 @@ def main():
     priv = b64(vk.private_numbers().private_value.to_bytes(32, "big"))
     p = run({"SUPABASE_URL": f"http://127.0.0.1:{port}", "SUPABASE_SERVICE_KEY": "x", "VAPID_PRIVATE_KEY": priv, "SITE_URL": "https://example.org/"}, "--test")
     pushed = [x for x in LOG["push"]]
-    good = (p.returncode == 0 and len(pushed) == 2 and all(a.startswith("vapid ") and e == "aes128gcm" for _, a, e in pushed)
+    good = (p.returncode == 0 and len(pushed) == 2 and all(a.startswith("vapid ") and e == "aes128gcm" and u == "high" for _, a, e, u in pushed)
             and len(LOG["deleted"]) == 1 and "gone" in LOG["deleted"][0] and "sent to 1 of 2" in p.stdout)
     print(("PASS" if good else "FAIL") + " test alert:", p.stdout.strip(), p.stderr.strip()[-300:])
     ok += good
