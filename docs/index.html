@@ -1204,6 +1204,26 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .cal-btn:hover{filter:brightness(1.1);}
 .cal-btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
 .cal-note{margin-top:14px !important;font-size:0.78rem !important;}
+/* Notification choices */
+.al-on{color:var(--green);}
+.al-hint{color:var(--accent2) !important;}
+.al-h{font-size:0.75rem;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin:4px 0 8px;}
+.al-xis{display:flex;gap:8px;margin-bottom:16px;}
+.al-xi{flex:1;background:transparent;border:1px solid var(--border);color:var(--muted);font:inherit;font-weight:600;border-radius:10px;padding:10px 0;cursor:pointer;min-height:44px;}
+.al-xi.on{background:var(--surface2);border-color:var(--accent2);color:var(--text);}
+.al-xi.focus{box-shadow:0 0 0 2px rgba(143,183,240,.45);}
+.al-list{display:flex;flex-direction:column;gap:2px;margin-bottom:6px;}
+.al-row{display:flex;gap:12px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid rgba(35,44,56,.7);cursor:pointer;}
+.al-row input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex-shrink:0;}
+.al-row b{display:block;font-size:0.9rem;font-weight:600;color:var(--text);}
+.al-row small{display:block;color:var(--muted);font-size:0.78rem;line-height:1.35;}
+.al-ios{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:0.86rem;color:var(--muted);margin-top:12px;}
+.al-ios b{color:var(--text);}
+#alBody .cal-btn{margin-top:14px;width:100%;}
+#alertModal .yt-box{max-height:calc(100vh - 32px);overflow-y:auto;}
+.ls-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.ls-follow{margin-left:auto;background:none;border:1px solid var(--border);color:var(--accent2);font:inherit;font-size:0.72rem;font-weight:600;border-radius:999px;padding:2px 9px;cursor:pointer;}
+.ls-follow:hover{border-color:var(--accent2);}
 </style>
 </head>
 <body>
@@ -11656,7 +11676,7 @@ function pfAvatar(player) {
 function addResultExtras() {
   var card = document.querySelector('#latest-results-card .lr-card'); if (!card) return;
   var head = card.querySelector('.lr-record');
-  if (head && !head.querySelector('.lr-alerts')) { head.insertAdjacentHTML('afterbegin', '<button type="button" class="lr-alerts" onclick="toggleResultAlerts(this)">&#128276; Alert me</button> <button type="button" class="lr-cal" onclick="openCalendar()">&#128197; Fixtures calendar</button> &middot; '); updateAlertButton(); }
+  if (head && !head.querySelector('.lr-alerts')) { head.insertAdjacentHTML('afterbegin', '<button type="button" class="lr-alerts" onclick="openAlertSettings()">&#128276; Alert me</button> <button type="button" class="lr-cal" onclick="openCalendar()">&#128197; Fixtures calendar</button> &middot; '); updateAlertButton(); }
   var seen = null; try { seen = localStorage.getItem('hessle.lastSeenResult'); } catch (e) {}
   var newest = '';
   card.querySelectorAll('.lr-row').forEach(function(r) {
@@ -11719,7 +11739,8 @@ async function updateAlertButton() {
   var on = false; try { on = !!(await _withTimeout(_alertSub(), 5000, 'Checking')) && Notification.permission === 'granted' && _alertsSaved(); } catch (e) {}
   b.classList.toggle('on', on);
   b.innerHTML = on ? '&#128276; Alerts on' : '&#128276; Alert me';
-  b.title = on ? 'You’ll get a notification when new results are in. Tap to turn off.' : 'Get a notification when new results are in';
+  b.title = on ? 'Notifications are on. Tap to choose what you get, or turn them off.' : 'Get notifications for results, live streams and live scores';
+  _drawAlertSettings();
 }
 async function toggleResultAlerts(btn) {
   if (_isIOS() && !_isInstalled()) {
@@ -11750,7 +11771,8 @@ async function toggleResultAlerts(btn) {
     step = 'Saving';
     await _withTimeout(_alertsRpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }), 15000, step);
     _alertsSaved(true);
-    siteToast('Done. You’ll get a notification when new results are in.');
+    await _alertsRpc('push_set_prefs', { p_endpoint: j.endpoint, p_prefs: _alertPrefs() }).catch(function() {});
+    siteToast('Done. Notifications are on: change what you get any time from the bell.');
   } catch (e) {
     console.warn('alerts', step, e);
     siteToast('Sorry, alerts couldn’t be switched on. <small style="display:block;opacity:.75;margin-top:4px">Stopped at: ' + _esc(step) + ' (' + _esc((e && (e.name && e.name !== 'Error' ? e.name + ': ' : '') + (e.message || e)) || 'unknown') + ')</small>', 12000);
@@ -11902,7 +11924,8 @@ function _lsCard(g) {
   return '<div class="ls-card ' + st[1] + '"><div class="lr-top"><span class="badge badge-' + xiClass(g.team) + '">' + g.team + '</span><span>v ' + _esc(g.opponent) + ' &middot; ' + (g.home ? 'Home' : 'Away') + '</span>' +
     '<span class="ls-st">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + st[0] + '</span></div>' +
     (inns ? '<div class="lr-sc">' + inns + '</div>' : '') + lines.map(function(l) { return '<div class="ls-line">' + l + '</div>'; }).join('') +
-    '<div class="ls-foot">Updated ' + _ago(g.updated) + (vid ? ' &middot; <a href="#" onclick="showPage(\'watch\');return false">Watching live &rarr;</a>' : '') + '</div></div>';
+    '<div class="ls-foot">Updated ' + _ago(g.updated) + (vid ? ' &middot; <a href="#" onclick="showPage(\'watch\');return false">Watching live &rarr;</a>' : '') +
+    (g.status !== 'result' ? '<button type="button" class="ls-follow" onclick="openAlertSettings(\'' + g.team + '\')">&#128276; Follow</button>' : '') + '</div></div>';
 }
 function renderLiveScores() {
   var html = LIVE_SCORES.length ? '<section class="ov-block ls-wrap" aria-label="Today’s scores"><div class="lr-head"><span class="lr-title">Today’s scores</span><span class="lr-record">From the scorers’ app, refreshed every minute</span></div><div class="lr-grid">' + LIVE_SCORES.map(_lsCard).join('') + '</div></section>' : '';
@@ -11938,6 +11961,79 @@ function openCalendar() {
   };
   draw('all');
   m.classList.add('on');
+}
+
+// ════ Notification choices: which teams, and which kinds of notification ════
+var ALERT_DEFAULTS = { xis: ['1st', '2nd', '3rd'], results: true, stream: true, breaks: true, milestones: true, wickets: false, overs: false };
+var ALERT_KINDS = [
+  ['results', 'Results round-up', 'After the weekend’s games: the result, margin, score and Man of the Match'],
+  ['stream', 'Stream starting', '“Live now” when a home game’s stream begins'],
+  ['breaks', 'Innings breaks, tight finishes and the final score', 'The target at the break, a close chase, and the result as it happens'],
+  ['milestones', 'Milestones', '50s, 100s and five-wicket hauls, ours and theirs'],
+  ['wickets', 'Every wicket', 'Who’s out, how, and the score'],
+  ['overs', 'Score every 10 overs', 'A quick update as the game goes on']
+];
+function _alertPrefs() {
+  var p = JSON.parse(JSON.stringify(ALERT_DEFAULTS));
+  try { var s = JSON.parse(localStorage.getItem('hessle.alertPrefs') || 'null'); if (s) Object.keys(p).forEach(function(k) { if (k in s) p[k] = s[k]; }); } catch (e) {}
+  return p;
+}
+var _prefTimer = null;
+function _setAlertPrefs(p) {
+  try { localStorage.setItem('hessle.alertPrefs', JSON.stringify(p)); } catch (e) {}
+  clearTimeout(_prefTimer);
+  _prefTimer = setTimeout(async function() {
+    try {
+      var sub = await _alertSub();
+      if (sub && _alertsSaved()) { await _alertsRpc('push_set_prefs', { p_endpoint: sub.endpoint, p_prefs: p }); siteToast('Saved.', 1500); }
+    } catch (e) { siteToast('Couldn’t save your choices just now. Please try again.'); }
+  }, 600);
+}
+function openAlertSettings(focusXI) {
+  var m = document.getElementById('alertModal');
+  if (!m) {
+    document.body.insertAdjacentHTML('beforeend', '<div id="alertModal" class="yt-overlay" role="dialog" aria-modal="true" aria-labelledby="alH"><div class="yt-box cal-box">' +
+      '<div class="yt-head"><b id="alH">Notifications</b><button type="button" class="yt-close" aria-label="Close" onclick="document.getElementById(\'alertModal\').classList.remove(\'on\')">&times;</button></div>' +
+      '<div class="cal-body" id="alBody"></div></div></div>');
+    m = document.getElementById('alertModal');
+    m.addEventListener('click', function(e) { if (e.target === m) m.classList.remove('on'); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') m.classList.remove('on'); });
+  }
+  m._focus = focusXI || null;
+  _drawAlertSettings(); m.classList.add('on');
+}
+async function _drawAlertSettings() {
+  var m = document.getElementById('alertModal'); if (!m) return;
+  var body = document.getElementById('alBody'), p = _alertPrefs();
+  var on = false; try { on = !!(await _withTimeout(_alertSub(), 4000, 'Checking')) && Notification.permission === 'granted' && _alertsSaved(); } catch (e) {}
+  var needsHome = _isIOS() && !_isInstalled(), focus = m._focus;
+  body.innerHTML =
+    '<p>' + (on ? '<b class="al-on">Notifications are on</b> for this ' + (_isIOS() || /Android/i.test(navigator.userAgent) ? 'phone' : 'browser') + '. Changes save as you make them.'
+               : 'Choose the teams and the notifications you want, then turn them on.') + '</p>' +
+    (focus && p.xis.indexOf(focus) < 0 ? '<p class="al-hint">Tick the <b>' + focus + ' XI</b> below to follow its games.</p>' : '') +
+    '<div class="al-h">Teams</div><div class="al-xis">' + ['1st', '2nd', '3rd'].map(function(x) {
+      return '<button type="button" class="al-xi' + (p.xis.indexOf(x) >= 0 ? ' on' : '') + (x === focus ? ' focus' : '') + '" aria-pressed="' + (p.xis.indexOf(x) >= 0) + '" data-xi="' + x + '">' + x + ' XI</button>';
+    }).join('') + '</div>' +
+    '<div class="al-h">Tell me about</div><div class="al-list">' + ALERT_KINDS.map(function(k) {
+      return '<label class="al-row"><input type="checkbox" data-k="' + k[0] + '"' + (p[k[0]] ? ' checked' : '') + '><span><b>' + k[1] + '</b><small>' + k[2] + '</small></span></label>';
+    }).join('') + '</div>' +
+    '<p class="cal-note">Live updates for a game share one notification, headed with the latest score. Live scores need the scorers to be using the Play-Cricket app.</p>' +
+    (needsHome ? '<div class="al-ios"><b>On iPhone:</b> tap the Share button, then <b>Add to Home Screen</b>. Open Hessle CC from your home screen and come back here to turn notifications on.</div>'
+      : on ? '<button type="button" class="cal-btn ghost" id="alOff">Turn off all notifications</button>'
+           : '<button type="button" class="cal-btn" id="alOn">Turn on notifications</button>');
+  body.querySelectorAll('.al-xi').forEach(function(b) {
+    b.onclick = function() {
+      var q = _alertPrefs(), x = b.dataset.xi, i = q.xis.indexOf(x);
+      if (i >= 0) { if (q.xis.length === 1) { siteToast('Keep at least one team, or turn notifications off.'); return; } q.xis.splice(i, 1); } else q.xis.push(x);
+      q.xis.sort(); _setAlertPrefs(q); _drawAlertSettings();
+    };
+  });
+  body.querySelectorAll('.al-row input').forEach(function(c) {
+    c.onchange = function() { var q = _alertPrefs(); q[c.dataset.k] = c.checked; _setAlertPrefs(q); };
+  });
+  var bOn = document.getElementById('alOn'), bOff = document.getElementById('alOff');
+  if (bOn) bOn.onclick = async function() { await toggleResultAlerts(bOn); _drawAlertSettings(); };
+  if (bOff) bOff.onclick = async function() { await toggleResultAlerts(bOff); _drawAlertSettings(); };
 }
 </script>
 </body>
