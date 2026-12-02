@@ -61,7 +61,9 @@ jobs:
         run: |
           git config user.name "dashboard-bot"
           git config user.email "dashboard-bot@users.noreply.github.com"
-          git add docs/live.json docs/videos.json 2>/dev/null || true
+          for f in docs/live.json docs/videos.json; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
           if git diff --cached --quiet; then
             echo "No change."
           else
