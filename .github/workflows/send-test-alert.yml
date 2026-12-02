@@ -1,9 +1,21 @@
-name: Send a test result alert
+name: Send a test notification
 
-# Actions tab > "Send a test result alert" > Run workflow. Sends the latest result on the site to everyone who
-# has tapped "Alert me", with "Test:" in the title, so you can check alerts work without waiting for a game.
+# Actions tab > "Send a test notification" > Run workflow. Sends a test to everyone who has turned notifications on,
+# marked "Test", using the latest real game. Pick what to send; "whole-game" plays out a pretend game (stream starting,
+# a wicket, a 50, a 20-over score, the innings break and the result) with 20 seconds between each.
+# By default it follows each person's choices, so you can check those work too.
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "What to send"
+        type: choice
+        default: results
+        options: [results, stream, wickets, milestones, overs, breaks, whole-game]
+      follow_choices:
+        description: "Only send to people who chose this (untick to send to everyone)"
+        type: boolean
+        default: true
 
 jobs:
   test-alert:
@@ -14,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Send the test alert
+      - name: Send the test
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -22,4 +34,4 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
           pip install --quiet pywebpush==2.0.3
-          python pipeline/notify.py --test
+          python pipeline/notify.py --test-kind "${{ inputs.what }}" ${{ inputs.follow_choices && ' ' || '--everyone' }}
