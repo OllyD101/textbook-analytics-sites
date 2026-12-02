@@ -1,0 +1,59 @@
+name: Check for a live stream
+
+# On match days in the season, every 10 minutes: is the club's YouTube channel live? When a stream starts, the site
+# shows it on the Overview and Watch page, and everyone with alerts on gets "Live now". When it ends, the site goes back.
+# Times are UTC (UK summer time is UTC+1), so this covers roughly 11am to 9pm.
+on:
+  schedule:
+    - cron: "*/10 10-19 * 4-9 6,0"     # Saturdays and Sundays, April to September
+    - cron: "*/10 10-19 * 4-9 1-5"     # weekdays: only goes ahead on a game day (fixtures file, else bank holidays)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: watch-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Game day check (weekday runs only)
+        id: gate
+        run: |
+          if [ "${{ github.event.schedule }}" = "*/10 10-19 * 4-9 1-5" ] && ! python pipeline/fixtures.py --today-has-games; then
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Is the channel live?
+        if: steps.gate.outputs.go == 'yes'
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          pip install --quiet pywebpush==2.0.3 || true
+          python pipeline/youtube.py --live
+      - name: Save the change to the site
+        if: steps.gate.outputs.go == 'yes'
+        run: |
+          git config user.name "dashboard-bot"
+          git config user.email "dashboard-bot@users.noreply.github.com"
+          git add docs/live.json docs/videos.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No change."
+          else
+            git commit -m "Live stream status ($(date -u +'%H:%M') UTC)"
+            git pull --rebase --autostash
+            git push
+          fi

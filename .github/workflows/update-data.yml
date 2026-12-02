@@ -70,16 +70,24 @@ jobs:
           path: pipeline/last_report.md
           if-no-files-found: ignore
 
+      - name: Match YouTube streams to games
+        if: success() && steps.gate.outputs.go == 'yes'
+        continue-on-error: true            # a YouTube hiccup must never stop the results going up
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python pipeline/youtube.py --videos
+
       - name: Publish changes to the site
         if: success() && steps.gate.outputs.go == 'yes'
         run: |
           git config user.name "dashboard-bot"
           git config user.email "dashboard-bot@users.noreply.github.com"
-          git add docs/data.json docs/data-detail.json docs/data-meta.json docs/league.json docs/fantasy-player-stats.json pipeline/state.json 2>/dev/null || true
+          git add docs/data.json docs/data-detail.json docs/data-meta.json docs/league.json docs/videos.json docs/fantasy-player-stats.json pipeline/state.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Nothing new to publish."
           else
             git commit -m "Update data from Play-Cricket ($(date -u +'%Y-%m-%d %H:%M') UTC)"
+            git pull --rebase --autostash   # the live-stream check may have saved docs/live.json meanwhile
             git push
           fi
 
