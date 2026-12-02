@@ -75,7 +75,55 @@ def compose(games, test=False):
     return pre + "Hessle CC: " + rec, "\n".join(lines)
 
 
+def sample_live(kind):
+    """A realistic test notification of one kind, from the latest real game: (team, title, body, tag)."""
+    sys.path.insert(0, HERE)
+    from run import load_site_data, load_json
+    fwd = load_json(os.path.join(HERE, "key_map.json"))
+    cfg = load_json(os.path.join(HERE, "config.json"))
+    d = load_site_data(os.path.join(ROOT, cfg["data_path"]), {v: k for k, v in fwd.items()})
+    m = max((x for x in d["matches"] if x.get("Team") == "1st"), key=lambda x: x["Date"])
+    team, opp = m["Team"], m["Opponent"]
+    bats = sorted((r for r in d["batting"] if r["Date"] == m["Date"] and r["Team"] == team and isinstance(r.get("Runs"), (int, float))),
+                  key=lambda r: -r["Runs"])
+    bowls = sorted((r for r in d["bowling"] if r["Date"] == m["Date"] and r["Team"] == team), key=lambda r: -(r.get("Wickets") or 0))
+    top = bats[0]["Batter"] if bats else "J Smith"
+    out = next((r for r in bats if r.get("Dismissal") not in ("Not Out", "DNB", None)), bats[0] if bats else {"Batter": "A Batter", "Runs": 23})
+    bwl = bowls[0]["Bowler"] if bowls else "A Bowler"
+    head = f"Test \u00b7 {team} XI v {opp} \u00b7 "
+    tag = "hessle-live-test"
+    return {
+        "stream": (team, f"Test \u00b7 \U0001f534 Live now: {team} XI v {opp}", "Watch the stream on the Hessle CC site.", "hessle-live"),
+        "wickets": (team, head + "61/3 (18.4)", f"Wicket: {out['Batter']} c Smith b Jones {out.get('Runs', 0)} - Hessle 61/3", tag),
+        "milestones": (team, head + "112/3 (24.0)", f"50 for {top} off 48 balls \U0001f44f", tag),
+        "overs": (team, head + "98/3 (20.0)", "After 20 overs: Hessle 98/3", tag),
+        "breaks": (team, head + "163/7 (45.0)", f"Innings break: Hessle 163/7 - {opp} need 164 to win", tag),
+        "final": (team, head + "Result", f"Result: Hessle won by 30 runs. Five wickets for {bwl} along the way.", tag),
+    }[kind]
+
+
+def send_test(what, respect=True):
+    """Actions > 'Send a test notification': one kind, or a whole pretend game in order (live updates replace each other)."""
+    import time
+    site = (os.environ.get("SITE_URL") or "./").strip()
+    if what == "results":
+        lines = latest_result_line()
+        build = lambda p: compose([g for g in lines if not respect or not g.get("team") or g["team"] in p["xis"]], True) if (p["results"] or not respect) else None
+        print("Test (results): " + push_all(None, None, site, build=build)); return
+    kinds = ["stream", "wickets", "milestones", "overs", "breaks", "final"] if what == "whole-game" else [what]
+    for i, k in enumerate(kinds):
+        team, title, body, tag = sample_live(k)
+        pref = "breaks" if k == "final" else k
+        build = lambda p, t=title, b=body, pr=pref: (t, b) if not respect or (p.get(pr) and team in p["xis"]) else None
+        print(f"Test ({k}): " + push_all(title, body, site, tag=tag, build=build))
+        if i < len(kinds) - 1:
+            time.sleep(20)   # a gap, so you can see each update arrive (and, on Android, replace the last)
+
+
 def main():
+    if "--test-kind" in sys.argv:
+        what = sys.argv[sys.argv.index("--test-kind") + 1]
+        send_test(what, respect="--everyone" not in sys.argv); return
     test = "--test" in sys.argv
     need = ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "VAPID_PRIVATE_KEY")
     missing = [k for k in need if not (os.environ.get(k) or "").strip()]
