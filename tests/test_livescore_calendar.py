@@ -53,6 +53,39 @@ def t_live_states():
     return "not started -> batting -> innings break -> chase (need 74 off 180) -> result"
 
 
+def t_live_moments():
+    row = dict(next(m for m in LIST if m["id"] == 500001), no_of_overs="45")
+    a = ls.summarise(_stage(1, "18.3"), row, CFG)                       # 61/2 after 18.3
+    md = _stage(1, "21.1"); i = md["innings"][0]
+    i.update({"runs": "98", "wickets": "3"})
+    i["bat"][0].update({"how_out": "ct", "fielder_name": "Sam Smith", "bowler_name": "Joe Jones", "runs": "52", "balls": "61"})
+    i["bat"][1].update({"runs": "30", "balls": "25"}); i["bat"][2].update({"how_out": "not out", "runs": "4", "balls": "3"})
+    b = ls.summarise(md, row, CFG)
+    ev = ls.events(a, b)
+    kinds = sorted(k for k, _ in ev)
+    assert kinds == ["milestones", "overs", "wickets"], ev
+    assert any("c Smith b Jones 52 (61)" in t for k, t in ev if k == "wickets") and any(t.startswith("50 for ") for k, t in ev if k == "milestones")
+    assert "After 20 overs" in next(t for k, t in ev if k == "overs")
+    assert ls.events(None, b) == [], "first sighting shouldn't replay the whole game"
+    brk = ls.events(b, ls.summarise(_stage(1), row, CFG))
+    assert any(t.startswith("Innings break") and "need 135 to win" in t for k, t in brk), brk
+    chase = ls.summarise(_stage(2, "15.0"), row, CFG)
+    md = _stage(2, "42.0"); md["innings"][1].update({"runs": "125"}); late = ls.summarise(md, row, CFG)
+    assert any(t.startswith("Tight finish") and "need 10 from 18" in t for k, t in ls.events(chase, late)), ls.events(chase, late)
+    assert any(t.startswith("Result: Walkington won") for k, t in ls.events(late, ls.summarise(_stage(2, result=True), row, CFG)))
+    # each person gets only what they chose, for the XIs they follow
+    import notify as nt
+    got = {}
+    nt.push_all = lambda title, body, url, tag="", build=None: got.update(
+        quiet=build(dict(nt.DEFAULT_PREFS)), all=build(dict(nt.DEFAULT_PREFS, wickets=True, overs=True)),
+        other=build(dict(nt.DEFAULT_PREFS, xis=["2nd"], wickets=True)), tag=tag) or "ok"
+    ls.notify(b, ev)
+    assert got["quiet"][0].startswith("1st XI v Walkington") and "98/3 (21.1)" in got["quiet"][0], got["quiet"]
+    assert "50 for" in got["quiet"][1] and "Wicket" not in got["quiet"][1] and "After 20" not in got["quiet"][1], got["quiet"]
+    assert "Wicket" in got["all"][1] and "After 20" in got["all"][1] and got["other"] is None and got["tag"].startswith("hessle-live-1st-")
+    return "wicket, 50, 20-over score, innings break, tight finish, result spotted; each person gets only their picks"
+
+
 def t_calendar():
     games = [g for g in (fc.game_from_listing(m, CFG) for m in LIST) if g]
     cals = fc.build(games, "https://example.org/hessle/", None)
@@ -76,7 +109,7 @@ def t_calendar():
 
 
 if __name__ == "__main__":
-    ok = 0; tests = [t_live_states, t_calendar]
+    ok = 0; tests = [t_live_states, t_live_moments, t_calendar]
     for t in tests:
         try:
             print("PASS", t.__name__, "-", t()); ok += 1

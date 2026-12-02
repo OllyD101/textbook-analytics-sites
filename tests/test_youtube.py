@@ -81,7 +81,7 @@ def t_videos_file():
 
 def t_live_state():
     d = tempfile.mkdtemp(); p = os.path.join(d, "live.json"); sent = []
-    alert = lambda t, b: sent.append(t)
+    alert = lambda t, b, team=None: sent.append(t)
     s = {"id": "LIVEvideo01", "title": "Hessle CC 1st XI v Beverley Town 1st XI"}
     r1 = yt.update_live(None, p, alert)                    # not live, never was: nothing written
     assert r1 == "not live" and not os.path.exists(p)
