@@ -70,6 +70,15 @@ jobs:
           path: pipeline/last_report.md
           if-no-files-found: ignore
 
+      - name: Fixtures calendars
+        if: success() && steps.gate.outputs.go == 'yes'
+        continue-on-error: true
+        env:
+          PLAY_CRICKET_API_TOKEN: ${{ secrets.PLAY_CRICKET_API_TOKEN }}
+          PLAY_CRICKET_SITE_ID: ${{ vars.PLAY_CRICKET_SITE_ID }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python pipeline/fixtures_calendar.py
+
       - name: Match YouTube streams to games
         if: success() && steps.gate.outputs.go == 'yes'
         continue-on-error: true            # a YouTube hiccup must never stop the results going up
@@ -82,7 +91,7 @@ jobs:
         run: |
           git config user.name "dashboard-bot"
           git config user.email "dashboard-bot@users.noreply.github.com"
-          git add docs/data.json docs/data-detail.json docs/data-meta.json docs/league.json docs/videos.json docs/fantasy-player-stats.json pipeline/state.json 2>/dev/null || true
+          git add docs/data.json docs/data-detail.json docs/data-meta.json docs/league.json docs/videos.json docs/calendar/*.ics docs/fantasy-player-stats.json pipeline/state.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Nothing new to publish."
           else

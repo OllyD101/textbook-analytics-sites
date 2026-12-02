@@ -1,12 +1,14 @@
-name: Check for a live stream
+name: Match day live (stream and score)
 
-# On match days in the season, every 10 minutes: is the club's YouTube channel live? When a stream starts, the site
-# shows it on the Overview and Watch page, and everyone with alerts on gets "Live now". When it ends, the site goes back.
+# On match days in the season, every 5 minutes:
+#  - live scores: today's Hessle games from Play-Cricket, saved to Supabase for the site's live scoreboard
+#  - the stream: is the club's YouTube channel live? When a stream starts, the site shows it on the Overview and the
+#    Watch page and everyone with alerts on gets "Live now". When it ends, the site goes back.
 # Times are UTC (UK summer time is UTC+1), so this covers roughly 11am to 9pm.
 on:
   schedule:
-    - cron: "*/10 10-19 * 4-9 6,0"     # Saturdays and Sundays, April to September
-    - cron: "*/10 10-19 * 4-9 1-5"     # weekdays: only goes ahead on a game day (fixtures file, else bank holidays)
+    - cron: "*/5 10-19 * 4-9 6,0"     # Saturdays and Sundays, April to September
+    - cron: "*/5 10-19 * 4-9 1-5"     # weekdays: only goes ahead on a game day (fixtures file, else bank holidays)
   workflow_dispatch:
 
 permissions:
@@ -28,13 +30,23 @@ jobs:
       - name: Game day check (weekday runs only)
         id: gate
         run: |
-          if [ "${{ github.event.schedule }}" = "*/10 10-19 * 4-9 1-5" ] && ! python pipeline/fixtures.py --today-has-games; then
+          if [ "${{ github.event.schedule }}" = "*/5 10-19 * 4-9 1-5" ] && ! python pipeline/fixtures.py --today-has-games; then
             echo "go=no" >> "$GITHUB_OUTPUT"
           else
             echo "go=yes" >> "$GITHUB_OUTPUT"
           fi
+      - name: Live scores from Play-Cricket
+        if: steps.gate.outputs.go == 'yes'
+        continue-on-error: true
+        env:
+          PLAY_CRICKET_API_TOKEN: ${{ secrets.PLAY_CRICKET_API_TOKEN }}
+          PLAY_CRICKET_SITE_ID: ${{ vars.PLAY_CRICKET_SITE_ID }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python pipeline/livescore.py
       - name: Is the channel live?
         if: steps.gate.outputs.go == 'yes'
+        continue-on-error: true
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
@@ -45,7 +57,7 @@ jobs:
           pip install --quiet pywebpush==2.0.3 || true
           python pipeline/youtube.py --live
       - name: Save the change to the site
-        if: steps.gate.outputs.go == 'yes'
+        if: always() && steps.gate.outputs.go == 'yes'
         run: |
           git config user.name "dashboard-bot"
           git config user.email "dashboard-bot@users.noreply.github.com"
