@@ -1036,7 +1036,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
   .rail-host.active:has(> .chart-fold[open]){display:grid !important;grid-template-columns:minmax(0,1fr) 360px;column-gap:20px;align-items:start;}
   .rail-host.active:has(> .chart-fold[open]) > *{grid-column:1;min-width:0;}
   .rail-host.active:has(> .chart-fold[open]) > .pg-head,.rail-host.active:has(> .chart-fold[open]) > header,.rail-host.active:has(> .chart-fold[open]) > .tabs,
-  .rail-host.active:has(> .chart-fold[open]) > .kpi-row:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #latest-results-card:not(.chart-fold ~ *){grid-column:1 / -1;}
+  .rail-host.active:has(> .chart-fold[open]) > .kpi-row:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #latest-results-card:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #ov-live:not(.chart-fold ~ *){grid-column:1 / -1;}
   .rail-host.active > .chart-fold[open]{grid-column:2;grid-row:span 40;position:sticky;top:calc(var(--header-height,64px) + 12px);max-height:calc(100vh - var(--header-height,64px) - 24px);overflow-y:auto;scrollbar-width:thin;margin-bottom:20px;}
   .rail-host.active > .chart-fold[open]>summary{display:flex;width:100%;border:0;padding:4px 2px 6px;min-height:0;margin-bottom:6px;font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
   .rail-host.active > .chart-fold[open] .charts-grid{grid-template-columns:1fr !important;gap:12px;}
@@ -1137,6 +1137,47 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 #siteToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(440px,calc(100vw - 32px));background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-size:0.88rem;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10001;}
 #siteToast.on{opacity:1;transform:translate(-50%,0);}
 @media(max-width:768px){#siteToast{bottom:calc(76px + env(safe-area-inset-bottom));}}
+
+/* Streams */
+.yt-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;}
+.yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.live-card .yt-frame{border-top:1px solid var(--border);}
+#ov-live .live-card{margin-bottom:20px;}
+@media(min-width:1100px){.live-card .yt-frame{max-width:960px;margin:0 auto;}}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5484d;margin-right:8px;vertical-align:1px;box-shadow:0 0 0 0 rgba(229,72,77,.6);animation:livePulse 1.6s infinite;}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.6)}70%{box-shadow:0 0 0 9px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+@media(prefers-reduced-motion:reduce){.live-dot{animation:none;}}
+.live-card .table-title{color:#ff6b70;letter-spacing:1px;}
+.live-what{color:var(--text);letter-spacing:0;margin-left:6px;}
+.yt-overlay{position:fixed;inset:0;background:rgba(5,8,12,.82);display:none;align-items:center;justify-content:center;z-index:10002;padding:16px;}
+.yt-overlay.on{display:flex;}
+.yt-box{width:min(1000px,100%);background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.yt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;}
+.yt-close{background:none;border:0;color:var(--text);font-size:1.6rem;line-height:1;cursor:pointer;width:40px;height:40px;border-radius:8px;}
+.yt-close:hover{background:var(--surface2);}
+#ytOut{display:inline-block;padding:10px 14px;}
+.lr-watch{order:4;background:none;border:1px solid var(--border);color:var(--accent2);font:inherit;font-size:0.7rem;font-weight:700;border-radius:999px;padding:1px 8px;cursor:pointer;}
+.lr-watch:hover{border-color:var(--accent2);}
+.mc-watch{display:inline-flex;align-items:center;gap:6px;margin:4px 0 12px;background:#e5484d;color:#fff;border:0;border-radius:999px;font:inherit;font-weight:700;font-size:0.86rem;padding:9px 16px;cursor:pointer;}
+.mc-watch:hover{filter:brightness(1.1);}
+.wt-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px;}
+.wt-bar .tabs{margin-bottom:0;}
+.wt-off{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;color:var(--muted);font-size:0.9rem;}
+.wt-off b{color:var(--text);}
+.wt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+.wt-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0 0 12px;overflow:hidden;cursor:pointer;color:var(--text);font:inherit;}
+.wt-card:hover,.wt-card:focus-visible{border-color:var(--accent2);outline:none;}
+.wt-thumb{position:relative;display:block;aspect-ratio:16/9;background:#0a0d12;}
+.wt-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.wt-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(229,72,77,.92);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;padding-left:3px;}
+.wt-meta{display:flex;align-items:center;gap:8px;padding:0 12px;font-size:0.75rem;color:var(--muted);}
+.wt-when{margin-left:auto;}
+.wt-res{font-weight:700;font-size:0.7rem;}
+.wt-res.w{color:var(--green);} .wt-res.l{color:#ff6b70;}
+.wt-title{padding:0 12px;font-weight:600;font-size:0.92rem;}
+.wt-score{padding:0 12px;font-size:0.8rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+.wt-morebtn{margin:16px auto 0;display:block;background:transparent;border:1px solid var(--border);color:var(--text);font:inherit;font-weight:600;border-radius:999px;padding:9px 18px;cursor:pointer;min-height:40px;}
+.wt-morebtn:hover{border-color:var(--accent2);}
 </style>
 </head>
 <body>
@@ -1165,6 +1206,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
       <button class="nav-dropdown-btn" onclick="toggleNavDropdown('team')" aria-expanded="false" aria-haspopup="true">Team <span class="nav-dropdown-caret">▾</span></button>
       <div class="nav-dropdown-menu">
         <button class="nav-btn" onclick="showPage('matches',this)">Matches</button>
+        <button class="nav-btn" onclick="showPage('watch',this)">Watch</button>
         <button class="nav-btn" onclick="showPage('season',this)">Season</button>
         <button class="nav-btn" onclick="showPage('trends',this)">Team Trends</button>
         <button class="nav-btn" onclick="showPage('opponents',this)">Opponents</button>
@@ -1245,6 +1287,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
       <button class="mobile-nav-section-header" onclick="toggleMobileNavSection('team')" aria-expanded="false">Team <span class="mobile-nav-section-caret">▾</span></button>
       <div class="mobile-nav-section-items">
         <button class="mobile-nav-item" onclick="showPage('matches',this);closeMobileNav()">📋 Matches</button>
+        <button class="mobile-nav-item" onclick="showPage('watch',this);closeMobileNav()">📺 Watch</button>
         <button class="mobile-nav-item" onclick="showPage('season',this);closeMobileNav()">📅 Season</button>
         <button class="mobile-nav-item" onclick="showPage('trends',this);closeMobileNav()">📈 Team Trends</button>
         <button class="mobile-nav-item" onclick="showPage('opponents',this);closeMobileNav()">🏟️ Opponents</button>
@@ -1314,6 +1357,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
   <header class="pg-head"><h1>Overview</h1><p>The club at a glance: the latest results, who leads the way, and the milestones coming up. Season-by-season splits are under Team &rsaquo; Team Trends.</p></header>
   <!-- SUMMARY -->
   <div id="overview-summary" class="sub-page active">
+    <div id="ov-live"></div>
     <div id="latest-results-card" style="display:none"></div>
     <div class="kpi-row" id="overview-kpis"></div>
     <div id="on-this-day-card" style="display:none;margin-top:16px"></div>
@@ -1334,6 +1378,15 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 
   </div>
 
+</div>
+
+<!-- WATCH -->
+<div id="page-watch" class="page">
+  <header class="pg-head"><h1>Watch</h1><p>Home games are streamed live on YouTube. Watch them here as they happen, or catch up on any game since streaming began.</p></header>
+  <div id="watch-live"></div>
+  <div class="wt-bar"><div class="tabs wt-xis" role="group" aria-label="Show streams for"></div><a class="ov-more" id="wt-channel" href="https://www.youtube.com/@HessleCricketClub" target="_blank" rel="noopener">The club's YouTube channel &rarr;</a></div>
+  <div id="watch-grid" class="wt-grid"></div>
+  <div id="watch-more"></div>
 </div>
 
 <!-- TEAM TRENDS -->
@@ -2687,6 +2740,7 @@ async function _loadCricketData() {
     // all three start together; the scorecard detail (data-detail.json) follows once the page is showing
     const leagueP = fetch('./league.json', { cache: 'no-store' }).catch(function() { return null; });
     const metaP = fetch('./data-meta.json', { cache: 'no-store' }).catch(function() { return null; });
+    _loadStreams();
     const res = await fetch('./data.json', { cache: 'no-cache' });   // always check for a newer copy
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const raw = await res.json();
@@ -3021,7 +3075,8 @@ function updateLoadingMsg(msg) {
 // the page you're on, every other page is built the first time you open it, and a filter change
 // rebuilds the current page straight away and the rest when you next visit them.
 var PAGE_RENDERERS = {
-  overview: ['renderLatestResults', 'renderSeasonRoundup', 'renderFantasyCard', 'renderOverview', 'renderOverviewLeaders', 'renderMilestonesInReach', 'renderOnThisDay'],
+  watch: ['renderWatch'],
+  overview: ['renderLiveCard', 'renderLatestResults', 'renderSeasonRoundup', 'renderFantasyCard', 'renderOverview', 'renderOverviewLeaders', 'renderMilestonesInReach', 'renderOnThisDay'],
   trends: ['renderBatFirst'],
   batting: ['renderBatTiles', 'renderBatStats', 'renderBatInnings', 'renderBatCharts', 'renderBatByPosition', 'renderBatPartnerships', 'renderBatDismissals'],
   bowling: ['renderBowlTiles', 'renderBowlStats', 'renderBowlSpells', 'renderBowlCharts', 'renderWinSpells', 'renderBowlPartnerships', 'renderBowlExtras', 'renderBowlVictims'],
@@ -3070,7 +3125,7 @@ function renderAll() {
 // NAVIGATION
 // ============================================================
 // Pages that don't use the Year/Team filters (they have their own selectors, or none) — the filter bar hides there
-var FILTERLESS_PAGES = ['bestxi', 'dataquality', 'hessledle', 'higherlower', 'grid', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard'];
+var FILTERLESS_PAGES = ['watch', 'bestxi', 'dataquality', 'hessledle', 'higherlower', 'grid', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard'];
 function showPage(name, btn) {
   // opened from a link elsewhere (no menu button passed): highlight the page's own menu item
   if (!btn || !(btn.classList.contains('nav-btn') || btn.classList.contains('mobile-nav-item')))
@@ -3168,7 +3223,7 @@ function _buildGlobalSearchIndex() {
   var pages = [
     { label: 'Overview', page: 'overview' }, { label: 'Batting', page: 'batting' },
     { label: 'Bowling', page: 'bowling' }, { label: 'Player Profiles', page: 'profiles' },
-    { label: 'Matches', page: 'matches' }, { label: 'Fielding', page: 'fielding' },
+    { label: 'Matches', page: 'matches' }, { label: 'Watch (live streams & replays)', page: 'watch' }, { label: 'Fielding', page: 'fielding' },
     { label: 'Compare Players', page: 'compare' }, { label: 'Season', page: 'season' },
     { label: 'Opponents', page: 'opponents' }, { label: 'Form', page: 'form' },
     { label: 'Chase & Defend', page: 'chasing' }, { label: 'Team Trends (bat first, home & away, NRR, close games)', page: 'trends' }, { label: 'Stat Query', page: 'statquery' },
@@ -11673,6 +11728,114 @@ async function toggleResultAlerts(btn) {
     siteToast('Sorry, alerts couldn’t be switched on. <small style="display:block;opacity:.75;margin-top:4px">Stopped at: ' + _esc(step) + ' (' + _esc((e && (e.name && e.name !== 'Error' ? e.name + ': ' : '') + (e.message || e)) || 'unknown') + ')</small>', 12000);
   } finally { btn.disabled = false; updateAlertButton(); }
 }
+
+// ════ YouTube streams: live now, replays, the player ════
+// docs/videos.json (every stream, matched to its game) and docs/live.json (is the channel live?) come from
+// pipeline/youtube.py. Both are optional: with neither, nothing stream-related shows.
+var STREAMS = { videos: [], live: { live: false }, byGame: {}, ready: false };
+function _loadStreams() {
+  Promise.all([
+    fetch('./videos.json', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : { videos: [] }; }).catch(function() { return { videos: [] }; }),
+    fetch('./live.json', { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : { live: false }; }).catch(function() { return { live: false }; })
+  ]).then(function(res) {
+    STREAMS.videos = (res[0] && res[0].videos) || [];
+    STREAMS.channel = res[0] && res[0].channel;
+    var lv = res[1] || {};
+    // a "live" flag older than 10 hours is stale (the checker stops in the evening): ignore it
+    if (lv.live && lv.since && (Date.now() - Date.parse(lv.since)) > 10 * 3600 * 1000) lv = { live: false };
+    STREAMS.live = lv;
+    STREAMS.byGame = {};
+    STREAMS.videos.forEach(function(v) { if (v.date && v.team) { var k = v.date + '|' + v.team; (STREAMS.byGame[k] = STREAMS.byGame[k] || []).push(v); } });
+    STREAMS.ready = true;
+    try { renderLiveCard(); addReplayChips(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {}
+  });
+}
+function streamFor(date, team) { var l = STREAMS.byGame[date + '|' + team]; return l && l[0]; }
+function _ytEmbed(id, autoplay) { return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&modestbranding=1&playsinline=1' + (autoplay ? '&autoplay=1' : ''); }
+function _ytFrame(id, title, autoplay) {
+  return '<div class="yt-frame"><iframe src="' + _ytEmbed(id, autoplay) + '" title="' + _esc(title || 'Hessle CC stream') + '" loading="lazy" ' +
+    'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+}
+function _streamLabel(v) {
+  if (v.team && v.opponent) return v.team + ' XI v ' + v.opponent;
+  var t = (v.title || '').replace(/^Hessle\s+(CC|Cricket Club)\s+/i, ''); return t || 'Hessle CC stream';
+}
+function openStream(id, label) {
+  var o = document.getElementById('ytOverlay');
+  if (!o) {
+    document.body.insertAdjacentHTML('beforeend', '<div id="ytOverlay" class="yt-overlay" role="dialog" aria-modal="true" aria-label="Stream"><div class="yt-box"><div class="yt-head"><b id="ytTitle"></b><button type="button" class="yt-close" aria-label="Close" onclick="closeStream()">&times;</button></div><div id="ytBody"></div><a id="ytOut" class="ov-more" target="_blank" rel="noopener">Open on YouTube &rarr;</a></div></div>');
+    o = document.getElementById('ytOverlay');
+    o.addEventListener('click', function(e) { if (e.target === o) closeStream(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && o.classList.contains('on')) closeStream(); });
+  }
+  document.getElementById('ytTitle').textContent = label || 'Hessle CC stream';
+  document.getElementById('ytBody').innerHTML = _ytFrame(id, label, true);
+  document.getElementById('ytOut').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+  o.classList.add('on'); document.body.style.overflow = 'hidden';
+}
+function closeStream() { var o = document.getElementById('ytOverlay'); if (!o) return; o.classList.remove('on'); document.getElementById('ytBody').innerHTML = ''; document.body.style.overflow = ''; }
+function renderLiveCard() {
+  var el = document.getElementById('ov-live'); if (!el) return;
+  var lv = STREAMS.live;
+  if (!lv || !lv.live || !lv.id) { el.innerHTML = ''; return; }
+  var label = lv.team && lv.opponent ? lv.team + ' XI v ' + lv.opponent : (lv.title || 'Hessle CC');
+  el.innerHTML = '<section class="table-card ov-block live-card" aria-label="Live stream"><div class="table-header"><span class="table-title"><span class="live-dot" aria-hidden="true"></span>LIVE <span class="live-what">' + _esc(label) + '</span></span>' +
+    '<a href="#" class="ov-more" onclick="showPage(\'watch\');return false">Watch page &rarr;</a></div>' + _ytFrame(lv.id, label, false) + '</section>';
+}
+function addReplayChips() {
+  if (!STREAMS.ready) return;
+  document.querySelectorAll('#latest-results-card .lr-row').forEach(function(r) {
+    var v = streamFor(r.dataset.date, r.dataset.team); if (!v || r.querySelector('.lr-watch')) return;
+    var top = r.querySelector('.lr-top'); if (!top) return;
+    top.insertAdjacentHTML('beforeend', '<button type="button" class="lr-watch" aria-label="Watch the stream of this game">&#9654; Replay</button>');
+    top.querySelector('.lr-watch').addEventListener('click', function(e) { e.stopPropagation(); openStream(v.id, _streamLabel(v)); });
+  });
+}
+var _watchXI = 'all', _watchShown = 24;
+function renderWatch() {
+  var lv = STREAMS.live, live = document.getElementById('watch-live'), grid = document.getElementById('watch-grid');
+  if (!grid) return;
+  if (STREAMS.channel) document.getElementById('wt-channel').href = 'https://www.youtube.com/channel/' + encodeURIComponent(STREAMS.channel);
+  live.innerHTML = lv && lv.live && lv.id
+    ? '<section class="table-card live-card"><div class="table-header"><span class="table-title"><span class="live-dot" aria-hidden="true"></span>LIVE <span class="live-what">' + _esc(lv.team && lv.opponent ? lv.team + ' XI v ' + lv.opponent : (lv.title || '')) + '</span></span></div>' + _ytFrame(lv.id, lv.title, false) + '</section>'
+    : '<div class="wt-off"><b>Nothing live right now.</b> When a home game is being streamed it plays here, and anyone with result alerts on gets a "Live now" notification.</div>';
+  var vids = STREAMS.videos.slice();
+  var xis = XI_ORDER.filter(function(x) { return vids.some(function(v) { return v.team === x; }); });
+  document.querySelector('.wt-xis').innerHTML = ['all'].concat(xis).map(function(x) {
+    return '<button type="button" class="tab' + (x === _watchXI ? ' active' : '') + '" onclick="_watchXI=\'' + x + '\';_watchShown=24;renderWatch()">' + (x === 'all' ? 'All' : x + ' XI') + '</button>';
+  }).join('');
+  if (_watchXI !== 'all') vids = vids.filter(function(v) { return v.team === _watchXI; });
+  if (!vids.length) { grid.innerHTML = '<p class="ov-empty">No streams yet. They’ll appear here after the first streamed game.</p>'; document.getElementById('watch-more').innerHTML = ''; return; }
+  grid.innerHTML = vids.slice(0, _watchShown).map(function(v) {
+    var m = v.date && v.team ? CRICKET_DATA.matches.find(function(x) { return x.Date === v.date && x.Team === v.team && x.Opponent === v.opponent; }) : null;
+    var res = m ? (m.Result === 'W' ? '<span class="wt-res w">Won</span>' : m.Result === 'L' ? '<span class="wt-res l">Lost</span>' : '<span class="wt-res">' + ({ D: 'Drawn', T: 'Tied', A: 'Abandoned', C: 'Cancelled' }[m.Result] || _esc(m.Result || '')) + '</span>') : '';
+    var when = v.date ? _shortDate(v.date) : (v.start || v.published || '').slice(0, 10) ? _shortDate((v.start || v.published).slice(0, 10)) : '';
+    return '<button type="button" class="wt-card" onclick="openStream(' + _esc(JSON.stringify(v.id)) + ',' + _esc(JSON.stringify(_streamLabel(v))) + ')">' +
+      '<span class="wt-thumb"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="wt-play" aria-hidden="true">&#9654;</span></span>' +
+      '<span class="wt-meta">' + (v.team ? '<span class="badge badge-' + xiClass(v.team) + '">' + v.team + '</span>' : '') + res + '<span class="wt-when">' + _esc(when) + '</span></span>' +
+      '<span class="wt-title">' + _esc(_streamLabel(v)) + '</span>' +
+      (m && typeof m['Runs Scored'] === 'number' ? '<span class="wt-score">Hessle ' + m['Runs Scored'] + (m['Wickets Lost'] === 10 ? '' : '/' + m['Wickets Lost']) + ' · ' + _esc(m.Opponent) + ' ' + m['Runs Conceded'] + (m['Wickets Taken'] === 10 ? '' : '/' + m['Wickets Taken']) + '</span>' : '') +
+    '</button>';
+  }).join('');
+  document.getElementById('watch-more').innerHTML = vids.length > _watchShown ? '<button type="button" class="wt-morebtn" onclick="_watchShown+=24;renderWatch()">Show more (' + (vids.length - _watchShown) + ')</button>' : '';
+}
+(function() {
+  // replay chips follow the latest results whenever they're drawn; the scorecard gets a "Watch the stream" button
+  var _rlr2 = renderLatestResults;
+  renderLatestResults = function() { var r = _rlr2.apply(this, arguments); try { addReplayChips(); } catch (e) {} return r; };
+  var _omd = openMatchDetail;
+  openMatchDetail = function(date, opponent, team) {
+    var r = _omd.apply(this, arguments);
+    try {
+      var v = streamFor(date, team), res = document.querySelector('.mc-result');
+      if (v && res && !document.querySelector('.mc-watch')) {
+        res.insertAdjacentHTML('afterend', '<button type="button" class="mc-watch">&#9654; Watch the stream of this game</button>');
+        document.querySelector('.mc-watch').addEventListener('click', function() { openStream(v.id, _streamLabel(v)); });
+      }
+    } catch (e) {}
+    return r;
+  };
+})();
 </script>
 </body>
 </html>
