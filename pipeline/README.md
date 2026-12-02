@@ -172,3 +172,18 @@ Nothing to set up. Optional: a free YouTube Data API key as GitHub secret `YOUTU
 (without it, only streams from now on are picked up, as YouTube's public feed lists just the latest 15) and makes
 the live check more reliable. Keep the title format the same and replays match themselves; a stream with a different
 title is still matched if it's on the same day as a single home game.
+
+## Live scores
+
+On match days in the season, `.github/workflows/watch-live.yml` (every 5 minutes) reads today's Hessle games from
+Play-Cricket with `pipeline/livescore.py` and saves each game's score to Supabase. The Overview and the Watch page show
+"Today's scores" and refresh every minute: the score, the batters in, the chase, the innings break and the result.
+It works when the scorers use the Play-Cricket Scorer app with live scoring on (the scorecard fills in as they score).
+Set up once: Supabase > SQL Editor > paste `alerts/live_scores_setup.sql` > Run.
+
+## Fixtures calendar
+
+Every update run writes `docs/calendar/hessle-all.ics` and one per XI from Play-Cricket's fixture list (start times,
+grounds, results once played). The "Fixtures calendar" button on the site lets people subscribe in Apple, Google or
+Outlook calendar; their calendars then follow any changes. Games in `docs/fixtures.csv` that Play-Cricket hasn't
+listed yet are included as all-day events.
