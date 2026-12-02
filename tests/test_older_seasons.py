@@ -55,7 +55,7 @@ def snapshot(d):
 
 
 def test_backfill_2016():
-    tmp = sandbox(); added = add_2016_fixtures(tmp)
+    tmp = sandbox("match_value"); added = add_2016_fixtures(tmp)
     lp = os.path.join(tmp, "docs", "league.json")
     run(tmp, "--seasons", "2026")   # the site as it is now, with this season's league tables
     before = data(tmp); league_before = open(lp).read()

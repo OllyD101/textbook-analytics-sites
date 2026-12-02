@@ -68,11 +68,20 @@ def main():
             and len(LOG["deleted"]) == 1 and "gone" in LOG["deleted"][0] and "sent to 1 of 2" in p.stdout)
     print(("PASS" if good else "FAIL") + " test alert:", p.stdout.strip(), p.stderr.strip()[-300:])
     ok += good
+    # test notifications follow people's choices: wickets are off by default, so nobody gets one unless sent to everyone
+    env = {"SUPABASE_URL": f"http://127.0.0.1:{port}", "SUPABASE_SERVICE_KEY": "x", "VAPID_PRIVATE_KEY": priv, "SITE_URL": "https://example.org/"}
+    n0 = len(LOG["push"]); p1 = run(env, "--test-kind", "wickets")
+    n1 = len(LOG["push"]); p2 = run(env, "--test-kind", "wickets", "--everyone")
+    n2 = len(LOG["push"]); p3 = run(env, "--test-kind", "milestones")
+    n3 = len(LOG["push"])
+    good2 = (n1 - n0 == 0 and "chose not to get this" in p1.stdout and n2 - n1 == 2 and n3 - n2 == 2)
+    print(("PASS" if good2 else "FAIL") + " test notifications follow choices:", p1.stdout.strip()[:120], "|", p3.stdout.strip()[:120], p1.stderr[-300:])
+    ok += good2
     try:
         os.remove(os.path.join(REPO, "pipeline", "new_results.json"))
     except OSError:
         pass
-    print(f"{ok}/2 passed")
+    print(f"{ok}/3 passed")
 
 
 if __name__ == "__main__":

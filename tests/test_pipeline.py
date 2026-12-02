@@ -24,7 +24,8 @@ DS = ("matches", "batting", "bowling", "fielding", "keeping")
 BASELINE = os.path.join(REPO, "tests", "baseline_data.json")   # fixed test data (1st/2nd XI): the live docs/data.json keeps changing
 
 
-def sandbox():
+def sandbox(method=None):
+    """A throwaway copy of the repo. method="match_value" switches awards back to the older Match Value rules."""
     tmp = tempfile.mkdtemp()
     for d in ("docs", "pipeline", "tests"):
         shutil.copytree(os.path.join(REPO, d), os.path.join(tmp, d), ignore=shutil.ignore_patterns("state.json", "last_report.md", "__pycache__"))
@@ -33,6 +34,9 @@ def sandbox():
     if os.path.exists(dd):
         os.remove(dd)
     json.dump({"tables": {}}, open(os.path.join(tmp, "docs", "league.json"), "w"))   # tests start with no league tables
+    if method:
+        cp = os.path.join(tmp, "pipeline", "config.json"); c = json.load(open(cp)); c["awards"]["method"] = method
+        json.dump(c, open(cp, "w"), indent=2)
     return tmp
 
 
@@ -229,7 +233,7 @@ def awards_before(d, cutoff="2027-01-01"):
 
 
 def test_match_value_awards_2027_match():
-    tmp = sandbox(); dt = add_2027_match(tmp)
+    tmp = sandbox("match_value"); dt = add_2027_match(tmp)
     out = run_seasons(tmp, today="2027-05-02").stdout
     got = [r for r in data(tmp)["motm"] if r["Date"] == dt]
     assert len(got) == 1 and got[0]["MOTM"] == "Owen Waterson" and got[0]["Source"] == "Match Value", got
@@ -239,14 +243,14 @@ def test_match_value_awards_2027_match():
 
 
 def test_past_awards_never_change():
-    tmp = sandbox(); before = awards_before(data(tmp)); add_2027_match(tmp)
+    tmp = sandbox("match_value"); before = awards_before(data(tmp)); add_2027_match(tmp)
     run_seasons(tmp, today="2027-06-10")
     assert awards_before(data(tmp)) == before, "an award before 2027 changed"
     return f"all {len(before[0])} MoTM and {len(before[1])} PotM awards before 2027 unchanged after a full publish"
 
 
 def test_awards_are_frozen():
-    tmp = sandbox(); dt = add_2027_match(tmp); run_seasons(tmp, today="2027-05-02")
+    tmp = sandbox("match_value"); dt = add_2027_match(tmp); run_seasons(tmp, today="2027-05-02")
     fx = os.path.join(tmp, "tests", "fixtures", "match_700001.json"); md = json.load(open(fx)); det = md["match_details"][0]
     hessle = next(i for i in det["innings"] if i["team_batting_name"].startswith("Hessle"))
     b = next(x for x in hessle["bat"] if x["runs"] not in ("",)); b["runs"] = str(int(b["runs"]) + 150); hessle["runs"] = str(int(hessle["runs"]) + 150)

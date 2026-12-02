@@ -59,7 +59,7 @@ def rows_by_team(d, team):
 
 
 def test_backfill_only_adds_third_xi():
-    tmp = sandbox(); added = add_third_xi_fixtures(tmp)
+    tmp = sandbox("match_value"); added = add_third_xi_fixtures(tmp)
     before = data(tmp)
     run_with(tmp, {"PIPELINE_ONLY_TEAMS": "3rd", "PIPELINE_TODAY": "2026-10-01"}, "--seasons", "2026")
     after = data(tmp)

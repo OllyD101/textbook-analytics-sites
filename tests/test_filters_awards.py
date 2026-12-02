@@ -70,7 +70,7 @@ def motm(tmp, dt):
 
 
 def test_motm_settles_then_freezes():
-    tmp = sandbox(); dt = add_2027_match(tmp)          # Sat 1 May 2027: Owen Waterson 7/53
+    tmp = sandbox("match_value"); dt = add_2027_match(tmp)          # Sat 1 May 2027: Owen Waterson 7/53
     run_seasons(tmp, today="2027-05-01")
     first = motm(tmp, dt)
     det = json.load(open(FX(tmp, "match_700001.json")))["match_details"][0]
@@ -92,7 +92,7 @@ def test_motm_settles_then_freezes():
 
 
 def test_older_awards_never_recalculated():
-    tmp = sandbox(); before = sorted((r["Date"], r["Team"], r["MOTM"]) for r in data(tmp)["motm"])
+    tmp = sandbox("match_value"); before = sorted((r["Date"], r["Team"], r["MOTM"]) for r in data(tmp)["motm"])
     run_seasons(tmp, today="2026-09-14")                 # two days after the last 2026 games
     after = sorted((r["Date"], r["Team"], r["MOTM"]) for r in data(tmp)["motm"]); shutil.rmtree(tmp)
     assert before == after
@@ -133,7 +133,7 @@ def month(dt):
 
 
 def test_potm_changes_only_through_third_xi():
-    tmp = sandbox(); added = add_third_xi_fixtures(tmp, n=3)
+    tmp = sandbox("match_value"); added = add_third_xi_fixtures(tmp, n=3)
     before = data(tmp); owner0 = {mo: r["player"] for r in before["potm"] for mo in r["months"]}
     # a big 3rd XI innings by someone who isn't that month's winner
     md = added[0]; d, mo, y = md["match_date"].split("/"); lab = month(f"{y}-{mo}-{d}")
