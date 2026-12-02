@@ -1036,7 +1036,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
   .rail-host.active:has(> .chart-fold[open]){display:grid !important;grid-template-columns:minmax(0,1fr) 360px;column-gap:20px;align-items:start;}
   .rail-host.active:has(> .chart-fold[open]) > *{grid-column:1;min-width:0;}
   .rail-host.active:has(> .chart-fold[open]) > .pg-head,.rail-host.active:has(> .chart-fold[open]) > header,.rail-host.active:has(> .chart-fold[open]) > .tabs,
-  .rail-host.active:has(> .chart-fold[open]) > .kpi-row:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #latest-results-card:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #ov-live:not(.chart-fold ~ *){grid-column:1 / -1;}
+  .rail-host.active:has(> .chart-fold[open]) > .kpi-row:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #latest-results-card:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #ov-live:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #ov-scores:not(.chart-fold ~ *){grid-column:1 / -1;}
   .rail-host.active > .chart-fold[open]{grid-column:2;grid-row:span 40;position:sticky;top:calc(var(--header-height,64px) + 12px);max-height:calc(100vh - var(--header-height,64px) - 24px);overflow-y:auto;scrollbar-width:thin;margin-bottom:20px;}
   .rail-host.active > .chart-fold[open]>summary{display:flex;width:100%;border:0;padding:4px 2px 6px;min-height:0;margin-bottom:6px;font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
   .rail-host.active > .chart-fold[open] .charts-grid{grid-template-columns:1fr !important;gap:12px;}
@@ -1178,6 +1178,32 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .wt-score{padding:0 12px;font-size:0.8rem;color:var(--muted);font-variant-numeric:tabular-nums;}
 .wt-morebtn{margin:16px auto 0;display:block;background:transparent;border:1px solid var(--border);color:var(--text);font:inherit;font-weight:600;border-radius:999px;padding:9px 18px;cursor:pointer;min-height:40px;}
 .wt-morebtn:hover{border-color:var(--accent2);}
+
+/* Live scores */
+.ls-wrap{margin-bottom:20px;}
+.ls-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;}
+.ls-card.ls-live{border-left-color:#e5484d;}
+.ls-card.ls-break{border-left-color:var(--gold,#e0b341);}
+.ls-card.ls-done{border-left-color:var(--green);}
+.ls-st{margin-left:auto;font-size:0.7rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;}
+.ls-live .ls-st{color:#ff6b70;}
+.ls-card .lr-sc .n.cur{color:var(--text);}
+.ls-line{font-size:0.82rem;color:var(--muted);}
+.ls-line b{color:var(--text);font-weight:600;}
+.ls-foot{font-size:0.72rem;color:var(--muted);}
+.ls-foot a{color:var(--accent2);text-decoration:none;}
+/* Calendar */
+.lr-cal{background:none;border:1px solid var(--border);color:var(--accent2);font:inherit;font-size:0.78rem;font-weight:600;border-radius:999px;padding:4px 11px;cursor:pointer;min-height:30px;}
+.lr-cal:hover{border-color:var(--accent2);}
+.cal-box{width:min(520px,100%);}
+.cal-body{padding:0 18px 18px;}
+.cal-body p{color:var(--muted);font-size:0.88rem;margin:0 0 14px;}
+.cal-xis{margin-bottom:14px;}
+.cal-btns{display:flex;flex-direction:column;gap:8px;}
+.cal-btn{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;font:inherit;font-weight:700;font-size:0.9rem;border:0;border-radius:10px;padding:12px 14px;cursor:pointer;}
+.cal-btn:hover{filter:brightness(1.1);}
+.cal-btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+.cal-note{margin-top:14px !important;font-size:0.78rem !important;}
 </style>
 </head>
 <body>
@@ -1288,6 +1314,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
       <div class="mobile-nav-section-items">
         <button class="mobile-nav-item" onclick="showPage('matches',this);closeMobileNav()">📋 Matches</button>
         <button class="mobile-nav-item" onclick="showPage('watch',this);closeMobileNav()">📺 Watch</button>
+        <button class="mobile-nav-item" onclick="closeMobileNav();openCalendar()">📅 Fixtures calendar</button>
         <button class="mobile-nav-item" onclick="showPage('season',this);closeMobileNav()">📅 Season</button>
         <button class="mobile-nav-item" onclick="showPage('trends',this);closeMobileNav()">📈 Team Trends</button>
         <button class="mobile-nav-item" onclick="showPage('opponents',this);closeMobileNav()">🏟️ Opponents</button>
@@ -1357,7 +1384,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
   <header class="pg-head"><h1>Overview</h1><p>The club at a glance: the latest results, who leads the way, and the milestones coming up. Season-by-season splits are under Team &rsaquo; Team Trends.</p></header>
   <!-- SUMMARY -->
   <div id="overview-summary" class="sub-page active">
-    <div id="ov-live"></div>
+    <div id="ov-live"></div><div id="ov-scores"></div>
     <div id="latest-results-card" style="display:none"></div>
     <div class="kpi-row" id="overview-kpis"></div>
     <div id="on-this-day-card" style="display:none;margin-top:16px"></div>
@@ -1384,6 +1411,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 <div id="page-watch" class="page">
   <header class="pg-head"><h1>Watch</h1><p>Home games are streamed live on YouTube. Watch them here as they happen, or catch up on any game since streaming began.</p></header>
   <div id="watch-live"></div>
+  <div id="watch-scores"></div>
   <div class="wt-bar"><div class="tabs wt-xis" role="group" aria-label="Show streams for"></div><a class="ov-more" id="wt-channel" href="https://www.youtube.com/@HessleCricketClub" target="_blank" rel="noopener">The club's YouTube channel &rarr;</a></div>
   <div id="watch-grid" class="wt-grid"></div>
   <div id="watch-more"></div>
@@ -1868,7 +1896,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 
 <!-- MATCHES (detail) -->
 <div id="page-matches" class="page">
-  <header class="pg-head"><h1>Matches</h1><p>Every game, with winning and losing streaks and a full scorecard for each.</p></header>
+  <header class="pg-head"><h1>Matches</h1><p>Every game, with winning and losing streaks and a full scorecard for each. <button type="button" class="lr-cal" onclick="openCalendar()">&#128197; Add the fixtures to your calendar</button></p></header>
   <!-- Streaks banner -->
   <div id="streaks-banner" style="margin-bottom:16px"></div>
   <div id="match-detail-panel" class="match-detail">
@@ -11628,7 +11656,7 @@ function pfAvatar(player) {
 function addResultExtras() {
   var card = document.querySelector('#latest-results-card .lr-card'); if (!card) return;
   var head = card.querySelector('.lr-record');
-  if (head && !head.querySelector('.lr-alerts')) { head.insertAdjacentHTML('afterbegin', '<button type="button" class="lr-alerts" onclick="toggleResultAlerts(this)">&#128276; Alert me</button> &middot; '); updateAlertButton(); }
+  if (head && !head.querySelector('.lr-alerts')) { head.insertAdjacentHTML('afterbegin', '<button type="button" class="lr-alerts" onclick="toggleResultAlerts(this)">&#128276; Alert me</button> <button type="button" class="lr-cal" onclick="openCalendar()">&#128197; Fixtures calendar</button> &middot; '); updateAlertButton(); }
   var seen = null; try { seen = localStorage.getItem('hessle.lastSeenResult'); } catch (e) {}
   var newest = '';
   card.querySelectorAll('.lr-row').forEach(function(r) {
@@ -11836,6 +11864,81 @@ function renderWatch() {
     return r;
   };
 })();
+
+// ════ Live scores (Supabase live_scores, saved every few minutes on match days by pipeline/livescore.py) ════
+var LIVE_SCORES = [], _lsTimer = null;
+function _todayStartIso() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); }
+async function loadLiveScores() {
+  if (!SITE_CONFIG.supabaseUrl || !SITE_CONFIG.supabaseKey) return;
+  try {
+    var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&order=game_key.asc',
+      { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
+    if (!r.ok) return;
+    var rows = await r.json();
+    LIVE_SCORES = rows.map(function(x) { return x.data; }).sort(function(a, b) { return XI_ORDER.indexOf(a.team) - XI_ORDER.indexOf(b.team); });
+  } catch (e) { return; }
+  renderLiveScores();
+  // keep refreshing every minute while any of today's games is still going (and the page is on screen)
+  clearTimeout(_lsTimer);
+  if (LIVE_SCORES.some(function(g) { return g.status !== 'result'; })) _lsTimer = setTimeout(function() { if (!document.hidden) loadLiveScores(); else document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); loadLiveScores(); } }); }, 60000);
+}
+function _ago(iso) {
+  var m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  return m < 1 ? 'just now' : m === 1 ? '1 min ago' : m < 60 ? m + ' mins ago' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm ago';
+}
+function _lsCard(g) {
+  var st = { live: ['LIVE', 'ls-live'], 'innings break': ['Innings break', 'ls-break'], result: ['Result', 'ls-done'], 'not started': ['Starts soon', 'ls-soon'] }[g.status] || [g.status, ''];
+  var inns = (g.innings || []).map(function(i, n) {
+    var cur = n === g.innings.length - 1 && g.status === 'live';
+    return '<span class="t' + (i.us ? ' us' : '') + '">' + _esc(i.side) + '</span><span class="n' + (cur ? ' cur' : '') + '">' + i.runs + (i.wkts >= 10 ? '' : '/' + i.wkts) + '<small>(' + _esc(i.overs) + (g.max_overs ? '/' + g.max_overs : '') + ' ov)</small></span>';
+  }).join('');
+  var last = (g.innings || [])[g.innings.length - 1], lines = [];
+  if (g.status === 'live' && last && last.batters && last.batters.length) lines.push(last.batters.map(function(b) { return _esc(b.name) + ' ' + b.runs + '*' + (b.balls != null ? ' (' + b.balls + ')' : ''); }).join(' &middot; '));
+  if (g.chase && g.status === 'live') lines.push('<b>' + _esc(g.chase.batting) + ' need ' + g.chase.need + (g.chase.balls_left != null ? ' from ' + g.chase.balls_left + ' balls' : '') + '</b>');
+  if (g.status === 'innings break' && g.innings[0]) lines.push('<b>' + _esc(g.innings[0].us ? g.opponent : 'Hessle') + ' need ' + (g.innings[0].runs + 1) + ' to win</b>');
+  if (g.status === 'result' && g.result) lines.push('<b>' + _esc(g.result) + '</b>');
+  if (!inns && g.status === 'not started') lines.push('Score will appear here once play starts.');
+  var vid = STREAMS && STREAMS.live && STREAMS.live.live && STREAMS.live.team === g.team;
+  return '<div class="ls-card ' + st[1] + '"><div class="lr-top"><span class="badge badge-' + xiClass(g.team) + '">' + g.team + '</span><span>v ' + _esc(g.opponent) + ' &middot; ' + (g.home ? 'Home' : 'Away') + '</span>' +
+    '<span class="ls-st">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + st[0] + '</span></div>' +
+    (inns ? '<div class="lr-sc">' + inns + '</div>' : '') + lines.map(function(l) { return '<div class="ls-line">' + l + '</div>'; }).join('') +
+    '<div class="ls-foot">Updated ' + _ago(g.updated) + (vid ? ' &middot; <a href="#" onclick="showPage(\'watch\');return false">Watching live &rarr;</a>' : '') + '</div></div>';
+}
+function renderLiveScores() {
+  var html = LIVE_SCORES.length ? '<section class="ov-block ls-wrap" aria-label="Today’s scores"><div class="lr-head"><span class="lr-title">Today’s scores</span><span class="lr-record">From the scorers’ app, refreshed every minute</span></div><div class="lr-grid">' + LIVE_SCORES.map(_lsCard).join('') + '</div></section>' : '';
+  ['ov-scores', 'watch-scores'].forEach(function(id) { var el = document.getElementById(id); if (el) el.innerHTML = html; });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(loadLiveScores, 1500); }); else setTimeout(loadLiveScores, 1500);
+
+// ════ Fixtures calendar: subscribe once, every fixture appears and stays up to date ════
+function openCalendar() {
+  var base = new URL('calendar/', location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '')).href;
+  var pick = function(xi) { return base + 'hessle-' + xi + '.ics'; };
+  var m = document.getElementById('calModal');
+  if (!m) {
+    document.body.insertAdjacentHTML('beforeend', '<div id="calModal" class="yt-overlay" role="dialog" aria-modal="true" aria-labelledby="calH"><div class="yt-box cal-box">' +
+      '<div class="yt-head"><b id="calH">Fixtures in your calendar</b><button type="button" class="yt-close" aria-label="Close" onclick="document.getElementById(\'calModal\').classList.remove(\'on\')">&times;</button></div>' +
+      '<div class="cal-body"><p>Subscribe once and every Hessle fixture appears in your phone’s calendar, with start times and the ground. Rearranged games move by themselves, and results are added after each game.</p>' +
+      '<div class="tabs cal-xis" role="group" aria-label="Which games"></div><div class="cal-btns"></div><p class="cal-note"></p></div></div></div>');
+    m = document.getElementById('calModal');
+    m.addEventListener('click', function(e) { if (e.target === m) m.classList.remove('on'); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') m.classList.remove('on'); });
+  }
+  var draw = function(xi) {
+    var url = pick(xi), web = url.replace(/^https?:/, 'webcal:'), name = xi === 'all' ? 'Hessle CC fixtures' : 'Hessle CC ' + xi + ' XI fixtures';
+    m.querySelector('.cal-xis').innerHTML = ['all', '1st', '2nd', '3rd'].map(function(x) { return '<button type="button" class="tab' + (x === xi ? ' active' : '') + '" data-xi="' + x + '">' + (x === 'all' ? 'All XIs' : x + ' XI') + '</button>'; }).join('');
+    m.querySelectorAll('.cal-xis .tab').forEach(function(b) { b.onclick = function() { draw(b.dataset.xi); }; });
+    m.querySelector('.cal-btns').innerHTML =
+      '<a class="cal-btn" href="' + _esc(web) + '">iPhone / Mac (Apple Calendar)</a>' +
+      '<a class="cal-btn" href="https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(web) + '" target="_blank" rel="noopener">Google Calendar (Android)</a>' +
+      '<a class="cal-btn" href="https://outlook.live.com/calendar/0/addfromweb?url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(name) + '" target="_blank" rel="noopener">Outlook</a>' +
+      '<button type="button" class="cal-btn ghost" id="calCopy">Copy the link</button>';
+    m.querySelector('#calCopy').onclick = function() { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function() { siteToast('Calendar link copied.'); }, function() { prompt('Calendar link:', url); }); };
+    m.querySelector('.cal-note').textContent = 'Fixtures appear once Play-Cricket publishes them for the season. Calendar apps check for changes every few hours.';
+  };
+  draw('all');
+  m.classList.add('on');
+}
 </script>
 </body>
 </html>
