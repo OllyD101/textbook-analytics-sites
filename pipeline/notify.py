@@ -78,20 +78,23 @@ def main():
     if not lines:
         print("Result alerts: no new games - nothing sent.")
         return
+    title, body = compose(lines, test)
+    print("Result alerts: " + push_all(title, body, (os.environ.get("SITE_URL") or "./").strip()))
+
+
+def push_all(title, body, url, tag="hessle-results"):
+    """Send one notification to everyone on the alerts list. Returns a one-line summary; never raises."""
+    if not all((os.environ.get(k) or "").strip() for k in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "VAPID_PRIVATE_KEY")):
+        return "not set up yet - nothing sent."
     try:
         from pywebpush import webpush, WebPushException
     except ImportError:
-        print("Result alerts: pywebpush isn't installed - nothing sent.", file=sys.stderr)
-        return
+        return "pywebpush isn't installed - nothing sent."
     try:
         subs = _supabase("GET", "push_subscriptions?select=endpoint,p256dh,auth") or []
     except Exception as e:
-        print(f"Result alerts: couldn't read the sign-up list ({e}). Has alerts/push_setup.sql been run?", file=sys.stderr)
-        return
-    title, body = compose(lines, test)
-    payload = json.dumps({"title": title, "body": body,
-                          "url": (os.environ.get("SITE_URL") or "./").strip(), "tag": "hessle-results"})
-    # Apple checks this contact: it must be a real https address or mailto, so use the site's address when there is one
+        return f"couldn't read the sign-up list ({e}). Has alerts/push_setup.sql been run?"
+    payload = json.dumps({"title": title, "body": body, "url": url, "tag": tag})
     site = (os.environ.get("SITE_URL") or "").strip()
     from urllib.parse import urlparse
     origin = ("https://" + urlparse(site).netloc) if site.startswith("https://") and urlparse(site).netloc else ""
@@ -119,9 +122,8 @@ def main():
         except Exception as e:
             failed += 1
             why.append(str(e)[:160])
-    print(f"Result alerts: sent to {sent} of {len(subs)} subscriber(s)" + (f", removed {gone} no longer in use" if gone else "")
-          + (f", {failed} failed ({why[0]})" if failed else "") + ". Message: " + title + " / " + body.replace("\n", " / "))
-
+    return (f"sent to {sent} of {len(subs)} subscriber(s)" + (f", removed {gone} no longer in use" if gone else "")
+            + (f", {failed} failed ({why[0]})" if failed else "") + ". Message: " + title + " / " + body.replace("\n", " / "))
 
 if __name__ == "__main__":
     main()

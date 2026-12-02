@@ -157,3 +157,18 @@ Set up once:
    (`SUPABASE_URL` and `SUPABASE_SERVICE_KEY` are the ones already used by fantasy.)
 3. To check it works: tap Alert me on your phone, then Actions > "Send a test result alert" > Run workflow.
    The run's log says how many phones it was sent to.
+
+## YouTube streams
+
+Home games are streamed on youtube.com/@HessleCricketClub, and the site shows them in three places:
+- **Live:** on match days in the season, `.github/workflows/watch-live.yml` checks every 10 minutes whether the channel
+  is live. When a stream starts, the Overview and the Watch page play it and everyone with alerts on gets "Live now".
+  When it ends, the site goes back to normal. (`docs/live.json`)
+- **Replays:** every update run reads the channel's videos and matches each stream to its game from the title
+  ("Hessle CC 1st XI v Beverley Town 1st XI") and the date. (`docs/videos.json`)
+  The Watch page lists them all; result cards and scorecards get a "Replay" / "Watch the stream" button.
+
+Nothing to set up. Optional: a free YouTube Data API key as GitHub secret `YOUTUBE_API_KEY` fetches every older stream
+(without it, only streams from now on are picked up, as YouTube's public feed lists just the latest 15) and makes
+the live check more reliable. Keep the title format the same and replays match themselves; a stream with a different
+title is still matched if it's on the same day as a single home game.
