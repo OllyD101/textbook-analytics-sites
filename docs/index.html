@@ -1224,6 +1224,78 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .ls-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .ls-follow{margin-left:auto;background:none;border:1px solid var(--border);color:var(--accent2);font:inherit;font-size:0.72rem;font-weight:600;border-radius:999px;padding:2px 9px;cursor:pointer;}
 .ls-follow:hover{border-color:var(--accent2);}
+/* Match Centre */
+.mcx-back{display:inline-block;color:var(--muted);text-decoration:none;font-size:0.86rem;margin-bottom:12px;}
+.mcx-back:hover{color:var(--text);}
+.mcx-hero{background:linear-gradient(135deg,var(--surface) 55%,rgba(214,58,70,.12));border:1px solid var(--border);border-radius:16px;padding:20px 24px;margin-bottom:18px;}
+.mcx-meta{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:0.86rem;margin-bottom:12px;flex-wrap:wrap;}
+.mcx-res{margin-left:auto;font-weight:800;font-size:0.74rem;letter-spacing:.8px;border-radius:999px;padding:3px 11px;color:#fff;}
+.mcx-w{background:var(--green);} .mcx-l{background:#d63a46;} .mcx-d{background:#56606e;}
+.mcx-board{display:flex;flex-direction:column;gap:2px;max-width:640px;}
+.mcx-team{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:var(--muted);}
+.mcx-team.win{color:var(--text);}
+.mcx-tn{font-size:1.3rem;font-weight:700;}
+.mcx-ts{font-size:3rem;line-height:1.05;}
+.mcx-ts small{font-family:'Inter',sans-serif;font-size:0.9rem;color:var(--muted);font-weight:500;margin-left:6px;}
+.mcx-sum{margin-top:10px;font-weight:700;font-size:1.05rem;display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;}
+.mcx-sum span{font-weight:500;font-size:0.9rem;color:var(--muted);}
+.mcx-sum a,.mcx-story a,.mcx-ctx a,.mcx-perf a,.mcx-mom a,.mcx-sc a,.mcx-dnb a{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--muted);}
+.mcx-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+.mcx-btn{background:var(--accent);color:#fff;border:0;font:inherit;font-weight:700;font-size:0.86rem;border-radius:999px;padding:9px 16px;cursor:pointer;min-height:40px;}
+.mcx-btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+.mcx-btn:hover{filter:brightness(1.1);} .mcx-btn.ghost:hover{border-color:var(--accent2);}
+.mcx-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;}
+.mcx-main,.mcx-side,.mcx-inn>*{min-width:0;}
+.mcx-sc .table-wrap{overflow-x:auto;}
+#page-match{overflow-x:hidden;}
+.mcx-block{margin-bottom:18px;}
+.mcx-story{padding:2px 18px 10px;font-size:0.95rem;line-height:1.65;}
+.mcx-story p{margin:0 0 8px;}
+.mcx-ctx{margin:0;padding:0 18px 14px 36px;font-size:0.9rem;line-height:1.6;}
+.mcx-ctx li{margin-bottom:4px;}
+.mcx-bars{padding:4px 18px 8px;}
+.mcx-bar-l{display:flex;justify-content:space-between;font-size:0.84rem;margin:8px 0 4px;}
+.mcx-bar-l span{color:var(--muted);font-variant-numeric:tabular-nums;}
+.mcx-bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--surface2);}
+.mcx-bar span{display:flex;align-items:center;padding:0 6px;font-size:0.72rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;border-right:1px solid rgba(12,16,22,.5);}
+.mcx-pts{padding:6px 18px 16px;}
+.mcx-sub{font-size:0.75rem;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin:6px 0 8px;}
+.mcx-pt{display:grid;grid-template-columns:34px minmax(0,1fr) 40px minmax(0,150px);gap:8px;align-items:center;font-size:0.82rem;padding:3px 0;}
+.mcx-ptw{color:var(--muted);font-variant-numeric:tabular-nums;}
+.mcx-ptb{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;}
+.mcx-ptb i{display:block;height:100%;background:linear-gradient(90deg,#d63a46,#e0646e);border-radius:999px;}
+.mcx-ptr{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+.mcx-ptn{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mcx-inn{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start;}
+.mcx-sc{margin-bottom:14px;}
+.mcx-sc .table-header{display:flex;justify-content:space-between;align-items:baseline;}
+.mcx-tot{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:1.3rem;}
+.mcx-tot small{font-family:'Inter';font-size:0.78rem;color:var(--muted);font-weight:500;}
+.mcx-how{color:var(--muted);font-size:0.78rem;white-space:nowrap;}
+.mcx-dnb{padding:8px 14px 12px;font-size:0.78rem;color:var(--muted);}
+.mcx-perf{list-style:none;margin:0;padding:0 18px;counter-reset:mp;}
+.mcx-perf li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(35,44,56,.7);counter-increment:mp;align-items:center;}
+.mcx-perf li::before{content:counter(mp);color:var(--muted);width:16px;font-variant-numeric:tabular-nums;}
+.mcx-pn{flex:1;min-width:0;font-weight:600;font-size:0.9rem;}
+.mcx-pn small{display:block;color:var(--muted);font-weight:500;font-size:0.74rem;}
+.mcx-perf li.them .mcx-pn small{color:#6b9ee8;}
+.mcx-pl{font-size:0.84rem;font-variant-numeric:tabular-nums;text-align:right;}
+.mcx-note{font-size:0.72rem;color:var(--muted);padding:8px 18px 12px;margin:0;}
+.mcx-mom{list-style:none;margin:0;padding:0 18px 12px;}
+.mcx-mom li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(35,44,56,.7);}
+.mcx-mi{font-size:1.2rem;line-height:1.2;}
+.mcx-mom b{display:block;font-size:0.88rem;}
+.mcx-mom small{color:var(--muted);font-size:0.8rem;}
+.mcx-mom li.them b{color:#8fb7f0;}
+.mc-open-centre{display:block;margin:8px 0 12px;background:var(--accent);color:#fff;border:0;border-radius:999px;font:inherit;font-weight:700;font-size:0.88rem;padding:9px 16px;cursor:pointer;}
+.pf-share{margin-top:10px;}
+.share-box{width:min(460px,100%);max-height:calc(100vh - 32px);overflow-y:auto;}
+.share-body{padding:0 16px 16px;}
+.share-body img{width:100%;border-radius:12px;display:block;border:1px solid var(--border);}
+.share-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
+.share-btns .cal-btn{padding:11px 6px;font-size:0.84rem;}
+@media(max-width:1000px){.mcx-grid{grid-template-columns:1fr;}.mcx-inn{grid-template-columns:1fr;}}
+@media(max-width:640px){.mcx-hero{padding:16px;}.mcx-ts{font-size:2.3rem;}.mcx-tn{font-size:1.05rem;}.mcx-pt{grid-template-columns:30px minmax(0,1fr) 34px;}.mcx-ptn{display:none;}}
 </style>
 </head>
 <body>
@@ -1426,6 +1498,9 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
   </div>
 
 </div>
+
+<!-- MATCH CENTRE (opened from a result; not in the menu) -->
+<div id="page-match" class="page"><div id="mc-root"></div></div>
 
 <!-- WATCH -->
 <div id="page-watch" class="page">
@@ -3124,6 +3199,7 @@ function updateLoadingMsg(msg) {
 // rebuilds the current page straight away and the rest when you next visit them.
 var PAGE_RENDERERS = {
   watch: ['renderWatch'],
+  match: ['renderMatchCentre'],
   overview: ['renderLiveCard', 'renderLatestResults', 'renderSeasonRoundup', 'renderFantasyCard', 'renderOverview', 'renderOverviewLeaders', 'renderMilestonesInReach', 'renderOnThisDay'],
   trends: ['renderBatFirst'],
   batting: ['renderBatTiles', 'renderBatStats', 'renderBatInnings', 'renderBatCharts', 'renderBatByPosition', 'renderBatPartnerships', 'renderBatDismissals'],
@@ -3173,7 +3249,7 @@ function renderAll() {
 // NAVIGATION
 // ============================================================
 // Pages that don't use the Year/Team filters (they have their own selectors, or none) — the filter bar hides there
-var FILTERLESS_PAGES = ['watch', 'bestxi', 'dataquality', 'hessledle', 'higherlower', 'grid', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard'];
+var FILTERLESS_PAGES = ['match', 'watch', 'bestxi', 'dataquality', 'hessledle', 'higherlower', 'grid', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard'];
 function showPage(name, btn) {
   // opened from a link elsewhere (no menu button passed): highlight the page's own menu item
   if (!btn || !(btn.classList.contains('nav-btn') || btn.classList.contains('mobile-nav-item')))
@@ -12035,6 +12111,370 @@ async function _drawAlertSettings() {
   if (bOn) bOn.onclick = async function() { await toggleResultAlerts(bOn); _drawAlertSettings(); };
   if (bOff) bOff.onclick = async function() { await toggleResultAlerts(bOff); _drawAlertSettings(); };
 }
+
+// ════ Match Centre: one page per game, with the story, key moments, charts, context and both scorecards ════
+var _MC = null;
+function openMatchCentre(date, team, opp) {
+  var m = CRICKET_DATA.matches.find(function(x) { return x.Date === date && x.Team === team && (!opp || x.Opponent === opp); });
+  if (!m) return;
+  try { if (typeof closeMatchDetail === 'function') closeMatchDetail(); } catch (e) {}
+  document.querySelectorAll('.modal-overlay.open,.mc-overlay.open').forEach(function(o) { o.classList.remove('open'); });
+  _MC = m;
+  showPage('match');
+  updateURL({ page: 'match', d: m.Date, t: m.Team, o: m.Opponent, player: null });
+  renderMatchCentre(); window.scrollTo(0, 0);
+}
+function _ini(n) { var p = String(n || '').split(' '); return p.length > 1 ? p[0][0] + ' ' + p.slice(1).join(' ') : n; }
+function _mcScore(r, w) { return typeof r === 'number' ? r + (w === 10 ? '' : '/' + (w == null ? '?' : w)) : '–'; }
+function _mcMargin(m) {
+  var us = m['Runs Scored'], th = m['Runs Conceded'], wl = m['Wickets Lost'], wt = m['Wickets Taken'], f = m['Bat/Field First'];
+  var pl = function(n, w) { return 'by ' + n + ' ' + w + (n === 1 ? '' : 's'); };
+  if (typeof us !== 'number' || typeof th !== 'number') return '';
+  if (m.Result === 'W') return f === 'Bat' ? pl(us - th, 'run') : (wl < 10 ? pl(10 - wl, 'wicket') : '');
+  if (m.Result === 'L') return f === 'Field' ? pl(th - us, 'run') : (wt < 10 ? pl(10 - wt, 'wicket') : '');
+  return '';
+}
+function _mcHow(how, bowler, fielder) {
+  var b = bowler ? ' b ' + bowler.split(' ').slice(-1)[0] : '', f = fielder ? fielder.split(' ').slice(-1)[0] : '';
+  switch (how) {
+    case 'Caught': return f ? 'c ' + f + b : 'ct' + b;
+    case 'Ct & B': return 'c &amp; b ' + (bowler || '').split(' ').slice(-1)[0];
+    case 'Bowled': return 'b ' + (bowler || '').split(' ').slice(-1)[0];
+    case 'LBW': return 'lbw' + b;
+    case 'Stumped': return (f ? 'st ' + f : 'st') + b;
+    case 'Run Out': return f ? 'run out (' + f + ')' : 'run out';
+    case 'Not Out': return 'not out';
+    case 'Retired Not Out': return 'retired not out';
+    default: return _esc((how || '').toLowerCase());
+  }
+}
+function _mcData(m) {
+  var k = function(r) { return r.Date === m.Date && r.Team === m.Team; };
+  var D = CRICKET_DATA, pos = function(a, b) { return (a.Pos || 99) - (b.Pos || 99); };
+  var bat = D.batting.filter(k).sort(pos), dis = (D.dismissals || []).filter(k);
+  bat.forEach(function(r) { var d = dis.find(function(x) { return x.Batter === r.Batter; }); r._how = _mcHow(r.Dismissal, d && d.Bowler, null); });
+  var oBat = (D.opp_batting || []).filter(k).sort(pos);
+  oBat.forEach(function(r) { r._how = _mcHow(r.Dismissal, r.Bowler, r.Fielder); });
+  return { bat: bat, bowl: D.bowling.filter(k), fld: D.fielding.filter(k), keep: (D.keeping || []).filter(k), pts: (D.partnerships || []).filter(k).sort(function(a, b) { return a.Wicket - b.Wicket; }),
+           oBat: oBat, oBowl: (D.opp_bowling || []).filter(k), motm: ((D.motm || []).find(k) || {}).MOTM || '' };
+}
+var _did = function(r) { return r.Dismissal && ['DNB', 'Absent', '-'].indexOf(r.Dismissal) < 0 && typeof r.Runs === 'number'; };
+function _mcPerformers(m, d) {
+  var P = {};
+  var get = function(n, side) { return P[side + n] || (P[side + n] = { name: n, side: side, runs: 0, balls: 0, out: true, w: 0, r: 0, o: 0, ct: 0 }); };
+  d.bat.filter(_did).forEach(function(r) { var p = get(r.Batter, 'us'); p.runs = r.Runs; p.balls = r.Balls || 0; p.out = !/not out/i.test(r.Dismissal); });
+  d.bowl.forEach(function(r) { var p = get(r.Bowler, 'us'); p.w = r.Wickets || 0; p.r = r.Runs || 0; p.o = r.Overs || 0; });
+  d.fld.forEach(function(r) { if (/caught/i.test(r.Dismissal || '')) get(r.Fielder, 'us').ct++; });
+  d.oBat.filter(_did).forEach(function(r) { var p = get(r.Batter, 'them'); p.runs = r.Runs; p.balls = r.Balls || 0; p.out = !/not out/i.test(r.Dismissal); });
+  d.oBowl.forEach(function(r) { var p = get(r.Bowler, 'them'); p.w = r.Wickets || 0; p.r = r.Runs || 0; p.o = r.Overs || 0; });
+  Object.keys(P).forEach(function(k) {
+    var p = P[k], econ = p.o ? p.r / p.o : 0;
+    p.score = p.runs + (p.runs >= 50 ? 10 : 0) + (p.balls ? Math.max(-10, (p.runs / p.balls * 100 - 75) * p.balls / 250) : 0)
+            + p.w * 22 + (p.w >= 5 ? 15 : 0) - (p.o ? Math.max(0, econ - 4.5) * p.o * 1.2 : 0) + p.ct * 8;
+    var bits = [];
+    if (p.balls || p.runs) bits.push(p.runs + (p.out ? '' : '*') + (p.balls ? ' (' + p.balls + ')' : ''));
+    if (p.o) bits.push(p.w + '/' + p.r);
+    if (p.ct) bits.push(p.ct + ' ct');
+    p.line = bits.join(' &middot; ');
+  });
+  return Object.values(P).sort(function(a, b) { return b.score - a.score; });
+}
+function _mcContext(m, d) {
+  var D = CRICKET_DATA, out = [], before = function(r) { return r.Date < m.Date; };
+  d.bat.filter(function(r) { return _did(r) && r.Runs >= 30 && !NOT_PLAYERS.has(r.Batter); }).sort(function(a, b) { return b.Runs - a.Runs; }).slice(0, 2).forEach(function(r) {
+    var prev = D.batting.filter(function(x) { return x.Batter === r.Batter && before(x) && _did(x); });
+    var better = prev.filter(function(x) { return x.Runs >= r.Runs; });
+    if (prev.length >= 5 && !better.length) out.push(sdLink(r.Batter) + '’s ' + r.Runs + ' is a <b>career-best score</b>.');
+    else if (better.length) {
+      var last = better.reduce(function(a, x) { return x.Date > a.Date ? x : a; });
+      if (m.Date.slice(0, 4) - last.Date.slice(0, 4) >= 2) out.push(sdLink(r.Batter) + '’s ' + r.Runs + ' is <b>his highest score since ' + last.Date.slice(0, 4) + '</b>.');
+    }
+    if (r.Runs >= 50 && !prev.some(function(x) { return x.Date.slice(0, 4) === m.Date.slice(0, 4) && x.Runs >= 50; }))
+      out.push(sdLink(r.Batter) + '’s <b>first fifty of the ' + m.Date.slice(0, 4) + ' season</b>.');
+  });
+  d.bowl.filter(function(r) { return (r.Wickets || 0) >= 3; }).forEach(function(r) {
+    var prev = D.bowling.filter(function(x) { return x.Bowler === r.Bowler && before(x); });
+    var best = prev.some(function(x) { return x.Wickets > r.Wickets || (x.Wickets === r.Wickets && x.Runs <= r.Runs); });
+    if (prev.length >= 5 && !best) out.push(sdLink(r.Bowler) + '’s ' + r.Wickets + '/' + r.Runs + ' are the <b>best figures of his career</b>.');
+    if (r.Wickets >= 5) { var n = prev.filter(function(x) { return x.Wickets >= 5; }).length + 1; out.push(sdLink(r.Bowler) + '’s <b>' + n + sdOrd(n) + ' five-wicket haul</b> for Hessle.'); }
+  });
+  var h2h = D.matches.filter(function(x) { return x.Opponent === m.Opponent && x.Team === m.Team && x.Date <= m.Date; }).sort(function(a, b) { return a.Date < b.Date ? -1 : 1; });
+  if (h2h.length >= 2) {
+    var w = h2h.filter(function(x) { return x.Result === 'W'; }).length, l = h2h.filter(function(x) { return x.Result === 'L'; }).length, run = 0;
+    for (var i = h2h.length - 1; i >= 0 && h2h[i].Result === m.Result && (m.Result === 'W' || m.Result === 'L'); i--) run++;
+    out.push('The ' + m.Team + ' XI’s record against ' + _esc(m.Opponent) + ' is now <b>won ' + w + ', lost ' + l + '</b> in ' + h2h.length + ' games' +
+      (run >= 3 ? ', the ' + run + sdOrd(run) + ' ' + (m.Result === 'W' ? 'win' : 'defeat') + ' in a row' : '') + '.');
+  }
+  var xi = D.matches.filter(function(x) { return x.Team === m.Team && x.Date <= m.Date; }).sort(function(a, b) { return a.Date < b.Date ? -1 : 1; }), s = 0;
+  for (var j = xi.length - 1; j >= 0 && xi[j].Result === 'W'; j--) s++;
+  if (m.Result === 'W' && s >= 3) out.push('It was the ' + m.Team + ' XI’s <b>' + s + sdOrd(s) + ' win in a row</b>.');
+  var season = D.matches.filter(function(x) { return x.Team === m.Team && x.Date.slice(0, 4) === m.Date.slice(0, 4) && x.Date <= m.Date && typeof x['Runs Scored'] === 'number'; });
+  if (season.length >= 4 && season.every(function(x) { return x['Runs Scored'] <= m['Runs Scored']; })) out.push('<b>Hessle’s highest total</b> of the ' + m.Date.slice(0, 4) + ' season so far.');
+  return out.slice(0, 5);
+}
+function _mcStory(m, d) {
+  var us = 'Hessle', them = _esc(m.Opponent), batFirst = m['Bat/Field First'] === 'Bat', S = [];
+  var won = m['Toss Won/Lost'] === 'W';
+  if (m['Toss Won/Lost']) S.push((won ? us : them) + ' won the toss and chose to ' + ((won ? batFirst : !batFirst) ? 'bat' : 'bowl') + '.');
+  var topUs = d.bat.filter(_did).sort(function(a, b) { return b.Runs - a.Runs; })[0];
+  var topThem = d.oBat.filter(_did).sort(function(a, b) { return b.Runs - a.Runs; })[0];
+  var bowlUs = d.bowl.slice().sort(function(a, b) { return (b.Wickets || 0) - (a.Wickets || 0) || (a.Runs || 0) - (b.Runs || 0); })[0];
+  var bowlThem = d.oBowl.slice().sort(function(a, b) { return (b.Wickets || 0) - (a.Wickets || 0) || (a.Runs || 0) - (b.Runs || 0); })[0];
+  var usLine = function() {
+    return us + ' made <b>' + _mcScore(m['Runs Scored'], m['Wickets Lost']) + '</b> in ' + m['Overs Batted'] + ' overs' +
+      (topUs ? ', ' + sdLink(topUs.Batter) + ' top-scoring with ' + topUs.Runs + (topUs.Balls ? ' off ' + topUs.Balls + ' balls' : '') : '') +
+      (bowlThem && bowlThem.Wickets >= 3 ? ', while ' + _esc(bowlThem.Bowler) + ' took ' + bowlThem.Wickets + '/' + bowlThem.Runs + ' for ' + them : '') + '.';
+  };
+  var themLine = function() {
+    return them + ' made <b>' + _mcScore(m['Runs Conceded'], m['Wickets Taken']) + '</b> in ' + m['Overs Bowled'] + ' overs' +
+      (topThem ? ', ' + _esc(topThem.Batter) + ' top-scoring with ' + topThem.Runs : '') +
+      (bowlUs && bowlUs.Wickets >= 2 ? '. ' + sdLink(bowlUs.Bowler) + ' led the attack with ' + bowlUs.Wickets + '/' + bowlUs.Runs : '') + '.';
+  };
+  if (batFirst) S.push(usLine(), themLine()); else S.push(themLine(), usLine());
+  var big = d.pts.slice().sort(function(a, b) { return b.Runs - a.Runs; })[0];
+  if (big && big.Runs >= 40) S.push(sdLink(big.Batter1) + ' and ' + sdLink(big.Batter2) + ' put on <b>' + big.Runs + (big.Unbroken ? '*' : '') + '</b> for the ' + big.Wicket + sdOrd(big.Wicket) + ' wicket.');
+  var cum = 0, at = d.pts.map(function(p) { cum += p.Runs; return cum; });
+  for (var i = 0; i + 2 < d.pts.length; i++) {
+    var lost = d.pts[i].Runs + d.pts[i + 1].Runs + d.pts[i + 2].Runs;
+    if (lost - d.pts[i].Runs <= 12 && d.pts[i + 2].Unbroken !== true && i + 3 <= d.pts.length) {
+      S.push('A wobble: Hessle went from ' + at[i] + '/' + (i + 1) + ' to ' + at[i + 2] + '/' + (i + 3) + '.'); break;
+    }
+  }
+  var marg = _mcMargin(m);
+  if (m.Result === 'W') S.push('<b>Hessle won ' + marg + '</b>' + (d.motm ? ', with ' + sdLink(d.motm) + ' named Man of the Match' : '') + '.');
+  else if (m.Result === 'L') S.push('<b>' + them + ' won ' + marg + '</b>' + (d.motm ? '. Hessle’s Man of the Match was ' + sdLink(d.motm) : '') + '.');
+  else if (m.Result) S.push('<b>The game was ' + ({ D: 'drawn', T: 'tied', A: 'abandoned', C: 'cancelled' }[m.Result] || m.Result) + '.</b>');
+  return S;
+}
+function _mcMoments(m, d) {
+  var out = [], cum = 0;
+  d.pts.forEach(function(p) {
+    cum += p.Runs;
+    if (p.Runs >= 50) out.push(['🤝', p.Runs + (p.Unbroken ? '*' : '') + ' stand for the ' + p.Wicket + sdOrd(p.Wicket) + ' wicket', sdLink(p.Batter1) + ' &amp; ' + sdLink(p.Batter2), 'us']);
+  });
+  d.bat.filter(function(r) { return _did(r) && r.Runs >= 50; }).forEach(function(r) { out.push([r.Runs >= 100 ? '💯' : '🏏', (r.Runs >= 100 ? 'Hundred' : 'Fifty') + ': ' + r.Runs + (/not out/i.test(r.Dismissal) ? '*' : '') + (r.Balls ? ' off ' + r.Balls : ''), sdLink(r.Batter), 'us']); });
+  d.oBat.filter(function(r) { return _did(r) && r.Runs >= 50; }).forEach(function(r) { out.push(['🏏', (r.Runs >= 100 ? 'Hundred' : 'Fifty') + ' against us: ' + r.Runs + (r.Balls ? ' off ' + r.Balls : ''), _esc(r.Batter), 'them']); });
+  d.bowl.filter(function(r) { return (r.Wickets || 0) >= 4; }).forEach(function(r) { out.push(['🎯', r.Wickets + '/' + r.Runs + ' in ' + r.Overs + ' overs', sdLink(r.Bowler), 'us']); });
+  d.oBowl.filter(function(r) { return (r.Wickets || 0) >= 4; }).forEach(function(r) { out.push(['🎯', r.Wickets + '/' + r.Runs + ' against us', _esc(r.Bowler), 'them']); });
+  if (d.motm) out.push(['⭐', 'Man of the Match', sdLink(d.motm), 'us']);
+  return out;
+}
+function _mcRunsBar(label, rows, total, us) {
+  var cols = us ? ['#d63a46', '#e0646e', '#b52a36', '#f08a92', '#8f1c27', '#e9a1a7'] : ['#3d7fe0', '#6b9ee8', '#2a5fb0', '#93b8f0', '#204a8a', '#b5cdf4'];
+  var segs = rows.filter(function(r) { return _did(r) && r.Runs > 0; }).sort(function(a, b) { return b.Runs - a.Runs; });
+  var sum = segs.reduce(function(a, r) { return a + r.Runs; }, 0), extras = Math.max(0, (total || 0) - sum);
+  if (!total) return '';
+  var html = segs.map(function(r, i) {
+    var pc = 100 * r.Runs / total;
+    return '<span style="width:' + pc + '%;background:' + cols[i % cols.length] + '" title="' + _esc(r.Batter) + ' ' + r.Runs + '">' + (pc >= 9 ? _esc(r.Batter.split(' ').slice(-1)[0]) + ' ' + r.Runs : '') + '</span>';
+  }).join('') + (extras ? '<span style="width:' + (100 * extras / total) + '%;background:#56606e" title="Extras ' + extras + '">' + (100 * extras / total >= 9 ? 'Extras ' + extras : '') + '</span>' : '');
+  return '<div class="mcx-bar-l"><b>' + label + '</b><span>' + total + '</span></div><div class="mcx-bar" role="img" aria-label="' + _esc(label) + ': ' + segs.map(function(r) { return r.Batter + ' ' + r.Runs; }).join(', ') + (extras ? ', extras ' + extras : '') + '">' + html + '</div>';
+}
+function _mcTables(d, m) {
+  var batT = function(rows, title, total, wk, overs, ours) {
+    return '<div class="table-card mcx-sc"><div class="table-header"><span class="table-title">' + title + '</span><span class="mcx-tot">' + _mcScore(total, wk) + ' <small>(' + overs + ' ov)</small></span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr></thead><tbody>' +
+      rows.filter(_did).map(function(r) { return '<tr><td>' + (ours ? sdLink(r.Batter) : _esc(r.Batter)) + '</td><td class="mcx-how">' + r._how + '</td><td><b>' + r.Runs + '</b></td><td>' + (r.Balls == null ? '' : r.Balls) + '</td><td>' + (r['4s'] == null ? '' : r['4s']) + '</td><td>' + (r['6s'] == null ? '' : r['6s']) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' + (rows.some(function(r) { return !_did(r); }) ? '<div class="mcx-dnb">Did not bat: ' + rows.filter(function(r) { return !_did(r); }).map(function(r) { return ours ? sdLink(r.Batter) : _esc(r.Batter); }).join(', ') + '</div>' : '') + '</div>';
+  };
+  var bowlT = function(rows, title, ours) {
+    if (!rows.length) return '';
+    return '<div class="table-card mcx-sc"><div class="table-header"><span class="table-title">' + title + '</span></div><div class="table-wrap"><table><thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr></thead><tbody>' +
+      rows.map(function(r) { return '<tr><td>' + (ours ? sdLink(r.Bowler) : _esc(r.Bowler)) + '</td><td>' + r.Overs + '</td><td>' + (r.Maidens || 0) + '</td><td>' + r.Runs + '</td><td><b>' + (r.Wickets || 0) + '</b></td><td>' + (r.Overs ? (r.Runs / r.Overs).toFixed(2) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  };
+  var us = batT(d.bat, 'Hessle batting', m['Runs Scored'], m['Wickets Lost'], m['Overs Batted'], true) + bowlT(d.oBowl, _esc(m.Opponent) + ' bowling', false);
+  var them = (d.oBat.length ? batT(d.oBat, _esc(m.Opponent) + ' batting', m['Runs Conceded'], m['Wickets Taken'], m['Overs Bowled'], false) : '') + bowlT(d.bowl, 'Hessle bowling', true);
+  return m['Bat/Field First'] === 'Bat' ? '<div class="mcx-inn">' + us + '</div><div class="mcx-inn">' + them + '</div>' : '<div class="mcx-inn">' + them + '</div><div class="mcx-inn">' + us + '</div>';
+}
+function renderMatchCentre() {
+  var root = document.getElementById('mc-root'); if (!root) return;
+  var m = _MC;
+  if (!m) { var dd = getURLParam('d'), tt = getURLParam('t'), oo = getURLParam('o'); m = _MC = CRICKET_DATA.matches.find(function(x) { return x.Date === dd && x.Team === tt && (!oo || x.Opponent === oo); }); }
+  if (!m) { root.innerHTML = '<p class="ov-empty">Pick a game from the Matches page to see it here.</p>'; return; }
+  var d = _mcData(m), batFirst = m['Bat/Field First'] === 'Bat';
+  var usSc = { n: 'Hessle', s: _mcScore(m['Runs Scored'], m['Wickets Lost']), o: m['Overs Batted'], win: m.Result === 'W' };
+  var thSc = { n: m.Opponent, s: _mcScore(m['Runs Conceded'], m['Wickets Taken']), o: m['Overs Bowled'], win: m.Result === 'L' };
+  var first = batFirst ? usSc : thSc, second = batFirst ? thSc : usSc;
+  var res = m.Result === 'W' ? ['WON', 'w'] : m.Result === 'L' ? ['LOST', 'l'] : [({ D: 'DRAWN', T: 'TIED', A: 'ABANDONED', C: 'CANCELLED' }[m.Result] || m.Result || ''), 'd'];
+  var perf = _mcPerformers(m, d), ctx = _mcContext(m, d), story = _mcStory(m, d), moments = _mcMoments(m, d);
+  var v = (typeof streamFor === 'function') ? streamFor(m.Date, m.Team) : null;
+  var row = function(x) { return '<div class="mcx-team' + (x.win ? ' win' : '') + '"><span class="mcx-tn">' + _esc(x.n) + '</span><span class="mcx-ts num">' + x.s + '<small>(' + (x.o == null ? '–' : x.o) + ' ov)</small></span></div>'; };
+  var detailMissing = !d.oBat.length && typeof DETAIL_READY !== 'undefined' && !DETAIL_READY;
+  root.innerHTML =
+    '<a href="#" class="mcx-back" onclick="showPage(\'matches\');return false">&larr; All matches</a>' +
+    '<section class="mcx-hero"><div class="mcx-meta"><span class="badge badge-' + xiClass(m.Team) + '">' + m.Team + ' XI</span><span>' + _shortDate(m.Date, true) + ' &middot; ' + (m['Home/Away'] === 'Home' ? 'Home' : 'Away') + '</span><span class="mcx-res mcx-' + res[1] + '">' + res[0] + '</span></div>' +
+      '<div class="mcx-board">' + row(first) + row(second) + '</div>' +
+      '<div class="mcx-sum">' + (m.Result === 'W' ? 'Hessle won ' + _mcMargin(m) : m.Result === 'L' ? _esc(m.Opponent) + ' won ' + _mcMargin(m) : '') + (d.motm ? '<span>&#11088; Man of the Match: ' + sdLink(d.motm) + '</span>' : '') + '</div>' +
+      '<div class="mcx-actions"><button type="button" class="mcx-btn" onclick="shareMatchCard()">&#128247; Share as image</button><button type="button" class="mcx-btn ghost" onclick="copyShareLink()">&#128279; Copy link</button>' +
+      (v ? '<button type="button" class="mcx-btn ghost" onclick="openStream(' + _esc(JSON.stringify(v.id)) + ',' + _esc(JSON.stringify(_streamLabel(v))) + ')">&#9654; Watch the stream</button>' : '') + '</div></section>' +
+    '<div class="mcx-grid"><div class="mcx-main">' +
+      '<section class="table-card mcx-block"><div class="table-header"><span class="table-title">The story</span></div><div class="mcx-story">' + story.map(function(s) { return '<p>' + s + '</p>'; }).join('') + '</div></section>' +
+      (ctx.length ? '<section class="table-card mcx-block"><div class="table-header"><span class="table-title">Worth knowing</span></div><ul class="mcx-ctx">' + ctx.map(function(c) { return '<li>' + c + '</li>'; }).join('') + '</ul></section>' : '') +
+      '<section class="table-card mcx-block"><div class="table-header"><span class="table-title">Where the runs came from</span></div><div class="mcx-bars">' +
+        (batFirst ? _mcRunsBar('Hessle', d.bat, m['Runs Scored'], true) + _mcRunsBar(_esc(m.Opponent), d.oBat, m['Runs Conceded'], false)
+                  : _mcRunsBar(_esc(m.Opponent), d.oBat, m['Runs Conceded'], false) + _mcRunsBar('Hessle', d.bat, m['Runs Scored'], true)) + '</div>' +
+        (d.pts.length ? '<div class="mcx-pts"><div class="mcx-sub">Hessle partnerships</div>' + d.pts.map(function(p) {
+          var mx = Math.max.apply(null, d.pts.map(function(x) { return x.Runs; }).concat([1]));
+          return '<div class="mcx-pt"><span class="mcx-ptw">' + p.Wicket + sdOrd(p.Wicket) + '</span><span class="mcx-ptb"><i style="width:' + Math.max(2, 100 * p.Runs / mx) + '%"></i></span><span class="mcx-ptr">' + p.Runs + (p.Unbroken ? '*' : '') + '</span><span class="mcx-ptn">' + _esc(_ini(p.Batter1)) + ' &amp; ' + _esc(_ini(p.Batter2)) + '</span></div>';
+        }).join('') + '</div>' : '') + '</section>' +
+      (detailMissing ? '<p class="ov-empty">Loading the full scorecard&hellip;</p>' : _mcTables(d, m)) +
+    '</div><aside class="mcx-side">' +
+      '<section class="table-card mcx-block"><div class="table-header"><span class="table-title">Standout performers</span></div><ol class="mcx-perf">' + perf.slice(0, 5).map(function(p) {
+        return '<li class="' + p.side + '"><span class="mcx-pn">' + (p.side === 'us' ? sdLink(p.name) : _esc(p.name)) + (p.name === d.motm ? ' &#11088;' : '') + '<small>' + (p.side === 'us' ? 'Hessle' : _esc(m.Opponent)) + '</small></span><span class="mcx-pl">' + p.line + '</span></li>';
+      }).join('') + '</ol><p class="mcx-note">Ranked on runs, strike rate, wickets, economy and catches.</p></section>' +
+      (moments.length ? '<section class="table-card mcx-block"><div class="table-header"><span class="table-title">Key moments</span></div><ul class="mcx-mom">' + moments.map(function(x) { return '<li class="' + x[3] + '"><span class="mcx-mi" aria-hidden="true">' + x[0] + '</span><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></li>'; }).join('') + '</ul></section>' : '') +
+      (v ? '<section class="table-card mcx-block"><div class="table-header"><span class="table-title">The stream</span></div>' + _ytFrame(v.id, _streamLabel(v), false) + '</section>' : '') +
+    '</aside></div>';
+}
+
+// ════ Share cards: tidy images in club colours for WhatsApp, Instagram and the like ════
+function _logoImg() { return new Promise(function(res) { var i = new Image(); i.onload = function() { res(i); }; i.onerror = function() { res(null); }; var e = document.querySelector('img[src*="logo"]'); i.src = e ? e.src : 'logo.png'; }); }
+function _cardBase(c, ctx, logo, kicker) {
+  ctx.fillStyle = '#0c1016'; ctx.fillRect(0, 0, c.width, c.height);
+  var g = ctx.createRadialGradient(c.width * 0.85, 0, 50, c.width * 0.85, 0, c.width * 0.9); g.addColorStop(0, 'rgba(214,58,70,0.22)'); g.addColorStop(1, 'rgba(12,16,22,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+  [['#d63a46', 0], ['#3d7fe0', 1], ['#2fa35a', 2]].forEach(function(s) { ctx.fillStyle = s[0]; ctx.fillRect(s[1] * c.width / 3, 0, c.width / 3, 14); });
+  if (logo) { var h = 130, w = logo.width * h / logo.height; ctx.drawImage(logo, 70, 70, w, h); }
+  ctx.fillStyle = '#e8edf3'; ctx.font = '700 52px Inter, sans-serif'; ctx.fillText('Hessle CC', logo ? 240 : 70, 132);
+  ctx.fillStyle = '#8a96a6'; ctx.font = '500 34px Inter, sans-serif'; ctx.fillText(kicker, logo ? 240 : 70, 182);
+}
+function _fit(ctx, text, max, font, size) { var s = size; do { ctx.font = font.replace('{s}', s); s -= 2; } while (ctx.measureText(text).width > max && s > 20); return text; }
+async function _cardFooter(c, ctx) {
+  ctx.fillStyle = '#232c38'; ctx.fillRect(70, c.height - 130, c.width - 140, 2);
+  ctx.fillStyle = '#8a96a6'; ctx.font = '500 30px Inter, sans-serif';
+  ctx.fillText('Stats, live scores & streams: ' + location.host.replace(/^www\./, ''), 70, c.height - 70);
+}
+async function makeMatchCard(m) {
+  try { await document.fonts.load('600 100px "Barlow Condensed"'); await document.fonts.load('700 40px Inter'); } catch (e) {}
+  var d = _mcData(m), c = document.createElement('canvas'); c.width = 1080; c.height = 1350; var ctx = c.getContext('2d'), logo = await _logoImg();
+  _cardBase(c, ctx, logo, m.Team + ' XI · ' + _shortDate(m.Date) + ' · ' + (m['Home/Away'] === 'Home' ? 'Home' : 'Away'));
+  var res = m.Result === 'W' ? ['WON', '#2fa35a'] : m.Result === 'L' ? ['LOST', '#d63a46'] : ['RESULT', '#56606e'];
+  ctx.fillStyle = res[1]; var pw = 190; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(70, 270, pw, 70, 35) : ctx.rect(70, 270, pw, 70); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '800 38px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(res[0], 70 + pw / 2, 318); ctx.textAlign = 'left';
+  var batFirst = m['Bat/Field First'] === 'Bat';
+  var lines = [['Hessle', _mcScore(m['Runs Scored'], m['Wickets Lost']), m['Overs Batted'], m.Result !== 'L'], [m.Opponent, _mcScore(m['Runs Conceded'], m['Wickets Taken']), m['Overs Bowled'], m.Result === 'L']];
+  if (!batFirst) lines.reverse();
+  lines.forEach(function(L, i) {
+    var y = 470 + i * 150;
+    ctx.fillStyle = L[3] ? '#e8edf3' : '#8a96a6'; _fit(ctx, L[0], 560, '700 {s}px Inter, sans-serif', 56); ctx.fillText(L[0], 70, y);
+    ctx.textAlign = 'right'; ctx.font = '600 128px "Barlow Condensed", sans-serif'; ctx.fillText(L[1], 1010, y + 18);
+    ctx.font = '500 30px Inter, sans-serif'; ctx.fillStyle = '#8a96a6'; ctx.fillText('(' + L[2] + ' ov)', 1010, y + 60); ctx.textAlign = 'left';
+  });
+  var marg = _mcMargin(m);
+  ctx.fillStyle = '#e8edf3'; ctx.font = '700 44px Inter, sans-serif';
+  ctx.fillText(m.Result === 'W' ? 'Hessle won ' + marg : m.Result === 'L' ? m.Opponent + ' won ' + marg : '', 70, 820);
+  ctx.fillStyle = '#232c38'; ctx.fillRect(70, 870, 940, 2);
+  ctx.fillStyle = '#8a96a6'; ctx.font = '600 30px Inter, sans-serif'; ctx.fillText('STANDOUT PERFORMERS', 70, 935);
+  _mcPerformers(m, d).filter(function(p) { return p.side === 'us'; }).slice(0, 3).forEach(function(p, i) {
+    var y = 1005 + i * 66;
+    ctx.fillStyle = '#e8edf3'; ctx.font = '600 40px Inter, sans-serif'; ctx.fillText(p.name + (p.name === d.motm ? '  ★' : ''), 70, y);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#8fb7f0'; ctx.font = '600 40px Inter, sans-serif'; ctx.fillText(p.line.replace(/&middot;/g, '·'), 1010, y); ctx.textAlign = 'left';
+  });
+  await _cardFooter(c, ctx);
+  return c;
+}
+async function makeProfileCard(player) {
+  try { await document.fonts.load('600 100px "Barlow Condensed"'); await document.fonts.load('700 40px Inter'); } catch (e) {}
+  var D = CRICKET_DATA, c = document.createElement('canvas'); c.width = 1080; c.height = 1350; var ctx = c.getContext('2d'), logo = await _logoImg();
+  var bat = D.batting.filter(function(r) { return r.Batter === player; }), inns = bat.filter(_did), bowl = D.bowling.filter(function(r) { return r.Bowler === player; });
+  var runs = inns.reduce(function(a, r) { return a + r.Runs; }, 0), outs = inns.filter(function(r) { return !/not out|retired/i.test(r.Dismissal); }).length;
+  var wk = bowl.reduce(function(a, r) { return a + (r.Wickets || 0); }, 0), bRuns = bowl.reduce(function(a, r) { return a + (r.Runs || 0); }, 0);
+  var hs = inns.reduce(function(a, r) { return r.Runs > a.r ? { r: r.Runs, no: /not out/i.test(r.Dismissal) } : a; }, { r: 0 });
+  var bb = bowl.reduce(function(a, r) { return (r.Wickets || 0) > a.w || ((r.Wickets || 0) === a.w && r.Runs < a.r) ? { w: r.Wickets || 0, r: r.Runs } : a; }, { w: 0, r: 999 });
+  var ct = D.fielding.filter(function(r) { return r.Fielder === player && /caught/i.test(r.Dismissal || ''); }).length;
+  var mm = D.motm.filter(function(r) { return r.MOTM === player; }).length;
+  var games = new Set(bat.map(function(r) { return r.Date + r.Team; }).concat(bowl.map(function(r) { return r.Date + r.Team; }))).size;
+  var years = bat.map(function(r) { return r.Date.slice(0, 4); }).concat(bowl.map(function(r) { return r.Date.slice(0, 4); })).sort();
+  _cardBase(c, ctx, logo, 'Player profile' + (years.length ? ' · ' + years[0] + (years[years.length - 1] !== years[0] ? '–' + years[years.length - 1] : '') : ''));
+  var ini = player.split(/\s+/).map(function(w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+  ctx.fillStyle = '#d63a46'; ctx.beginPath(); ctx.arc(160, 390, 90, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '600 92px "Barlow Condensed", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ini, 160, 422); ctx.textAlign = 'left';
+  ctx.fillStyle = '#e8edf3'; _fit(ctx, player, 720, '800 {s}px Inter, sans-serif', 76); ctx.fillText(player, 290, 395);
+  ctx.fillStyle = '#8a96a6'; ctx.font = '500 34px Inter, sans-serif'; ctx.fillText(games + ' games' + (mm ? ' · ' + mm + ' × Man of the Match' : ''), 290, 450);
+  var tiles = [[runs.toLocaleString('en-GB'), 'Runs'], [outs ? (runs / outs).toFixed(1) : '–', 'Batting avg'], [hs.r + (hs.no ? '*' : ''), 'Highest score'],
+               [String(wk), 'Wickets'], [wk ? (bRuns / wk).toFixed(1) : '–', 'Bowling avg'], [bb.w ? bb.w + '/' + bb.r : '–', 'Best bowling']];
+  tiles.forEach(function(t, i) {
+    var x = 70 + (i % 3) * 320, y = 560 + Math.floor(i / 3) * 230;
+    ctx.fillStyle = '#121821'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, 300, 200, 22) : ctx.rect(x, y, 300, 200); ctx.fill();
+    ctx.fillStyle = '#e8edf3'; _fit(ctx, t[0], 260, '600 {s}px "Barlow Condensed", sans-serif', 104); ctx.fillText(t[0], x + 26, y + 118);
+    ctx.fillStyle = '#8a96a6'; ctx.font = '500 30px Inter, sans-serif'; ctx.fillText(t[1], x + 26, y + 168);
+  });
+  ctx.fillStyle = '#8fb7f0'; ctx.font = '600 36px Inter, sans-serif'; ctx.fillText(ct + ' catches · ' + (function(n) { return n + (n === 1 ? ' fifty' : ' fifties'); })(inns.filter(function(r) { return r.Runs >= 50; }).length) + ' · ' + (function(n) { return n + ' five-for' + (n === 1 ? '' : 's'); })(bowl.filter(function(r) { return r.Wickets >= 5; }).length), 70, 1080);
+  await _cardFooter(c, ctx);
+  return c;
+}
+function _showCard(canvas, fileName, text, link) {
+  var url = canvas.toDataURL('image/png');
+  var m = document.getElementById('shareModal');
+  if (!m) {
+    document.body.insertAdjacentHTML('beforeend', '<div id="shareModal" class="yt-overlay" role="dialog" aria-modal="true" aria-labelledby="shH"><div class="yt-box share-box"><div class="yt-head"><b id="shH">Share</b><button type="button" class="yt-close" aria-label="Close" onclick="document.getElementById(\'shareModal\').classList.remove(\'on\')">&times;</button></div><div class="share-body"><img id="shImg" alt="Share card preview"><div class="share-btns"></div></div></div></div>');
+    m = document.getElementById('shareModal'); m.addEventListener('click', function(e) { if (e.target === m) m.classList.remove('on'); });
+  }
+  document.getElementById('shImg').src = url;
+  var btns = m.querySelector('.share-btns');
+  btns.innerHTML = '<button type="button" class="cal-btn" id="shGo">Share</button><a class="cal-btn ghost" id="shDl" download="' + _esc(fileName) + '" href="' + url + '">Save image</a><button type="button" class="cal-btn ghost" id="shLink">Copy link</button>';
+  document.getElementById('shGo').onclick = function() {
+    canvas.toBlob(function(b) {
+      var f = new File([b], fileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: text + (link ? ' ' + link : '') }).catch(function() {});
+      else if (navigator.share) navigator.share({ title: 'Hessle CC', text: text, url: link || location.href }).catch(function() {});
+      else { document.getElementById('shDl').click(); siteToast('Image saved. Share it from your photos or downloads.'); }
+    });
+  };
+  document.getElementById('shLink').onclick = function() { copyShareLink(link); };
+  m.classList.add('on');
+}
+function copyShareLink(link) {
+  link = link || location.href;
+  (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function() { siteToast('Link copied: it opens this exact page.'); }, function() { prompt('Link to this page:', link); });
+}
+async function shareMatchCard() {
+  var m = _MC; if (!m) return;
+  var c = await makeMatchCard(m), marg = _mcMargin(m);
+  _showCard(c, 'hessle-' + m.Team + '-xi-v-' + m.Opponent.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + m.Date + '.png',
+    (m.Result === 'W' ? 'Hessle ' + m.Team + ' XI beat ' + m.Opponent + ' ' + marg : m.Result === 'L' ? m.Opponent + ' beat Hessle ' + m.Team + ' XI ' + marg : 'Hessle ' + m.Team + ' XI v ' + m.Opponent) + '.', location.href);
+}
+async function shareProfileCard(player) {
+  var c = await makeProfileCard(player);
+  var u = new URL(location.href); u.search = ''; u.searchParams.set('page', 'profiles'); u.searchParams.set('player', player);
+  _showCard(c, 'hessle-' + player.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png', player + ' for Hessle CC', u.toString());
+}
+(function() {
+  // result cards open the Match Centre; the old pop-up gets a button to it; profiles get a share button
+  var _ro = renderLatestResults;
+  renderLatestResults = function() {
+    var r = _ro.apply(this, arguments);
+    document.querySelectorAll('#latest-results-card .lr-row').forEach(function(row) {
+      var go = function(e) { if (e.target.closest('button,a')) return; e.stopImmediatePropagation(); openMatchCentre(row.dataset.date, row.dataset.team, row.dataset.opp); };
+      row.addEventListener('click', go, true);
+      row.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); openMatchCentre(row.dataset.date, row.dataset.team, row.dataset.opp); } }, true);
+    });
+    return r;
+  };
+  var _om = openMatchDetail;
+  openMatchDetail = function(date, opponent, team) {
+    var r = _om.apply(this, arguments);
+    var res = document.querySelector('.mc-result');
+    if (res && !document.querySelector('.mc-open-centre')) {
+      res.insertAdjacentHTML('afterend', '<button type="button" class="mc-open-centre">Open the Match Centre &rarr;</button>');
+      document.querySelector('.mc-open-centre').onclick = function() { openMatchCentre(date, team, opponent); };
+    }
+    return r;
+  };
+  var _rp = renderProfile;
+  renderProfile = function() {
+    var r = _rp.apply(this, arguments);
+    var sel = document.getElementById('profileSelect'), head = document.querySelector('#profile-content .pf-id');
+    if (sel && sel.value && head && !head.querySelector('.pf-share')) head.insertAdjacentHTML('beforeend', '<button type="button" class="mcx-btn ghost pf-share" onclick="shareProfileCard(' + _esc(JSON.stringify(sel.value)) + ')">&#128247; Share profile</button>');
+    return r;
+  };
+  var _sp4 = showPage;
+  showPage = function(name) { var r = _sp4.apply(this, arguments); if (name !== 'match') updateURL({ d: null, t: null, o: null }); return r; };
+  var _adl = applyDeepLink;
+  applyDeepLink = function() {
+    if (getURLParam('page') === 'match' && getURLParam('d') && getURLParam('t')) { openMatchCentre(getURLParam('d'), getURLParam('t'), getURLParam('o')); return; }
+    return _adl.apply(this, arguments);
+  };
+})();
 </script>
 </body>
 </html>
