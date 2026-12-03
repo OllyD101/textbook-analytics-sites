@@ -110,12 +110,24 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-h
 @media(max-width:768px){
   .hdr-ask{flex:1 1 auto;padding:0 12px;}
   .hamburger{display:none!important;}
-  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:150;background:var(--surface);border-top:1px solid var(--border);padding:4px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.35);}
-  .tabbar button{background:none;border:0;color:var(--muted);font:inherit;font-size:0.68rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;cursor:pointer;border-radius:8px;}
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:150;background:rgba(24,32,43,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #2f3a4b;border-radius:24px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.5);}
+  .tabbar button{background:none;border:0;color:var(--muted);font:inherit;font-size:0.66rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent;}
   .tabbar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
-  .tabbar button.active{color:var(--accent2);}
+  .tabbar button.active{color:#fff;background:#24324a;}
   .tabbar button.active svg{stroke-width:2.3;}
-  body{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+  .tabbar .tb-ctr{color:var(--text);justify-content:flex-end;padding-bottom:4px;}
+  .tabbar .tb-ctr span{width:54px;height:54px;margin-top:-30px;border-radius:50%;background:var(--club-red);color:#fff;display:flex;align-items:center;justify-content:center;border:4px solid var(--bg);box-shadow:0 6px 16px rgba(214,58,70,.45);}
+  .tabbar .tb-ctr span svg{width:24px;height:24px;stroke-width:2.1;}
+  .tabbar .tb-ctr.active{background:none;color:#fff;}
+  .tabbar .tb-ctr.active span{background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.35),0 6px 16px rgba(214,58,70,.45);}
+  .tabbar{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;}
+  .tabbar.tb-hide{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none;}
+  .tabbar .tb-ctr span{position:relative;}
+  .tabbar .tb-ctr.live span::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(229,72,77,.8);animation:tbPulse 1.6s ease-out infinite;}
+  .tabbar .tb-ctr.live span::before{content:'LIVE';position:absolute;top:-9px;right:-14px;background:#fff;color:#c8202f;font-size:.55rem;font-weight:800;letter-spacing:.6px;padding:2px 5px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+  @keyframes tbPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.tabbar,.mobile-nav-drawer{transition:none;}.tabbar .tb-ctr.live span::after{animation:none;}}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom));}
   .lr-grid{grid-template-columns:1fr;}
 }
 .lr-head{padding:0 2px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
@@ -283,21 +295,25 @@ tbody td{padding:8px 14px;white-space:nowrap;}
 
 /* ── MOBILE NAV DRAWER ── */
 .mobile-nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;backdrop-filter:blur(2px);}
-.mobile-nav-drawer{display:none;position:fixed;top:0;right:0;width:80%;max-width:300px;height:100%;background:var(--surface);z-index:201;flex-direction:column;box-shadow:-4px 0 24px rgba(0,0,0,0.4);transform:translateX(100%);transition:transform 0.25s ease;}
-.mobile-nav-drawer.open{transform:translateX(0);}
+.mobile-nav-drawer{display:none;position:fixed;inset:0;background:var(--surface);z-index:201;flex-direction:column;transform:translateY(100%);transition:transform 0.28s cubic-bezier(.2,.8,.2,1);visibility:hidden;}
+.mobile-nav-drawer.open{transform:translateY(0);visibility:visible;}
 .mobile-nav-overlay.open{display:block;}
-.mobile-nav-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
-.mobile-nav-items{display:flex;flex-direction:column;padding:8px;overflow-y:auto;flex:1;}
-.mobile-nav-item{display:flex;align-items:center;gap:10px;background:none;border:none;color:var(--muted);font-family:'Inter',sans-serif;font-size:0.95rem;font-weight:500;padding:12px 16px;cursor:pointer;border-radius:8px;text-align:left;width:100%;transition:all 0.15s;}
-.mobile-nav-item:hover,.mobile-nav-item.active{color:var(--text);background:var(--surface2);}
-.mobile-nav-item.active{color:var(--accent);border-left:3px solid var(--accent);}
-.mobile-nav-section{margin-top:4px;}
-.mobile-nav-section-header{display:flex;align-items:center;justify-content:space-between;background:none;border:none;color:var(--muted);font-family:'Inter',sans-serif;font-size:0.78rem;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;padding:12px 16px 8px;cursor:pointer;width:100%;text-align:left;}
-.mobile-nav-section-caret{font-size:0.65rem;transition:transform 0.15s;opacity:0.7;}
-.mobile-nav-section.open .mobile-nav-section-caret{transform:rotate(180deg);}
-.mobile-nav-section-items{display:none;flex-direction:column;}
-.mobile-nav-section.open .mobile-nav-section-items{display:flex;}
-.mobile-nav-section-items .mobile-nav-item{padding-left:28px;font-size:0.9rem;}
+.mobile-nav-header{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--border);}
+.mn-crest{height:34px;width:auto;}
+.mn-title{flex:1;font-size:1.05rem;font-weight:800;}
+.mn-close{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.mn-close svg,.mn-search svg,.mn-fantasy svg,.mobile-nav-item svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.mobile-nav-items{display:flex;flex-direction:column;gap:12px;padding:14px 16px calc(28px + env(safe-area-inset-bottom));overflow-y:auto;flex:1;}
+.mn-search{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--muted);font:inherit;font-size:0.92rem;text-align:left;cursor:pointer;}
+.mn-fantasy{display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#a4232f,#1f3e73);border-radius:14px;padding:13px 14px;color:#fff;text-decoration:none;}
+.mn-fantasy span{flex:1;display:flex;flex-direction:column;gap:1px;} .mn-fantasy b{font-size:0.98rem;} .mn-fantasy small{font-size:0.78rem;opacity:.85;}
+.mn-gh{font-size:0.7rem;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;margin:6px 2px 6px;}
+.mn-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;}
+.mobile-nav-item{display:flex;align-items:center;gap:10px;background:none;border:none;color:var(--text);font-family:'Inter',sans-serif;font-size:0.9rem;font-weight:500;padding:10px 8px;cursor:pointer;border-radius:10px;text-align:left;width:100%;min-height:44px;line-height:1.2;}
+.mobile-nav-item svg{color:var(--muted);}
+.mobile-nav-item:hover{background:var(--surface2);}
+.mobile-nav-item.active{background:var(--surface2);color:#fff;font-weight:700;box-shadow:inset 3px 0 0 var(--club-red);}
+.mobile-nav-item.active svg{color:var(--accent2);}
 
 @media(max-width:768px){
   /* Show hamburger, hide desktop nav */
@@ -969,7 +985,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .lr-alerts:disabled{opacity:.6;cursor:wait;}
 #siteToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(440px,calc(100vw - 32px));background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-size:0.88rem;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10001;}
 #siteToast.on{opacity:1;transform:translate(-50%,0);}
-@media(max-width:768px){#siteToast{bottom:calc(76px + env(safe-area-inset-bottom));}}
+@media(max-width:768px){#siteToast{bottom:calc(100px + env(safe-area-inset-bottom));}}
 
 /* Streams */
 .yt-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;}
@@ -1488,10 +1504,10 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Quick navigation">
   <button type="button" data-page="overview" onclick="showPage('overview')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</button>
-  <button type="button" data-page="batting" onclick="showPage('batting')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 4 6 6-9 9-4 1 1-4z"/><circle cx="5" cy="19" r="1.6"/></svg>Batting</button>
-  <button type="button" data-page="bowling" onclick="showPage('bowling')"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 5.5c2.5 4 2.5 9 0 13M16 5.5c-2.5 4-2.5 9 0 13"/></svg>Bowling</button>
+  <button type="button" data-page="matches" onclick="showPage('matches')"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10h2M15 10h2"/></svg>Matches</button>
+  <button type="button" data-page="watch" class="tb-ctr" onclick="showPage('watch')"><span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></span>Watch</button>
   <button type="button" data-page="profiles" onclick="showPage('profiles')"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Players</button>
-  <button type="button" data-page="menu" onclick="toggleMobileNav()" aria-label="All pages"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button>
+  <button type="button" data-page="menu" onclick="toggleMobileNav()" aria-label="All pages" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
 </nav>
 <!-- Mobile nav overlay -->
 <div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()"></div>
@@ -1504,56 +1520,15 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
     <div id="globalSearchResults" style="overflow-y:auto;padding:6px"></div>
   </div>
 </div>
-<div class="mobile-nav-drawer" id="mobileNavDrawer" role="dialog" aria-modal="true" aria-label="Mobile navigation menu">
+<div class="mobile-nav-drawer" id="mobileNavDrawer" role="dialog" aria-modal="true" aria-label="All pages">
   <div class="mobile-nav-header">
-    <div class="logo" style="padding:0">HESSLE <span>CC</span></div>
-    <button onclick="closeMobileNav()" aria-label="Close menu" style="background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;padding:4px">✕</button>
+    <img src="logo.png" alt="" class="mn-crest"><b class="mn-title">Hessle CC</b>
+    <button class="mn-close" onclick="closeMobileNav()" aria-label="Close menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="mobile-nav-items">
-    <button class="mobile-nav-item active" onclick="showPage('overview',this);closeMobileNav()">📊 Overview</button>
-    <button class="mobile-nav-item" onclick="showPage('batting',this);closeMobileNav()">🏏 Batting</button>
-    <button class="mobile-nav-item" onclick="showPage('bowling',this);closeMobileNav()">⚾ Bowling</button>
-    <button class="mobile-nav-item" onclick="showPage('fielding',this);closeMobileNav()">🧤 Fielding</button>
-    <div class="mobile-nav-section" id="mobileNavSection-team">
-      <button class="mobile-nav-section-header" onclick="toggleMobileNavSection('team')" aria-expanded="false">Team <span class="mobile-nav-section-caret">▾</span></button>
-      <div class="mobile-nav-section-items">
-        <button class="mobile-nav-item" onclick="showPage('matches',this);closeMobileNav()">📋 Matches</button>
-        <button class="mobile-nav-item" onclick="showPage('watch',this);closeMobileNav()">📺 Watch</button>
-        <button class="mobile-nav-item" onclick="closeMobileNav();openCalendar()">📅 Fixtures calendar</button>
-        <button class="mobile-nav-item" onclick="showPage('season',this);closeMobileNav()">📅 Season</button>
-        <button class="mobile-nav-item" onclick="showPage('trends',this);closeMobileNav()">📈 Team Trends</button>
-        <button class="mobile-nav-item" onclick="showPage('opponents',this);closeMobileNav()">🏟️ Opponents</button>
-        <button class="mobile-nav-item" onclick="showPage('chasing',this);closeMobileNav()">🎯 Chase &amp; Defend</button>
-        <button class="mobile-nav-item" onclick="showPage('league',this);closeMobileNav()">🏆 League Table</button>
-      </div>
-    </div>
-    <div class="mobile-nav-section" id="mobileNavSection-players">
-      <button class="mobile-nav-section-header" onclick="toggleMobileNavSection('players')" aria-expanded="false">Players <span class="mobile-nav-section-caret">▾</span></button>
-      <div class="mobile-nav-section-items">
-        <button class="mobile-nav-item" onclick="showPage('profiles',this);closeMobileNav()">👤 Player Profiles</button>
-        <button class="mobile-nav-item" onclick="showPage('compare',this);closeMobileNav()">⚖️ Compare Players</button>
-        <button class="mobile-nav-item" onclick="showPage('form',this);closeMobileNav()">📈 Form</button>
-        <button class="mobile-nav-item" onclick="showPage('bestxi',this);closeMobileNav()">📝 Team Picker</button>
-      </div>
-    </div>
-    <div class="mobile-nav-section" id="mobileNavSection-records">
-      <button class="mobile-nav-section-header" onclick="toggleMobileNavSection('records')" aria-expanded="false">Records <span class="mobile-nav-section-caret">▾</span></button>
-      <div class="mobile-nav-section-items">
-        <button class="mobile-nav-item" onclick="showPage('records',this);closeMobileNav()">📜 Club Records</button>
-        <button class="mobile-nav-item" onclick="showPage('awards',this);closeMobileNav()">🏅 Awards</button>
-      </div>
-    </div>
-    <a class="mobile-nav-item" href="fantasy.html" style="text-decoration:none;display:block">🏆 Fantasy Cricket</a>
-    </div>
-    <div class="mobile-nav-section" id="mobileNavSection-more">
-      <button class="mobile-nav-section-header" onclick="toggleMobileNavSection('more')" aria-expanded="false">More <span class="mobile-nav-section-caret">▾</span></button>
-      <div class="mobile-nav-section-items">
-        <button class="mobile-nav-item" onclick="showPage('statquery',this);closeMobileNav()">🔎 Stat Query</button>
-        <button class="mobile-nav-item" onclick="showPage('methodology',this);closeMobileNav()">ℹ️ About &amp; Methodology</button>
-        <button class="mobile-nav-item" onclick="showPage('dataquality',this);closeMobileNav()">🩺 Data Quality</button>
-      </div>
-    </div>
-  </div>
+    <button type="button" class="mn-search" onclick="closeMobileNav();openGlobalSearch()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg><span>Search players, opponents, pages</span></button>
+    <a class="mn-fantasy" href="fantasy.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg><span><b>Fantasy Cricket</b><small>Pick your team for this week</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
+    <div class="mn-group"><div class="mn-gh" style="color:#e35a65">Team</div><div class="mn-grid"><button class="mobile-nav-item active" onclick="showPage('overview',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Overview</span></button><button class="mobile-nav-item" onclick="showPage('matches',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10h2M15 10h2"/></svg><span>Matches</span></button><button class="mobile-nav-item" onclick="showPage('watch',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg><span>Watch</span></button><button class="mobile-nav-item" onclick="closeMobileNav();openCalendar()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Fixtures calendar</span></button><button class="mobile-nav-item" onclick="showPage('season',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Season</span></button><button class="mobile-nav-item" onclick="showPage('trends',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg><span>Team Trends</span></button><button class="mobile-nav-item" onclick="showPage('opponents',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Opponents</span></button><button class="mobile-nav-item" onclick="showPage('chasing',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg><span>Chase &amp; Defend</span></button><button class="mobile-nav-item" onclick="showPage('league',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg><span>League Table</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#7fb0f5">Players</div><div class="mn-grid"><button class="mobile-nav-item" onclick="showPage('profiles',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Player Profiles</span></button><button class="mobile-nav-item" onclick="showPage('form',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Form</span></button><button class="mobile-nav-item" onclick="showPage('compare',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/></svg><span>Compare Players</span></button><button class="mobile-nav-item" onclick="showPage('bestxi',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Team Picker</span></button><button class="mobile-nav-item" onclick="showPage('batting',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 4 6 6-9 9-4 1 1-4z"/><circle cx="5" cy="19" r="1.6"/></svg><span>Batting</span></button><button class="mobile-nav-item" onclick="showPage('bowling',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 5.5c2.5 4 2.5 9 0 13M16 5.5c-2.5 4-2.5 9 0 13"/></svg><span>Bowling</span></button><button class="mobile-nav-item" onclick="showPage('fielding',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 21v-8l-2-4 2-1 2 3V4a1.5 1.5 0 0 1 3 0v6-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v10c0 4-2 6-5 6z"/></svg><span>Fielding</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#6fd194">Records</div><div class="mn-grid"><button class="mobile-nav-item" onclick="showPage('records',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>Club Records</span></button><button class="mobile-nav-item" onclick="showPage('awards',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M8 3l4 7 4-7"/></svg><span>Awards</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#9aa4b2">More</div><div class="mn-grid"><button class="mobile-nav-item" onclick="showPage('statquery',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4M9 11h4"/></svg><span>Stat Query</span></button><button class="mobile-nav-item" onclick="showPage('methodology',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>About &amp; Methodology</span></button><button class="mobile-nav-item" onclick="showPage('dataquality',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span>Data Quality</span></button></div></div>
   </div>
 </div>
 
@@ -3278,7 +3253,7 @@ function showPage(name, btn) {
     }
   });
   // Scroll to top of page on mobile
-  if(window.innerWidth <= 768) window.scrollTo({top:0, behavior:'smooth'});
+  if(window.innerWidth <= 768) { window.scrollTo({top:0, behavior:'smooth'}); var _tb = document.getElementById('tabbar'); if (_tb) _tb.classList.remove('tb-hide'); }
   updateURL({page: name==='overview'?null:name, player:null, opponent:null});
 }
 
@@ -3465,19 +3440,70 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
-function toggleMobileNav() {
-  var open = document.getElementById('mobileNavDrawer').classList.toggle('open');
-  document.getElementById('mobileNavOverlay').classList.toggle('open');
-  var btn = document.getElementById('hamburgerBtn');
-  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+// ── Phone menu. Opening it adds a history step, so the phone's back gesture closes the menu instead of leaving the page.
+var _mnavStep = false;
+function _mnavIsOpen() { return document.getElementById('mobileNavDrawer').classList.contains('open'); }
+function _mnavSet(open) {
+  var d = document.getElementById('mobileNavDrawer');
+  d.classList.toggle('open', open); d.style.transform = '';
+  document.getElementById('mobileNavOverlay').classList.toggle('open', open);
+  document.documentElement.style.overflow = open ? 'hidden' : '';
+  var btn = document.getElementById('hamburgerBtn'); if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  var mb = document.querySelector('#tabbar [data-page="menu"]'); if (mb) mb.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
-
+function toggleMobileNav() { if (_mnavIsOpen()) closeMobileNav(); else openMobileNav(); }
+function openMobileNav() {
+  if (_mnavIsOpen()) return;
+  _mnavSet(true);
+  try { history.pushState({ mnav: 1 }, '', location.href); _mnavStep = true; } catch (e) {}
+  var d = document.getElementById('mobileNavDrawer'), it = d.querySelector('.mobile-nav-items'); if (it) it.scrollTop = 0;
+}
 function closeMobileNav() {
-  document.getElementById('mobileNavDrawer').classList.remove('open');
-  document.getElementById('mobileNavOverlay').classList.remove('open');
-  var btn = document.getElementById('hamburgerBtn');
-  if (btn) btn.setAttribute('aria-expanded', 'false');
+  if (!_mnavIsOpen()) return;
+  _mnavSet(false);
+  if (_mnavStep) {   // take back the history step we added, keeping the address of the page now showing
+    _mnavStep = false; var here = location.href;
+    window._mnavKeepUrl = here;
+    try { history.back(); } catch (e) {}
+  }
 }
+window.addEventListener('popstate', function() {
+  if (window._mnavKeepUrl) { var u = window._mnavKeepUrl; window._mnavKeepUrl = null; try { history.replaceState({}, '', u); } catch (e) {} return; }
+  if (_mnavIsOpen()) { _mnavStep = false; _mnavSet(false); }
+});
+// swipe the menu down to close it (from the header, or anywhere once the list is scrolled to the top)
+(function() {
+  var d = document.getElementById('mobileNavDrawer'); if (!d) return;
+  var y0 = null, dy = 0;
+  d.addEventListener('touchstart', function(e) {
+    var it = d.querySelector('.mobile-nav-items');
+    y0 = (e.target.closest('.mobile-nav-header') || !it || it.scrollTop <= 0) ? e.touches[0].clientY : null; dy = 0;
+  }, { passive: true });
+  d.addEventListener('touchmove', function(e) {
+    if (y0 === null) return; dy = e.touches[0].clientY - y0;
+    if (dy > 0) { d.style.transition = 'none'; d.style.transform = 'translateY(' + dy + 'px)'; } else { y0 = null; d.style.transform = ''; }
+  }, { passive: true });
+  d.addEventListener('touchend', function() {
+    if (y0 === null) return; d.style.transition = '';
+    if (dy > 90) closeMobileNav(); else d.style.transform = '';
+    y0 = null;
+  });
+})();
+// ── Phone bar hides while you scroll down through a page and comes back as soon as you scroll up
+(function() {
+  var last = window.scrollY, bar = document.getElementById('tabbar'), ticking = false;
+  if (!bar) return;
+  window.addEventListener('scroll', function() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function() {
+      var y = window.scrollY, dy = y - last;
+      if (y < 80 || dy < -6 || _mnavIsOpen()) bar.classList.remove('tb-hide');
+      else if (dy > 10) bar.classList.add('tb-hide');
+      if (Math.abs(dy) > 6) last = y;
+      ticking = false;
+    });
+  }, { passive: true });
+})();
 function showTab(page, tab, btn) {
   document.querySelectorAll(`#page-${page} .sub-page`).forEach(p=>p.classList.remove('active'));
   document.getElementById(`${page}-${tab}`).classList.add('active');
@@ -10530,13 +10556,16 @@ document.addEventListener('keydown', function(e) {
 }, true);
 
 // ── Phone tab bar: highlight the tab for the page on show
-var TABBAR_MAP = { overview: 'overview', batting: 'batting', bowling: 'bowling', profiles: 'profiles', compare: 'profiles', form: 'profiles', bestxi: 'profiles' };
+var TABBAR_MAP = { overview: 'overview', matches: 'matches', match: 'matches', watch: 'watch', profiles: 'profiles', compare: 'profiles', form: 'profiles', bestxi: 'profiles' };
 function syncTabbar(name) {
   var t = TABBAR_MAP[name] || 'menu';
   document.querySelectorAll('#tabbar button').forEach(function(b) {
     var on = b.dataset.page === t && t !== 'menu';
     b.classList.toggle('active', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('#mobileNavDrawer .mobile-nav-item').forEach(function(b) {
+    b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("showPage('" + name + "'") === 0);
   });
 }
 (function() {
@@ -10890,8 +10919,13 @@ async function toggleResultAlerts(btn) {
     var existing = await _withTimeout(_alertSub(), 8000, 'Checking');
     if (existing && Notification.permission === 'granted' && _alertsSaved()) {
       step = 'Turning off';
-      await _withTimeout(_alertsRpc('push_unsubscribe', { p_endpoint: existing.endpoint }), 10000, step).catch(function() {});
-      await existing.unsubscribe().catch(function() {});
+      var fp = _alertPrefs();
+      if (fp.fantasy && localStorage.getItem('hessle.fantasyReminders') === '1') {   // keep the fantasy game's reminders on this phone
+        await _withTimeout(_alertsRpc('push_set_prefs', { p_endpoint: existing.endpoint, p_prefs: { xis: [], results: false, stream: false, breaks: false, milestones: false, wickets: false, overs: false, fantasy: true, fantasy_user: fp.fantasy_user } }), 10000, step).catch(function() {});
+      } else {
+        await _withTimeout(_alertsRpc('push_unsubscribe', { p_endpoint: existing.endpoint }), 10000, step).catch(function() {});
+        await existing.unsubscribe().catch(function() {});
+      }
       _alertsSaved(false);
       siteToast('Result alerts turned off.');
       return;
@@ -10934,9 +10968,27 @@ function _loadStreams() {
     STREAMS.byGame = {};
     STREAMS.videos.forEach(function(v) { if (v.date && v.team) { var k = v.date + '|' + v.team; (STREAMS.byGame[k] = STREAMS.byGame[k] || []).push(v); } });
     STREAMS.ready = true;
+    try { syncWatchLive(); } catch (e) {}
     try { renderLiveCard(); renderOvWatch(); addReplayChips(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {}
   });
 }
+// ── Phone bar: the Watch button pulses with a LIVE tag while a home game is streaming; live.json is re-checked every 2 minutes
+function syncWatchLive() {
+  var b = document.querySelector('#tabbar .tb-ctr'); if (!b) return;
+  var on = !!(STREAMS.live && STREAMS.live.live);
+  b.classList.toggle('live', on);
+  b.setAttribute('aria-label', on ? 'Watch: live now' : 'Watch');
+}
+setInterval(function() {
+  if (document.hidden || !STREAMS.ready) return;
+  fetch('./live.json', { cache: 'no-store' }).then(function(r) { return r.ok ? r.json() : { live: false }; }).catch(function() { return null; }).then(function(lv) {
+    if (!lv) return;
+    if (lv.live && lv.since && (Date.now() - Date.parse(lv.since)) > 10 * 3600 * 1000) lv = { live: false };
+    var changed = !!lv.live !== !!(STREAMS.live && STREAMS.live.live) || (lv.video_id || lv.id) !== (STREAMS.live && (STREAMS.live.video_id || STREAMS.live.id));
+    STREAMS.live = lv; syncWatchLive();
+    if (changed) { try { renderLiveCard(); renderOvWatch(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {} }
+  });
+}, 120000);
 function streamFor(date, team) { var l = STREAMS.byGame[date + '|' + team]; return l && l[0]; }
 function _ytEmbed(id, autoplay) { return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&modestbranding=1&playsinline=1' + (autoplay ? '&autoplay=1' : ''); }
 function _ytFrame(id, title, autoplay) {
@@ -11127,7 +11179,8 @@ var ALERT_KINDS = [
 ];
 function _alertPrefs() {
   var p = JSON.parse(JSON.stringify(ALERT_DEFAULTS));
-  try { var s = JSON.parse(localStorage.getItem('hessle.alertPrefs') || 'null'); if (s) Object.keys(p).forEach(function(k) { if (k in s) p[k] = s[k]; }); } catch (e) {}
+  // keeps every saved choice, including the fantasy game's reminders (fantasy, fantasy_user), which are set on fantasy.html
+  try { var s = JSON.parse(localStorage.getItem('hessle.alertPrefs') || 'null'); if (s) Object.keys(s).forEach(function(k) { p[k] = s[k]; }); } catch (e) {}
   return p;
 }
 var _prefTimer = null;
