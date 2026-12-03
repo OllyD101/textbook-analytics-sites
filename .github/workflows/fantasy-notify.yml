@@ -1,0 +1,41 @@
+name: Fantasy reminders
+
+# Deadline reminders on Saturday mornings, and the weekend round-up on Monday and Tuesday evenings.
+# Each is sent once (recorded in Supabase table fantasy_notices); runs with nothing to send just say so.
+on:
+  schedule:
+    # UTC times. Deadlines are 12:00 UK time: 09:15-11:15 UTC covers both summer (BST) and winter.
+    - cron: "15 8-11 * * 6"
+    - cron: "0 19 * * 1,2"        # round-up once the weekend's over (Tuesday too, for bank holiday Mondays)
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "test = send a sample deadline reminder and round-up now (nothing recorded)"
+        type: choice
+        options: [test, deadline, roundup]
+        default: test
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          pip install --quiet pywebpush==2.0.3 || true
+          if [ -n "${{ github.event.inputs.what }}" ]; then
+            python pipeline/fantasy_notify.py --${{ github.event.inputs.what }}
+          elif [ "${{ github.event.schedule }}" = "0 19 * * 1,2" ]; then
+            python pipeline/fantasy_notify.py --roundup
+          else
+            python pipeline/fantasy_notify.py --deadline
+          fi
