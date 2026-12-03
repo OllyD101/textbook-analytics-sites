@@ -7,14 +7,14 @@
 <link rel="icon" href="logo.png">
 <!-- installable app: icon, name and colours on the home screen -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1a0a0c">
+<meta name="theme-color" content="#0c1016">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hessle Fantasy">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
 // ── Connect to Supabase: paste the Project URL and the anon/public key here.
 // Leave both empty to run the demo (the 2026 season replayed, nothing saved online).
@@ -187,6 +187,15 @@ table.league tbody tr{cursor:pointer;} table.league tbody tr:hover td{background
 .pname{background:none;border:none;padding:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;text-align:inherit;}
 .pname:hover{text-decoration:underline;}
 .pslot.cameon{border-color:#2fa35a;}
+.fchip,.rchip{display:inline-block;color:#fff;font-weight:800;font-size:.7rem;border-radius:5px;padding:1px 5px;font-variant-numeric:tabular-nums;vertical-align:1px;}
+.fchip.a,.rchip.a{background:#1e7d43;} .fchip.b,.rchip.b{background:#1f6aa0;} .fchip.c,.rchip.c{background:#9a5b1c;} .fchip.d,.rchip.d{background:#7a3434;}
+.rchip.big{font-size:1.15rem;padding:4px 9px;border-radius:7px;}
+.fsum{display:flex;align-items:center;gap:10px;font-size:.88rem;} .fsum small{color:var(--muted);}
+.fwk{background:var(--surface2);border:1px solid var(--border);border-left:3px solid #8db8f2;border-radius:8px;padding:8px 10px;margin:10px 0;font-size:.85rem;line-height:1.5;} .fwk b{display:block;}
+.fgames{display:flex;flex-direction:column;margin-top:8px;}
+.fg{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:.85rem;} .fg-t small{display:block;color:var(--muted);font-size:.74rem;}
+.remind{display:block;margin-top:6px;font:inherit;font-size:.74rem;font-weight:600;background:none;border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:4px 10px;cursor:pointer;}
+.remind.on{color:#7fd6a0;border-color:rgba(47,163,90,.5);} .remind:hover{color:var(--text);}
 .pc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
 .pc-stat{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;}
 .pc-stat b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums;} .pc-stat small{color:var(--muted);font-size:.76rem;}
@@ -216,23 +225,232 @@ table.pe td{vertical-align:top;padding:7px 8px;} table.pe select{width:auto;padd
 table.pe tr.changed td{background:rgba(61,127,224,.10);} table.pe tr.inactive td{opacity:.6;}
 table.pe tbody tr{cursor:default;} table.pe tbody tr:hover td{background:inherit;}
 .peflag{font-size:.74rem;color:#f0b2b8;margin-top:2px;}
+
+/* ════ Dashboard look (matches the stats site and its Match Centre) ════ */
+:root{--bg:#0c1016;--surface:#121821;--surface2:#18202b;--border:#232c38;--text:#e8edf3;--muted:#8a96a6;--hessle:#d63a46;--accent2:#8fb7f0;--turf:#10221a;--turf2:#13291f;}
+body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1280px;}
+/* header */
+.top{background:rgba(12,16,22,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border);}
+.top::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#d63a46 0 33.3%,#3d7fe0 33.3% 66.6%,#2fa35a 66.6%);}
+.top .wrap{height:64px;}
+.top img{height:44px;}
+.brandlink{display:flex;}
+.brand{font-family:'Inter',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:-.2px;display:flex;flex-direction:column;line-height:1.15;}
+.brand span{color:var(--muted);font-weight:600;font-size:.78rem;letter-spacing:.2px;}
+.top-links a{font-weight:500;}
+.acct{background:var(--surface2);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.82rem;}
+#install-btn{background:var(--hessle);border-color:var(--hessle);}
+.demo-bar{background:#121b2a;border-bottom:1px solid var(--border);}
+.demo-bar .btn{border-radius:999px;padding:6px 14px;font-size:.82rem;}
+/* season band */
+.hero{margin:20px 0 0;border-radius:16px;overflow:hidden;background:linear-gradient(100deg,#b02a37 0%,#6e1420 46%,#16243d 54%,#1f3e73 100%);color:#fff;position:relative;}
+.hero::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#d63a46 0 33.3%,#3d7fe0 33.3% 66.6%,#2fa35a 66.6%);}
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:24px 28px 22px;}
+.kick{font-size:.72rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.75);}
+.hero h1{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:2.4rem;line-height:1.05;letter-spacing:-.8px;margin:4px 0 6px;overflow-wrap:anywhere;}
+.hero-sub{font-size:.9rem;color:rgba(255,255,255,.86);}
+.cd{display:inline-block;margin-left:4px;background:rgba(0,0,0,.35);border-radius:999px;padding:1px 9px;font-weight:700;font-size:.8rem;font-variant-numeric:tabular-nums;}
+.hero-stats{display:flex;gap:6px;}
+.hstat{background:rgba(0,0,0,.28);border-radius:12px;padding:10px 16px;min-width:118px;display:flex;flex-direction:column;}
+.hstat b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.5rem;line-height:1;font-variant-numeric:tabular-nums;}
+.hstat span{font-size:.78rem;color:rgba(255,255,255,.85);margin-top:2px;}
+.hstat small{font-size:.72rem;color:rgba(255,255,255,.65);}
+/* tabs: underline, like the Match Centre */
+.tabs{margin:0 0 20px;gap:2px;border-bottom:1px solid var(--border);}
+.tab{padding:15px 16px;font-size:.92rem;color:var(--muted);border-bottom:0;box-shadow:none;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--text);font-weight:700;box-shadow:inset 0 -3px 0 var(--hessle);}
+/* cards, buttons, inputs */
+.card,.bench,.stat{border-radius:14px;}
+.btn{border-radius:999px;padding:9px 16px;}
+.btn-red{background:var(--hessle);border-color:var(--hessle);} .btn-red:hover{background:#e0464f;border-color:#e0464f;}
+input[type=text],input[type=email],input[type=password],input[type=search],input[type=number],select{border-radius:10px;}
+input:focus,select:focus{border-color:var(--accent2);box-shadow:0 0 0 2px rgba(143,183,240,.2);}
+.auth h1{font-family:'Fraunces',Georgia,serif;font-weight:800;letter-spacing:-.5px;font-size:2rem;}
+/* number strips: one slim strip, like the dashboard's headline numbers */
+.strip{gap:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;align-items:stretch;}
+.strip .stat{background:none;border:0;border-radius:0;box-shadow:inset -1px 0 0 var(--border);padding:12px 16px;}
+.strip .stat b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.7rem;line-height:1.1;}
+.save-box{padding:10px 14px;}
+.save-box .btn-red{width:100%;}
+/* pitch */
+.ground{background:radial-gradient(ellipse at center,var(--turf2) 0 34%,var(--turf) 34% 100%);border-color:#1f3a2b;}
+.slot{background:rgba(12,16,22,.8);border-color:#2f4b3c;border-radius:12px;}
+.slot.filled{background:rgba(18,24,33,.95);border-color:#2a3a4a;}
+.ptsb{background:#e8edf3;color:#0c1016;border-radius:8px;}
+.ptsb.hot{background:#2fa35a;color:#fff;}
+.cvb.on,.slot .cap{background:var(--hessle);border-color:var(--hessle);}
+/* market */
+.market{padding:14px;}
+.fbtn{border-radius:999px;padding:6px 12px;}
+.fbtn.on{background:var(--text);color:#0c1016;border-color:var(--text);}
+.mrow:hover{background:rgba(143,183,240,.05);}
+/* league + points tables */
+table.league th{font-weight:600;font-size:.74rem;padding:12px 14px;}
+table.league td{padding:11px 14px;border-bottom:1px solid rgba(35,44,56,.7);font-variant-numeric:tabular-nums;}
+table.league tbody tr:hover td{background:rgba(143,183,240,.06);}
+table.league tr.me td{background:rgba(214,58,70,.1);}
+table.league tr.me td:first-child{box-shadow:inset 3px 0 0 var(--hessle);}
+table.league th:first-child,table.league td:first-child{width:72px;white-space:nowrap;}
+table.league th.num,table.league td.num{width:110px;}
+.gwnav .btn{border-radius:50%;}
+.rules h3,.aw-h{font-weight:700;}
+.aw-big{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2rem;}
+.toast{border-radius:12px;}
+.modal{border-radius:16px;}
+.strip.t3{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(230px,auto);}
+.btn-red:disabled{background:var(--surface2);border-color:var(--border);color:var(--muted);opacity:1;}
+.hero .remind{margin-top:10px;color:#fff;border-color:rgba(255,255,255,.4);background:rgba(0,0,0,.2);font-size:.78rem;padding:6px 12px;}
+.hero .remind.on{color:#b6f0c8;border-color:rgba(127,214,160,.6);}
+@media (max-width:900px){ .strip.t3{grid-template-columns:repeat(3,minmax(0,1fr));} .strip.t3 .save-box{grid-column:1/-1;} }
+@media (max-width:700px){
+  .strip.t3,.strip[style*="repeat(4"],.strip[style*="repeat(3"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+  .strip[style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  .strip .stat{padding:10px 12px;} .strip .stat b{font-size:1.35rem;} .strip .stat small{font-size:.7rem;line-height:1.3;display:block;}
+  .demo-bar .wrap{gap:6px 8px;padding-top:6px;padding-bottom:6px;} .demo-bar #demo-text{flex:1 1 100%;font-size:.74rem;}
+  .demo-bar button{margin-left:0;padding:5px 11px;font-size:.76rem;} .demo-bar button:last-child{margin-left:auto;}
+}
+
+/* ════ Home, Pick team and Transfers (layout chosen Dec 2026: option 1's Home with option 2's table) ════ */
+.tabs{margin-top:18px;}
+.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 16px;}
+.home-head h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:-.6px;line-height:1.1;}
+.hk{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);}
+.hk>div{padding:10px 16px;box-shadow:inset -1px 0 0 var(--border);display:flex;flex-direction:column;}
+.hk b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.9rem;line-height:1.05;font-variant-numeric:tabular-nums;}
+.hk span{font-size:.76rem;color:var(--muted);}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px;}
+.home-grid.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 16px 8px;font-weight:700;}
+.ch small{color:var(--muted);font-weight:500;font-size:.76rem;}
+.hw{padding:16px 18px;}
+.hw .kick{color:var(--muted);}
+.hw-cd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 10px;}
+.big{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.8rem;line-height:.95;font-variant-numeric:tabular-nums;}
+.hw-cd .mut{font-size:.85rem;}
+.hw-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(35,44,56,.7);font-size:.9rem;}
+.tk{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;flex-shrink:0;}
+.tk.ok{background:rgba(47,163,90,.2);color:#7fd6a0;} .tk.todo{background:rgba(224,179,65,.2);color:#e0b341;}
+.hw-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;}
+.hw-btns .remind{margin:0;}
+.hl-score{display:flex;align-items:flex-end;gap:18px;padding:2px 16px 12px;}
+.hl-score .big{display:block;font-size:3.4rem;} .hl-score .mut{font-size:.82rem;} .hl-score b{color:var(--text);}
+.hrow{display:flex;align-items:center;gap:9px;padding:8px 16px;border-top:1px solid rgba(35,44,56,.7);font-size:.88rem;}
+.hrow .g{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
+.hrow.me{background:rgba(214,58,70,.1);box-shadow:inset 3px 0 0 var(--hessle);}
+.hrow .num{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.05rem;}
+.hmore{padding:8px 16px 12px;border-top:1px solid rgba(35,44,56,.7);font-size:.85rem;}
+.home-links{text-align:center;color:var(--muted);font-size:.88rem;}
+/* one gameweek bar on Pick team and Transfers */
+.gwbar{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px 10px 16px;margin-bottom:14px;font-size:.88rem;}
+.gwbar b{font-weight:700;} .gwbar .bad,.gwbar .bad b{color:#f08a92;}
+.gwb-i{color:var(--muted);} .gwb-i b{color:var(--text);}
+.gwb-x{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto;}
+.gwb-x .wild{margin-right:4px;}
+.gwb-save{min-width:150px;}
+/* Pick team: just the pitch, with white player cards */
+.pick{max-width:860px;margin:0 auto;}
+.ground .slot.filled{background:#f4f6f8;color:#0c1016;border:0;box-shadow:0 4px 10px rgba(0,0,0,.35);}
+.ground .slot.filled .pr{color:#5a6472;} .ground .slot.filled .pr b{color:#0c1016;}
+.ground .slot.filled .cvb{background:#e6eaef;border-color:#cfd6de;color:#3c4654;}
+.ground .slot.filled .cvb.on{background:var(--hessle);border-color:var(--hessle);color:#fff;}
+.ground .slot.filled .cvb.on.v{background:#8a1520;border-color:#8a1520;}
+.ground .slot.swaptarget{background:#f4f6f8;color:#0c1016;border:2px solid #8fb7f0;}
+.slot{width:122px;min-height:84px;}
+/* Transfers: filters, the table, your squad */
+.tf{display:grid;grid-template-columns:180px minmax(0,1fr) 290px;gap:16px;align-items:start;}
+.tf-side{display:flex;flex-direction:column;gap:2px;position:sticky;top:84px;}
+.tf-h{font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:12px 0 4px;}
+.tf-h:first-child{margin-top:0;}
+.fopt{text-align:left;background:none;border:0;color:var(--text);padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.86rem;}
+.fopt:hover{background:var(--surface2);} .fopt.on{background:var(--surface2);font-weight:700;box-shadow:inset 2px 0 0 var(--hessle);}
+.tf-side select{margin-top:2px;}
+.tf-main{overflow:hidden;}
+.tf-top{display:flex;align-items:center;gap:12px;padding:12px 14px;}
+.tf-n{white-space:nowrap;font-size:.8rem;}
+.tf-chips{display:none;}
+.tf-wrap{max-height:70vh;overflow:auto;}
+.tft{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums;}
+.tft th{position:sticky;top:0;background:var(--surface);z-index:1;color:var(--muted);font-weight:600;font-size:.74rem;text-align:right;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.tft th:first-child,.tft td:first-child{text-align:left;padding-left:14px;}
+.tft td{padding:8px 10px;border-bottom:1px solid rgba(35,44,56,.7);text-align:right;white-space:nowrap;}
+.tft td:first-child{white-space:normal;}
+.tft tr.in td{background:rgba(47,163,90,.06);}
+.tft tbody tr:hover td{background:rgba(143,183,240,.05);}
+.sortb{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;}
+.sortb.on{color:var(--text);}
+.tf-squad{position:sticky;top:84px;overflow:hidden;}
+.tf-sh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px 6px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:default;}
+.tf-tog{display:none;}
+.sqrow{display:flex;align-items:center;gap:8px;padding:6px 14px;border-top:1px solid rgba(35,44,56,.7);font-size:.84rem;}
+.sqrow .g{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
+.sqrow.tot{font-size:.9rem;} .sqrow .bad{color:#f08a92;}
+.rm{background:none;border:0;color:#f08a92;cursor:pointer;font-size:.8rem;padding:2px 4px;}
+.more-btn{display:none !important;}
+.mut{color:var(--muted);}
+.moreitem{display:block;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;font-weight:600;cursor:pointer;color:var(--text);text-decoration:none;font-size:.95rem;}
+@media (max-width:1100px){ .tf{grid-template-columns:minmax(0,1fr) 270px;} .tf-side{display:none;} .tf-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px;} .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));} .home-grid .hlg{grid-column:1/-1;} }
+@media (max-width:700px){
+  .home-head h1{font-size:1.6rem;}
+  .hk{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;} .hk>div{padding:8px 10px;} .hk b{font-size:1.5rem;} .hk span{font-size:.68rem;}
+  .home-grid,.home-grid.two{grid-template-columns:1fr;gap:12px;margin-bottom:12px;}
+  .gwbar{gap:4px 12px;padding:10px 12px;font-size:.8rem;}
+  .gwb-dl{flex:1 1 100%;}
+  .gwb-x{margin-left:0;flex:1 1 100%;}
+  .gwb-save{flex:1 1 100%;}
+  .tf{grid-template-columns:1fr;}
+  .tf-squad{position:static;order:-1;}
+  .tf-squad:not(.open) .sqrow:not(.tot){display:none;} .tf-tog{display:inline;} .tf-squad.open .tf-tog{display:inline-block;transform:rotate(180deg);}
+  .ground .slot .pr b{display:block;margin-top:1px;}
+  .tf-wrap{max-height:62vh;}
+  .t-xi,.t-ch,.t-last{display:none;}
+  .tft td,.tft th{padding:8px 6px;}
+  .slot{width:78px;min-height:70px;}
+  .more-btn:not([style*="none"]){display:inline-block !important;}
+  #acct{display:none !important;}
+}
+/* phone: bottom tab bar instead of the tabs row */
+.tabbar{display:none;}
+@media (max-width:700px){
+  .hero{margin:12px -12px 0;border-radius:0;background:linear-gradient(120deg,#b02a37 0%,#6e1420 48%,#16243d 52%,#1f3e73 100%);}
+  .hero-in{grid-template-columns:1fr;gap:14px;padding:18px 16px 16px;}
+  .hero h1{font-size:1.75rem;}
+  .hero-sub{font-size:.8rem;}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+  .hstat{min-width:0;padding:8px 10px;} .hstat b{font-size:1.9rem;} .hstat span{font-size:.7rem;} .hstat small{display:none;}
+  .tabs{display:none;}
+  #view{margin-top:14px;}
+  body.has-tabbar{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px));}
+  .tabbar{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--border);padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.35);}
+  .tabbar button{background:none;border:0;color:var(--muted);font:inherit;font-size:.68rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;cursor:pointer;}
+  .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .tabbar button.active{color:var(--accent2);} .tabbar button.active svg{stroke-width:2.3;}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px));}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .strip .stat{box-shadow:inset -1px 0 0 var(--border),inset 0 -1px 0 var(--border);}
+  .mlist{max-height:62vh;overflow-y:auto;overscroll-behavior:contain;}
+  .demo-bar .wrap{font-size:.78rem;}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <img src="logo.png" alt="Hessle CC crest">
-    <div class="brand">Hessle CC <span>Fantasy</span></div>
+    <a class="brandlink" href="index.html" title="Hessle CC stats dashboard"><img src="logo.png" alt="Hessle CC crest"></a>
+    <div class="brand">Hessle CC<span>Fantasy Cricket</span></div>
     <div class="top-links">
       <a class="dash" href="fantasy.html">Play for real</a>
       <a class="dash" href="index.html">Stats dashboard</a>
       <button class="acct" id="install-btn" style="display:none" onclick="installApp()">Get the app</button>
       <button class="acct" id="acct" style="display:none" onclick="signOut()">Sign out</button>
+      <button class="acct more-btn" id="more-btn" style="display:none" onclick="moreMenu()" aria-label="More">More</button>
     </div>
   </div>
 </header>
 <div class="demo-bar" id="demo-bar" style="display:none"><div class="wrap"><span id="demo-text"></span><button class="btn" id="demo-next" onclick="demoNext()">Play next Saturday</button><button class="btn" onclick="demoReset()">Reset demo</button></div></div>
 <main class="wrap" id="app"><div class="empty-state">Loading…</div></main>
+<nav class="tabbar" id="tabbar" aria-label="Fantasy sections"></nav>
 <div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal card" id="modal-body"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -244,7 +462,7 @@ const RULES = {
     ['Batting', [['Each run', 1], ['Each six', '+2'], ['Fifty', '+10'], ['Hundred', '+20'], ['Duck', -8]]],
     ['Bowling', [['Each wicket', 12], ['Maiden', '+4'], ['4-wicket haul', '+8'], ['5-wicket haul', '+16']]],
     ['Fielding', [['Catch', 5], ['Stumping', 8], ['Run-out', 10], ['3+ catches in a match', '+4']]],
-    ['Bonuses', [['Man of the Match', '+10'], ['On the winning team', '+3']]]
+    ['Bonuses', [['Man of the Match', '+10'], ['On the winning team', '+3'], ['Top 3 match ratings in a game (from 2027)', '+3 / +2 / +1']]]
   ]
 };
 const POS_NAME = { WK: 'Wicketkeeper', BAT: 'Batter', AR: 'All-rounder', BOWL: 'Bowler' };
@@ -253,13 +471,13 @@ const move = n => { const m = S.priceMove && S.priceMove[n]; return m ? `<span c
 const POS_ORDER = ['WK', 'BAT', 'AR', 'BOWL'];
 const PART_NAME = { runs: 'runs', sixes: 'sixes', fifty: 'fifty', hundred: 'hundred', duck: 'duck', wickets: 'wickets', maidens: 'maidens',
   four_wkts: '4-wicket haul', five_wkts: '5-wicket haul', catches: 'catches', stumpings: 'stumpings', run_outs: 'run-outs',
-  three_catches: '3+ catches', motm: 'Man of the Match', win: 'win bonus' };
+  three_catches: '3+ catches', motm: 'Man of the Match', win: 'win bonus', bonus: 'match-rating bonus' };
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const money = v => '£' + Number(v).toFixed(1) + 'm';
 
 // ============================================================ state
 const S = { players: [], byName: {}, gws: [], points: {}, session: null, manager: null, entries: [], draft: null,
-  view: 'team', filter: 'ALL', search: '', sort: 'price', authMode: 'signin', saving: false };
+  view: 'home', filter: 'ALL', xiFilter: 'ALL', maxPrice: 0, search: '', sort: 'points', sortDir: -1, authMode: 'signin', saving: false };
 
 // ============================================================ shared scoring (same as the database view)
 function entryForGw(entries, gw) { let e = null; for (const x of entries) if (x.gw <= gw && (!e || x.gw > e.gw)) e = x; return e; }
@@ -305,13 +523,14 @@ async function loadFixtures() {
     const rows = (await r.text()).split(/\r?\n/).map(l => l.split(',').map(x => x.trim()));
     const head = (rows.shift() || []).map(h => h.toLowerCase()), di = head.indexOf('date'), xi = head.findIndex(h => h === 'xi' || h === 'team');
     if (di < 0 || xi < 0) return null;
-    const out = { seasons: new Set(), byGw: {} };
+    const oi = head.indexOf('opponent'), out = { seasons: new Set(), byGw: {}, opp: {} };
     for (const r of rows) {
       if (!r[di] || r[0].startsWith('#') || !/^(1st|2nd|3rd)/i.test(r[xi] || '')) continue;
       let m = r[di].match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/), t;
       if (m) t = Date.UTC(+m[3], +m[2] - 1, +m[1]); else if ((m = r[di].match(/^(\d{4})-(\d{2})-(\d{2})$/))) t = Date.UTC(+m[1], +m[2] - 1, +m[3]); else continue;
       const sat = t - ((new Date(t).getUTCDay() + 1) % 7) * DAY, gw = new Date(sat).toISOString().slice(0, 10);
       out.seasons.add(new Date(t).getUTCFullYear()); (out.byGw[gw] = out.byGw[gw] || []).push(t);
+      if (oi >= 0 && r[oi]) (out.opp[gw] = out.opp[gw] || []).push({ xi: (r[xi].match(/^(1st|2nd|3rd)/i) || [''])[0].toLowerCase(), opp: r[oi], t });
     }
     return out.seasons.size ? out : null;
   } catch (e) { return null; }
@@ -471,7 +690,18 @@ const LiveAPI = {
   sb: null,
   async init() {
     await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'; s.onload = res; s.onerror = () => rej(new Error('Couldn\u2019t load the sign-in service. Check your connection and refresh.')); document.head.appendChild(s); });
-    this.sb = window.supabase.createClient(window.FANTASY_CONFIG.supabaseUrl, window.FANTASY_CONFIG.supabaseAnonKey);
+    // Keep the sign-in in the browser's storage if it allows it; if not (some in-app browsers, strict privacy
+    // settings, or the page shown inside a frame), keep it in memory for this visit so signing in still works.
+    let store = null;
+    try { const k = 'hfc-storage-test'; localStorage.setItem(k, '1'); if (localStorage.getItem(k) === '1') { localStorage.removeItem(k); store = localStorage; } } catch (e) {}
+    const mem = {};
+    this.persistent = !!store;
+    const storage = {
+      getItem: k => { try { if (store) { const v = store.getItem(k); if (v != null) return v; } } catch (e) {} return k in mem ? mem[k] : null; },
+      setItem: (k, v) => { mem[k] = v; try { if (store) store.setItem(k, v); } catch (e) { this.persistent = false; } },
+      removeItem: k => { delete mem[k]; try { if (store) store.removeItem(k); } catch (e) {} }
+    };
+    this.sb = window.supabase.createClient(window.FANTASY_CONFIG.supabaseUrl, window.FANTASY_CONFIG.supabaseAnonKey, { auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     this.sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { S.authMode = 'newpass'; render(); } });
   },
   now() { return new Date(); },
@@ -484,12 +714,13 @@ const LiveAPI = {
   async priceHistory() { const rows = await this.all('fantasy_price_history', 'player,gw,price', 'gw'); const out = {}; for (const r of rows) (out[r.player] = out[r.player] || []).push([r.gw, Number(r.price)]); return out; },
   async gameweeks() { return this.all('fantasy_gameweeks', 'gw,season,deadline', 'gw'); },
   async points() { const rows = await this.all('fantasy_points', 'player,gw,points,parts', 'gw'); const out = {}; for (const r of rows) (out[r.gw] = out[r.gw] || {})[r.player] = { points: r.points, parts: r.parts || {} }; return out; },
-  async session() { const { data } = await this.sb.auth.getSession(); return data.session ? { id: data.session.user.id, email: data.session.user.email } : null; },
-  async signIn(email, password) { const { data, error } = await this.sb.auth.signInWithPassword({ email, password }); if (error) throw new Error(friendly(error.message)); return { id: data.user.id, email: data.user.email }; },
+  async session() { let s = null; try { const { data } = await this.sb.auth.getSession(); s = data.session; } catch (e) {} if (!s) s = this.lastSession; return s ? { id: s.user.id, email: s.user.email } : null; },
+  async signIn(email, password) { const { data, error } = await this.sb.auth.signInWithPassword({ email, password }); if (!error) this.lastSession = data.session; if (error) throw new Error(friendly(error.message)); return { id: data.user.id, email: data.user.email }; },
   async signUp(email, password) {
     const { data, error } = await this.sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split('#')[0] } });
     if (error) throw new Error(friendly(error.message));
     if (!data.session) throw new Error('Check your email for a link to confirm your account, then sign in.');
+    this.lastSession = data.session;
     return { id: data.user.id, email: data.user.email };
   },
   async signOut() { await this.sb.auth.signOut(); },
@@ -561,10 +792,12 @@ const API = LIVE ? LiveAPI : DemoAPI;
 // ============================================================ boot
 async function boot() {
   try {
+    S.hero = null;
     await API.init();
     const [pl, gws, pts] = await Promise.all([API.players(), API.gameweeks(), API.points()]);
     S.players = pl; S.byName = Object.fromEntries(pl.map(p => [p.name, p])); S.gws = gws; S.points = pts;
     S.fixtures = await loadFixtures();
+    try { const fr = await fetch('fantasy-form.json', { cache: 'no-cache' }); S.form = fr.ok ? (await fr.json()).players || {} : {}; } catch (e) { S.form = {}; }
     try { S.priceHist = await API.priceHistory(); } catch (e) { S.priceHist = {}; }
     S.priceMove = {};   // change at the most recent price update
     for (const [n, h] of Object.entries(S.priceHist)) if (h.length) { const prev = h.length > 1 ? h[h.length - 2][1] : (S.byName[n] || {}).start_price; S.priceMove[n] = Math.round((h[h.length - 1][1] - (prev == null ? h[h.length - 1][1] : prev)) * 10) / 10; }
@@ -574,7 +807,10 @@ async function boot() {
     if (last) for (const [p, v] of Object.entries(S.points[last] || {})) S.lastPts[p] = v.points;
     S.session = await API.session();
     if (S.session) { S.manager = await API.manager(); if (S.manager) S.entries = await API.myEntries(); try { S.isAdmin = await API.isAdmin(); } catch (e) { S.isAdmin = false; } }
-    S.pick = null; resetDraft(); renderDemoBar(); render();
+    S.pick = null; resetDraft(); renderDemoBar();
+    const qv = new URLSearchParams(location.search).get('view');   // links from notifications, e.g. ?view=points
+    if (qv && S.manager && ['home', 'team', 'transfers', 'points', 'league', 'awards', 'rules'].includes(qv)) S.view = qv;
+    render(); faReminderState();
   } catch (e) {
     if (navigator.onLine === false) { document.getElementById('app').innerHTML = '<div class="auth card"><h1>You\u2019re offline</h1><p class="muted">Your team, points and the league need a connection. Connect to Wi-Fi or mobile data, then try again.</p><button class="btn btn-red" onclick="location.reload()">Try again</button></div>'; return; }
     document.getElementById('app').innerHTML = '<div class="auth card"><h1>Can\u2019t open the game</h1><p class="muted">' + esc(e.message || e) + '</p>' +
@@ -595,7 +831,7 @@ function renderDemoBar() {
     (DemoAPI.canSave === false ? ' <strong>This browser is blocking storage (private browsing?), so the demo resets if you reload.</strong>' : '');
   document.getElementById('demo-next').disabled = done >= total;
 }
-async function demoNext() { DemoAPI.st.scored = Math.min(DemoAPI.data.gameweeks.length, DemoAPI.st.scored + 1); DemoAPI.save(); await boot(); toast('Saturday played — points are in. Check the Points and League tabs.'); }
+async function demoNext() { S.hero = null; DemoAPI.st.scored = Math.min(DemoAPI.data.gameweeks.length, DemoAPI.st.scored + 1); DemoAPI.save(); await boot(); toast('Saturday played — points are in. Check the Points and League tabs.'); }
 function renameDemo() {
   const n = (prompt('Team name', S.manager.team_name) || '').trim(); if (n.length < 2) return;
   DemoAPI.st.manager.team_name = n.slice(0, 40); DemoAPI.save(); S.manager = DemoAPI.st.manager; render();
@@ -606,13 +842,69 @@ document.getElementById('acct');
 // ============================================================ rendering
 function render() {
   document.getElementById('acct').style.display = S.session && LIVE ? 'inline-block' : 'none';
+  document.getElementById('more-btn').style.display = S.session && S.manager ? '' : 'none';
   const app = document.getElementById('app');
-  if (!S.session || S.authMode === 'newpass') { app.innerHTML = authView(); return; }
-  if (!S.manager) { app.innerHTML = createTeamView(); return; }
-  const tabs = [['team', S.adminFor ? 'Editing team' : 'My team'], ['points', 'Points'], ['league', 'League'], ['awards', 'Awards'], ['rules', 'Rules']].concat(S.isAdmin ? [['admin', 'Admin']] : []);
+  if (!S.session || S.authMode === 'newpass') { app.innerHTML = authView(); renderTabbar([]); return; }
+  if (!S.manager) { app.innerHTML = createTeamView(); renderTabbar([]); return; }
+  const tabs = [['home', 'Home'], ['team', S.adminFor ? 'Editing team' : 'Pick team'], ['transfers', 'Transfers'], ['points', 'Points'], ['league', 'League'], ['awards', 'Awards'], ['rules', 'Rules']].concat(S.isAdmin ? [['admin', 'Admin']] : []);
+  if (S.adminFor && !['team', 'transfers'].includes(S.view)) S.view = 'team';
   app.innerHTML = `<nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<button class="tab ${S.view === k ? 'active' : ''}" role="tab" aria-selected="${S.view === k}" onclick="go('${k}')">${l}</button>`).join('')}</nav><section id="view"></section>`;
-  if (S.adminFor && S.view !== 'team') endAdminEdit(false);
-  ({ team: teamView, points: pointsView, league: leagueView, awards: awardsView, rules: rulesView, admin: adminView })[S.view]();
+  renderTabbar(tabs);
+  if (S.adminFor && !['team', 'transfers'].includes(S.view)) endAdminEdit(false);
+  ({ home: homeView, team: teamView, transfers: teamView, points: pointsView, league: leagueView, awards: awardsView, rules: rulesView, admin: adminView })[S.view]();
+}
+// ---------------------------------------------------------------- season band (same look as the stats site's Match Centre scoreboard)
+async function loadHero() {
+  S.hero = { loading: true };
+  try {
+    const rows = await API.standings(), me = rows.find(r => S.session && r.user_id === S.session.id);
+    const sg = scoredGws(API.now()), last = sg[sg.length - 1];
+    S.hero = { total: me ? me.total : 0, pos: me && me.total ? me.position : null, of: rows.length, last: me ? me.last_week : 0, lastNo: last ? gwNumber(last) : null,
+      leader: rows[0] && me && rows[0].user_id !== me.user_id ? rows[0].total - me.total : 0 };
+  } catch (e) { S.hero = { failed: true }; }
+  const h = document.getElementById('hero'); if (h) h.outerHTML = heroHTML();
+}
+function countdown(d) {
+  const ms = new Date(d) - API.now(); if (ms <= 0) return 'locked';
+  const m = Math.floor(ms / 60000), dd = Math.floor(m / 1440), hh = Math.floor(m % 1440 / 60), mm = m % 60;
+  return dd ? `${dd}d ${hh}h` : hh ? `${hh}h ${mm}m` : `${mm}m`;
+}
+function heroHTML() {
+  const ng = nextGw(), h = S.hero || {}, man = S.adminFor || S.manager || {};
+  const num = (v, l, sub) => `<div class="hstat"><b>${v}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+  return `<section class="hero" id="hero" aria-label="Your season">
+    <div class="hero-in">
+      <div class="hero-team">
+        <div class="kick">${S.adminFor ? 'Editing for' : 'Your team'}</div>
+        <h1>${esc(man.team_name || 'My team')}</h1>
+        <div class="hero-sub">${esc(man.manager_name || '')}${ng ? `${man.manager_name ? ' · ' : ''}Gameweek ${gwNumber(ng.gw)} locks ${fmtDeadline(ng.deadline)} <span class="cd">${countdown(ng.deadline)}</span>` : ' · Season finished'}</div>
+        ${LIVE && S.session && !S.adminFor ? `<button type="button" class="remind ${S.reminders ? 'on' : ''}" onclick="toggleFantasyReminders(this)">${S.reminders ? '\uD83D\uDD14 Reminders on' : '\uD83D\uDD14 Remind me before the deadline'}</button>` : ''}
+      </div>
+      <div class="hero-stats">
+        ${num(h.loading ? '…' : (h.total ?? '–'), 'Season points')}
+        ${num(h.loading ? '…' : (h.pos ? ord(h.pos) : '–'), h.of ? `of ${h.of} teams` : 'League position', h.pos && h.pos > 1 && h.leader ? `${h.leader} behind the leader` : h.pos === 1 ? 'Top of the league' : '')}
+        ${num(h.loading ? '…' : (h.lastNo ? h.last : '–'), h.lastNo ? `Gameweek ${h.lastNo}` : 'Last gameweek')}
+      </div>
+    </div>
+  </section>`;
+}
+const TAB_ICON = {
+  home: '<path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/>',
+  team: '<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>',
+  transfers: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  points: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  league: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>',
+  awards: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+  rules: '<path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h4"/>',
+  admin: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 15H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9.7 4.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/>'
+};
+function renderTabbar(tabs) {
+  const bar = document.getElementById('tabbar'); if (!bar) return;
+  const list = tabs.filter(t => ['home', 'team', 'transfers', 'points', 'league'].includes(t[0]));
+  bar.style.gridTemplateColumns = `repeat(${list.length || 1},minmax(0,1fr))`;
+  bar.innerHTML = list.map(([k, l]) => `<button type="button" class="${S.view === k ? 'active' : ''}" aria-current="${S.view === k ? 'page' : 'false'}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k] || ''}</svg>${k === 'team' ? 'Team' : l}</button>`).join('');
+  document.body.classList.toggle('has-tabbar', list.length > 0);
 }
 function go(v) { S.view = v; render(); window.scrollTo(0, 0); }
 
@@ -661,6 +953,9 @@ async function runCheck() {
     const g = await get('/rest/v1/fantasy_gameweeks?select=gw&order=gw&limit=1');
     if (g.status === 200) line(Array.isArray(g.body) && g.body.length > 0, Array.isArray(g.body) && g.body.length ? 'Gameweeks are set up (first: ' + g.body[0].gw + ')' : 'No gameweeks set up', 'Run supabase_setup.sql again: it creates the 2027 Saturdays.');
   } catch (e) { line(false, 'Couldn\u2019t reach the database', esc(e.message)); }
+  let framed = false; try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  if (framed) line(false, 'The page is being shown inside another website\u2019s frame', 'Browsers often block sign-ins in frames. If textbookanalytics.co.uk uses “forwarding with masking” at your domain provider, switch it to point straight at GitHub Pages. Opening the GitHub address directly also works.');
+  if (API.sb) line(API.persistent !== false, API.persistent !== false ? 'This browser can remember your sign-in' : 'This browser won\u2019t remember sign-ins', 'You can still play: you\u2019ll just need to sign in each visit. Causes: private browsing, an in-app browser (e.g. opened from WhatsApp), or strict privacy settings. Opening the page in Safari or Chrome directly usually fixes it.');
   try { if (API.sb) { const s = await API.session(); line(null, s ? 'This browser is signed in as ' + esc(s.email) : 'This browser isn\u2019t signed in yet'); } } catch (e) {}
   show();
 }
@@ -684,15 +979,17 @@ async function doAuthInner(err, btn) {
     if (S.authMode === 'reset') { err.style.color = '#7fd6a0'; err.textContent = await withTimeout(API.resetPassword(email), 20, 'the sign-in service'); return; }
     if (S.authMode === 'newpass') { await withTimeout(API.setNewPassword(pw), 20, 'the sign-in service'); S.authMode = 'signin'; toast('Password changed.'); }
     else S.session = await withTimeout(S.authMode === 'signup' ? API.signUp(email, pw) : API.signIn(email, pw), 20, 'the sign-in service');
-    S.authMode = 'signin'; S.session = await withTimeout(API.session(), 20, 'the sign-in service');
-    if (!S.session) throw new Error('Signed in, but this browser didn\u2019t keep the sign-in (private browsing or blocked cookies?). Try a normal browser window.');
+    const signedIn = S.session;
+    S.authMode = 'signin'; S.session = (await withTimeout(API.session(), 20, 'the sign-in service')) || signedIn;
+    if (!S.session) throw new Error('The sign-in didn\u2019t go through. Please try again, or use "Run a check" below.');
+    if (LIVE && API.persistent === false) setTimeout(() => toast('Signed in. This browser won\u2019t remember you after you close the page, so you\u2019ll need to sign in again next time.'), 400);
     S.manager = await withTimeout(API.manager(), 20, 'the database');
     S.entries = S.manager ? await withTimeout(API.myEntries(), 20, 'the database') : [];
     try { S.isAdmin = await API.isAdmin(); } catch (e) { S.isAdmin = false; }
     resetDraft(); render();
   } catch (e) { err.style.color = ''; err.textContent = (e && (e.message || e.msg || e.error_description)) || String(e); }
 }
-async function signOut() { await API.signOut(); S.session = null; S.manager = null; S.entries = []; S.view = 'team'; render(); }
+async function signOut() { await API.signOut(); S.session = null; S.manager = null; S.entries = []; S.view = 'home'; render(); }
 
 function createTeamView() {
   return `<div class="auth card"><h1>Name your team</h1><div class="muted">This is how you\u2019ll appear in the league table.</div>
@@ -720,42 +1017,88 @@ function transferInfo() {
 function chipUsed(c) { const ng = nextGw(); const e = S.entries.find(x => x.chip === c && (!ng || x.gw !== ng.gw) && (S.gws.find(g => g.gw === x.gw) || {}).season === (ng || {}).season); return e ? e.gw : null; }
 function wildcardAvailable() { const ng = nextGw(); if (!ng) return false; return !S.entries.some(e => e.wildcard && e.gw !== ng.gw && (S.gws.find(g => g.gw === e.gw) || {}).season === ng.season); }
 function fmtDeadline(d) { return new Date(d).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }); }
-function teamView() {
-  const ng = nextGw(), v = document.getElementById('view');
-  if (!ng) { v.innerHTML = '<div class="card empty-state">The season\u2019s over. Check the League tab for the final table.</div>'; return; }
+function gwBar(ng) {   // one line, on Pick team and Transfers: deadline, money, transfers, chips, Save
   const limit = budgetLimit(), cost = draftCost(), left = limit - cost, ti = transferInfo(), saved = S.entries.find(e => e.gw === ng.gw);
   const errs = squad().length ? checkTeam(S.draft) : [];
   const base = saved || ti.prev;
   const sig = (pl, bn, c, v, w, ch) => JSON.stringify([pl.slice().sort(), (bn || []).slice(), c, v, !!w, ch || null]);
   const changed = !base || sig(base.players, base.bench, base.captain, base.vice, saved && saved.wildcard, saved && saved.chip) !== sig(S.draft.players, S.draft.bench, S.draft.captain, S.draft.vice, S.draft.wildcard, S.draft.chip);
   const saveLabel = !changed ? (saved ? 'Team saved' : 'Team carries over') : (saved ? 'Save changes' : 'Save team');
-  const tLabel = ti.first ? 'Free — your first team' : (S.draft.wildcard ? `${ti.changes} (wildcard: free)` : `${ti.changes} of ${RULES.freeTransfers} free` + (ti.hit ? ` · −${ti.hit} pts` : ''));
-  v.innerHTML = `
-    <div class="strip">
-      <div class="stat ${left < 0 ? 'bad' : ''}"><b>${money(left)}</b><small>Budget left of ${money(limit)}${limit > RULES.budget ? ' (your squad has risen in value)' : ''}</small></div>
-      <div class="stat"><b>${squad().length}/14</b><small>${S.draft.players.length}/11 starters · ${S.draft.bench.length}/${RULES.bench} subs</small></div>
-      <div class="stat"><b>Gameweek ${gwNumber(ng.gw)}</b><small>Locks ${fmtDeadline(ng.deadline)}</small></div>
-      <div class="stat ${ti.hit ? 'bad' : ''}"><b>${ti.first ? '—' : ti.changes}</b><small>Transfers: ${tLabel}</small></div>
-      <div class="save-box">
-        <button class="btn btn-red" onclick="saveTeam()" ${errs.length || squad().length < 14 || !changed || S.saving ? 'disabled' : ''}>${saveLabel}</button>
-        ${!ti.first && wildcardAvailable() ? `<label class="wild"><input type="checkbox" ${S.draft.wildcard ? 'checked' : ''} ${S.draft.chip ? 'disabled' : ''} onchange="S.draft.wildcard=this.checked;teamView()"> Play wildcard (once a season)</label>` : ''}
-        <div class="chips">${['triple', 'bench'].map(c => { const used = chipUsed(c);
-          return `<button class="chip ${S.draft.chip === c ? 'on' : ''}" ${used || S.draft.wildcard ? 'disabled' : ''} title="${used ? 'Used in Gameweek ' + gwNumber(used) : c === 'triple' ? 'Your captain scores ×3 this week' : 'All 14 players\u2019 points count this week'}" onclick="S.draft.chip=S.draft.chip==='${c}'?null:'${c}';teamView()">${CHIP_NAME[c]}${used ? ' · used' : S.draft.chip === c ? ' ✓' : ''}</button>`; }).join('')}</div>
-      </div>
-    </div>
-    ${S.adminFor ? `<div class="adminbar">Admin: editing <strong>${esc(S.adminFor.team_name)}</strong> for Gameweek ${gwNumber(ng.gw)}${S.adminFor.locked ? ' (already locked: points recalculate when you save)' : ''} · <button class="linkish" onclick="endAdminEdit(true)">Back to admin</button></div>` : ''}
-    ${!LIVE && !S.adminFor ? `<p class="hint" style="margin:-4px 0 12px">Playing as <strong>${esc(S.manager.team_name)}</strong> · <button class="linkish" onclick="renameDemo()">Rename team</button></p>` : ''}
-    ${errs.length && squad().length === 14 ? `<div class="problems"><strong>Before you can save:</strong><ul>${errs.map(e => '<li>' + esc(e) + '</li>').join('')}</ul></div>` : ''}
-    <div class="builder"><div>${groundHTML()}</div><div class="card market">${marketHTML()}</div></div>`;
+  const tLabel = ti.first ? 'free (first team)' : S.draft.wildcard ? `${ti.changes} (wildcard)` : `${ti.changes} of ${RULES.freeTransfers} free` + (ti.hit ? ` · <span class="bad">−${ti.hit} pts</span>` : '');
+  return { errs, html: `<div class="gwbar">
+    <span class="gwb-dl"><b>Gameweek ${gwNumber(ng.gw)}</b> locks ${fmtDeadline(ng.deadline)} <span class="cd">${countdown(ng.deadline)}</span></span>
+    <span class="gwb-i ${left < 0 ? 'bad' : ''}">Bank <b>${money(left)}</b></span>
+    <span class="gwb-i">Squad <b>${squad().length}/14</b></span>
+    <span class="gwb-i ${ti.hit ? 'bad' : ''}">Transfers <b>${tLabel}</b></span>
+    <span class="gwb-x">${!ti.first && wildcardAvailable() ? `<label class="wild"><input type="checkbox" ${S.draft.wildcard ? 'checked' : ''} ${S.draft.chip ? 'disabled' : ''} onchange="S.draft.wildcard=this.checked;teamView()"> Wildcard</label>` : ''}
+      ${['triple', 'bench'].map(c => { const used = chipUsed(c);
+        return `<button class="chip ${S.draft.chip === c ? 'on' : ''}" ${used || S.draft.wildcard ? 'disabled' : ''} title="${used ? 'Used in Gameweek ' + gwNumber(used) : c === 'triple' ? 'Your captain scores ×3 this week' : 'All 14 players’ points count this week'}" onclick="S.draft.chip=S.draft.chip==='${c}'?null:'${c}';teamView()">${c === 'triple' ? 'Triple Captain' : 'Bench Boost'}</button>`; }).join('')}</span>
+    <button class="btn btn-red gwb-save" onclick="saveTeam()" ${errs.length || squad().length < 14 || !changed || S.saving ? 'disabled' : ''}>${saveLabel}</button>
+  </div>` };
 }
+function teamTop(ng, errs) {
+  return `${S.adminFor ? `<div class="adminbar">Admin: editing <strong>${esc(S.adminFor.team_name)}</strong> for Gameweek ${gwNumber(ng.gw)}${S.adminFor.locked ? ' (already locked: points recalculate when you save)' : ''} · <button class="linkish" onclick="endAdminEdit(true)">Back to admin</button></div>` : ''}
+    ${errs.length && squad().length === 14 ? `<div class="problems"><strong>Before you can save:</strong><ul>${errs.map(e => '<li>' + esc(e) + '</li>').join('')}</ul></div>` : ''}`;
+}
+function teamView() {
+  const ng = nextGw(), v = document.getElementById('view');
+  if (!ng) { v.innerHTML = '<div class="card empty-state">The season’s over. Check the League tab for the final table.</div>'; return; }
+  const bar = gwBar(ng);
+  if (S.view === 'transfers') { v.innerHTML = bar.html + teamTop(ng, bar.errs) + transfersHTML(); return; }
+  v.innerHTML = bar.html + teamTop(ng, bar.errs) +
+    (!squad().length ? `<div class="card empty-state">Your squad is empty. <button class="btn btn-red" style="margin-left:8px" onclick="go('transfers')">Pick your 14 players</button></div>` : '') +
+    `<div class="pick">${groundHTML()}</div>
+    ${!LIVE && !S.adminFor ? `<p class="hint" style="text-align:center">Playing as <strong>${esc(S.manager.team_name)}</strong> · <button class="linkish" onclick="renameDemo()">Rename team</button></p>` : ''}`;
+}
+// the full player table, with filters down the side and your squad alongside
+function transfersHTML() {
+  const q = S.search.trim().toLowerCase(), left = budgetLimit() - draftCost();
+  const count = { WK: 0, BAT: 0, AR: 0, BOWL: 0 }; for (const p of S.draft.players) if (S.byName[p]) count[S.byName[p].position]++;
+  const benchFull = S.draft.bench.length >= RULES.bench;
+  const xis = [...new Set(S.players.map(p => p.xi).filter(Boolean))].sort();
+  let list = S.players.filter(p => (S.filter === 'ALL' || p.position === S.filter) && (S.xiFilter === 'ALL' || p.xi === S.xiFilter) && (!S.maxPrice || p.price <= S.maxPrice + 1e-9) && (!q || p.name.toLowerCase().includes(q)));
+  const val = { price: p => p.price, points: p => S.totals[p.name] || 0, form: p => (formOf(p.name) || {}).avg || 0, change: p => (S.priceMove || {})[p.name] || 0, last: p => S.lastPts[p.name] || 0, name: p => p.name }[S.sort] || (p => p.price);
+  list.sort((a, b) => { const x = val(a), y = val(b); return x < y ? -S.sortDir : x > y ? S.sortDir : a.name.localeCompare(b.name); });   // sortDir -1 = biggest first
+  const th = (k, l, cls) => `<th class="${cls || ''}"><button class="sortb ${S.sort === k ? 'on' : ''}" onclick="sortBy('${k}')">${l}${S.sort === k ? (S.sortDir < 0 ? ' ▾' : ' ▴') : ''}</button></th>`;
+  const rows = list.map(p => {
+    const inTeam = squad().includes(p.name), full = count[p.position] >= RULES.squad[p.position] && benchFull, dear = p.price > left + 1e-9;
+    const why = inTeam ? 'Remove' : full ? `Your ${POS_NAME[p.position].toLowerCase()}s and subs are full` : dear ? 'Not enough money left' : (count[p.position] >= RULES.squad[p.position] ? 'Add as a sub' : 'Add');
+    const f = formOf(p.name), mv = (S.priceMove || {})[p.name];
+    return `<tr class="${inTeam ? 'in' : ''}"><td><span class="pill pos-${p.position}">${p.position}</span> <button class="pname" onclick="playerCard('${esc(p.name)}')">${esc(p.name)}</button></td>
+      <td class="t-xi mut">${p.xi ? esc(p.xi) : ''}</td><td>${money(p.price)}</td>
+      <td class="t-ch">${mv ? `<span class="pmove ${mv > 0 ? 'up' : 'down'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv).toFixed(1)}</span>` : '<span class="mut">–</span>'}</td>
+      <td class="t-last">${S.lastPts[p.name] ?? '<span class="mut">–</span>'}</td><td><b>${S.totals[p.name] || 0}</b></td>
+      <td>${f ? `<span class="fchip ${rcls(f.avg)}">${f.avg.toFixed(1)}</span>` : '<span class="mut">–</span>'}</td>
+      <td><button class="add ${inTeam ? 'in' : ''}" title="${why}" aria-label="${why}: ${esc(p.name)}" onclick="toggle('${esc(p.name)}')" ${!inTeam && (full || dear) ? 'disabled' : ''}>${inTeam ? '✓' : '+'}</button></td></tr>`;
+  }).join('');
+  const opt = (cur, k, l, fn) => `<button class="fopt ${cur === k ? 'on' : ''}" onclick="${fn}">${l}</button>`;
+  const filters = `<aside class="tf-side"><div class="tf-h">Position</div>
+      ${opt(S.filter, 'ALL', 'All players', "setFilter('ALL')")}${POS_ORDER.map(k => opt(S.filter, k, `${POS_NAME[k]}s <span class="mut">${count[k]}/${RULES.squad[k]}</span>`, `setFilter('${k}')`)).join('')}
+      <div class="tf-h">XI</div>${opt(S.xiFilter, 'ALL', 'All', "setXi('ALL')")}${xis.map(x => opt(S.xiFilter, x, x + ' XI', `setXi('${x}')`)).join('')}
+      <div class="tf-h">Most I can pay</div><select onchange="S.maxPrice=+this.value;refreshMarket()" aria-label="Most I can pay"><option value="0">Any price</option>${[12, 11, 10, 9, 8, 7, 6, 5].map(v => `<option value="${v}" ${S.maxPrice === v ? 'selected' : ''}>Up to ${money(v)}</option>`).join('')}<option value="${Math.max(0, Math.floor(left * 10) / 10)}" ${S.maxPrice && ![12, 11, 10, 9, 8, 7, 6, 5].includes(S.maxPrice) ? 'selected' : ''}>What I've got (${money(Math.max(0, left))})</option></select></aside>`;
+  const sq = squad(), mine = POS_ORDER.flatMap(pos => sq.filter(n => S.byName[n] && S.byName[n].position === pos));
+  const squadRail = `<aside class="card tf-squad ${S.squadOpen ? 'open' : ''}"><button type="button" class="tf-sh" onclick="S.squadOpen=!S.squadOpen;this.parentNode.classList.toggle('open')" aria-expanded="${!!S.squadOpen}"><b>Your squad</b><span class="mut">${sq.length} of 14 <span class="tf-tog">▾</span></span></button>
+      ${mine.map(n => { const pl = S.byName[n]; return `<div class="sqrow"><span class="pill pos-${pl.position}">${pl.position}</span><button class="pname g" onclick="playerCard('${esc(n)}')">${esc(n)}</button>${S.draft.bench.includes(n) ? '<span class="mut">sub</span>' : ''}<span class="mut">${money(pl.price)}</span><button class="rm" title="Remove" aria-label="Remove ${esc(n)}" onclick="toggle('${esc(n)}')">✕</button></div>`; }).join('') || '<p class="hint" style="padding:0 14px">Add players from the table.</p>'}
+      <div class="sqrow tot"><span class="g">Money left</span><b class="${left < 0 ? 'bad' : ''}">${money(left)}</b></div>
+      <div style="padding:10px 14px"><button class="btn" style="width:100%" onclick="go('team')">Pick captain and subs ›</button></div></aside>`;
+  return `<div class="tf">${filters}
+    <div class="card tf-main"><div class="tf-top"><input type="search" placeholder="Search players" value="${esc(S.search)}" oninput="S.search=this.value;refreshMarket()" aria-label="Search players"><span class="mut tf-n">${list.length} of ${S.players.length}</span></div>
+      <div class="tf-chips">${opt(S.filter, 'ALL', 'All', "setFilter('ALL')")}${POS_ORDER.map(k => opt(S.filter, k, `${k} ${count[k]}/${RULES.squad[k]}`, `setFilter('${k}')`)).join('')}</div>
+      <div class="tf-wrap" id="mlist"><table class="tft"><thead><tr><th>Player</th><th class="t-xi">XI</th>${th('price', 'Price')}${th('change', 'Change', 't-ch')}${th('last', 'Last GW', 't-last')}${th('points', 'Points')}${th('form', 'Form')}<th></th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="8" class="empty-state">No players match.</td></tr>'}</tbody></table></div></div>
+    ${squadRail}</div>`;
+}
+function sortBy(k) { if (S.sort === k) S.sortDir = -S.sortDir; else { S.sort = k; S.sortDir = k === 'name' ? 1 : -1; } refreshMarket(); }
+function setXi(x) { S.xiFilter = x; refreshMarket(); }
 function groundHTML() {
   const by = { WK: [], BAT: [], AR: [], BOWL: [] }; for (const p of S.draft.players) if (S.byName[p]) by[S.byName[p].position].push(p);
   const slot = (pos, p) => {
-    if (!p) return `<button class="slot" onclick="setFilter('${pos}')" aria-label="Add a ${POS_NAME[pos].toLowerCase()}"><span class="empty">+ ${POS_NAME[pos]}</span></button>`;
+    if (!p) return `<button class="slot" onclick="S.filter='${pos}';go('transfers')" aria-label="Add a ${POS_NAME[pos].toLowerCase()}"><span class="empty">+ ${POS_NAME[pos]}</span></button>`;
     const pl = S.byName[p], c = S.draft.captain === p, vc = S.draft.vice === p;
     const target = S.swap && S.byName[S.swap].position === pl.position;
     if (target) return `<button class="slot filled swaptarget" onclick="doSwap('${esc(p)}')"><div class="nm">${esc(p)}</div><div class="pr">${money(pl.price)}</div><div class="hint" style="margin-top:4px">Swap ⇄</div></button>`;
-    return `<div class="slot filled"><div class="nm"><button class="pname" onclick="playerCard('${esc(p)}')">${esc(p)}</button></div><div class="pr">${money(pl.price)}</div>
+    const lp = S.lastPts[p];
+    return `<div class="slot filled"><div class="nm"><button class="pname" onclick="playerCard('${esc(p)}')">${esc(p)}</button></div><div class="pr">${money(pl.price)}${lp != null ? ` · <b title="Points last gameweek">${lp} pts</b>` : ''}</div>
       <div class="cv"><button class="cvb ${c ? 'on' : ''}" title="Make captain (double points)" aria-label="Make ${esc(p)} captain" aria-pressed="${c}" onclick="setCap('${esc(p)}','captain')">C</button><button class="cvb v ${vc ? 'on' : ''}" title="Make vice-captain" aria-label="Make ${esc(p)} vice-captain" aria-pressed="${vc}" onclick="setCap('${esc(p)}','vice')">V</button><button class="cvb x" title="Remove from your team" aria-label="Remove ${esc(p)}" onclick="toggle('${esc(p)}')">✕</button></div></div>`;
   };
   const line = pos => `<div class="line">${Array.from({ length: RULES.squad[pos] }, (_, i) => slot(pos, by[pos][i])).join('')}</div>`;
@@ -776,23 +1119,23 @@ function marketHTML() {
   const count = { WK: 0, BAT: 0, AR: 0, BOWL: 0 }; for (const p of S.draft.players) if (S.byName[p]) count[S.byName[p].position]++;
   const benchFull = S.draft.bench.length >= RULES.bench;
   let list = S.players.filter(p => (S.filter === 'ALL' || p.position === S.filter) && (!q || p.name.toLowerCase().includes(q)));
-  const key = { price: p => -p.price, points: p => -(S.totals[p.name] || 0), name: p => p.name }[S.sort];
+  const key = { price: p => -p.price, points: p => -(S.totals[p.name] || 0), form: p => -((formOf(p.name) || {}).avg || 0), name: p => p.name }[S.sort];
   list.sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : a.name.localeCompare(b.name); });
   const rows = list.map(p => {
     const inTeam = squad().includes(p.name), full = count[p.position] >= RULES.squad[p.position] && benchFull, dear = p.price > left + 1e-9;
     const why = inTeam ? 'Remove' : full ? `Your ${POS_NAME[p.position].toLowerCase()}s and subs are full` : dear ? 'Not enough budget left' : (count[p.position] >= RULES.squad[p.position] ? 'Add as a sub' : 'Add');
-    return `<div class="mrow"><div class="mname"><button class="pname" onclick="playerCard('${esc(p.name)}')">${esc(p.name)}</button>${S.draft.bench.includes(p.name) ? ' <span class="hint">(sub)</span>' : ''}<small><span class="pill pos-${p.position}">${p.position}</span> ${p.xi ? esc(p.xi) + ' XI' : ''}</small></div>
+    return `<div class="mrow"><div class="mname"><button class="pname" onclick="playerCard('${esc(p.name)}')">${esc(p.name)}</button>${S.draft.bench.includes(p.name) ? ' <span class="hint">(sub)</span>' : ''}<small><span class="pill pos-${p.position}">${p.position}</span> ${p.xi ? esc(p.xi) + ' XI' : ''} ${formChip(p.name)}</small></div>
       <div class="num">${money(p.price)}${move(p.name)}</div><div class="num" title="Points this season">${S.totals[p.name] || 0}</div>
       <button class="add ${inTeam ? 'in' : ''}" title="${why}" aria-label="${why}: ${esc(p.name)}" onclick="toggle('${esc(p.name)}')" ${!inTeam && (full || dear) ? 'disabled' : ''}>${inTeam ? '✓' : '+'}</button></div>`;
   }).join('');
   return `<div class="filters">${['ALL', ...POS_ORDER].map(k => `<button class="fbtn ${S.filter === k ? 'on' : ''}" onclick="setFilter('${k}')">${k === 'ALL' ? 'All' : POS_NAME[k] + 's'}${k !== 'ALL' ? ` ${count[k]}/${RULES.squad[k]}` : ''}</button>`).join('')}</div>
     <div style="display:flex;gap:8px;margin-bottom:8px"><input type="search" placeholder="Search players" value="${esc(S.search)}" oninput="S.search=this.value;refreshMarket()" aria-label="Search players">
-      <select onchange="S.sort=this.value;refreshMarket()" aria-label="Sort players" style="width:auto"><option value="price" ${S.sort === 'price' ? 'selected' : ''}>Price</option><option value="points" ${S.sort === 'points' ? 'selected' : ''}>Points</option><option value="name" ${S.sort === 'name' ? 'selected' : ''}>Name</option></select></div>
+      <select onchange="S.sort=this.value;refreshMarket()" aria-label="Sort players" style="width:auto"><option value="price" ${S.sort === 'price' ? 'selected' : ''}>Price</option><option value="points" ${S.sort === 'points' ? 'selected' : ''}>Points</option><option value="form" ${S.sort === 'form' ? 'selected' : ''}>Form</option><option value="name" ${S.sort === 'name' ? 'selected' : ''}>Name</option></select></div>
     <div class="mhead"><span>Player</span><span>Price</span><span>Pts</span><span></span></div>
     <div class="mlist" id="mlist">${rows || '<div class="empty-state">No players match.</div>'}</div>`;
 }
-function refreshMarket() { const m = document.querySelector('.market'); if (m) { const s = document.activeElement && document.activeElement.type === 'search'; m.innerHTML = marketHTML(); if (s) { const i = m.querySelector('input[type=search]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } }
-function setFilter(k) { S.filter = k; S.search = ''; teamView(); }
+function refreshMarket() { const m = document.querySelector('.tf'); if (!m) return teamView(); const s = document.activeElement && document.activeElement.type === 'search'; const box = document.createElement('div'); box.innerHTML = transfersHTML(); m.replaceWith(box.firstElementChild); if (s) { const i = document.querySelector('.tf input[type=search]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+function setFilter(k) { S.filter = k; S.search = ''; if (S.view !== 'transfers') return go('transfers'); refreshMarket(); }
 function toggle(name) {
   const d = S.draft, i = d.players.indexOf(name), j = d.bench.indexOf(name), pos = (S.byName[name] || {}).position;
   if (i >= 0) { d.players.splice(i, 1); if (d.captain === name) d.captain = null; if (d.vice === name) d.vice = null; }
@@ -806,6 +1149,65 @@ function toggle(name) {
     if (!d.vice) d.vice = byPrice.find(p => p !== d.captain);
   }
   teamView();
+}
+// ---------------------------------------------------------------- Home: what to do this week, and how you're doing
+async function homeView() {
+  const v = document.getElementById('view'); v.innerHTML = '<div class="empty-state">Loading…</div>';
+  let rows = [], all = [];
+  try { [rows, all] = await Promise.all([API.standings(), API.allScores()]); } catch (e) {}
+  if (S.view !== 'home') return;
+  const me = rows.find(r => S.session && r.user_id === S.session.id) || {}, ng = nextGw();
+  const sg = scoredGws(API.now()), last = sg[sg.length - 1], P = (last && S.points[last]) || {};
+  const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+  const lastAll = all.filter(x => x.gw === last), avg = lastAll.length ? Math.round(lastAll.reduce((t, x) => t + x.points, 0) / lastAll.length) : null;
+  const high = lastAll.length ? Math.max(...lastAll.map(x => x.points)) : null;
+  // this week
+  let week = '<div class="card hw"><div class="kick">Season finished</div><p class="hint">Check the League for the final table.</p></div>';
+  if (ng) {
+    const saved = S.entries.find(e => e.gw === ng.gw), ti = transferInfo(), base = saved || ti.prev, n = squad().length;
+    const left = budgetLimit() - draftCost();
+    const tick = (ok, t) => `<div class="hw-row"><span class="tk ${ok ? 'ok' : 'todo'}" aria-hidden="true">${ok ? '✓' : '!'}</span><span>${t}</span></div>`;
+    week = `<div class="card hw"><div class="kick">Gameweek ${gwNumber(ng.gw)}</div>
+      <div class="hw-cd"><span class="big">${countdown(ng.deadline)}</span><span class="mut">until it locks, ${fmtDeadline(ng.deadline)}</span></div>
+      ${n < 14 ? tick(false, `Your squad has ${n} of 14 players`) : tick(true, saved ? 'Team saved for this week' : base ? 'Last week’s team carries over' : 'Squad picked')}
+      ${S.draft.captain ? tick(true, `Captain <b>${esc(S.draft.captain)}</b>${S.draft.vice ? ', vice ' + esc(S.draft.vice) : ''}`) : tick(false, 'No captain picked yet')}
+      ${tick(true, ti.first ? 'Transfers are free until your first deadline' : `${Math.max(0, RULES.freeTransfers - ti.changes)} free transfer${RULES.freeTransfers - ti.changes === 1 ? '' : 's'} left · ${money(left)} in the bank`)}
+      <div class="hw-btns"><button class="btn btn-red" onclick="go('transfers')">${n < 14 ? 'Pick your players' : 'Make transfers'}</button><button class="btn" onclick="go('team')">Pick team</button>
+      ${LIVE && S.session ? `<button type="button" class="remind ${S.reminders ? 'on' : ''}" onclick="toggleFantasyReminders(this)">${S.reminders ? '🔔 Reminders on' : '🔔 Remind me'}</button>` : ''}</div></div>`;
+  }
+  // last gameweek
+  let lastCard = '<div class="card hl"><div class="ch">Last gameweek</div><p class="hint" style="padding:0 16px 14px">No points yet. They arrive the evening after your first Saturday.</p></div>';
+  if (last) {
+    const e = entryForGw(S.entries, last), mine = (all.find(x => x.gw === last && S.session && x.user_id === S.session.id) || {}).points;
+    const best = e ? e.players.map(n => ({ n, pts: (P[n] || {}).points ?? null })).filter(x => x.pts != null).map(x => Object.assign(x, { shown: x.n === e.captain ? x.pts * (e.chip === 'triple' ? 3 : 2) : x.pts })).sort((a, b) => b.shown - a.shown).slice(0, 3) : [];
+    lastCard = `<div class="card hl"><div class="ch">Gameweek ${gwNumber(last)}<small>${new Date(last + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</small></div>
+      <div class="hl-score"><div><span class="big">${mine ?? '–'}</span><span class="mut">your points</span></div>${avg != null ? `<div class="mut">average <b>${avg}</b><br>highest <b>${high}</b></div>` : ''}</div>
+      ${best.map(x => `<div class="hrow"><span class="pill pos-${S.byName[x.n].position}">${S.byName[x.n].position}</span><button class="pname g" onclick="playerCard('${esc(x.n)}')">${esc(x.n)}</button>${x.n === e.captain ? '<span class="mut">C</span>' : ''}<b>${x.shown}</b></div>`).join('')}
+      <div class="hmore"><button class="linkish" onclick="go('points')">All your points ›</button></div></div>`;
+  }
+  // league around you
+  const idx = rows.findIndex(r => r === me), show = rows.length <= 6 ? rows : idx < 5 ? rows.slice(0, 6) : rows.slice(0, 3).concat([null], rows.slice(idx - 1, idx + 2));
+  const league = `<div class="card hlg"><div class="ch">League<small>this week · total</small></div>${show.map(r => r ? `<div class="hrow ${r === me ? 'me' : ''}"><span class="num" style="width:20px">${r.position}</span><span class="g"><b>${esc(r.team_name)}</b> <span class="mut">${esc(r.manager_name || '')}</span></span><span class="mut">${r.last_week}</span><b class="num" style="width:40px;text-align:right">${r.total}</b></div>` : '<div class="hrow mut" style="justify-content:center">⋯</div>').join('') || '<p class="hint" style="padding:0 16px">No teams yet.</p>'}
+    <div class="hmore"><button class="linkish" onclick="go('league')">Full table ›</button></div></div>`;
+  // form and prices
+  const formers = S.players.map(p => ({ p, f: formOf(p.name) })).filter(x => x.f && x.f.last.length >= 2).sort((a, b) => b.f.avg - a.f.avg).slice(0, 5);
+  const form = `<div class="card"><div class="ch">In form<small>match rating, last 5 games</small></div>${formers.map(({ p, f }) => `<div class="hrow"><span class="pill pos-${p.position}">${p.position}</span><button class="pname g" onclick="playerCard('${esc(p.name)}')">${esc(p.name)}</button><span class="mut">${money(p.price)}</span><span class="fchip ${rcls(f.avg)}">${f.avg.toFixed(1)}</span></div>`).join('') || '<p class="hint" style="padding:0 16px 14px">Ratings appear once games have been played.</p>'}</div>`;
+  const moves = Object.entries(S.priceMove || {}).filter(([n, m]) => m && S.byName[n]).sort((a, b) => b[1] - a[1]);
+  const pm = moves.slice(0, 3).concat(moves.length > 3 ? moves.slice(-2).filter(x => x[1] < 0) : []);
+  const prices = `<div class="card"><div class="ch">Price changes<small>latest update</small></div>${pm.map(([n, m]) => `<div class="hrow"><button class="pname g" onclick="playerCard('${esc(n)}')">${esc(n)}</button><span class="pmove ${m > 0 ? 'up' : 'down'}">${m > 0 ? '▲' : '▼'}${Math.abs(m).toFixed(1)}</span><span>${money(S.byName[n].price)}</span></div>`).join('') || '<p class="hint" style="padding:0 16px 14px">No price changes yet.</p>'}</div>`;
+  v.innerHTML = `<div class="home-head"><div><div class="mut" style="font-size:.8rem">Your team</div><h1>${esc(S.manager.team_name)}</h1></div>
+      <div class="hk"><div><b>${me.total ?? 0}</b><span>season points</span></div><div><b>${me.total ? ord(me.position) : '–'}</b><span>${rows.length ? `of ${rows.length} teams` : 'league position'}</span></div><div><b>${rows[0] && me.total && rows[0] !== me ? rows[0].total - me.total : '–'}</b><span>${rows[0] === me && me.total ? 'top of the league' : 'behind the leader'}</span></div></div></div>
+    <div class="home-grid">${week}${lastCard}${league}</div>
+    <div class="home-grid two">${form}${prices}</div>
+    <p class="home-links"><button class="linkish" onclick="go('awards')">Awards</button> · <button class="linkish" onclick="go('rules')">How to play</button>${S.isAdmin ? ' · <button class="linkish" onclick="go(\'admin\')">Admin</button>' : ''}</p>`;
+}
+function moreMenu() {
+  const mb = document.getElementById('modal-body');
+  const item = (v, l) => `<button class="moreitem" onclick="closeModal();go('${v}')">${l}</button>`;
+  mb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>More</strong><button class="btn" onclick="closeModal()" aria-label="Close">✕</button></div>
+    ${item('awards', 'Awards')}${item('rules', 'How to play')}${S.isAdmin ? item('admin', 'Admin') : ''}
+    <a class="moreitem" href="index.html">Stats dashboard</a>${LIVE && S.session ? '<button class="moreitem" onclick="closeModal();signOut()">Sign out</button>' : ''}`;
+  document.getElementById('modal').classList.add('open');
 }
 function moveSub(i, dir) { const b = S.draft.bench, j = i + dir; if (j < 0 || j >= b.length) return; [b[i], b[j]] = [b[j], b[i]]; teamView(); }
 function startSwap(name) { S.swap = S.swap === name ? null : name; teamView(); }
@@ -823,7 +1225,7 @@ async function saveTeam() {
   try {
     const payload = { gw: ng.gw, players: S.draft.players, bench: S.draft.bench, captain: S.draft.captain, vice: S.draft.vice, wildcard: S.draft.wildcard, chip: S.draft.chip };
     const row = S.adminFor ? await API.adminSaveEntry(S.adminFor.user_id, payload) : await API.saveEntry(payload);
-    S.entries = S.entries.filter(e => e.gw !== ng.gw).concat([row]);
+    S.entries = S.entries.filter(e => e.gw !== ng.gw).concat([row]); S.hero = null;
     toast((S.adminFor ? `${S.adminFor.team_name}: ` : '') + `Team saved for Gameweek ${gwNumber(ng.gw)}.` + (row.hit ? ` ${row.transfers} transfers: −${row.hit} points.` : '') + (row.wildcard ? ' Wildcard played.' : '') + (row.chip ? ' ' + CHIP_NAME[row.chip] + ' played.' : ''));
   } catch (e) { toast(e.message, true); }
   S.saving = false; teamView();
@@ -919,6 +1321,39 @@ async function showTeam(uid, name) {
       : '<div class="empty-state">This team hasn\u2019t played a locked gameweek yet.</div>');
   document.getElementById('modal').classList.add('open');
 }
+// ---------------------------------------------------------------- form: match ratings from the stats site (docs/fantasy-form.json)
+const rcls = r => r >= 8 ? 'a' : r >= 7 ? 'b' : r >= 6 ? 'c' : 'd';
+const oppKey = n => String(n || '').toLowerCase().replace(/\bcricket club\b|\bc\.?c\.?\b|,\s*yorks.*$|\bthe\b|\band\b|&/g, '').replace(/[^a-z]/g, '');
+function formOf(name) {
+  const f = (S.form || {})[name]; if (!f || !f.g) return null;
+  const now = API.now().toISOString().slice(0, 10), g = f.g.filter(x => x[0] < now);   // the demo replays a past season: only games already played
+  if (!g.length) return null;
+  const last = g.slice(-5), avg = last.reduce((t, x) => t + x[3], 0) / last.length;
+  return { f, g, last, avg, past: g.length < f.g.length };
+}
+function formChip(name) { const x = formOf(name); return x ? `<span class="fchip ${rcls(x.avg)}" title="Average match rating, last ${x.last.length} games">${x.avg.toFixed(1)}</span>` : ''; }
+// this weekend's opponent for the player's XI (from fixtures.csv), and his record against them
+function weekendOpp(pl) {
+  const ng = nextGw(); if (!ng || !S.fixtures || !S.fixtures.opp) return null;
+  const xi = String(pl.xi || '').toLowerCase(), games = S.fixtures.opp[ng.gw] || [];
+  return games.find(g => g.xi === xi) || null;
+}
+function vsRecord(name, opp) {
+  const f = (S.form || {})[name]; if (!f || !f.vs) return null;
+  const k = oppKey(opp), hit = Object.keys(f.vs).find(o => oppKey(o) === k) || Object.keys(f.vs).find(o => oppKey(o).startsWith(k) || k.startsWith(oppKey(o)));
+  return hit ? { opp: hit, v: f.vs[hit] } : null;
+}
+function formSection(name, pl) {
+  const x = formOf(name);
+  if (!x) return '<div class="hint" style="margin:12px 0 4px">Match ratings</div><p class="hint">No rated games yet.</p>';
+  const games = x.g.slice(-5).map(g => `<div class="fg"><span class="rchip ${rcls(g[3])}">${g[3].toFixed(1)}</span><span class="fg-t"><b>v ${esc(g[2])}</b><small>${esc(g[4] || 'played')} · ${new Date(g[0] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}${g[1] !== pl.xi ? ' · ' + esc(g[1]) + ' XI' : ''}</small></span></div>`).reverse().join('');
+  const season = !x.past && x.f.season && x.f.season[1] != null ? `${x.f.season[1].toFixed(2)} in ${x.f.season[0]} (${x.f.season[2]} games)` : '';
+  const wo = weekendOpp(pl); let wk = '';
+  if (wo) { const r = vsRecord(name, wo.opp); wk = `<div class="fwk"><b>This weekend: v ${esc(wo.opp)}</b>` + (r ? `<span>${r.v[0]} game${r.v[0] === 1 ? '' : 's'} against them: ${r.v[1]} runs, ${r.v[2]} wicket${r.v[2] === 1 ? '' : 's'}, average rating <span class="rchip ${rcls(r.v[3])}">${r.v[3].toFixed(1)}</span>, best ${r.v[4].toFixed(1)}</span>` : '<span>Hasn’t played them before.</span>') + '</div>'; }
+  return `<div class="hint" style="margin:14px 0 6px">Form: match ratings out of 10, from the stats site</div>
+    <div class="fsum"><span class="rchip big ${rcls(x.avg)}">${x.avg.toFixed(1)}</span><span>average over his last ${x.last.length} games${season ? '<br><small>' + season + ' · career ' + x.f.career[0].toFixed(2) + '</small>' : ''}</span></div>
+    ${wk}<div class="fgames">${games}</div>`;
+}
 async function playerCard(name) {
   const pl = S.byName[name]; if (!pl) return;
   if (!S.pick) { try { S.pick = await API.pickStats(); } catch (e) { S.pick = { gw: null, rows: {} }; } }
@@ -943,6 +1378,7 @@ async function playerCard(name) {
     <div class="pc-grid"><div class="pc-stat"><b>${total}</b><small>points this season</small></div><div class="pc-stat"><b>${played.length}</b><small>gameweeks played</small></div>
       <div class="pc-stat"><b>${played.length ? (total / played.length).toFixed(1) : '–'}</b><small>points per game</small></div><div class="pc-stat"><b>${played.length ? Math.max(...played.map(x => x.points)) : '–'}</b><small>best gameweek</small></div>${pick}</div>
     ${priceRow}
+    ${formSection(name, pl)}
     ${weeks.length ? `<div class="hint" style="margin:12px 0 4px">Points each gameweek</div><div class="bars">${bars}</div><div class="hint" style="margin:12px 0 4px">Last 5 gameweeks</div><div class="last5">${last5}</div>` : '<p class="hint">No gameweeks played yet this season.</p>'}
     ${canEdit ? `<div style="margin-top:14px">${inSquad ? `<button class="btn" onclick="toggle('${esc(name)}');closeModal()">Remove from my team</button>` : `<button class="btn btn-red" onclick="toggle('${esc(name)}');closeModal()">Add to my team</button>`}</div>` : ''}`;
   document.getElementById('modal').classList.add('open');
@@ -1139,6 +1575,70 @@ const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.
 function showInstallButton() { const b = document.getElementById('install-btn'); if (b) b.style.display = (!isApp() && (_installEvent || isIOS())) ? 'inline-block' : 'none'; }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _installEvent = e; showInstallButton(); });
 window.addEventListener('appinstalled', () => { _installEvent = null; showInstallButton(); toast('Installed — Hessle Fantasy is on your home screen.'); });
+// ---------------------------------------------------------------- reminders: deadline nudge and weekend round-up (pipeline/fantasy_notify.py)
+// Uses the same notifications as the stats site (sw.js, push_subscriptions). Your choice is stored with your team's id so the
+// round-up can say how you did. Someone who only wants fantasy reminders doesn't get the stats site's result alerts.
+const FA_VAPID = 'BPrz_EhtZspc9epU4prXWdFg54UyrRwfxBf1nT9U5L85PybXpHeVKLLfr5j4Dmpb7yJ4OJ8kLDzgh7pcn_VbLcA';
+const SITE_PREF_DEFAULTS = { xis: ['1st', '2nd', '3rd'], results: true, stream: true, breaks: true, milestones: true, wickets: false, overs: false };
+const FANTASY_ONLY = { xis: [], results: false, stream: false, breaks: false, milestones: false, wickets: false, overs: false };
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+function faRpc(fn, body) {
+  const c = window.FANTASY_CONFIG;
+  return fetch(c.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: c.supabaseAnonKey, Authorization: 'Bearer ' + c.supabaseAnonKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); });
+}
+const faTimeout = (p, ms, step) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(step + ' took too long')), ms))]);
+const faIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const faInstalled = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+async function faSub() { if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null; const r = await navigator.serviceWorker.getRegistration(); return r ? r.pushManager.getSubscription() : null; }
+function faStoredPrefs() { try { return JSON.parse(ls.get('hessle.alertPrefs') || 'null') || {}; } catch (e) { return {}; } }
+function faPrefs(on) {   // what to save for this phone: the stats-site choices if those alerts are on, else nothing but fantasy
+  const stored = faStoredPrefs(), site = ls.get('hessle.alertsSaved') === '1';
+  return Object.assign({}, site ? SITE_PREF_DEFAULTS : FANTASY_ONLY, site ? stored : {}, { fantasy: on, fantasy_user: on && S.session ? S.session.id : null });
+}
+async function faReminderState() {
+  let on = false;
+  try { on = ls.get('hessle.fantasyReminders') === '1' && 'Notification' in window && Notification.permission === 'granted' && !!(await faTimeout(faSub(), 5000, 'Checking')); } catch (e) {}
+  if (on !== !!S.reminders) { S.reminders = on; if (S.view === 'home') render(); }
+}
+async function faWorker() {
+  const reg = await faTimeout(navigator.serviceWorker.register('sw.js'), 15000, 'Setting up');
+  if (reg.active) return reg;
+  const w = reg.installing || reg.waiting;
+  if (w) await faTimeout(new Promise(res => { if (w.state === 'activated') return res(); w.addEventListener('statechange', () => { if (w.state === 'activated') res(); }); }), 15000, 'Switching on');
+  if (!reg.active) throw new Error('Switching on did not finish');
+  return reg;
+}
+const b64 = s => { const pad = '='.repeat((4 - s.length % 4) % 4), raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
+async function toggleFantasyReminders(btn) {
+  if (faIOS() && !faInstalled()) { toast('On iPhone, add Hessle Fantasy to your home screen first (Share › Add to Home Screen), open it from there, then tap Remind me.'); return installApp(); }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { toast('This browser can’t show notifications. Try Chrome, Edge or Safari.', true); return; }
+  btn.disabled = true; let step = 'Checking';
+  try {
+    const existing = await faTimeout(faSub(), 8000, step);
+    if (S.reminders && existing) {   // turn off: keep the phone's stats-site alerts if it has them
+      step = 'Turning off';
+      if (ls.get('hessle.alertsSaved') === '1') await faRpc('push_set_prefs', { p_endpoint: existing.endpoint, p_prefs: faPrefs(false) });
+      else { await faRpc('push_unsubscribe', { p_endpoint: existing.endpoint }).catch(() => {}); await existing.unsubscribe().catch(() => {}); }
+      const st = faStoredPrefs(); delete st.fantasy; delete st.fantasy_user; ls.set('hessle.alertPrefs', JSON.stringify(st));
+      ls.set('hessle.fantasyReminders', '0'); S.reminders = false; toast('Fantasy reminders turned off.'); return;
+    }
+    step = 'Asking permission';
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (perm !== 'granted') { toast('Notifications are blocked for this site. Allow them in your phone or browser settings, then try again.', true); return; }
+    step = 'Setting up'; const reg = await faWorker();
+    step = 'Getting this phone’s notification address';
+    const sub = existing || await reg.pushManager.getSubscription() || await faTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(FA_VAPID) }), 20000, step);
+    const j = sub.toJSON();
+    step = 'Saving';
+    await faTimeout(faRpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }), 15000, step);
+    await faTimeout(faRpc('push_set_prefs', { p_endpoint: j.endpoint, p_prefs: faPrefs(true) }), 15000, step);
+    ls.set('hessle.alertPrefs', JSON.stringify(Object.assign(faStoredPrefs(), { fantasy: true, fantasy_user: S.session.id })));
+    ls.set('hessle.fantasyReminders', '1'); S.reminders = true;
+    toast('Done. You’ll get a reminder before each deadline and your score after each weekend.');
+  } catch (e) { console.warn('reminders', step, e); toast('Sorry, reminders couldn’t be switched on (stopped at: ' + step + ').', true); }
+  finally { btn.disabled = false; if (S.view === 'home') render(); }
+}
 async function installApp() {
   if (_installEvent) { _installEvent.prompt(); const r = await _installEvent.userChoice; _installEvent = null; showInstallButton(); return; }
   document.getElementById('modal-body').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>Add Hessle Fantasy to your home screen</strong><button class="btn" onclick="closeModal()" aria-label="Close">✕</button></div>
