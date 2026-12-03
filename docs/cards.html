@@ -404,6 +404,24 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 .otherbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 [hidden]{display:none!important}
 @media(max-width:440px){.top .beta{display:none}}
+/* ===== admin ===== */
+.adm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px;align-items:start}
+.adm h2{font-size:24px;margin-bottom:8px}
+.astats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.ast{background:var(--surface2);border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.ast b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-size:32px;line-height:1}
+.ast span{font-size:12px;color:var(--muted);font-weight:600}
+.aform{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:center}
+.aform label{font-size:13px;font-weight:700;color:var(--muted)}
+.aform input,.aform select,.edrow input{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 10px;font:inherit;font-size:15px;min-width:0}
+.acts{white-space:nowrap;display:flex;gap:6px;justify-content:flex-end}
+.btn.warn{border-color:#e5484d!important;color:#ffb3b5}
+.btn.danger{color:#ffb3b5}
+.edrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #1c2430}
+.edrow b{min-width:140px}.edrow label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.mwho{font-size:12px;color:var(--muted);padding:6px 10px 8px;border-bottom:1px solid var(--border);margin-bottom:4px;line-height:1.4}
+.giftbox{max-width:420px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.giftbox p{color:#c4ccd6;line-height:1.5}
 </style>
 </head>
 <body>
@@ -740,7 +758,7 @@ function addToCollection(cards) {
 function setView(v, keepOther) { if (!keepOther) OTHER = null; if (!OTHER && /^#u=/.test(location.hash)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } VIEW = v; LIM = 60; render(); window.scrollTo(0, 0); }
 function renderTabs() {
   var n = ST ? Object.keys(ST.have).length : 0;
-  document.getElementById('tabs').innerHTML = [['pack', 'Open packs', ST ? ST.packs + (ST.starter ? 0 : 1) : 0], ['col', ST ? 'Collection (' + n + ')' : 'Collection'], ['sets', 'Sets'], ['shop', 'Shop'], ['club', 'Club'], ['how', 'How it works']].map(function(t) {
+  document.getElementById('tabs').innerHTML = [['pack', 'Open packs', ST ? ST.packs + (ST.starter ? 0 : 1) : 0], ['col', ST ? 'Collection (' + n + ')' : 'Collection'], ['sets', 'Sets'], ['shop', 'Shop'], ['club', 'Club'], ['how', 'How it works']].concat(NET.admin ? [['admin', 'Admin']] : []).map(function(t) {
     return '<button type="button" class="tab' + (VIEW === t[0] && !(t[0] === 'col' && OTHER) ? ' on' : '') + '" onclick="setView(\'' + t[0] + '\')">' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>';
   }).join('');
   document.getElementById('ptsChip').hidden = !ST;
@@ -750,7 +768,7 @@ function renderTabs() {
 function render() {
   renderTabs();
   var el = document.getElementById('app');
-  var gate = NET.ok && (!NET.user || NET.needSetup || !ST) && !(VIEW === 'col' && OTHER) && VIEW !== 'club' && VIEW !== 'how';
+  var gate = NET.ok && (!NET.user || NET.needSetup || !ST) && !(VIEW === 'col' && OTHER) && VIEW !== 'club' && VIEW !== 'how' && !(VIEW === 'admin' && NET.admin);
   if (gate) { el.innerHTML = NET.loadError && NET.user ? '<div class="empty">Couldn’t load your collection (' + esc(NET.loadError) + '). If the site has only just been updated, the card game’s database may not be set up yet.</div>' : NET.user ? viewSetup() : viewAuth(VIEW === 'pack' ? '' : 'Sign in to see your cards.'); }
   else {
   if (VIEW === 'pack') el.innerHTML = viewPack();
@@ -759,6 +777,7 @@ function render() {
   if (VIEW === 'shop') el.innerHTML = viewShop();
   }
   if (VIEW === 'club') el.innerHTML = viewClub();
+  if (VIEW === 'admin') el.innerHTML = viewAdmin();
   if (VIEW === 'how') el.innerHTML = viewHow();
   document.getElementById('oddsTable').innerHTML = '<tr><td colspan="2" style="color:#e8edf3;font-weight:700;padding-bottom:4px">Wildcard odds</td></tr>' + RAR.map(function(r) { return '<tr><td>' + RLABEL[r] + '</td><td>' + WILD[r] + '%</td></tr>'; }).join('') +
     '<tr><td colspan="2" style="padding-top:6px">' + CARDS.length + ' cards in the set</td></tr>';
@@ -803,6 +822,7 @@ async function openPack(kind, opt, quick) {
   if (starter && ST.me) { var mi = cards.findIndex(function(c) { return c.id === 'P:' + ST.me; }); if (mi > 0) cards.unshift(cards.splice(mi, 1)[0]); }
   var res = addToCollection(cards);
   if (starter) ST.starter = true; else if (kind === 'weekly') ST.packs--;
+  ST.opened = (ST.opened || 0) + 1;
   ST.log.unshift({ at: Date.now(), ids: cards.map(function(c) { return c.id; }) }); ST.log = ST.log.slice(0, 30);
   save(); saveNow();
   RV = { res: res, i: -1, starter: starter, kind: kind };
@@ -822,7 +842,7 @@ async function quickOpenAll() {
   RV = { pending: true };
   var all = [], n = ST.packs;
   for (var i = 0; i < n; i++) { var pk = await claimOnes(makePack('weekly')); all = all.concat(addToCollection(pk.sort(function(a, b) { return RAR.indexOf(a.r) - RAR.indexOf(b.r); }))); }
-  ST.packs = 0; save(); saveNow();
+  ST.packs = 0; ST.opened = (ST.opened || 0) + n; save(); saveNow();
   all.sort(function(a, b) { return RAR.indexOf(b.c.r) - RAR.indexOf(a.c.r) || (b.isNew - a.isNew); });
   RV = { res: all, i: -1, kind: 'all', n: n };
   showReveal(); summary();
@@ -1198,25 +1218,29 @@ function loadLib() {
 }
 async function netInit() {
   if (typeof CARDS_OFFLINE !== 'undefined' && CARDS_OFFLINE) return;
-  try { await loadLib(); NET.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }); }
+  try { await loadLib(); NET.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { storage: authStorage(), persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }); }
   catch (e) { NET.ok = false; NET.failed = true; return; }
   NET.ok = true;
   try { var r = await NET.sb.auth.getSession(); var s = r.data && r.data.session; if (s) NET.user = { id: s.user.id, email: s.user.email }; } catch (e) {}
-  await loadOnes();
+  NET.sb.auth.onAuthStateChange(function(ev, s) {
+    if (ev === 'SIGNED_OUT') { if (NET.user) { NET.user = null; NET.name = null; NET.admin = false; ST = null; render(); } return; }
+    if (s && s.user && (!NET.user || NET.user.id !== s.user.id) && NET.started) { NET.user = { id: s.user.id, email: s.user.email }; netLoadMe().then(render); }
+  });
+  await Promise.all([loadOnes(), loadSettings()]);
   if (NET.user) await netLoadMe();
 }
 async function loadOnes() {
   try { var o = await NET.sb.from('cards_one_owners').select('card_id,user_id,display_name'); NET.ones = {}; (o.data || []).forEach(function(x) { NET.ones[x.card_id] = x; }); } catch (e) {}
 }
-function fromRow(r) { return { have: r.have || {}, pts: r.pts || 0, packs: r.packs || 0, last: r.last_week ? Date.parse(r.last_week) : null, starter: !!r.starter, me: r.me || null, log: [] }; }
+function fromRow(r) { return { have: r.have || {}, pts: r.pts || 0, packs: r.packs || 0, last: r.last_week ? Date.parse(r.last_week) : null, starter: !!r.starter, me: r.me || null, opened: r.opened || 0, log: [] }; }
 async function netLoadMe() {
   var id = NET.user.id;
-  try { var a = await NET.sb.from('fantasy_admins').select('user_id').eq('user_id', id).maybeSingle(); NET.admin = !!(a && a.data); } catch (e) { NET.admin = false; }
+  await checkAdmin();
   try { var m = await NET.sb.from('fantasy_managers').select('manager_name,team_name').eq('user_id', id).maybeSingle(); NET.fantasyName = m && m.data ? m.data.manager_name : null; } catch (e) {}
   var row = null;
   try { var q = await NET.sb.from('cards_collections').select('*').eq('user_id', id).maybeSingle(); if (q.error) throw q.error; row = q.data; }
   catch (e) { NET.loadError = (e && e.message) || 'error'; return; }
-  if (row) { ST = fromRow(row); NET.name = row.display_name; NET.needSetup = false; applyWeeks(); saveNow(); }
+  if (row) { ST = fromRow(row); NET.name = row.display_name; NET.joined = row.created_at; NET.needSetup = false; applyWeeks(); saveNow(); claimGifts(); }
   else { ST = null; NET.needSetup = true; }
 }
 function freshState() { return { have: {}, pts: 0, packs: WEEKLY, last: null, starter: false, me: null, log: [] }; }
@@ -1230,7 +1254,7 @@ function countSets() { try { return setsList().filter(function(s) { return s.car
 function rowFor() {
   var ids = Object.keys(ST.have);
   return { user_id: NET.user.id, display_name: NET.name || 'Player', have: ST.have, cards: ids, pts: ST.pts, packs: ST.packs, last_week: ST.last ? new Date(ST.last).toISOString() : null, starter: ST.starter, me: ST.me,
-    n_cards: ids.length, n_legend: ids.filter(function(i) { return i.indexOf('L:') === 0; }).length, n_one: ids.filter(function(i) { return i.indexOf('R:') === 0; }).length, n_sets: countSets() };
+    opened: ST.opened || 0, n_cards: ids.length, n_legend: ids.filter(function(i) { return i.indexOf('L:') === 0; }).length, n_one: ids.filter(function(i) { return i.indexOf('R:') === 0; }).length, n_sets: countSets() };
 }
 async function saveNow() {
   if (!NET.ok || !NET.user || NET.needSetup || !ST) return;
@@ -1361,11 +1385,168 @@ function renderAccount() {
   var a = document.getElementById('acct'); if (!a) return;
   var tools = document.getElementById('betaTools'); if (tools) tools.hidden = NET.ok && !NET.admin;
   if (!NET.ok) { a.innerHTML = ''; return; }
-  a.innerHTML = NET.user && NET.name ? '<div class="menuwrap" id="acctMenu"><button type="button" class="chip" onclick="this.parentNode.classList.toggle(\'open\')" aria-haspopup="true">' + esc(NET.name) + ' ▾</button><div class="menu"><button type="button" onclick="OTHER=null;closeMenus();setView(\'col\')">My collection</button><button type="button" onclick="shareLink()">Copy link to my collection</button><button type="button" onclick="signOut()">Sign out</button></div></div>'
+  a.innerHTML = NET.user && NET.name ? '<div class="menuwrap" id="acctMenu"><button type="button" class="chip" onclick="this.parentNode.classList.toggle(\'open\')" aria-haspopup="true">' + esc(NET.name) + ' ▾</button><div class="menu"><div class="mwho">Signed in as ' + esc(NET.user.email || '') + (NET.admin ? ' · admin' : '') + (NET.persistent === false ? '<br><span style="color:#f4a3a8">This browser won’t let the page remember you, so you’ll need to sign in each visit.</span>' : '') + '</div><button type="button" onclick="OTHER=null;closeMenus();setView(\'col\')">My collection</button>' + (NET.admin ? '<button type="button" onclick="closeMenus();setView(\'admin\')">Admin</button>' : '') + '<button type="button" onclick="shareLink()">Copy link to my collection</button><button type="button" onclick="signOut()">Sign out</button></div></div>'
     : NET.user ? '' : '<button type="button" class="chip" onclick="OTHER=null;setView(\'pack\')">Sign in</button>';
 }
 function route() { var m = /#u=([0-9a-f-]{36})/i.exec(location.hash); if (m && NET.ok) viewOther(m[1]); }
 window.addEventListener('hashchange', route);
+
+
+// ════ Staying signed in: the same sign-in storage as Fantasy Cricket, with a memory fallback ════
+function authStorage() {
+  var store = null, mem = {};
+  try { var k = 'hcc-cards-storage-test'; localStorage.setItem(k, '1'); if (localStorage.getItem(k) === '1') { localStorage.removeItem(k); store = localStorage; } } catch (e) {}
+  NET.persistent = !!store;
+  return {
+    getItem: function(k) { try { if (store) { var v = store.getItem(k); if (v != null) return v; } } catch (e) {} return k in mem ? mem[k] : null; },
+    setItem: function(k, v) { mem[k] = v; try { if (store) store.setItem(k, v); } catch (e) { NET.persistent = false; } },
+    removeItem: function(k) { delete mem[k]; try { if (store) store.removeItem(k); } catch (e) {} }
+  };
+}
+async function checkAdmin() {
+  NET.admin = false;
+  try { var r = await NET.sb.rpc('fantasy_is_admin'); if (!r.error && r.data === true) { NET.admin = true; return; } } catch (e) {}
+  try { var a = await NET.sb.from('fantasy_admins').select('user_id').eq('user_id', NET.user.id).maybeSingle(); NET.admin = !!(a && a.data); } catch (e) {}
+}
+
+// ════ Gifts from admins: picked up here and added to your collection ════
+async function claimGifts(quiet) {
+  if (!NET.ok || !NET.user || !ST || NET.needSetup) return;
+  try {
+    var g = await NET.sb.from('cards_gifts').select('*').or('user_id.eq.' + NET.user.id + ',user_id.is.null').order('id', { ascending: true }).limit(200);
+    if (g.error || !g.data || !g.data.length) return;
+    var c = await NET.sb.from('cards_gift_claims').select('gift_id').eq('user_id', NET.user.id);
+    var done = {}; (c.data || []).forEach(function(x) { done[x.gift_id] = 1; });
+    var joined = NET.joined ? Date.parse(NET.joined) : 0, got = [];
+    for (var i = 0; i < g.data.length; i++) {
+      var x = g.data[i]; if (done[x.id]) continue;
+      if (!x.user_id && joined && Date.parse(x.created_at) < joined - 60000) { await NET.sb.from('cards_gift_claims').insert({ gift_id: x.id, user_id: NET.user.id }); continue; }   // everyone-gifts from before you joined
+      var cl = await NET.sb.from('cards_gift_claims').insert({ gift_id: x.id, user_id: NET.user.id }); if (cl.error) continue;   // already claimed in another tab
+      if (x.kind === 'reset') { var me = ST.me; ST = freshState(); ST.me = me; applyWeeks(); got.push('Your collection was reset by an admin' + (x.note ? ': ' + x.note : '')); continue; }
+      if (x.kind === 'remove' && x.card_id) { delete ST.have[x.card_id]; got.push('An admin removed ' + ((BYID[x.card_id] || {}).name || 'a card') + ' from your collection' + (x.note ? ': ' + x.note : '')); continue; }
+      var bits = [];
+      if (x.packs) { ST.packs = Math.min(100, ST.packs + x.packs); bits.push(x.packs + ' pack' + (x.packs === 1 ? '' : 's')); }
+      if (x.pts) { ST.pts += x.pts; bits.push(fmt(x.pts) + ' points'); }
+      if (x.card_id && BYID[x.card_id]) { ST.have[x.card_id] = (ST.have[x.card_id] || 0) + 1; bits.push(BYID[x.card_id].name + ' (' + TYPE_NAME[BYID[x.card_id].t] + ')'); }
+      if (bits.length) got.push('You’ve been given ' + bits.join(', ') + (x.note ? ' · ' + x.note : ''));
+    }
+    if (got.length) { saveNow(); render(); giftModal(got); }
+  } catch (e) {}
+}
+function giftModal(lines) {
+  var m = document.createElement('div'); m.className = 'modal'; m.onclick = function(e) { if (e.target === m) m.remove(); };
+  m.innerHTML = '<div class="panel giftbox"><b class="bc" style="font-size:30px">FROM THE CLUB</b>' + lines.map(function(l) { return '<p>' + esc(l) + '</p>'; }).join('') + '<button type="button" class="btn gold" onclick="this.closest(\'.modal\').remove()">Nice</button></div>';
+  document.body.appendChild(m);
+}
+setInterval(function() { if (document.visibilityState === 'visible' && !RV) claimGifts(true); }, 120000);
+async function loadSettings() {
+  try { var r = await NET.sb.from('cards_settings').select('key,value'); (r.data || []).forEach(function(x) { if (x.key === 'specials' && x.value) SPECIALS.forEach(function(ed) { var o = x.value[ed.id]; if (o) { if (o.from) ed.from = o.from; if (o.to) ed.to = o.to; } }); }); } catch (e) {}
+}
+
+// ════ The Admin tab ════
+var ADM = null;
+async function loadAdmin() {
+  ADM = { loading: true };
+  try {
+    var r = await NET.sb.from('cards_collections').select('user_id,display_name,n_cards,n_legend,n_one,n_sets,opened,pts,packs,cards,created_at,updated_at').order('n_cards', { ascending: false }).limit(500);
+    if (r.error) throw r.error;
+    var ad = await NET.sb.rpc('cards_admins'), gf = await NET.sb.from('cards_gifts').select('*').order('id', { ascending: false }).limit(15);
+    ADM = { rows: r.data || [], admins: ad.error ? null : ad.data || [], adminErr: ad.error && ad.error.message, gifts: gf.data || [] };
+  } catch (e) { ADM = { error: (e && e.message) || 'error' }; }
+  if (VIEW === 'admin') render();
+}
+function viewAdmin() {
+  if (!NET.admin) return '<div class="empty">Admins only.</div>';
+  if (!ADM) { loadAdmin(); return '<div class="loading">Loading the admin page…</div>'; }
+  if (ADM.loading) return '<div class="loading">Loading the admin page…</div>';
+  if (ADM.error) return '<div class="empty">Couldn’t load the admin page (' + esc(ADM.error) + '). Has <b>cards_admin.sql</b> been run in Supabase?</div>';
+  var rows = ADM.rows, week = Date.now() - 7 * 864e5, active = rows.filter(function(r) { return r.updated_at && Date.parse(r.updated_at) > week; }).length;
+  var opened = rows.reduce(function(s, r) { return s + (r.opened || 0); }, 0), own = {};
+  rows.forEach(function(r) { (r.cards || []).forEach(function(id) { own[id] = (own[id] || 0) + 1; }); });
+  var top = Object.keys(own).filter(function(id) { return BYID[id] && BYID[id].r !== 'common'; }).sort(function(a, b) { return own[b] - own[a]; }).slice(0, 5);
+  var playerOpts = rows.map(function(r) { return '<option value="' + r.user_id + '">' + esc(r.display_name) + ' (' + r.n_cards + ' cards)</option>'; }).join('');
+  var stat = function(n, l) { return '<div class="ast"><b>' + n + '</b><span>' + l + '</span></div>'; };
+  var two = function(label, fn, cls) { return '<button type="button" class="btn ghost sm ' + (cls || '') + '" onclick="twoTap(this,function(){' + fn + '})">' + label + '</button>'; };
+  return '<div class="adm">' +
+    '<section class="panel"><div class="clubh"><h2 class="bc">ACTIVITY</h2><button type="button" class="btn ghost sm" onclick="ADM=null;render()">Refresh</button></div><div class="astats">' +
+      stat(rows.length, 'collectors') + stat(active, 'played this week') + stat(fmt(opened), 'packs opened') + stat(Object.keys(NET.ones).length + ' / ' + CARDS.filter(function(c) { return c.r === 'one'; }).length, '1 of 1s pulled') + '</div>' +
+      (top.length ? '<p class="muted" style="font-size:13px;margin-top:10px">Most-owned rare cards: ' + top.map(function(id) { return esc(BYID[id].name) + ' ' + esc(TYPE_NAME[BYID[id].t]) + ' (' + own[id] + ')'; }).join(' · ') + '</p>' : '') + '</section>' +
+    '<section class="panel"><h2 class="bc">GIVE PACKS, POINTS OR A CARD</h2><div class="aform">' +
+      '<label for="gTo">To</label><select id="gTo"><option value="">Everyone</option>' + playerOpts + '</select>' +
+      '<label for="gPacks">Packs</label><input id="gPacks" type="number" min="0" max="100" value="0" inputmode="numeric">' +
+      '<label for="gPts">Points</label><input id="gPts" type="number" min="0" max="100000" step="50" value="0" inputmode="numeric">' +
+      '<label for="gCard">Card</label><input id="gCard" list="gCards" placeholder="Optional: type a name, pick a card" autocomplete="off"><datalist id="gCards"></datalist>' +
+      '<label for="gNote">Message</label><input id="gNote" maxlength="120" placeholder="e.g. End of season thank you">' +
+      '</div><div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn gold" onclick="sendGift(this)">Send</button><span class="muted" id="gMsg" style="font-size:13px">It’s added the next time they open the page.</span></div>' +
+      (ADM.gifts.length ? '<div class="glist"><div class="muted" style="font-size:12px;font-weight:700;margin:12px 0 4px">RECENTLY SENT</div>' + ADM.gifts.map(function(g) { var who = g.user_id ? ((rows.find(function(r) { return r.user_id === g.user_id; }) || {}).display_name || 'Someone') : 'Everyone'; return '<div class="onerow"><span style="color:#c4ccd6;text-align:left">' + esc(who) + ': ' + (g.kind === 'gift' ? [g.packs ? g.packs + ' packs' : '', g.pts ? g.pts + ' pts' : '', g.card_id && BYID[g.card_id] ? BYID[g.card_id].name : ''].filter(Boolean).join(', ') : g.kind) + (g.note ? ' · ' + esc(g.note) : '') + '</span><span>' + two('Cancel', 'delGift(' + g.id + ')') + '</span></div>'; }).join('') + '</div>' : '') + '</section>' +
+    '<section class="panel"><h2 class="bc">PLAYERS</h2><div class="scroll"><table class="board"><thead><tr><th>Name</th><th>Cards</th><th>Packs</th><th>Pts</th><th>Last on</th><th></th></tr></thead><tbody>' +
+      rows.map(function(r) { var id = r.user_id; return '<tr><td><button type="button" class="lnk" onclick="viewOther(\'' + id + '\')">' + esc(r.display_name) + '</button></td><td>' + (r.n_cards || 0) + '</td><td>' + (r.packs || 0) + '</td><td>' + fmt(r.pts || 0) + '</td><td>' + (r.updated_at ? sdate(String(r.updated_at).slice(0, 10)) : '–') + '</td><td class="acts">' +
+        '<button type="button" class="btn ghost sm" onclick="document.getElementById(\'gTo\').value=\'' + id + '\';document.getElementById(\'gTo\').scrollIntoView({block:\'center\'})">Give</button>' + two('Reset', 'resetPlayer(\'' + id + '\')') + two('Delete', 'deletePlayer(\'' + id + '\')', 'danger') + '</td></tr>'; }).join('') + '</tbody></table></div></section>' +
+    '<section class="panel"><h2 class="bc">1 OF 1s</h2>' + CARDS.filter(function(c) { return c.r === 'one'; }).map(function(c) { var o = NET.ones[c.id]; return '<div class="onerow"><span style="text-align:left;color:#c4ccd6">' + esc(c.lab.charAt(0) + c.lab.slice(1).toLowerCase()) + ' · ' + esc(c.name) + '</span><span>' + (o ? '<b>' + esc(o.display_name || 'Someone') + '</b> ' + two('Release', 'releaseOne(\'' + c.id + '\')') : '<em>Not pulled yet</em>') + '</span></div>'; }).join('') + '<p class="muted" style="font-size:13px;margin-top:8px">Releasing takes the card off its owner and puts it back into packs for anyone to pull.</p></section>' +
+    '<section class="panel"><h2 class="bc">SPECIAL EDITIONS</h2>' + SPECIALS.map(function(ed) { return '<div class="edrow"><b>' + esc(ed.name) + '</b><label>From <input type="date" id="edf-' + ed.id + '" value="' + ed.from + '"></label><label>To <input type="date" id="edt-' + ed.id + '" value="' + ed.to + '"></label><span class="muted" style="font-size:13px">' + (edActive(ed) ? 'Out now' : todayISO() < ed.from ? 'Not out yet' : 'Ended') + '</span></div>'; }).join('') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn gold sm" onclick="saveEds()">Save dates</button></div><p class="muted" style="font-size:13px;margin-top:6px">Change the dates to start an edition early or keep it going longer. Everyone sees the change straight away.</p></section>' +
+    '<section class="panel"><h2 class="bc">ADMINS</h2>' + (ADM.admins ? ADM.admins.map(function(a) { return '<div class="onerow"><span style="text-align:left;color:#c4ccd6">' + esc(a.email) + '</span><span>' + (a.email === (NET.user.email || '') ? '<em>You</em>' : two('Remove', 'removeAdmin(\'' + esc(a.email) + '\')')) + '</span></div>'; }).join('') : '<p class="muted">Couldn’t list admins (' + esc(ADM.adminErr || '') + ').</p>') +
+      '<div class="aform" style="margin-top:10px"><label for="aNew">Add by email</label><input id="aNew" type="email" placeholder="their.email@example.com"></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button type="button" class="btn gold sm" onclick="addAdmin()">Make admin</button><span class="muted" style="font-size:13px">They need an account first. Admins here are also Fantasy admins.</span></div></section>' +
+    '</div>';
+}
+function twoTap(btn, fn) {
+  if (!btn.dataset.sure) { btn.dataset.sure = '1'; var t = btn.textContent; btn.textContent = 'Sure? Tap again'; btn.classList.add('warn'); setTimeout(function() { delete btn.dataset.sure; btn.textContent = t; btn.classList.remove('warn'); }, 3000); return; }
+  fn();
+}
+function gCardsList() {
+  var dl = document.getElementById('gCards'), inp = document.getElementById('gCard'); if (!dl || !inp) return;
+  var q = (inp.value || '').toLowerCase(); if (q.length < 2) { dl.innerHTML = ''; return; }
+  dl.innerHTML = CARDS.filter(function(c) { return cardLabel(c).toLowerCase().indexOf(q) >= 0; }).slice(0, 40).map(function(c) { return '<option value="' + esc(cardLabel(c)) + '">'; }).join('');
+}
+function cardLabel(c) { return c.name + ' · ' + TYPE_NAME[c.t] + (c.year ? ' ' + c.year : c.val ? ' ' + c.val : c.month ? ' ' + c.month : '') + ' · ' + c.no; }
+document.addEventListener('input', function(e) { if (e.target && e.target.id === 'gCard') gCardsList(); });
+async function sendGift(btn) {
+  var to = document.getElementById('gTo').value || null, packs = Math.max(0, Math.min(100, parseInt(document.getElementById('gPacks').value, 10) || 0)), pts = Math.max(0, Math.min(100000, parseInt(document.getElementById('gPts').value, 10) || 0));
+  var cardTxt = (document.getElementById('gCard').value || '').trim(), card = null, msg = document.getElementById('gMsg'), note = (document.getElementById('gNote').value || '').trim() || null;
+  if (cardTxt) { card = CARDS.find(function(c) { return cardLabel(c) === cardTxt; }); if (!card) { msg.textContent = 'Pick the card from the list as you type.'; return; } if (card.r === 'one') { msg.textContent = '1 of 1s can’t be given. Release one instead.'; return; } }
+  if (!packs && !pts && !card) { msg.textContent = 'Add some packs, points or a card.'; return; }
+  btn.disabled = true; msg.textContent = 'Sending…';
+  var r = await NET.sb.from('cards_gifts').insert({ user_id: to, packs: packs, pts: pts, card_id: card ? card.id : null, note: note });
+  btn.disabled = false;
+  if (r.error) { msg.textContent = 'Couldn’t send: ' + r.error.message; return; }
+  toast('Sent to ' + (to ? (ADM.rows.find(function(x) { return x.user_id === to; }) || {}).display_name : 'everyone'));
+  if (!to || (NET.user && to === NET.user.id)) claimGifts();
+  ADM = null; render();
+}
+async function delGift(id) { var r = await NET.sb.from('cards_gifts').delete().eq('id', id); if (r.error) return toast('Couldn’t cancel: ' + r.error.message); toast('Cancelled (anyone who already had it keeps it)'); ADM = null; render(); }
+async function resetPlayer(id) {
+  var r = await NET.sb.from('cards_collections').update({ have: {}, cards: [], pts: 0, packs: WEEKLY, starter: false, n_cards: 0, n_legend: 0, n_one: 0, n_sets: 0 }).eq('user_id', id);
+  if (r.error) return toast('Couldn’t reset: ' + r.error.message);
+  await NET.sb.from('cards_gifts').insert({ user_id: id, kind: 'reset', note: null });
+  var mine = Object.keys(NET.ones).filter(function(k) { return NET.ones[k].user_id === id; }); for (var i = 0; i < mine.length; i++) await NET.sb.from('cards_one_owners').delete().eq('card_id', mine[i]);
+  await loadOnes(); if (NET.user && id === NET.user.id) claimGifts(); toast('Collection reset'); ADM = null; render();
+}
+async function deletePlayer(id) {
+  var mine = Object.keys(NET.ones).filter(function(k) { return NET.ones[k].user_id === id; }); for (var i = 0; i < mine.length; i++) await NET.sb.from('cards_one_owners').delete().eq('card_id', mine[i]);
+  var r = await NET.sb.from('cards_collections').delete().eq('user_id', id);
+  if (r.error) return toast('Couldn’t delete: ' + r.error.message);
+  await loadOnes(); toast('Collection deleted. If they come back they start again.'); BOARD = null; ADM = null; render();
+}
+async function releaseOne(cid) {
+  var o = NET.ones[cid]; if (!o) return;
+  var r = await NET.sb.from('cards_one_owners').delete().eq('card_id', cid); if (r.error) return toast('Couldn’t release: ' + r.error.message);
+  var row = (ADM.rows || []).find(function(x) { return x.user_id === o.user_id; });
+  if (row) { var have = (await NET.sb.from('cards_collections').select('have').eq('user_id', o.user_id).maybeSingle()).data; if (have && have.have) { delete have.have[cid]; await NET.sb.from('cards_collections').update({ have: have.have, cards: Object.keys(have.have), n_cards: Object.keys(have.have).length, n_one: Object.keys(have.have).filter(function(i) { return i.indexOf('R:') === 0; }).length }).eq('user_id', o.user_id); } }
+  await NET.sb.from('cards_gifts').insert({ user_id: o.user_id, kind: 'remove', card_id: cid, note: 'released back into the packs' });
+  await loadOnes(); if (NET.user && o.user_id === NET.user.id) claimGifts(); toast('Released. It can come out of packs again.'); ADM = null; render();
+}
+async function saveEds() {
+  var v = {}; SPECIALS.forEach(function(ed) { var f = document.getElementById('edf-' + ed.id).value, t = document.getElementById('edt-' + ed.id).value; if (f && t) { v[ed.id] = { from: f, to: t }; ed.from = f; ed.to = t; } });
+  var r = await NET.sb.from('cards_settings').upsert({ key: 'specials', value: v, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (r.error) return toast('Couldn’t save: ' + r.error.message); toast('Special edition dates saved'); render();
+}
+async function addAdmin() {
+  var em = (document.getElementById('aNew').value || '').trim(); if (!em) return;
+  var r = await NET.sb.rpc('cards_add_admin', { p_email: em });
+  if (r.error) return toast('Couldn’t add: ' + r.error.message);
+  toast(r.data ? em + ' is now an admin' : 'No account with that email yet. Ask them to sign up first.'); ADM = null; render();
+}
+async function removeAdmin(em) { var r = await NET.sb.rpc('cards_remove_admin', { p_email: em }); if (r.error) return toast('Couldn’t remove: ' + r.error.message); toast(em + ' is no longer an admin'); ADM = null; render(); }
 
 // ════ 6. Start ════
 (async function() {
@@ -1378,7 +1559,7 @@ window.addEventListener('hashchange', route);
     buildCards();
     await netInit();
     if (!NET.ok) load();
-    render(); soundIcon(); route();
+    NET.started = true; render(); soundIcon(); route();
     if (NET.failed) toast('Couldn’t reach the server, so this is playing on this device only for now.');
   } catch (e) { console.error(e); document.getElementById('app').innerHTML = '<div class="empty">Couldn’t load the scorecards. Try refreshing.</div>'; }
 })();
