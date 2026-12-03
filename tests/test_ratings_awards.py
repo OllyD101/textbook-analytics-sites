@@ -87,3 +87,37 @@ def test_month_not_awarded_until_over():
     assert d["potm"] == []                                     # month over, but still in the grace days
     award_by_ratings(d, {"potm_grace_days": 3}, rep, today=date(2027, 6, 4))
     assert d["potm"] == [{"player": "A", "wins": 1, "months": ["May 2027"]}]   # B was better once, but A played twice
+
+
+def test_fantasy_rating_bonus_from_2027():
+    import fantasy
+    rows = lambda d: {
+        "matches": [{"Date": d, "Team": "1st", "Opponent": "X", "Result": "L"}],
+        "batting": [{"Date": d, "Team": "1st", "Batter": n, "Runs": r, "Balls": b, "Dismissal": "Caught"} for n, r, b in (("A", 80, 60), ("B", 40, 40), ("C", 20, 30), ("D", 5, 10))],
+        "bowling": [], "fielding": [], "keeping": [], "motm": []}
+    old = fantasy.match_points(rows("2026-06-06"), "2026-06-06", "1st")
+    assert not any("bonus" in v["parts"] for v in old.values())          # finished seasons unchanged
+    new = fantasy.match_points(rows("2027-06-05"), "2027-06-05", "1st")
+    assert [new[n]["parts"].get("bonus") for n in "ABCD"] == [3, 2, 1, None]
+
+
+def test_fantasy_form_file():
+    from ratings import fantasy_form
+    d = {"matches": [{"Date": "2026-05-02", "Team": "1st", "Opponent": "Kirkella CC"}, {"Date": "2026-05-09", "Team": "1st", "Opponent": "Kirkella CC"}],
+         "batting": [{"Date": dt, "Team": "1st", "Batter": "A", "Runs": 30, "Balls": 30, "Dismissal": "Not Out"} for dt in ("2026-05-02", "2026-05-09")],
+         "bowling": [{"Date": "2026-05-09", "Team": "1st", "Bowler": "A", "Overs": 5, "Runs": 20, "Wickets": 2}], "fielding": [], "keeping": []}
+    f = fantasy_form(d)["players"]["A"]
+    assert f["g"][-1][4] == "30* (30) · 2/20" and f["vs"]["Kirkella CC"][:3] == [2, 60, 2] and f["season"][0] == 2026
+
+
+def test_fantasy_notification_wording():
+    sys.path.insert(0, os.path.join(REPO, "pipeline"))
+    from fantasy_notify import deadline_message, roundup_messages
+    assert deadline_message(5, "12:00", True)[0] == "Fantasy: Gameweek 5 locks at 12:00"
+    assert "last week's team plays" in deadline_message(5, "12:00", False)[1]
+    scores = [{"user_id": "u1", "gw": "2027-05-01", "points": 50}, {"user_id": "u2", "gw": "2027-05-01", "points": 70},
+              {"user_id": "u1", "gw": "2027-05-08", "points": 64}, {"user_id": "u2", "gw": "2027-05-08", "points": 30}]
+    build, general = roundup_messages(scores, "2027-05-08", 2, ("Owen Waterson", 61))
+    t, b = build({"fantasy": True, "fantasy_user": "u1"})
+    assert t == "Fantasy: you scored 64 in Gameweek 2" and b.startswith("You're 1st, up 1.") and "Owen Waterson (61 pts, 122 as captain)" in b
+    assert build({"fantasy": False}) is None and build({"fantasy": True, "fantasy_user": None}) == general
