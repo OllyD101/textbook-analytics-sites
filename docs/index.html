@@ -295,6 +295,11 @@ tbody td{padding:8px 14px;white-space:nowrap;}
 
 /* ── MOBILE NAV DRAWER ── */
 .mobile-nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;backdrop-filter:blur(2px);}
+.nav-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 14px 8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;color:var(--text);font:inherit;font-size:0.85rem;font-weight:600;cursor:pointer;max-width:100%;}
+.nav-back[hidden]{display:none;}
+.nav-back:hover{border-color:var(--accent2);}
+.nav-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.nav-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .mobile-nav-drawer{display:none;position:fixed;inset:0;background:var(--surface);z-index:201;flex-direction:column;transform:translateY(100%);transition:transform 0.28s cubic-bezier(.2,.8,.2,1);visibility:hidden;}
 .mobile-nav-drawer.open{transform:translateY(0);visibility:visible;}
 .mobile-nav-overlay.open{display:block;}
@@ -1551,6 +1556,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 </div>
 
 <div class="main">
+<button type="button" id="navBack" class="nav-back" hidden onclick="navBack()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
 
 <!-- OVERVIEW -->
 <div id="page-overview" class="page active">
@@ -3102,6 +3108,7 @@ function initDashboard() {
   // Close mobile nav on back button / escape
   document.addEventListener('keydown', e => { if(e.key==='Escape') closeMobileNav(); });
   applyDeepLink();
+  setTimeout(function() { _navRestoring = false; _navSyncBack(); _navHere = _navLabel(); }, 700);
 
   // Hide loading screen after render completes
   } catch(err) { console.error('Dashboard init error:', err); }
@@ -3455,21 +3462,25 @@ function toggleMobileNav() { if (_mnavIsOpen()) closeMobileNav(); else openMobil
 function openMobileNav() {
   if (_mnavIsOpen()) return;
   _mnavSet(true);
-  try { history.pushState({ mnav: 1 }, '', location.href); _mnavStep = true; } catch (e) {}
+  try {
+    var cur = history.state || {};
+    history.replaceState(Object.assign({}, cur, { scroll: window.scrollY }), '', location.href);
+    history.pushState({ mnav: 1, depth: cur.depth || 0, fromBelow: _navHere || _navLabel() }, '', location.href); _mnavStep = true;
+  } catch (e) {}
   var d = document.getElementById('mobileNavDrawer'), it = d.querySelector('.mobile-nav-items'); if (it) it.scrollTop = 0;
 }
 function closeMobileNav() {
   if (!_mnavIsOpen()) return;
   _mnavSet(false);
-  if (_mnavStep) {   // take back the history step we added, keeping the address of the page now showing
-    _mnavStep = false; var here = location.href;
-    window._mnavKeepUrl = here;
-    try { history.back(); } catch (e) {}
+  if (_mnavStep) {   // closed without going anywhere: take back the history step the menu added
+    _mnavStep = false; window._mnavIgnorePop = true;
+    try { history.back(); } catch (e) { window._mnavIgnorePop = false; }
   }
 }
-window.addEventListener('popstate', function() {
-  if (window._mnavKeepUrl) { var u = window._mnavKeepUrl; window._mnavKeepUrl = null; try { history.replaceState({}, '', u); } catch (e) {} return; }
-  if (_mnavIsOpen()) { _mnavStep = false; _mnavSet(false); }
+window.addEventListener('popstate', function(e) {
+  if (window._mnavIgnorePop) { window._mnavIgnorePop = false; _navSyncBack(); return; }
+  if (_mnavIsOpen()) { _mnavStep = false; _mnavSet(false); _navSyncBack(); return; }   // back gesture with the menu open: just close it
+  _navRestore(e.state);
 });
 // swipe the menu down to close it (from the header, or anywhere once the list is scrolled to the top)
 (function() {
@@ -7364,8 +7375,65 @@ function updateURL(params) {
       if(params[k]) url.searchParams.set(k, params[k]);
       else url.searchParams.delete(k);
     });
-    window.history.replaceState({}, '', url.toString());
+    var u = url.toString();
+    if (_navKey(u) !== _navKey(location.href) && !_navRestoring && Date.now() - _navLastPush > 500) _navPush(u);
+    else window.history.replaceState(history.state, '', u);
   } catch(e) {}
+}
+
+// ── Back: every move to a new page, player, opponent or game is a step in the browser's history, so the Back
+// button (and the phone's back gesture) returns to exactly where you were: same page, same filters, same scroll.
+var _navRestoring = true, _navLastPush = 0, _navHere = '';   // _navHere: the name of the page now showing, for the next Back label   // held until the first page has been shown (see the end of init)
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+function _navKey(u) {
+  try { var q = new URL(u).searchParams; return ['page', 'player', 'opponent', 'd', 't', 'o'].map(function(k) { return q.get(k) || ''; }).join('|'); } catch (e) { return u; }
+}
+function _navLabel() {
+  var a = document.querySelector('.page.active'); if (!a) return '';
+  if (a.id === 'page-match' && typeof _MC !== 'undefined' && _MC) return _MC.Team + ' XI v ' + _MC.Opponent;
+  var pl = getURLParam('player'); if (a.id === 'page-profiles' && pl) return pl;
+  var op = getURLParam('opponent'); if (a.id === 'page-opponents' && op) return op;
+  var h = a.querySelector('.pg-head h1, h1, h2'); var t = h ? h.textContent.trim() : '';
+  return t.length > 30 ? t.slice(0, 28) + '…' : t;
+}
+function _navPush(u) {
+  var cur = history.state || {};
+  if (typeof _mnavStep !== 'undefined' && _mnavStep) {   // leaving from the phone menu: its history step becomes the new page
+    _mnavStep = false;
+    history.replaceState({ depth: (cur.depth || 0) + 1, from: cur.fromBelow || '' }, '', u);
+  } else {
+    history.replaceState(Object.assign({}, cur, { scroll: _navY() }), '', location.href);
+    history.pushState({ depth: (cur.depth || 0) + 1, from: _navHere || _navLabel() }, '', u);
+  }
+  _navLastPush = Date.now();
+  _navSyncBack(); _navSettle();
+}
+// where you were scrolled when you tapped (pages scroll to the top as they change, so reading scrollY later is too late)
+var _navTapY = 0, _navTapT = 0;
+document.addEventListener('click', function() { _navTapY = window.scrollY; _navTapT = Date.now(); }, true);
+function _navY() { return Date.now() - _navTapT < 1500 ? _navTapY : window.scrollY; }
+function _navSettle() { clearTimeout(_navSettle.t); _navSettle.t = setTimeout(function() { _navHere = _navLabel(); }, 600); }
+function _navSyncBack() {
+  var b = document.getElementById('navBack'); if (!b) return;
+  var st = history.state || {};
+  var show = (st.depth || 0) > 0 && !st.mnav;
+  b.hidden = !show;
+  if (show) b.querySelector('span').textContent = st.from ? 'Back to ' + st.from : 'Back';
+}
+function navBack() { history.back(); }
+function _navRestore(st) {
+  _navRestoring = true;
+  var page = getURLParam('page');
+  try {
+    if (page === 'match' && getURLParam('d') && getURLParam('t')) openMatchCentre(getURLParam('d'), getURLParam('t'), getURLParam('o'), getURLParam('tab'));
+    else if (!page && !getURLParam('player') && !getURLParam('opponent')) showPage('overview');
+    else applyDeepLink();
+  } catch (e) {}
+  _navSyncBack();
+  var y = (st && st.scroll) || 0;
+  var go = function() { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } };
+  setTimeout(go, 380); setTimeout(go, 800);   // again once tables and charts have filled in
+  setTimeout(function() { _navRestoring = false; _navSyncBack(); _navSettle(); var tb = document.getElementById('tabbar'); if (tb) tb.classList.remove('tb-hide'); }, 900);
 }
 
 function getURLParam(key) {
@@ -11466,8 +11534,10 @@ function renderForm() {
     return { k: k, top: list.slice(0, 3) };
   }).filter(function(x) { return x.top.length; });
   var mName = function(k) { return new Date(k + '-01T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
+  // a month is only awarded once it's over (plus the pipeline's 3 days' grace for late scorecards): until then it's a race
+  var _monthOver = function(k) { var y = +k.slice(0, 4), mo = +k.slice(5, 7); return Date.now() >= new Date(y, mo, 1).getTime() + 3 * 86400000; };
   var bestLine = function(p) { var b = p.g.slice().sort(function(a, c) { return c.r - a.r; })[0]; return p.g.length + ' games · best ' + b.r.toFixed(1) + ' v ' + _esc(b.m.Opponent); };
-  var potmHTML = potm.length ? '<section class="fm-potm"><div class="fm-potm-main"><div class="mc2-kick gold">&#9733; Player of the Month · ' + mName(potm[0].k) + '</div>' +
+  var potmHTML = potm.length ? '<section class="fm-potm"><div class="fm-potm-main"><div class="mc2-kick gold">' + (_monthOver(potm[0].k) ? '&#9733; Player of the Month · ' + mName(potm[0].k) : 'Leading the way · ' + mName(potm[0].k) + ' so far') + '</div>' +
       '<div class="fm-star"><span class="mc2-av" aria-hidden="true">' + _esc(_mcIni(potm[0].top[0].name)) + '</span><span class="mc2-sn">' + sdLink(potm[0].top[0].name) + '<small>' + bestLine(potm[0].top[0]) + '</small></span>' + _avgChip(potm[0].top[0].a) + '</div>' +
       (potm[0].top.length > 1 ? '<ol class="fm-runners" start="2">' + potm[0].top.slice(1).map(function(p) { return '<li><span>' + sdLink(p.name) + ' <small>' + p.g.length + ' games</small></span>' + _avgChip(p.a) + '</li>'; }).join('') + '</ol>' : '') + '</div>' +
       (potm.length > 1 ? '<div class="fm-months"><div class="mc2-grp">Earlier in ' + year + '</div><ul>' + potm.slice(1).map(function(x) { return '<li><span class="mc2-mut">' + mName(x.k).split(' ')[0] + '</span><span class="fm-mn">' + sdLink(x.top[0].name) + '</span>' + _avgChip(x.top[0].a) + '</li>'; }).join('') + '</ul></div>' : '') +
