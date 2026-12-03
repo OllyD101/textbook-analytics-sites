@@ -47,6 +47,7 @@ POINTS = {
     'catch': 5, 'stumping': 8, 'run_out': 10, 'three_catches': 4,
     'motm': 10, 'win': 3,
 }
+RATING_BONUS = (3, 2, 1)   # from 2027: the game's top three match ratings (pipeline/ratings.py)
 SQUAD = {'BAT': 4, 'BOWL': 4, 'AR': 2, 'WK': 1}   # the starting 11
 BENCH = 3                                         # subs, any positions
 BUDGET = 100.0
@@ -132,6 +133,12 @@ def match_points(data, d, team):
         motm = _old_motm()[k]
     if motm in played:
         add(motm, 'motm', POINTS['motm'])
+    if k[0] >= RATINGS_FANTASY_FROM:   # bonus points for the game's three best match ratings (the ones on the site): 3, 2, 1
+        from ratings import game_ratings, best
+        rt = game_ratings({ds: [r for r in data.get(ds, []) if _key(r) == k] for ds in ('batting', 'bowling', 'fielding', 'keeping')})
+        for i, p in enumerate(best(rt)[:len(RATING_BONUS)]):
+            if p in played:
+                add(p, 'bonus', RATING_BONUS[i])
     for p in played:          # a player who appeared but scored nothing still "played" (0 points)
         out[p]
     return {p: {'total': v['total'], 'parts': dict(v['parts'])} for p, v in out.items()}

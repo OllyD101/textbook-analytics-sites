@@ -48,7 +48,8 @@ def latest_result_line():
 
 # What someone gets when they haven't changed anything (the site shows the same defaults)
 DEFAULT_PREFS = {"xis": ["1st", "2nd", "3rd"], "results": True, "stream": True, "breaks": True,
-                 "milestones": True, "wickets": False, "overs": False}
+                 "milestones": True, "wickets": False, "overs": False,
+                 "fantasy": False, "fantasy_user": None}   # fantasy reminders: switched on from the fantasy page
 
 
 def prefs_of(sub):

@@ -43,12 +43,13 @@ def game_ratings(g):
     P = {}
 
     def get(n):
-        return P.setdefault(n, {"runs": 0, "balls": 0, "w": 0, "r": 0, "o": 0, "ct": 0, "st": 0, "ro": 0, "played": False})
+        return P.setdefault(n, {"runs": 0, "balls": 0, "out": True, "w": 0, "r": 0, "o": 0, "ct": 0, "st": 0, "ro": 0, "played": False})
 
     for r in sorted(g["batting"], key=lambda r: r.get("Pos") or 99):
         if r.get("Batter") in NOT_PLAYERS or not _did_bat(r):
             continue
         p = get(r["Batter"]); p["runs"] = r["Runs"]; p["balls"] = r["Balls"] if _num(r.get("Balls")) else 0; p["played"] = True
+        p["out"] = "not out" not in (r.get("Dismissal") or "").lower()
     for r in g["bowling"]:
         if r.get("Bowler") in NOT_PLAYERS:
             continue
@@ -88,3 +89,49 @@ def game_ratings(g):
 def best(ratings):
     """The top-rated player: highest score, then more wickets, then more runs, then name."""
     return sorted(ratings, key=lambda n: (-round(ratings[n]["score"], 6), -ratings[n]["w"], -ratings[n]["runs"], n))
+
+
+def line(x):
+    """'29 (31) · 1/18 · 1 ct', the same summary the dashboard shows."""
+    bits = []
+    if x["balls"] or x["runs"]:
+        bits.append(f"{x['runs']}{'' if x['out'] else '*'}" + (f" ({x['balls']})" if x["balls"] else ""))
+    if x["o"]:
+        bits.append(f"{x['w']}/{x['r']}")
+    for k, word in (("ct", "ct"), ("st", "st"), ("ro", "run out")):
+        if x[k]:
+            bits.append(f"{x[k]} {word}" + ("s" if k == "ro" and x[k] > 1 else ""))
+    return " · ".join(bits)
+
+
+def fantasy_form(data, recent_seasons=3):
+    """docs/fantasy-form.json for the fantasy game's player cards: each recent player's last ratings, season and
+    career averages, and a record against every opponent he's faced."""
+    ix = index_by_game(data)
+    games = sorted(data["matches"], key=lambda m: (m["Date"], m["Team"]))
+    if not games:
+        return {"players": {}}
+    last_year = int(games[-1]["Date"][:4])
+    per = defaultdict(list)
+    for m in games:
+        k = (m["Date"], m["Team"])
+        if k not in ix:
+            continue
+        for n, x in game_ratings(ix[k]).items():
+            per[n].append((m, x))
+    out = {}
+    for n, rows in per.items():
+        if int(rows[-1][0]["Date"][:4]) <= last_year - recent_seasons:
+            continue   # hasn't played for years: not in the fantasy game
+        season = [x["rating"] for m, x in rows if int(m["Date"][:4]) == last_year]
+        vs = defaultdict(lambda: [0, 0, 0, 0.0, 0.0])
+        for m, x in rows:
+            v = vs[m["Opponent"]]
+            v[0] += 1; v[1] += x["runs"]; v[2] += x["w"]; v[3] += x["rating"]; v[4] = max(v[4], x["rating"])
+        out[n] = {
+            "g": [[m["Date"], m["Team"], m["Opponent"], x["rating"], line(x)] for m, x in rows[-8:]],
+            "season": [last_year, round(sum(season) / len(season), 2) if season else None, len(season)],
+            "career": [round(sum(x["rating"] for _, x in rows) / len(rows), 2), len(rows)],
+            "vs": {o: [v[0], v[1], v[2], round(v[3] / v[0], 2), v[4]] for o, v in vs.items()},
+        }
+    return {"players": out}

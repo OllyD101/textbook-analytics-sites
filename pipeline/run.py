@@ -727,6 +727,11 @@ def main():
             save_site_data(data_path, data, fwd)
             write_new_results(data, report)
             write_meta(os.path.join(os.path.dirname(data_path), "data-meta.json"), data)
+        try:   # the fantasy game's player form (ratings, recent games, record v each opponent): rebuilt every publish run
+            from ratings import fantasy_form
+            write_json(os.path.join(os.path.dirname(data_path), "fantasy-form.json"), fantasy_form(data))
+        except Exception as e:   # never stops the update
+            report["warnings"].append(f"fantasy-form.json not written ({e})")
         if report["league"] or any(": saved" in x for x in report["league_history"]):
             league["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
             write_json(league_path, league, compact=False)
@@ -787,7 +792,7 @@ def write_report(report, names):
               f"- Games whose partnerships failed the checks and were removed: {report.get('pruned', 0)}", ""]
         L += [f"- added {x}" for x in report["added"]] + [f"- amended {x}" for x in report["amended"]] + [""]
     if report.get("awards"):
-        L += ["## Awards (Match Value)", ""] + [f"- {a}" for a in report["awards"]] + [""]
+        L += ["## Awards", ""] + [f"- {a}" for a in report["awards"]] + [""]
     for t, lt in report["league"].items():
         L.append(f"League table ({t} XI, {lt['division_name']}): {len(lt['rows'])} teams" + (f" - missing columns {lt['columns_missing']}" if lt["columns_missing"] else ""))
     if names.new_players:
