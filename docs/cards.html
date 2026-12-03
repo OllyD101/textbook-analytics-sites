@@ -375,6 +375,35 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 @keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--sw),105vh) rotate(720deg);opacity:.2}}
 .rv-why.fadein{animation:pop .5s ease-out}
 @media(prefers-reduced-motion:reduce){.flip.primed,.flip.charging,.flip.landed,.confetti,.rv-badge .slam{animation:none!important}}
+/* ===== online: sign in, club, account ===== */
+.authf{display:flex;flex-direction:column;gap:8px;text-align:left}
+.authf label{font-size:13px;font-weight:700;color:var(--muted)}
+.authf input,.inp{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px;font:inherit;font-size:16px}
+.chk{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:14px;color:#c4ccd6;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}
+.chk input{margin-top:3px;width:18px;height:18px;flex:none}
+.menuwrap{position:relative}
+.menuwrap .menu{position:absolute;right:0;top:40px;z-index:30;display:none;flex-direction:column;gap:4px;min-width:220px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.menuwrap.open .menu{display:flex}
+.menu button{border:0;background:none;text-align:left;padding:10px;border-radius:8px;font-weight:600;font-size:14px}
+.menu button:hover{background:var(--surface2)}
+.chip{cursor:default}button.chip{cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--text)}
+.clubgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.clubgrid{grid-template-columns:1fr}}
+.clubh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.clubgrid h2{font-size:26px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.scroll{overflow-x:auto}
+.board{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.board th{font-size:12px;color:var(--muted);font-weight:700;text-align:right;padding:8px 6px;border-bottom:1px solid var(--border)}
+.board td{text-align:right;padding:9px 6px;border-bottom:1px solid #1c2430}
+.board th:nth-child(-n+2),.board td:nth-child(-n+2){text-align:left}
+.board tr.me td{background:rgba(200,32,47,.12)}
+.lnk{border:0;background:none;color:var(--text);font-weight:700;padding:0;text-align:left;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}
+.onerow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1c2430;font-size:14px}
+.onerow span{text-align:right;color:#ffb3e6}.onerow em{color:var(--muted);font-style:normal}
+.otherbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+[hidden]{display:none!important}
+@media(max-width:440px){.top .beta{display:none}}
 </style>
 </head>
 <body>
@@ -384,6 +413,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
   <span class="sp"></span>
   <button type="button" class="chip sndb" id="sndBtn" onclick="toggleSound(this)" aria-label="Sound" aria-pressed="false"></button>
   <span class="chip" id="ptsChip"><i></i><span id="pts">0</span> pts</span>
+  <span id="acct"></span>
 <div class="beta-tools" id="betaTools">
   <button type="button" onclick="document.getElementById('betaTools').classList.toggle('open')" aria-label="Beta tools">TOOLS</button>
   <div class="bt">
@@ -640,20 +670,21 @@ function backHTML(c, s) {
 function weekStart(d) { var x = new Date(d); x.setHours(9, 0, 0, 0); var dow = (x.getDay() + 6) % 7; x.setDate(x.getDate() - dow); if (x > d) x.setDate(x.getDate() - 7); return x; }
 function load() {
   try { ST = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { ST = null; }
-  if (!ST) ST = { have: {}, pts: 0, packs: WEEKLY, last: null, starter: false, me: null, log: [] };
-  var ws = weekStart(new Date()).getTime();
-  if (ST.last == null) ST.last = ws;
-  var weeks = Math.round((ws - ST.last) / (7 * 864e5));
-  if (weeks > 0) { ST.packs = Math.min(WEEKLY * 2, ST.packs + weeks * WEEKLY); ST.last = ws; }
+  if (!ST) ST = freshState();
+  applyWeeks();
   save();
 }
-function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(ST)); } catch (e) {} }
-function owned(id) { return ST.have[id] || 0; }
+function save() {
+  if (NET.ok) { clearTimeout(NET.timer); NET.timer = setTimeout(saveNow, 400); return; }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(ST)); } catch (e) {}
+}
+function owned(id) { var src = OTHER ? OTHER.have : ST ? ST.have : {}; return src[id] || 0; }
 function nextMonday() { var w = weekStart(new Date()); w.setDate(w.getDate() + 7); return w.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }); }
 
 // ════ 4. Packs ════
 function pickRarity(table) { var tot = 0, k; for (k in table) tot += table[k]; var x = Math.random() * tot; for (k in table) { x -= table[k]; if (x < 0) return k; } return 'common'; }
 function pickCard(r, avoid) {
+  if (r === 'one' && NET.ok) { var free = CARDS.filter(function(c) { return c.r === 'one' && !NET.ones[c.id] && !avoid[c.id]; }); if (!free.length) r = 'legendary'; else return free[Math.floor(Math.random() * free.length)]; }
   var pool = CARDS.filter(function(c) { return c.r === r && c.t !== 'X' && !avoid[c.id]; });
   if (!pool.length) pool = CARDS.filter(function(c) { return c.r === r && c.t !== 'X'; });
   // lean towards cards you don't have yet (half the time)
@@ -706,21 +737,28 @@ function addToCollection(cards) {
 }
 
 // ════ 5. Views ════
-function setView(v) { VIEW = v; LIM = 60; render(); window.scrollTo(0, 0); }
+function setView(v, keepOther) { if (!keepOther) OTHER = null; if (!OTHER && /^#u=/.test(location.hash)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } VIEW = v; LIM = 60; render(); window.scrollTo(0, 0); }
 function renderTabs() {
-  var n = Object.keys(ST.have).length;
-  document.getElementById('tabs').innerHTML = [['pack', 'Open packs', ST.packs + (ST.starter ? 0 : 1)], ['col', 'Collection (' + n + ')'], ['sets', 'Sets'], ['shop', 'Shop'], ['how', 'How it works']].map(function(t) {
-    return '<button type="button" class="tab' + (VIEW === t[0] ? ' on' : '') + '" onclick="setView(\'' + t[0] + '\')">' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>';
+  var n = ST ? Object.keys(ST.have).length : 0;
+  document.getElementById('tabs').innerHTML = [['pack', 'Open packs', ST ? ST.packs + (ST.starter ? 0 : 1) : 0], ['col', ST ? 'Collection (' + n + ')' : 'Collection'], ['sets', 'Sets'], ['shop', 'Shop'], ['club', 'Club'], ['how', 'How it works']].map(function(t) {
+    return '<button type="button" class="tab' + (VIEW === t[0] && !(t[0] === 'col' && OTHER) ? ' on' : '') + '" onclick="setView(\'' + t[0] + '\')">' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>';
   }).join('');
-  document.getElementById('pts').textContent = fmt(ST.pts);
+  document.getElementById('ptsChip').hidden = !ST;
+  if (ST) document.getElementById('pts').textContent = fmt(ST.pts);
+  renderAccount();
 }
 function render() {
   renderTabs();
   var el = document.getElementById('app');
+  var gate = NET.ok && (!NET.user || NET.needSetup || !ST) && !(VIEW === 'col' && OTHER) && VIEW !== 'club' && VIEW !== 'how';
+  if (gate) { el.innerHTML = NET.loadError && NET.user ? '<div class="empty">Couldn’t load your collection (' + esc(NET.loadError) + '). If the site has only just been updated, the card game’s database may not be set up yet.</div>' : NET.user ? viewSetup() : viewAuth(VIEW === 'pack' ? '' : 'Sign in to see your cards.'); }
+  else {
   if (VIEW === 'pack') el.innerHTML = viewPack();
   if (VIEW === 'col') { el.innerHTML = viewCol(); if (BINDER.on) bindBinder(); }
   if (VIEW === 'sets') el.innerHTML = viewSets();
   if (VIEW === 'shop') el.innerHTML = viewShop();
+  }
+  if (VIEW === 'club') el.innerHTML = viewClub();
   if (VIEW === 'how') el.innerHTML = viewHow();
   document.getElementById('oddsTable').innerHTML = '<tr><td colspan="2" style="color:#e8edf3;font-weight:700;padding-bottom:4px">Wildcard odds</td></tr>' + RAR.map(function(r) { return '<tr><td>' + RLABEL[r] + '</td><td>' + WILD[r] + '%</td></tr>'; }).join('') +
     '<tr><td colspan="2" style="padding-top:6px">' + CARDS.length + ' cards in the set</td></tr>';
@@ -737,8 +775,8 @@ function viewPack() {
     var names = CARDS.filter(function(c) { return c.t === 'P'; }).map(function(c) { return c.name; }).sort();
     return '<div class="welcome"><b class="bc" style="font-size:40px;line-height:.95">WELCOME TO THE COLLECTION</b>' +
       '<p class="muted">Every card is made from real Hessle scorecards: players, seasons, hundreds, five-fors, milestones and club records. You get ' + WEEKLY + ' free packs every Monday, and duplicates earn points to buy special packs.</p>' +
-      '<label class="muted" for="me" style="font-size:13px;font-weight:700">Play for Hessle? Pick yourself and your own card goes in your starter pack.</label>' +
-      '<select id="me"><option value="">I don’t play / skip</option>' + names.map(function(n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>' +
+      (NET.ok ? '' : '<label class="muted" for="me" style="font-size:13px;font-weight:700">Play for Hessle? Pick yourself and your own card goes in your starter pack.</label>' +
+      '<select id="me"><option value="">I don’t play / skip</option>' + names.map(function(n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>') +
       '<div class="packwrap">' + packHTML(true) + '<button type="button" class="btn ghost" onclick="openPack()">Or tap here to open it</button></div></div>';
   }
   if (ST.packs < 1) return '<div class="packwrap"><div style="opacity:.35;filter:grayscale(.6)">' + packHTML(false).replace('onpointerdown="packDown(event)"', '').replace('id="tearHint"', 'id="tearHint" hidden') + '</div>' +
@@ -750,14 +788,15 @@ function viewPack() {
 }
 // opening: shake, burst, then flip the cards one at a time
 var RV = null;
-function openPack(kind, opt, quick) {
-  if (RV) return;
+async function openPack(kind, opt, quick) {
+  if (RV || !ST || OTHER) return;
   var starter = !ST.starter, sp = null;
   kind = starter ? 'starter' : (kind || 'weekly');
   if (kind === 'weekly' && ST.packs < 1) return;
   if (kind !== 'weekly' && kind !== 'starter') { sp = SHOP_PACKS.concat(SPECIAL_PACK).find(function(x) { return x.id === kind; }); if (!sp || ST.pts < sp.cost) return; if (kind === 'special' && !activeEds().length) return; }
-  if (starter) { var sel = document.getElementById('me'); ST.me = sel && sel.value ? sel.value : null; }
-  var cards = makePack(kind, opt);
+  if (starter && !NET.ok) { var sel = document.getElementById('me'); ST.me = sel && sel.value ? sel.value : null; }
+  RV = { pending: true };
+  var cards = await claimOnes(makePack(kind, opt));
   if (sp) ST.pts -= sp.cost;
   // rarest last, so the big one is the finale
   cards.sort(function(a, b) { return RAR.indexOf(a.r) - RAR.indexOf(b.r); });
@@ -765,7 +804,7 @@ function openPack(kind, opt, quick) {
   var res = addToCollection(cards);
   if (starter) ST.starter = true; else if (kind === 'weekly') ST.packs--;
   ST.log.unshift({ at: Date.now(), ids: cards.map(function(c) { return c.id; }) }); ST.log = ST.log.slice(0, 30);
-  save();
+  save(); saveNow();
   RV = { res: res, i: -1, starter: starter, kind: kind };
   if (quick) { showReveal(); summary(); return; }
   var p = document.getElementById('pack');
@@ -777,12 +816,13 @@ function showReveal() {
   var ov = document.createElement('div'); ov.className = 'reveal'; ov.id = 'reveal'; document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   nextCard();
 }
-function quickOpenAll() {
+async function quickOpenAll() {
   // opens every waiting free pack at once and shows what came out
-  if (RV || ST.packs < 1) return;
+  if (RV || !ST || ST.packs < 1) return;
+  RV = { pending: true };
   var all = [], n = ST.packs;
-  for (var i = 0; i < n; i++) all = all.concat(addToCollection(makePack('weekly').sort(function(a, b) { return RAR.indexOf(a.r) - RAR.indexOf(b.r); })));
-  ST.packs = 0; save();
+  for (var i = 0; i < n; i++) { var pk = await claimOnes(makePack('weekly')); all = all.concat(addToCollection(pk.sort(function(a, b) { return RAR.indexOf(a.r) - RAR.indexOf(b.r); }))); }
+  ST.packs = 0; save(); saveNow();
   all.sort(function(a, b) { return RAR.indexOf(b.c.r) - RAR.indexOf(a.c.r) || (b.isNew - a.isNew); });
   RV = { res: all, i: -1, kind: 'all', n: n };
   showReveal(); summary();
@@ -856,9 +896,9 @@ function filtered() {
   }).sort(function(a, b) { var oa = owned(a.id) ? 0 : 1, ob = owned(b.id) ? 0 : 1; return oa - ob || RAR.indexOf(b.r) - RAR.indexOf(a.r) || (a.sort < b.sort ? 1 : -1); });
 }
 function viewCol() {
-  var have = Object.keys(ST.have).length, list = filtered();
+  var have = Object.keys(OTHER ? OTHER.have : ST.have).length, list = filtered();
   var opt = function(v, l, cur) { return '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + l + '</option>'; };
-  return '<div class="panel" style="margin-bottom:14px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-weight:700"><span>Your collection</span><span>' + have + ' <span class="muted">/ ' + fmt(CARDS.length) + '</span></span></div><div class="prog"><i style="width:' + (have / CARDS.length * 100).toFixed(2) + '%"></i></div></div>' +
+  return '<div class="panel" style="margin-bottom:14px;display:flex;flex-direction:column;gap:8px">' + (OTHER ? '<div class="otherbar"><button type="button" class="btn ghost sm" onclick="setView(\'club\')">‹ Club</button><b class="bc" style="font-size:24px">' + esc(OTHER.name.toUpperCase()) + '’S COLLECTION</b></div>' : '') + '<div style="display:flex;justify-content:space-between;font-weight:700"><span>' + (OTHER ? esc(OTHER.name) + ' has' : 'Your collection') + '</span><span>' + have + ' <span class="muted">/ ' + fmt(CARDS.length) + '</span></span></div><div class="prog"><i style="width:' + (have / CARDS.length * 100).toFixed(2) + '%"></i></div></div>' +
     '<div class="bar"><input type="search" placeholder="Search a player or year" value="' + esc(FILT.q) + '" oninput="FILT.q=this.value;LIM=60;BINDER.page=0;document.getElementById(\'cg\').innerHTML=BINDER.on?binderHTML():gridHTML();if(BINDER.on)bindBinder()" aria-label="Search">' +
     '<select onchange="FILT.own=this.value;LIM=60;render()" aria-label="Owned">' + opt('', 'All cards', FILT.own) + opt('have', 'Got', FILT.own) + opt('miss', 'Missing', FILT.own) + opt('dupe', 'Duplicates', FILT.own) + '</select>' +
     '<select onchange="FILT.type=this.value;LIM=60;render()" aria-label="Type">' + opt('', 'Every type', FILT.type) + Object.keys(TYPE_NAME).map(function(t) { return opt(t, TYPE_NAME[t], FILT.type); }).join('') + '</select>' +
@@ -878,11 +918,12 @@ function showCard(id) {
   var m = document.createElement('div'); m.className = 'modal'; m.onclick = function(e) { if (e.target === m) m.remove(); };
   m.innerHTML = '<div class="mbox"><div class="mcard" onclick="if(this.querySelector(\'.tf\')){this.classList.toggle(\'over\');sfx.flip();}">' + (o ? tiltHTML(cardHTML(c, s.toFixed(3)), backHTML(c, s.toFixed(3))) : cardHTML(c, s.toFixed(3), { missing: true })) + (o ? '<div class="muted mhint">Tap the card to turn it over</div>' : '') + '</div><div class="minfo"><span class="muted" style="font-size:12px;font-weight:800;letter-spacing:2px">' + c.no + ' · ' + TYPE_NAME[c.t].toUpperCase() + ' · <span style="color:' + RCOL[c.r] + '">' + RLABEL[c.r] + '</span></span>' +
     '<h2 class="bc">' + esc(c.name.toUpperCase()) + '</h2><p>' + cardFact(c) + '</p>' +
-    '<p class="muted">' + (o ? 'You have ' + (o > 1 ? o + ' copies' : 'this card') + '.' : 'You don’t have this one yet.') + '</p>' +
-    (!o && BUY_PTS[c.r] && c.t !== 'X' ? '<button type="button" class="btn ' + (ST.pts >= BUY_PTS[c.r] ? 'gold' : 'ghost') + '" ' + (ST.pts >= BUY_PTS[c.r] ? '' : 'disabled') + ' onclick="buy(\'' + esc(id).replace(/'/g, '&#39;') + '\',this)">Buy for ' + fmt(BUY_PTS[c.r]) + ' pts</button>' : '') +
+    '<p class="muted">' + (OTHER ? (o ? esc(OTHER.name) + ' has ' + (o > 1 ? o + ' copies' : 'this card') + '.' : esc(OTHER.name) + ' doesn’t have this one.') : o ? 'You have ' + (o > 1 ? o + ' copies' : 'this card') + '.' : 'You don’t have this one yet.') + '</p>' +
+    (NET.ok ? '<p class="muted" id="owners" style="font-size:13px"></p>' : '') +
+    (!o && !OTHER && ST && BUY_PTS[c.r] && c.t !== 'X' ? '<button type="button" class="btn ' + (ST.pts >= BUY_PTS[c.r] ? 'gold' : 'ghost') + '" ' + (ST.pts >= BUY_PTS[c.r] ? '' : 'disabled') + ' onclick="buy(\'' + esc(id).replace(/'/g, '&#39;') + '\',this)">Buy for ' + fmt(BUY_PTS[c.r]) + ' pts</button>' : '') +
     (!o && c.r === 'one' ? '<p class="muted" style="font-size:13px">1 of 1 cards can only come out of packs.</p>' : '') +
     '<button type="button" class="btn ghost" onclick="this.closest(\'.modal\').remove()">Close</button></div></div>';
-  document.body.appendChild(m); attachTilt(m.querySelector('.tiltwrap'));
+  document.body.appendChild(m); attachTilt(m.querySelector('.tiltwrap')); whoHas(id);
 }
 function buy(id, btn) {
   var c = BYID[id], cost = BUY_PTS[c.r]; if (!cost || c.t === 'X' || ST.pts < cost || owned(id)) return;
@@ -945,7 +986,8 @@ function viewHow() {
     '<p><b>Card types.</b> Player and Season cards are Common. Hundreds, five-fors and milestones are Rare (150+, seven-fors and the biggest milestones are Epic). Player of the Month cards are Gold Epics. Legends have ' + LEGEND_GAMES + '+ games. Special editions are limited cards that only drop for a week or two, in free packs and in their own shop pack, and never again. Record Breakers hold a club record.</p>' +
     '<p><b>Duplicates and points.</b> A duplicate turns into points: Common 5, Rare 20, Epic 60, Legendary 200, 1 of 1 500. Spend them on shop packs, or on any single card you’re missing (except 1 of 1s).</p>' +
     '<p><b>Sets.</b> Finish a set (a season’s XI, every hundred, the Legends) to complete it.</p>' +
-    '<p class="muted" style="font-size:13px">Beta: your collection is saved in this browser only, so it won’t follow you to another phone or computer yet.</p></div>';
+    '<p><b>Your collection.</b> Sign in with your Fantasy Cricket login and your cards are saved to your account, so they follow you to any phone or computer. Everyone can look through everyone’s collection from the Club tab, and you can share a link to yours.</p>' +
+    '<p><b>1 of 1s.</b> There’s exactly one of each Record Breaker in the whole club. Whoever pulls it first keeps it for good, and it never comes out of a pack again.</p></div>';
 }
 // shrink any text that's wider than its box (long names, big numbers)
 function fitText(root) {
@@ -963,7 +1005,8 @@ function betaAddPack() { ST.packs++; save(); setView('pack'); toast('Added a wee
 function betaAddPoints() { ST.pts += 500; save(); render(); toast('+500 points'); }
 function betaReset(btn) {
   if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Tap again to wipe everything'; btn.style.borderColor = '#e5484d'; setTimeout(function() { delete btn.dataset.sure; btn.textContent = 'Reset my collection'; btn.style.borderColor = ''; }, 3000); return; }
-  try { localStorage.removeItem(STORE_KEY); } catch (e) {} ST = null; load(); setView('pack'); toast('Collection reset');
+  if (NET.ok) { var me = ST && ST.me; ST = freshState(); ST.me = me; saveNow(); setView('pack'); toast('Collection reset'); }
+  else { try { localStorage.removeItem(STORE_KEY); } catch (e) {} ST = null; load(); setView('pack'); toast('Collection reset'); }
   delete btn.dataset.sure; btn.textContent = 'Reset my collection'; btn.style.borderColor = '';
 }
 document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { var m = document.querySelector('.modal'); if (m) m.remove(); } if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.id === 'flip') { e.preventDefault(); flipIt(); } });
@@ -1136,6 +1179,194 @@ function bindBinder() {
 }
 document.addEventListener('keydown', function(e) { if (VIEW === 'col' && BINDER.on && !document.querySelector('.modal') && !RV) { if (e.key === 'ArrowRight') turnPage(1); if (e.key === 'ArrowLeft') turnPage(-1); } });
 
+
+// ════ Online: collections saved in Supabase, using the Fantasy Cricket login ════
+// Everyone's collection is public to look at; only you can change yours. 1 of 1 cards are claimed in their own table,
+// so once someone pulls one nobody else can. Without the server (the preview, or no connection) it plays on this
+// device only, like the beta.
+var SB_URL = 'https://jsnjgqhkicsyjvwvazah.supabase.co';
+var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzbmpncWhraWNzeWp2d3ZhemFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyNzI2MTcsImV4cCI6MjEwNzg0ODYxN30.R4BNMVn4yseMHcdL40FvaKTtAGvjo3f9pymjNUU5sMU';
+var NET = { sb: null, ok: false, user: null, name: null, admin: false, needSetup: false, ones: {}, timer: null, saving: false, again: false, fantasyName: null };
+var OTHER = null;   // someone else's collection being looked at: { id, name, have, me }
+function loadLib() {
+  return new Promise(function(res, rej) {
+    if (window.supabase) return res();
+    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+    s.onload = function() { res(); }; s.onerror = function() { rej(new Error('lib')); }; document.head.appendChild(s);
+    setTimeout(function() { rej(new Error('timeout')); }, 9000);
+  });
+}
+async function netInit() {
+  if (typeof CARDS_OFFLINE !== 'undefined' && CARDS_OFFLINE) return;
+  try { await loadLib(); NET.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }); }
+  catch (e) { NET.ok = false; NET.failed = true; return; }
+  NET.ok = true;
+  try { var r = await NET.sb.auth.getSession(); var s = r.data && r.data.session; if (s) NET.user = { id: s.user.id, email: s.user.email }; } catch (e) {}
+  await loadOnes();
+  if (NET.user) await netLoadMe();
+}
+async function loadOnes() {
+  try { var o = await NET.sb.from('cards_one_owners').select('card_id,user_id,display_name'); NET.ones = {}; (o.data || []).forEach(function(x) { NET.ones[x.card_id] = x; }); } catch (e) {}
+}
+function fromRow(r) { return { have: r.have || {}, pts: r.pts || 0, packs: r.packs || 0, last: r.last_week ? Date.parse(r.last_week) : null, starter: !!r.starter, me: r.me || null, log: [] }; }
+async function netLoadMe() {
+  var id = NET.user.id;
+  try { var a = await NET.sb.from('fantasy_admins').select('user_id').eq('user_id', id).maybeSingle(); NET.admin = !!(a && a.data); } catch (e) { NET.admin = false; }
+  try { var m = await NET.sb.from('fantasy_managers').select('manager_name,team_name').eq('user_id', id).maybeSingle(); NET.fantasyName = m && m.data ? m.data.manager_name : null; } catch (e) {}
+  var row = null;
+  try { var q = await NET.sb.from('cards_collections').select('*').eq('user_id', id).maybeSingle(); if (q.error) throw q.error; row = q.data; }
+  catch (e) { NET.loadError = (e && e.message) || 'error'; return; }
+  if (row) { ST = fromRow(row); NET.name = row.display_name; NET.needSetup = false; applyWeeks(); saveNow(); }
+  else { ST = null; NET.needSetup = true; }
+}
+function freshState() { return { have: {}, pts: 0, packs: WEEKLY, last: null, starter: false, me: null, log: [] }; }
+function applyWeeks() {
+  var ws = weekStart(new Date()).getTime();
+  if (ST.last == null) ST.last = ws;
+  var weeks = Math.round((ws - ST.last) / (7 * 864e5));
+  if (weeks > 0) { ST.packs = Math.min(WEEKLY * 2, ST.packs + weeks * WEEKLY); ST.last = ws; }
+}
+function countSets() { try { return setsList().filter(function(s) { return s.cards.length && s.cards.every(function(c) { return ST.have[c.id]; }); }).length; } catch (e) { return 0; } }
+function rowFor() {
+  var ids = Object.keys(ST.have);
+  return { user_id: NET.user.id, display_name: NET.name || 'Player', have: ST.have, cards: ids, pts: ST.pts, packs: ST.packs, last_week: ST.last ? new Date(ST.last).toISOString() : null, starter: ST.starter, me: ST.me,
+    n_cards: ids.length, n_legend: ids.filter(function(i) { return i.indexOf('L:') === 0; }).length, n_one: ids.filter(function(i) { return i.indexOf('R:') === 0; }).length, n_sets: countSets() };
+}
+async function saveNow() {
+  if (!NET.ok || !NET.user || NET.needSetup || !ST) return;
+  if (NET.saving) { NET.again = true; return; }
+  NET.saving = true; clearTimeout(NET.timer);
+  try { var r = await NET.sb.from('cards_collections').upsert(rowFor(), { onConflict: 'user_id' }); if (r.error) throw r.error; NET.saveFailed = false; }
+  catch (e) { if (!NET.saveFailed) toast('Couldn’t save your collection just now. It’ll try again.'); NET.saveFailed = true; NET.timer = setTimeout(saveNow, 5000); }
+  NET.saving = false;
+  if (NET.again) { NET.again = false; saveNow(); }
+}
+// 1 of 1s: claim before the card is shown; if someone got there first, it becomes a Legend instead
+async function claimOnes(cards) {
+  if (!NET.ok || !NET.user) return cards;
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i]; if (c.r !== 'one') continue;
+    var r = await NET.sb.from('cards_one_owners').insert({ card_id: c.id, user_id: NET.user.id, display_name: NET.name });
+    if (r.error) { await loadOnes(); cards[i] = pickCard('legendary', {}); }
+    else NET.ones[c.id] = { card_id: c.id, user_id: NET.user.id, display_name: NET.name };
+  }
+  return cards;
+}
+// sign in / sign up
+async function doAuth(mode) {
+  var em = (document.getElementById('aEmail') || {}).value, pw = (document.getElementById('aPass') || {}).value, msg = document.getElementById('aMsg');
+  var say = function(t, ok) { if (msg) { msg.textContent = t; msg.style.color = ok ? '#3fb06a' : '#f4a3a8'; } };
+  if (!em || !pw) return say('Enter your email and password.');
+  if (mode === 'up' && pw.length < 8) return say('Use a password of at least 8 characters.');
+  say(mode === 'up' ? 'Creating your account…' : 'Signing in…', true);
+  try {
+    if (mode === 'up') {
+      var u = await NET.sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.href.split('#')[0] } });
+      if (u.error) throw u.error;
+      if (!u.data.session) return say('Check your email and tap the link to confirm, then come back and sign in.', true);
+      NET.user = { id: u.data.user.id, email: em };
+    } else {
+      var s = await NET.sb.auth.signInWithPassword({ email: em, password: pw });
+      if (s.error) throw s.error;
+      NET.user = { id: s.data.user.id, email: em };
+    }
+    await netLoadMe(); VIEW = 'pack'; render();
+  } catch (e) { var t = String(e.message || e); say(/invalid login/i.test(t) ? 'That email and password don’t match. Use the same login as Fantasy Cricket.' : /registered/i.test(t) ? 'That email already has an account. Sign in instead.' : t); }
+}
+async function signOut() { try { await NET.sb.auth.signOut(); } catch (e) {} NET.user = null; NET.name = null; NET.admin = false; ST = null; OTHER = null; closeMenus(); setView('pack'); }
+function viewAuth(why) {
+  return '<div class="welcome"><b class="bc" style="font-size:38px;line-height:.95">THE HAMMERS COLLECTION</b>' +
+    '<p class="muted">' + (why || 'Collect every Hessle player, season, hundred and five-for, all made from the club’s own scorecards. 20 free packs every Monday.') + '</p>' +
+    '<form class="authf" onsubmit="event.preventDefault();doAuth(\'in\')"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required>' +
+    '<label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" required>' +
+    '<button type="submit" class="btn gold">Sign in</button><button type="button" class="btn ghost" onclick="doAuth(\'up\')">New here? Create an account</button>' +
+    '<p id="aMsg" class="muted" role="status" style="min-height:20px;font-size:13px"></p></form>' +
+    '<p class="muted" style="font-size:13px">Use the same login as <a href="fantasy.html" style="color:#f6d77a">Fantasy Cricket</a>. Forgotten it? Reset it on the Fantasy page.</p>' +
+    '<button type="button" class="btn ghost" onclick="setView(\'club\')">Just looking? See everyone’s collections</button></div>';
+}
+function viewSetup() {
+  var names = CARDS.filter(function(c) { return c.t === 'P'; }).map(function(c) { return c.name; }).sort(), old = null;
+  try { old = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
+  var n = old && old.have ? Object.keys(old.have).length : 0;
+  return '<div class="welcome"><b class="bc" style="font-size:38px;line-height:.95">START YOUR COLLECTION</b>' +
+    '<label for="sName" class="muted" style="font-size:13px;font-weight:700">Your name, as other people will see it</label><input id="sName" class="inp" maxlength="40" value="' + esc(NET.fantasyName || '') + '" autocomplete="name">' +
+    '<label class="muted" for="me" style="font-size:13px;font-weight:700">Play for Hessle? Pick yourself and your own card goes in your starter pack.</label>' +
+    '<select id="me"><option value="">I don’t play / skip</option>' + names.map(function(x) { return '<option' + (old && old.me === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' +
+    (n ? '<label class="chk"><input type="checkbox" id="sImport" checked> Bring over the ' + n + ' cards and ' + fmt(old.pts || 0) + ' points I collected on this device in the beta</label>' : '') +
+    '<button type="button" class="btn gold" onclick="finishSetup()">Start collecting</button><p id="sMsg" class="muted" style="font-size:13px"></p></div>';
+}
+async function finishSetup() {
+  var nm = (document.getElementById('sName').value || '').trim(), msg = document.getElementById('sMsg');
+  if (!nm) { msg.textContent = 'Add a name so people know whose collection it is.'; return; }
+  var imp = document.getElementById('sImport'), old = null;
+  try { old = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
+  ST = imp && imp.checked && old && old.have ? { have: old.have, pts: old.pts || 0, packs: Math.max(old.packs || 0, WEEKLY), last: null, starter: !!old.starter, me: old.me || null, log: [] } : freshState();
+  // a 1 of 1 from the beta only comes across if nobody has claimed it
+  Object.keys(ST.have).filter(function(i) { return i.indexOf('R:') === 0; }).forEach(function(i) { if (NET.ones[i] && NET.ones[i].user_id !== NET.user.id) delete ST.have[i]; });
+  var sel = document.getElementById('me'); if (sel && sel.value) ST.me = sel.value;
+  NET.name = nm; NET.needSetup = false; applyWeeks();
+  msg.textContent = 'Saving…'; await saveNow();
+  var ones = Object.keys(ST.have).filter(function(i) { return i.indexOf('R:') === 0 && !NET.ones[i]; });
+  for (var k = 0; k < ones.length; k++) { var r = await NET.sb.from('cards_one_owners').insert({ card_id: ones[k], user_id: NET.user.id, display_name: nm }); if (r.error) delete ST.have[ones[k]]; }
+  if (ones.length) { await loadOnes(); saveNow(); }
+  if (imp && imp.checked) { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+  setView('pack');
+}
+// everyone's collections
+var BOARD = null;
+async function loadBoard() {
+  BOARD = { loading: true };
+  try { var r = await NET.sb.from('cards_collections').select('user_id,display_name,n_cards,n_legend,n_one,n_sets,updated_at').order('n_cards', { ascending: false }).limit(200); if (r.error) throw r.error; BOARD = { rows: r.data || [] }; }
+  catch (e) { BOARD = { error: true }; }
+  if (VIEW === 'club') render();
+}
+function viewClub() {
+  if (!NET.ok) return '<div class="empty">Everyone’s collections show up here once the site is live.</div>';
+  if (!BOARD) { loadBoard(); return '<div class="loading">Loading the club…</div>'; }
+  if (BOARD.loading) return '<div class="loading">Loading the club…</div>';
+  if (BOARD.error) return '<div class="empty">Couldn’t load the club’s collections. <button type="button" class="btn ghost" onclick="BOARD=null;render()">Try again</button></div>';
+  var rows = BOARD.rows, me = NET.user && NET.user.id;
+  var ones = CARDS.filter(function(c) { return c.r === 'one'; });
+  return '<div class="clubgrid"><section class="panel"><div class="clubh"><h2 class="bc">THE CLUB TABLE</h2><button type="button" class="btn ghost sm" onclick="BOARD=null;render()">Refresh</button></div>' +
+    (rows.length ? '<div class="scroll"><table class="board"><thead><tr><th>#</th><th>Collector</th><th>Cards</th><th>Legends</th><th>1 of 1s</th><th>Sets</th></tr></thead><tbody>' +
+      rows.map(function(r, i) { return '<tr' + (r.user_id === me ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td><button type="button" class="lnk" onclick="viewOther(\'' + r.user_id + '\')">' + esc(r.display_name) + '</button></td><td>' + r.n_cards + '</td><td>' + r.n_legend + '</td><td>' + r.n_one + '</td><td>' + r.n_sets + '</td></tr>'; }).join('') +
+      '</tbody></table></div>' : '<p class="muted">Nobody’s collecting yet. Be the first.</p>') + '<p class="muted" style="font-size:13px;margin-top:10px">Tap a name to look through their collection.</p></section>' +
+    '<section class="panel"><h2 class="bc">THE 1 OF 1s</h2><p class="muted" style="font-size:13px;margin:4px 0 10px">One copy each, ever. Whoever pulls it first keeps it.</p>' +
+    ones.map(function(c) { var o = NET.ones[c.id]; return '<div class="onerow"><button type="button" class="lnk" onclick="showCard(\'' + esc(c.id) + '\')">' + esc(c.lab.charAt(0) + c.lab.slice(1).toLowerCase()) + ' · ' + esc(c.name) + ' ' + esc(c.val) + '</button><span>' + (o ? '<b>' + esc(o.display_name || 'Someone') + '</b>' : '<em>Still in a pack somewhere</em>') + '</span></div>'; }).join('') + '</section></div>';
+}
+async function viewOther(id) {
+  if (NET.user && id === NET.user.id) { OTHER = null; setView('col'); return; }
+  document.getElementById('app').innerHTML = '<div class="loading">Opening their collection…</div>';
+  try { var r = await NET.sb.from('cards_collections').select('user_id,display_name,have,me').eq('user_id', id).maybeSingle(); if (r.error || !r.data) throw new Error('none');
+    OTHER = { id: r.data.user_id, name: r.data.display_name, have: r.data.have || {}, me: r.data.me }; FILT.own = 'have'; BINDER.page = 0; setView('col', true);
+  } catch (e) { toast('Couldn’t find that collection'); setView('club'); }
+}
+function shareLink() {
+  if (!NET.user) return;
+  var url = location.origin + location.pathname + '#u=' + NET.user.id;
+  try { navigator.clipboard.writeText(url).then(function() { toast('Link to your collection copied'); }, function() { prompt('Copy this link', url); }); } catch (e) { toast(url); }
+  closeMenus();
+}
+async function whoHas(id) {
+  var el = document.getElementById('owners'); if (!el || !NET.ok) return;
+  var c = BYID[id];
+  if (c.r === 'one') { var o = NET.ones[id]; el.innerHTML = o ? 'The only copy belongs to <b>' + esc(o.display_name || 'someone') + '</b>.' : 'Nobody has pulled this one yet.'; return; }
+  try { var r = await NET.sb.from('cards_collections').select('display_name,user_id', { count: 'exact' }).filter('cards', 'cs', '{"' + id.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"}').limit(12); if (r.error) throw r.error;
+    var n = r.count || 0, names = (r.data || []).map(function(x) { return '<button type="button" class="lnk" onclick="this.closest(\'.modal\').remove();viewOther(\'' + x.user_id + '\')">' + esc(x.display_name) + '</button>'; });
+    el.innerHTML = n ? (n === 1 ? '1 person has this card: ' : n + ' people have this card: ') + names.join(', ') + (n > names.length ? ' and ' + (n - names.length) + ' more' : '') + '.' : 'Nobody has this card yet.';
+  } catch (e) { el.textContent = ''; }
+}
+function closeMenus() { document.querySelectorAll('.menuwrap.open').forEach(function(m) { m.classList.remove('open'); }); }
+function renderAccount() {
+  var a = document.getElementById('acct'); if (!a) return;
+  var tools = document.getElementById('betaTools'); if (tools) tools.hidden = NET.ok && !NET.admin;
+  if (!NET.ok) { a.innerHTML = ''; return; }
+  a.innerHTML = NET.user && NET.name ? '<div class="menuwrap" id="acctMenu"><button type="button" class="chip" onclick="this.parentNode.classList.toggle(\'open\')" aria-haspopup="true">' + esc(NET.name) + ' ▾</button><div class="menu"><button type="button" onclick="OTHER=null;closeMenus();setView(\'col\')">My collection</button><button type="button" onclick="shareLink()">Copy link to my collection</button><button type="button" onclick="signOut()">Sign out</button></div></div>'
+    : NET.user ? '' : '<button type="button" class="chip" onclick="OTHER=null;setView(\'pack\')">Sign in</button>';
+}
+function route() { var m = /#u=([0-9a-f-]{36})/i.exec(location.hash); if (m && NET.ok) viewOther(m[1]); }
+window.addEventListener('hashchange', route);
+
 // ════ 6. Start ════
 (async function() {
   try {
@@ -1144,7 +1375,11 @@ document.addEventListener('keydown', function(e) { if (VIEW === 'col' && BINDER.
     var raw = await res.json(); D = {};
     for (var g in raw) D[g] = raw[g].map(function(rec) { var o = {}; for (var k in rec) o[KMAP[k] || k] = rec[k]; return o; });
     try { var ph = await phP; PHOTOS = (ph && ph.players) || {}; } catch (e) {}
-    buildCards(); load(); render(); soundIcon();
+    buildCards();
+    await netInit();
+    if (!NET.ok) load();
+    render(); soundIcon(); route();
+    if (NET.failed) toast('Couldn’t reach the server, so this is playing on this device only for now.');
   } catch (e) { console.error(e); document.getElementById('app').innerHTML = '<div class="empty">Couldn’t load the scorecards. Try refreshing.</div>'; }
 })();
 </script>
