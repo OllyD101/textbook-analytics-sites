@@ -979,6 +979,9 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 @media(max-width:768px){.fz-body{grid-template-columns:1fr;}.fz-col+.fz-col{box-shadow:inset 0 1px 0 var(--border);}}
 /* Profile avatar, new-result chip */
 .pf-avatar{width:88px;height:88px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--border);}
+.pf-photo{overflow:hidden;background:radial-gradient(circle at 50% 30%,#8f1c27,#3a0a12);}
+.pf-photo img,.mc2-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;display:block;}
+.mc2-photo{overflow:hidden;background:radial-gradient(circle at 50% 30%,#8f1c27,#3a0a12) !important;}
 .pf-ini{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--club-red),#8f1c27);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:2.2rem;letter-spacing:1px;}
 @media(max-width:640px){.pf-avatar{width:64px;height:64px;}.pf-ini{font-size:1.6rem;}}
 .lr-new{font-size:0.66rem;font-weight:700;color:#0c1016;background:var(--accent2);border-radius:999px;padding:1px 7px;letter-spacing:.4px;}
@@ -2838,6 +2841,7 @@ async function _loadCricketData() {
     // all three start together; the scorecard detail (data-detail.json) follows once the page is showing
     const leagueP = fetch('./league.json', { cache: 'no-store' }).catch(function() { return null; });
     const metaP = fetch('./data-meta.json', { cache: 'no-store' }).catch(function() { return null; });
+    const photosP = fetch('./players/index.json', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
     _loadStreams();
     const res = await fetch('./data.json', { cache: 'no-cache' });   // always check for a newer copy
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -2875,6 +2879,7 @@ async function _loadCricketData() {
       const mr = await metaP;
       if (mr && mr.ok) window._dataMeta = await mr.json();
     } catch (e) { window._dataMeta = null; }
+    try { var ph = await photosP; PLAYER_PHOTOS = (ph && ph.players) || {}; } catch (e) {}
     document.getElementById('data-loading-overlay').style.display = 'none';
     initDashboard();
     _safeRun(renderDataStamp, 'data stamp');
@@ -10901,10 +10906,21 @@ async function renderFantasyCard() {
   } catch (e) { console.warn('fantasy card', e); el.style.display = 'none'; }
 }
 
-// ── Profile badge: the player's initials
+// ── Player photos: docs/players/<name>.webp, listed in docs/players/index.json ({"players": {"James Adams": "james-adams.webp"}}).
+// Anyone without a photo gets their initials instead.
+var PLAYER_PHOTOS = {};
+function photoFor(name) { var f = PLAYER_PHOTOS[name]; return f ? 'players/' + f : null; }
+// ── Profile badge: the player's photo, else their initials
 function pfAvatar(player) {
+  var src = photoFor(player);
+  if (src) return '<div class="pf-avatar pf-photo"><img src="' + src + '" alt="' + _esc(player) + '" loading="lazy"></div>';
   var ini = player.split(/\s+/).filter(Boolean).map(function(w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
   return '<div class="pf-avatar pf-ini" aria-hidden="true">' + _esc(ini) + '</div>';
+}
+// the round badge used in the Match Centre and on the Form page
+function _mcAv(name) {
+  var src = photoFor(name);
+  return src ? '<span class="mc2-av mc2-photo"><img src="' + src + '" alt="" loading="lazy"></span>' : '<span class="mc2-av" aria-hidden="true">' + _esc(_mcIni(name)) + '</span>';
 }
 
 // ── Result alerts link and "new since your last visit" on the latest results
@@ -11539,7 +11555,7 @@ function renderForm() {
   var _monthOver = function(k) { var y = +k.slice(0, 4), mo = +k.slice(5, 7); return Date.now() >= new Date(y, mo, 1).getTime() + 3 * 86400000; };
   var bestLine = function(p) { var b = p.g.slice().sort(function(a, c) { return c.r - a.r; })[0]; return p.g.length + ' games · best ' + b.r.toFixed(1) + ' v ' + _esc(b.m.Opponent); };
   var potmHTML = potm.length ? '<section class="fm-potm"><div class="fm-potm-main"><div class="mc2-kick gold">' + (_monthOver(potm[0].k) ? '&#9733; Player of the Month · ' + mName(potm[0].k) : 'Leading the way · ' + mName(potm[0].k) + ' so far') + '</div>' +
-      '<div class="fm-star"><span class="mc2-av" aria-hidden="true">' + _esc(_mcIni(potm[0].top[0].name)) + '</span><span class="mc2-sn">' + sdLink(potm[0].top[0].name) + '<small>' + bestLine(potm[0].top[0]) + '</small></span>' + _avgChip(potm[0].top[0].a) + '</div>' +
+      '<div class="fm-star">' + _mcAv(potm[0].top[0].name) + '<span class="mc2-sn">' + sdLink(potm[0].top[0].name) + '<small>' + bestLine(potm[0].top[0]) + '</small></span>' + _avgChip(potm[0].top[0].a) + '</div>' +
       (potm[0].top.length > 1 ? '<ol class="fm-runners" start="2">' + potm[0].top.slice(1).map(function(p) { return '<li><span>' + sdLink(p.name) + ' <small>' + p.g.length + ' games</small></span>' + _avgChip(p.a) + '</li>'; }).join('') + '</ol>' : '') + '</div>' +
       (potm.length > 1 ? '<div class="fm-months"><div class="mc2-grp">Earlier in ' + year + '</div><ul>' + potm.slice(1).map(function(x) { return '<li><span class="mc2-mut">' + mName(x.k).split(' ')[0] + '</span><span class="fm-mn">' + sdLink(x.top[0].name) + '</span>' + _avgChip(x.top[0].a) + '</li>'; }).join('') + '</ul></div>' : '') +
     '</section>' : '';
@@ -11769,7 +11785,7 @@ function _mcSummary(m, d) {
       (calls.length ? '<div class="mc2-calls">' + calls.map(function(c) { return '<div><b>' + c[0] + '</b><span>' + c[1] + '</span></div>'; }).join('') + '</div>' : '') +
       (ctx.length ? '<div class="mc2-know"><div class="mc2-kick muted">Worth knowing</div><ul>' + ctx.map(function(c) { return '<li>' + c + '</li>'; }).join('') + '</ul></div>' : '') +
     '</article><aside class="mc2-aside">' +
-      (star ? '<section class="mc2-card mc2-star"><h2 class="mc2-kick gold">' + starLabel + '</h2><div class="mc2-starrow"><span class="mc2-av" aria-hidden="true">' + _esc(_mcIni(star.name)) + '</span>' +
+      (star ? '<section class="mc2-card mc2-star"><h2 class="mc2-kick gold">' + starLabel + '</h2><div class="mc2-starrow">' + _mcAv(star.name) +
         '<span class="mc2-sn">' + sdLink(star.name) + '<small>' + star.line + '</small></span>' + _mcChip(_mcRating(star.score)) + '</div></section>' : '') +
       (us.length ? '<section class="mc2-card mc2-rate" id="mc2Rate"><div class="mc2-rh"><h2>Player ratings</h2><span>Out of 10, from the scorecard</span></div>' +
         '<div class="mc2-grp">Hessle</div><ol class="mc2-us">' + us.map(function(p) { return rrow(p, true); }).join('') + '</ol>' +

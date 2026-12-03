@@ -459,6 +459,7 @@ table.league th.num,table.league td.num{width:110px;}
   .login-foot{margin-top:18px;padding-top:16px;}
   .login-card h2{font-size:1.55rem;}
 }
+.pc-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:radial-gradient(circle at 50% 30%,#8f1c27,#3a0a12);flex:none;box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--border);}
 /* phone: bottom tab bar instead of the tabs row */
 .tabbar{display:none;}
 @media (max-width:700px){
@@ -848,6 +849,7 @@ async function boot() {
     S.players = pl; S.byName = Object.fromEntries(pl.map(p => [p.name, p])); S.gws = gws; S.points = pts;
     S.fixtures = await loadFixtures();
     try { const fr = await fetch('fantasy-form.json', { cache: 'no-cache' }); S.form = fr.ok ? (await fr.json()).players || {} : {}; } catch (e) { S.form = {}; }
+    try { const pr = await fetch('players/index.json', { cache: 'no-cache' }); S.photos = pr.ok ? (await pr.json()).players || {} : {}; } catch (e) { S.photos = {}; }
     try { S.priceHist = await API.priceHistory(); } catch (e) { S.priceHist = {}; }
     S.priceMove = {};   // change at the most recent price update
     for (const [n, h] of Object.entries(S.priceHist)) if (h.length) { const prev = h.length > 1 ? h[h.length - 2][1] : (S.byName[n] || {}).start_price; S.priceMove[n] = Math.round((h[h.length - 1][1] - (prev == null ? h[h.length - 1][1] : prev)) * 10) / 10; }
@@ -1457,7 +1459,7 @@ async function playerCard(name) {
   const priceRow = `<div class="hint" style="margin:12px 0 4px">Price: started at ${money(startP)}, now ${money(pl.price)}${diff ? ` (<span class="pmove ${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '▲' : '▼'}£${Math.abs(diff).toFixed(1)}m</span>)` : ' (no change)'}</div>${line}`;
   const inSquad = S.draft && squad().includes(name), canEdit = S.view === 'team' && nextGw();
   document.getElementById('modal-body').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px"><div><div style="font-size:1.25rem;font-weight:800">${esc(name)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px">${(S.photos || {})[name] ? `<img class="pc-photo" src="players/${S.photos[name]}" alt="">` : ''}<div style="flex:1;min-width:0"><div style="font-size:1.25rem;font-weight:800">${esc(name)}</div>
       <div class="hint"><span class="pill pos-${pl.position}">${POS_NAME[pl.position]}</span> ${pl.xi ? esc(pl.xi) + ' XI · ' : ''}${money(pl.price)} ${move(name)}</div></div><button class="btn" onclick="closeModal()" aria-label="Close">✕</button></div>
     <div class="pc-grid"><div class="pc-stat"><b>${total}</b><small>points this season</small></div><div class="pc-stat"><b>${played.length}</b><small>gameweeks played</small></div>
       <div class="pc-stat"><b>${played.length ? (total / played.length).toFixed(1) : '–'}</b><small>points per game</small></div><div class="pc-stat"><b>${played.length ? Math.max(...played.map(x => x.points)) : '–'}</b><small>best gameweek</small></div>${pick}</div>
