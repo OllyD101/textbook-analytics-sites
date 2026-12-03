@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Hammers Collection · Hessle CC</title>
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c1016;--surface:#121821;--surface2:#18202b;--border:#232c38;--text:#e8edf3;--muted:#8a96a6;--red:#c8202f;--gold:#f6d77a;--green:#3fb06a;
+--r-common:#9aa4b2;--r-rare:#6fb3ff;--r-epic:#b48cff;--r-legendary:#ffb347;--r-one:#ff8ad8;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+html,body{overflow-x:clip;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.bc{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(12,16,22,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.top::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#d63a46 0 33.3%,#3d7fe0 33.3% 66.6%,#2fa35a 66.6%)}
+.top img{height:38px;display:block}
+.top .home{display:flex;align-items:center;gap:4px;color:var(--muted);text-decoration:none;flex:none}
+.top h1{font-size:24px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+@media(max-width:560px){.top h1{font-size:16px}.top{gap:8px;padding:10px 12px}.top img{height:32px}.top .beta{font-size:9px;padding:2px 5px}.chip{padding:5px 9px;font-size:12px}}
+.top .beta{font-size:11px;font-weight:800;letter-spacing:2px;color:#2a0a10;background:var(--gold);border-radius:4px;padding:3px 7px}
+.top .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip i{width:11px;height:11px;border-radius:50%;background:var(--gold);display:inline-block}
+.tabs{display:flex;gap:4px;padding:10px 16px 0;max-width:1200px;margin:0 auto;overflow-x:auto}
+.tab{border:0;background:none;color:var(--muted);font-weight:700;font-size:14px;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap}
+.tab.on{color:var(--text);box-shadow:inset 0 -3px 0 var(--red)}
+.tab b{display:inline-block;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;margin-left:4px}
+main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px}
+.muted{color:var(--muted)}
+.btn{border:0;border-radius:14px;min-height:48px;padding:0 20px;font-weight:800;font-size:15px}
+.btn.gold{background:linear-gradient(90deg,#f6d77a,#e9b949);color:#2a0a10;box-shadow:0 10px 24px rgba(246,215,122,.22)}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:var(--surface);border:1px solid var(--border)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* ===== cards: drawn at 250x350, scaled with --s ===== */
+.cw{width:calc(250px*var(--s,1));height:calc(350px*var(--s,1));position:relative;flex:none}
+.cw>.card{position:absolute;left:0;top:0;transform:scale(var(--s,1));transform-origin:0 0}
+.card{width:250px;height:350px;border-radius:14px;padding:6px;position:relative;overflow:hidden;color:#fff;font-family:Inter,sans-serif;user-select:none}
+.card .in{position:absolute;inset:6px;border-radius:9px;overflow:hidden}
+.card .gem{position:absolute;right:10px;top:10px;z-index:5;display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.42);border:1px solid currentColor;border-radius:999px;padding:2px 7px;font-size:8px;font-weight:800;letter-spacing:1.3px}
+.card .gem::before{content:'';width:7px;height:7px;transform:rotate(45deg);background:currentColor}
+.r-common .gem{color:var(--r-common)}.r-rare .gem{color:var(--r-rare)}.r-epic .gem{color:var(--r-epic)}.r-legendary .gem{color:var(--r-legendary)}
+.r-one .gem{color:#0b0c11;background:linear-gradient(90deg,#7ef0ff,#ff8ad8,#ffd27a);border:0}.r-one .gem::before{background:#0b0c11}
+.card .tag{position:absolute;left:10px;top:10px;z-index:5;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:12px;letter-spacing:2px;padding:2px 8px 1px;border-radius:3px;background:#fff;color:#2a0a10}
+.card .ph{position:absolute;left:50%;top:26px;width:150px;height:190px;margin-left:-75px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));-webkit-mask-image:linear-gradient(180deg,#000 86%,transparent);mask-image:linear-gradient(180deg,#000 86%,transparent)}
+.card .crest{position:absolute;left:50%;top:44px;height:120px;margin-left:-50px;width:100px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));opacity:.95}
+.card .bgnum{position:absolute;left:-6px;right:-6px;top:30px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:150px;line-height:.8;letter-spacing:-5px;color:transparent;-webkit-text-stroke:1.6px rgba(255,255,255,.14);white-space:nowrap}
+.card .nm{position:absolute;left:8px;right:8px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;line-height:.9;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.card .sub{position:absolute;left:8px;right:8px;text-align:center;font-size:8.5px;font-weight:800;letter-spacing:1.6px;white-space:nowrap;overflow:hidden}
+.card .big{position:absolute;left:0;right:0;text-align:center;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;line-height:.8;letter-spacing:-1px;text-shadow:0 3px 10px rgba(0,0,0,.45)}
+.card .st{position:absolute;left:12px;right:12px;bottom:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.25);border-bottom:1px solid rgba(255,255,255,.25)}
+.card .st.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card .st>div{padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;min-width:0}
+.card .st>div+div{border-left:1px solid rgba(255,255,255,.2)}
+.card .st b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:20px;line-height:1;white-space:nowrap}
+.card .st span{font-size:6.5px;font-weight:800;letter-spacing:1.1px;opacity:.75;white-space:nowrap}
+.card .ft{position:absolute;left:10px;right:10px;bottom:9px;display:flex;justify-content:space-between;gap:6px;font-size:7.5px;font-weight:700;opacity:.8;white-space:nowrap;overflow:hidden}
+.card .shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.12) 42%,rgba(255,255,255,0) 54%)}
+/* types */
+.t-P{background:linear-gradient(160deg,#d63a46,#a3192a 45%,#6e0f1a)}
+.t-P .in{border:1.5px solid rgba(255,255,255,.85);background:radial-gradient(80% 55% at 50% 30%,#7a1622,#3d0a12 70%,#22070b)}
+.t-S{background:#e9e2d2;color:#14213d;--tm:#a3192a}
+.t-S.tm-2nd{--tm:#1f5fbf}.t-S.tm-3rd{--tm:#1f8a4c}
+.t-S .in{background:repeating-linear-gradient(90deg,rgba(20,33,61,.035) 0 1px,rgba(0,0,0,0) 1px 9px),radial-gradient(80% 55% at 50% 38%,#fffaf0,#efe7d6 70%);box-shadow:inset 0 0 0 1px rgba(20,33,61,.18)}
+.t-S .in::before{content:'';position:absolute;left:0;right:0;top:0;height:34px;background:var(--tm)}
+.t-S .in::after{content:'';position:absolute;left:0;right:0;top:34px;height:3px;background:#f6d77a}
+.t-S .yr{position:absolute;left:10px;top:5px;z-index:5;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:26px;line-height:1;color:#fff}
+.t-S .ph{top:40px;height:176px;filter:drop-shadow(0 6px 8px rgba(20,33,61,.35))}
+.t-S .crest{top:58px}
+.t-S .nm{color:#14213d}.t-S .sub{color:var(--tm)}
+.t-S .st{border-color:rgba(20,33,61,.3)}.t-S .st>div+div{border-color:rgba(20,33,61,.2)}.t-S .st b{color:#14213d}
+.t-S .ft{color:#14213d}
+.t-S .gem{background:rgba(0,0,0,.18);color:#fff;border-color:rgba(255,255,255,.7)}.t-S .gem::before{background:#fff}
+.t-H{background:linear-gradient(135deg,#f6d77a,#d63a46 35%,#6e0f1a 70%,#f6d77a)}
+.t-H .in{background:radial-gradient(90% 70% at 50% 35%,#7a1622,#4a0d16 55%,#22070b)}
+.t-F{background:linear-gradient(135deg,#9cc4ff,#3d7fe0 35%,#0f2d5c 70%,#9cc4ff)}
+.t-F .in{background:radial-gradient(90% 70% at 50% 35%,#1c4f99,#0f2d5c 55%,#071631)}
+.t-M{background:linear-gradient(160deg,#6fe0a0,#2fa35a 40%,#0f4a28)}
+.t-M .in{background:radial-gradient(90% 65% at 50% 32%,#1d6b3e,#0e3b22 55%,#061a0f)}
+.t-A{background:linear-gradient(135deg,#f7e7a6,#e2bd55 22%,#b8892a 48%,#f2d77c 68%,#a77a20);color:#2b1d05}
+.t-A .in{background:radial-gradient(90% 60% at 60% 25%,#fbefc2,#e9c867 45%,#c49a35)}
+.t-A .st{border-color:rgba(43,29,5,.4)}.t-A .st>div+div{border-color:rgba(43,29,5,.3)}
+.t-L{background:linear-gradient(135deg,#fbefc2,#c49a35 25%,#6b4a12 50%,#e9c867 75%,#8a6418);color:#f2e3b3}
+.t-L .in{background:radial-gradient(80% 55% at 50% 32%,#2a2418,#121009 60%,#070604);box-shadow:inset 0 0 0 1px rgba(233,200,103,.5)}
+.t-L .nm{font-family:'Playfair Display',serif;font-style:normal;text-transform:none;color:#fbefc2}
+.t-L .st{border-color:rgba(233,200,103,.45)}
+.t-R{background:conic-gradient(#e6e9ef,#9aa3b2,#fff,#7e8796,#dfe3ea,#a7afbd,#e6e9ef)}
+.t-R .in{background:radial-gradient(70% 50% at 50% 34%,#3a3f4c,#1a1d25 55%,#0b0c11)}
+.t-R .in::after{content:'';position:absolute;inset:0;background:linear-gradient(125deg,rgba(126,240,255,0) 25%,rgba(126,240,255,.16) 36%,rgba(255,138,216,.16) 46%,rgba(255,210,122,.14) 56%,rgba(255,255,255,0) 70%);mix-blend-mode:screen}
+.t-R .big{background:linear-gradient(180deg,#fff,#c9ced8 55%,#8e97a6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+/* ===== rarity: the frame and finish get grander with each step ===== */
+@keyframes sheen{to{background-position:-200% 0}}
+@keyframes sparkle{0%,100%{opacity:.35}50%{opacity:1}}
+.card.r-rare{background:linear-gradient(135deg,#f4f6fa,#9aa3b2 22%,#eef1f6 40%,#7e8796 62%,#e6e9ef 80%,#a7afbd)}
+.card.r-rare .in{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.card.r-epic{padding:7px;background:linear-gradient(115deg,#ff8ad8,#9b8cff 20%,#7ef0ff 38%,#8affc1 54%,#ffd27a 70%,#ff8ad8 86%,#9b8cff);background-size:200% 100%}
+.card.r-epic .in{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+.card.r-epic .in::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;mix-blend-mode:overlay;background:linear-gradient(115deg,rgba(255,138,216,0) 20%,rgba(255,138,216,.35) 32%,rgba(126,240,255,.35) 42%,rgba(255,210,122,.3) 52%,rgba(255,255,255,0) 64%);background-size:200% 100%}
+.t-H.r-epic .in{background:radial-gradient(90% 70% at 50% 35%,#5a1a6e,#2e0d40 55%,#14061e)}
+.t-F.r-epic .in{background:radial-gradient(90% 70% at 50% 35%,#3a2a8a,#1d1450 55%,#0c0826)}
+.t-M.r-epic .in{background:radial-gradient(90% 65% at 50% 32%,#155e57,#0b3833 55%,#041a18)}
+.card.r-legendary{padding:8px;background:linear-gradient(120deg,#8a6418,#fbefc2 18%,#c49a35 34%,#fff6d6 50%,#b8892a 66%,#fbefc2 82%,#8a6418);background-size:200% 100%}
+.card.r-legendary .in{box-shadow:inset 0 0 0 1.5px #e9c867,inset 0 0 0 4px rgba(0,0,0,.6),inset 0 0 0 5px rgba(233,200,103,.6)}
+.card.r-legendary .in::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background-image:radial-gradient(circle,rgba(255,240,190,.95) 0 1px,transparent 1.6px),radial-gradient(circle,rgba(255,240,190,.7) 0 .8px,transparent 1.3px);background-size:37px 41px,23px 29px;background-position:5px 9px,14px 3px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%)}
+.card.r-one{padding:8px;background:linear-gradient(115deg,#7ef0ff,#ff8ad8 16%,#ffd27a 32%,#8affc1 48%,#9b8cff 64%,#7ef0ff 80%,#ff8ad8);background-size:200% 100%;animation:sheen 4s linear infinite}
+.card.r-one .in{box-shadow:inset 0 0 0 1.5px #fff}
+.card.r-one .in::before{content:'';position:absolute;left:50%;top:36%;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(rgba(255,255,255,.09) 0deg 5deg,rgba(255,255,255,0) 5deg 14deg);pointer-events:none}
+.card.r-one .ft span:last-child::before{content:'1/1 · '}
+.reveal .card.r-epic,.modal .card.r-epic,.reveal .card.r-legendary,.modal .card.r-legendary{animation:sheen 3.5s linear infinite}
+.reveal .card.r-epic .in::after,.modal .card.r-epic .in::after{animation:sheen 3.5s linear infinite}
+.reveal .card.r-legendary .in::after,.modal .card.r-legendary .in::after{animation:sparkle 1.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.card,.card .in::after{animation:none!important}}
+/* missing */
+.card.missing{background:#141a23!important;color:#4b5869}
+.card.missing .in{background:repeating-linear-gradient(135deg,#0f141b 0 8px,#121821 8px 16px)!important;border:1.5px dashed #2d3746;box-shadow:none}
+.card.missing .q{position:absolute;left:0;right:0;top:92px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:90px;color:#232c38}
+.card.missing .nm{color:#5d6b7d;font-family:'Barlow Condensed',sans-serif;font-style:italic}
+.card.missing .sub{color:#4b5869}
+/* card back */
+.card.back{background:linear-gradient(160deg,#d63a46,#6e0f1a)}
+.card.back .in{border:2px solid rgba(255,255,255,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 6px,rgba(255,255,255,0) 6px 12px),radial-gradient(circle,#7a1622,#3d0a12)}
+.card.back img{height:96px}
+.card.back span{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:18px;letter-spacing:2px}
+/* ===== pack screen ===== */
+.packwrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:10px 0 20px}
+.packstage{position:relative;width:260px;height:430px;perspective:900px;margin-top:6px}
+.pack{position:relative;width:260px;height:420px;transform-style:preserve-3d;transform:rotateY(24deg) rotateX(7deg) rotateZ(-3deg);transition:transform .25s ease;cursor:pointer}
+.pack .side{position:absolute;left:-24px;top:9px;width:24px;height:402px;transform-origin:right center;transform:rotateY(-90deg);background:linear-gradient(180deg,#c49a35 0 22px,#4a0a13 22px,#2a050a 50%,#4a0a13 380px,#c49a35 380px);box-shadow:inset -6px 0 10px rgba(0,0,0,.5)}
+.pack .front{position:absolute;inset:0;overflow:hidden;background:linear-gradient(150deg,#e04452,#a3192a 38%,#6e0f1a 72%,#3d0a12)}
+.pack .crimp{position:absolute;left:0;right:0;height:34px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 1.5px,rgba(0,0,0,.28) 1.5px 3.5px,rgba(255,255,255,0) 3.5px 5px),linear-gradient(180deg,#fff1b8,#e9c867 35%,#b8892a 70%,#f2d77c)}
+.pack .pillow{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 16%,rgba(255,255,255,.07) 48%,rgba(0,0,0,0) 80%,rgba(0,0,0,.35))}
+.pack .gloss{position:absolute;inset:0;background:linear-gradient(112deg,rgba(255,255,255,0) 22%,rgba(255,255,255,.32) 33%,rgba(255,240,200,.12) 38%,rgba(255,255,255,0) 46%,rgba(255,255,255,0) 62%,rgba(255,255,255,.14) 68%,rgba(255,255,255,0) 74%)}
+.pack .face{position:absolute;left:0;right:0;top:60px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pack .face img{height:112px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.pack .face b{font-size:40px;line-height:.85;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.pack .face b span{color:var(--gold)}
+.pack .face em{font-style:normal;margin-top:6px;background:rgba(0,0,0,.35);border:1.5px solid var(--gold);border-radius:999px;padding:5px 14px;font-size:12px;font-weight:800;letter-spacing:2px;color:var(--gold)}
+.pack .face small{position:absolute;top:296px;font-size:11px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.75)}
+.pack.starter .front{background:linear-gradient(150deg,#3d7fe0,#1c4f99 38%,#0f2d5c 72%,#071631)}
+.packshadow{position:absolute;left:10px;right:10px;bottom:-14px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0))}
+.packglow{position:absolute;left:-20px;right:-20px;top:40px;height:340px;border-radius:50%;background:radial-gradient(closest-side,rgba(246,215,122,.3),rgba(246,215,122,0))}
+@keyframes shake{0%,100%{transform:rotateY(24deg) rotateX(7deg) rotateZ(-3deg)}20%{transform:rotateY(18deg) rotateX(7deg) rotateZ(3deg)}40%{transform:rotateY(30deg) rotateX(5deg) rotateZ(-6deg)}60%{transform:rotateY(14deg) rotateX(9deg) rotateZ(4deg)}80%{transform:rotateY(28deg) rotateX(6deg) rotateZ(-4deg)}}
+@keyframes burst{to{transform:rotateY(0) rotateX(0) scale(1.4) translateY(-40px);opacity:0}}
+.pack.shake{animation:shake .5s ease-in-out}
+.pack.burst{animation:burst .45s ease-in forwards}
+/* reveal */
+.reveal{position:fixed;inset:0;z-index:50;background:radial-gradient(70% 50% at 50% 42%,#2a0d18,#0c1016 70%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px 16px 24px;overflow-y:auto}
+.reveal .rays{position:absolute;left:50%;top:42%;width:1200px;height:1200px;margin:-600px 0 0 -600px;background:repeating-conic-gradient(from 0deg,var(--glow,rgba(255,255,255,.08)) 0deg 7deg,rgba(0,0,0,0) 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 15%,transparent 55%);mask-image:radial-gradient(circle,#000 15%,transparent 55%);animation:spin 40s linear infinite;pointer-events:none;opacity:0;transition:opacity .4s}
+.reveal.lit .rays{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rv-top{position:relative;width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#c4ccd6}
+.rv-top button{background:none;border:0;color:var(--muted);font-weight:700}
+.rv-badge{position:relative;min-height:40px;margin-top:10px;display:flex;align-items:center}
+.rv-badge span{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 16px;font-size:24px;letter-spacing:3px;color:#fff;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.flip{position:relative;width:calc(250px*var(--s));height:calc(350px*var(--s));perspective:1200px;margin-top:8px;cursor:pointer}
+.flip .fi{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.flip.open .fi{transform:rotateY(180deg)}
+.flip .fa,.flip .fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .fb{transform:rotateY(180deg)}
+.flip .fa .cw,.flip .fb .cw{--s:inherit}
+.flip.open .fb{filter:drop-shadow(0 0 30px var(--glow,transparent)) drop-shadow(0 20px 26px rgba(0,0,0,.6))}
+.newtag{position:absolute;right:-8px;top:-10px;z-index:6;background:var(--green);color:#fff;font-size:12px;font-weight:800;letter-spacing:1.5px;padding:5px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.newtag.dup{background:var(--gold);color:#2a0a10}
+.rv-why{position:relative;max-width:420px;text-align:center;margin-top:14px;font-size:14px;line-height:1.45;color:#c4ccd6;min-height:42px}
+.rv-strip{position:relative;display:flex;gap:6px;margin-top:12px}
+.rv-strip .slot{width:44px;height:62px;border-radius:5px;border:2px dashed #2d3746}
+.rv-strip .slot.now{border:2px solid var(--gold)}
+.rv-act{position:relative;display:flex;gap:10px;margin-top:16px;width:100%;max-width:420px}
+.rv-act .btn{flex:1}
+.sumgrid{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:640px;margin-top:12px}
+.sumgrid .it{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:1px}
+/* collection */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.bar select,.bar input{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px}
+.bar input{flex:1 1 180px;min-width:0}
+.prog{height:8px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(250px*var(--s)),1fr));gap:14px;justify-items:center;--s:.56}
+@media(max-width:560px){.grid{--s:.42;gap:10px}}
+.gi{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0}
+.gi .cnt{position:absolute;right:-4px;top:-6px;z-index:6;background:var(--gold);color:#2a0a10;font-size:11px;font-weight:800;border-radius:999px;padding:2px 7px}
+.more{display:flex;justify-content:center;margin-top:16px}
+/* sets */
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.set{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.set.done{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.set h3{font-size:15px}
+.set .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,7,10,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.mbox{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center;max-width:760px}
+.minfo{max-width:320px;display:flex;flex-direction:column;gap:10px}
+.minfo h2{font-size:28px;line-height:1}
+.minfo p{color:#c4ccd6;line-height:1.5;font-size:14px}
+/* beta tools */
+.beta-tools{position:relative}
+.beta-tools>button{border:1px dashed var(--gold);background:var(--surface);color:var(--gold);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:1px;white-space:nowrap}
+.beta-tools .bt{position:absolute;right:0;top:40px;width:280px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;display:none;flex-direction:column;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.beta-tools.open .bt{display:flex}
+.bt button{border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:9px 10px;font-size:13px;font-weight:700;text-align:left}
+.bt table{font-size:12px;color:var(--muted);border-collapse:collapse;width:100%}
+.bt td{padding:2px 0}.bt td+td{text-align:right;color:var(--text)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:#1f2835;border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.spk{display:flex;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}
+.spk .mini{flex:none;width:92px;height:140px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transform:rotate(-3deg);box-shadow:0 8px 16px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.spk .mini::before,.spk .mini::after{content:'';position:absolute;left:0;right:0;height:10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1.5px,rgba(0,0,0,.25) 1.5px 3.5px),linear-gradient(180deg,#fff1b8,#c49a35)}
+.spk .mini::before{top:0}.spk .mini::after{bottom:0}
+.spk .mini img{height:40px}
+.spk .mini b{font-size:17px;line-height:.9;text-align:center}
+.spk .mini span{font-size:8px;font-weight:800;letter-spacing:1px}
+.spi{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.spi h3{font-size:16px}.spi p{font-size:13px;line-height:1.45}
+.spi .btn{align-self:flex-start;min-height:42px;font-size:14px}
+.welcome{max-width:520px;margin:20px auto;display:flex;flex-direction:column;gap:14px;text-align:center}
+.welcome select{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px;font:inherit}
+.loading{padding:80px 16px;text-align:center;color:var(--muted)}
+.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+/* ===== sound button ===== */
+.sndb{border:1px solid var(--border);color:var(--muted);padding:6px 9px;cursor:pointer}
+.sndb[aria-pressed="true"]{color:var(--gold);border-color:var(--gold)}
+/* ===== tilt and shine ===== */
+.tiltwrap{display:inline-block;vertical-align:top;perspective:900px;--mx:50%;--my:50%;--ga:0;touch-action:pan-y}
+.tilt{position:relative;transform-style:preserve-3d;transition:transform .12s ease-out;border-radius:14px}
+.tilt .glare,.tilt .holo{position:absolute;inset:0;border-radius:10px;pointer-events:none;opacity:var(--ga);transition:opacity .3s}
+.tilt .glare{background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.45),rgba(255,255,255,0) 45%);mix-blend-mode:overlay}
+.tilt .holo{opacity:0}
+.tiltwrap:has(.r-rare) .holo{opacity:calc(var(--ga)*.35);background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) calc(var(--mx) - 10%),transparent calc(var(--mx) + 15%));mix-blend-mode:soft-light}
+.tiltwrap:has(.r-epic) .holo,.tiltwrap:has(.r-one) .holo{opacity:calc(var(--ga)*.6);background:linear-gradient(115deg,#ff8ad8 0%,#9b8cff 20%,#7ef0ff 40%,#8affc1 60%,#ffd27a 80%,#ff8ad8 100%);background-size:250% 250%;background-position:var(--mx) var(--my);mix-blend-mode:color-dodge}
+.tiltwrap:has(.r-legendary) .holo{opacity:calc(var(--ga)*.5);background:linear-gradient(115deg,transparent 20%,#fff1b8 calc(var(--mx) - 6%),#e9b949 var(--mx),transparent calc(var(--mx) + 12%));mix-blend-mode:color-dodge}
+.tiltwrap:has(.tf) .glare,.tiltwrap:has(.tf) .holo{display:none}
+.mcard.over .tiltwrap .glare{display:none}
+/* card that turns over (modal) */
+.mcard{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.mhint{font-size:12px}
+.tf{position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.tf .tfa,.tf .tfb{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tf .tfb{position:absolute;left:0;top:0;transform:rotateY(180deg)}
+.mcard.over .tf{transform:rotateY(180deg)}
+/* ===== card backs ===== */
+.card.bk{background:linear-gradient(160deg,#d63a46,#6e0f1a);color:#e8edf3}
+.card.bk.r-rare{background:linear-gradient(135deg,#f4f6fa,#9aa3b2 22%,#eef1f6 40%,#7e8796 62%,#e6e9ef 80%,#a7afbd)}
+.card.bk.r-epic{background:linear-gradient(115deg,#ff8ad8,#9b8cff 20%,#7ef0ff 38%,#8affc1 54%,#ffd27a 70%,#ff8ad8)}
+.card.bk.r-legendary{background:linear-gradient(120deg,#8a6418,#fbefc2 18%,#c49a35 34%,#fff6d6 50%,#b8892a 66%,#fbefc2 82%,#8a6418)}
+.card.bk.r-one{background:linear-gradient(115deg,#7ef0ff,#ff8ad8 16%,#ffd27a 32%,#8affc1 48%,#9b8cff 64%,#7ef0ff)}
+.card.bk .in{background:linear-gradient(180deg,#141b26,#0d1219);display:flex;flex-direction:column;padding:10px 11px 8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.card.bk .in::before,.card.bk .in::after{display:none}
+.bk-top{display:flex;align-items:center;gap:7px;padding-bottom:6px;border-bottom:2px solid #c8202f}
+.bk-top img{height:28px}
+.bk-top div{flex:1;min-width:0;display:flex;flex-direction:column}
+.bk-top b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:17px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-top span{font-size:7px;font-weight:700;letter-spacing:.8px;color:#8a96a6;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.bk-top em{font-style:normal;font-size:7.5px;font-weight:800;color:#8a96a6}
+.bk-b{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.bk-h{font-size:7px;font-weight:800;letter-spacing:1.4px;color:#f6d77a;margin-top:6px}
+.bk-r{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;padding:2.5px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.bk-r span{color:#9aa4b2;white-space:nowrap}.bk-r b{font-weight:700;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bk-t{width:100%;border-collapse:collapse;font-size:8.5px;font-variant-numeric:tabular-nums}
+.bk-t th{font-size:6.5px;font-weight:800;letter-spacing:.8px;color:#8a96a6;text-align:right;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.2)}
+.bk-t th:first-child,.bk-t td:first-child,.bk-t th:nth-child(2),.bk-t td:nth-child(2){text-align:left}
+.bk-t td{text-align:right;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.bk-t tr.tot td{font-weight:800;border-top:1px solid rgba(255,255,255,.3);border-bottom:0}
+.bk-n{font-size:7px;color:#8a96a6;margin-top:2px}
+.bk-p{font-size:9px;line-height:1.45;color:#c4ccd6}
+.bk-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+.bk-chips span{font-size:7.5px;font-weight:700;padding:2px 5px;border-radius:4px;background:rgba(246,215,122,.12);color:#e9c867}
+.bk-chips span.on{background:#f6d77a;color:#2b1d05}
+.bk-f{font-size:6.5px;font-weight:800;letter-spacing:1.5px;color:#5d6b7d;text-align:center;padding-top:4px}
+/* ===== special editions ===== */
+.card.r-special .tag.ltd{background:#fff;color:#13284f}
+.card.r-special.ed-winter26{background:linear-gradient(135deg,#ffffff,#b9e1ff 25%,#e8f6ff 45%,#7fb6e8 65%,#ffffff 85%,#a9d4f5);background-size:100% 100%}
+.card.r-special.ed-winter26 .in{background:radial-gradient(90% 65% at 50% 30%,#2b5fa8,#13284f 60%,#081226);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8)}
+.card.r-special.ed-winter26 .big{color:#dff4ff}
+.card.r-special.ed-winter26 .sub{color:#b9e1ff}
+.card.r-special.ed-xmas26{background:repeating-linear-gradient(135deg,#c8202f 0 10px,#fff 10px 16px,#1f8a4c 16px 26px,#fff 26px 32px)}
+.card.r-special.ed-xmas26 .in{background:radial-gradient(90% 65% at 50% 30%,#1f6b45,#0e3b22 60%,#06190f);box-shadow:inset 0 0 0 2px #f6d77a}
+.card.r-special.ed-xmas26 .big{color:#f6d77a}
+.card.r-special.ed-xmas26 .sub{color:#ffd8d8}
+.card.r-special.ed-xmas26 .tag.ltd{background:#c8202f;color:#fff}
+.card .snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 1.2px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.55) 0 .9px,transparent 1.4px),radial-gradient(circle,rgba(255,255,255,.35) 0 .7px,transparent 1.2px);background-size:31px 37px,19px 23px,13px 17px;background-position:3px 5px,11px 2px,7px 9px}
+.reveal .card .snow,.modal .card .snow{animation:snow 7s linear infinite}
+@keyframes snow{to{background-position:3px 375px,11px 232px,7px 179px}}
+.ltdpill{display:inline-block;margin-left:6px;vertical-align:2px;font-size:10px;font-weight:800;letter-spacing:1px;color:#13284f;background:#b9e1ff;border-radius:4px;padding:2px 6px}
+.set.ltd{border-color:#7fb6e8;background:linear-gradient(160deg,rgba(43,95,168,.25),var(--surface) 60%)}
+/* ===== animated legends ===== */
+.reveal .t-L .ph,.modal .t-L .ph{animation:kb 9s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translateY(-3px)}}
+.reveal .t-L .in::after,.modal .t-L .in::after{-webkit-mask-image:none;mask-image:none;animation:dust 14s linear infinite,sparkle 2.2s ease-in-out infinite}
+@keyframes dust{to{background-position:45px -320px,-30px -260px}}
+/* ===== pull effects ===== */
+.spark{position:fixed;z-index:80;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;box-shadow:0 0 8px currentColor;animation:spark 1.1s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes spark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.reveal::after{content:'';position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .4s;z-index:0}
+.reveal.dim::after{opacity:1}
+.reveal>*{z-index:1}
+.reveal.quake{animation:quake .45s ease-in-out}
+@keyframes quake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
+.flip.rise{animation:rise .7s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes rise{0%{transform:translateY(0) scale(1)}100%{transform:translateY(-8px) scale(1.05)}}
+.flash{position:fixed;inset:0;z-index:90;background:#fff;pointer-events:none;animation:flash .85s ease-out forwards}
+@keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+/* ===== tearing the pack ===== */
+.pack{touch-action:none;--tear:0%}
+.pack .toplip{position:absolute;left:0;right:0;top:0;height:40px;transition:transform .3s ease}
+.pack.tearing .toplip{transition:none;transform:translateY(calc(var(--tear) * -0.06)) rotate(calc(var(--tear) * -0.04deg))}
+.pack.torn .toplip{transition:transform .35s ease-in,opacity .35s;transform:translate(60px,-70px) rotate(-14deg);opacity:0}
+.pack .tearline{position:absolute;left:0;top:36px;height:4px;width:var(--tear);background:linear-gradient(90deg,#fff,#fff6d6);box-shadow:0 0 10px #fff,0 0 22px #f6d77a;clip-path:polygon(0 0,4% 100%,8% 0,12% 100%,16% 0,20% 100%,24% 0,28% 100%,32% 0,36% 100%,40% 0,44% 100%,48% 0,52% 100%,56% 0,60% 100%,64% 0,68% 100%,72% 0,76% 100%,80% 0,84% 100%,88% 0,92% 100%,96% 0,100% 100%)}
+.pack.torn .tearline{width:100%}
+.tearhint{position:absolute;left:50%;top:-30px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px;font-weight:700;color:#f4c9cd;background:rgba(18,24,33,.85);border:1px solid var(--border);border-radius:999px;padding:6px 12px;z-index:3;pointer-events:none}
+.tearhint .finger{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff;animation:swipe 1.8s ease-in-out infinite}
+@keyframes swipe{0%{transform:translateX(-6px);opacity:0}20%{opacity:1}80%{transform:translateX(18px);opacity:1}100%{transform:translateX(22px);opacity:0}}
+.tearhint.nudge{animation:nudge .5s ease}
+@keyframes nudge{0%,100%{transform:translateX(-50%)}25%{transform:translateX(calc(-50% - 8px))}75%{transform:translateX(calc(-50% + 8px))}}
+.packstage{margin-top:40px}
+/* ===== binder ===== */
+.viewsw{display:inline-flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px;margin-bottom:12px}
+.viewsw button{border:0;background:none;color:var(--muted);font-weight:700;font-size:13px;padding:7px 16px;border-radius:999px}
+.viewsw button.on{background:var(--red);color:#fff}
+.binder{display:flex;justify-content:center;gap:0;perspective:1600px;padding:6px 0}
+.bpage{position:relative;background:linear-gradient(180deg,#1b2431,#141b25);border:1px solid #2a3442;border-radius:10px;padding:16px 16px 26px;box-shadow:0 14px 30px rgba(0,0,0,.45);background-image:radial-gradient(circle at 12px 50%,#0c1016 5px,transparent 6px);background-size:100% 25%;background-repeat:repeat-y}
+.binder.two .bpage:first-child{border-radius:10px 2px 2px 10px;box-shadow:inset -18px 0 22px -16px rgba(0,0,0,.7),0 14px 30px rgba(0,0,0,.45)}
+.binder.two .bpage:last-child{border-radius:2px 10px 10px 2px;box-shadow:inset 18px 0 22px -16px rgba(0,0,0,.7),0 14px 30px rgba(0,0,0,.45)}
+.bpage.blank{width:calc(3*250px*.44 + 2*10px + 34px)}
+.bgrid{display:grid;grid-template-columns:repeat(3,auto);gap:10px;padding-left:12px}
+.sleeve{position:relative;width:calc(250px*var(--s));height:calc(350px*var(--s));border-radius:8px;border:0;padding:0;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.sleeve::after{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.18),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.sleeve.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 6px,rgba(255,255,255,0) 6px 12px)}
+.sl-no{font-size:11px;font-weight:800;color:#4b5869;letter-spacing:1px}
+.sl-nm{font-size:10px;color:#3d4756;text-align:center;padding:0 6px;line-height:1.2}
+.bpn{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#4b5869;font-weight:700}
+.bnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.binder.turn-next .bpage:last-child,.binder.turn-next:not(.two) .bpage{transform-origin:0 50%;animation:pageout .24s ease-in forwards}
+.binder.turn-prev .bpage:first-child,.binder.turn-prev:not(.two) .bpage{transform-origin:100% 50%;animation:pageoutb .24s ease-in forwards}
+.binder.in-next .bpage{animation:pagein .25s ease-out}
+.binder.in-prev .bpage{animation:pagein .25s ease-out}
+@keyframes pageout{to{transform:rotateY(-80deg);opacity:.2}}
+@keyframes pageoutb{to{transform:rotateY(80deg);opacity:.2}}
+@keyframes pagein{from{opacity:.3;transform:translateX(10px)}}
+@media(max-width:560px){.bpage{padding:12px 10px 24px}.bgrid{gap:7px;padding-left:8px}}
+@media(prefers-reduced-motion:reduce){.spark,.flash,.reveal.quake,.flip.rise,.t-L .ph,.card .snow,.tearhint .finger{animation:none!important}}
+.rv-badge{z-index:3;margin-bottom:16px}
+.set .row{gap:10px}.set .row b{white-space:nowrap}
+@media(max-width:440px){.top h1{display:none}.top .sp{flex:1}}
+/* ===== legendary and 1 of 1 reveal ===== */
+.reveal.hush::after{opacity:.6}
+.reveal.blackout::after{opacity:1;background:rgba(0,0,0,.92);transition:opacity 1.2s}
+.flip.primed{animation:tremble .16s linear infinite}
+.flip.primed .fa .card{box-shadow:0 0 22px 4px rgba(255,210,122,.65);animation:charge 1.2s ease-in-out infinite alternate}
+.flip.p-one.primed .fa .card{box-shadow:0 0 22px 4px rgba(255,138,216,.7)}
+@keyframes tremble{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(1px,-1px) rotate(.4deg)}50%{transform:translate(-1px,1px) rotate(-.4deg)}75%{transform:translate(1px,1px) rotate(.3deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes charge{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.flip.charging{animation:tremble .06s linear infinite,lift 1.3s ease-in forwards}
+.flip.charging .fa .card{animation:burn 1.3s ease-in forwards}
+@keyframes lift{to{translate:0 -14px;scale:1.06}}
+@keyframes burn{0%{box-shadow:0 0 20px 4px rgba(255,210,122,.6);filter:brightness(1)}100%{box-shadow:0 0 80px 30px rgba(255,236,170,1),0 0 160px 60px rgba(255,210,122,.6);filter:brightness(1.8)}}
+.flip.spin{translate:0 -22px;scale:1.08;transition:translate .3s,scale .3s}
+.flip.spin .fi{filter:drop-shadow(0 0 30px rgba(255,220,140,.9))}
+.flip.landed{animation:land .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes land{0%{scale:1.35}100%{scale:1.04;translate:0 -6px}}
+.flip.landed .fb{filter:drop-shadow(0 0 40px var(--glow,#ffd27a)) drop-shadow(0 20px 26px rgba(0,0,0,.6))}
+.reveal.godrays .rays{opacity:1;animation-duration:9s;-webkit-mask-image:radial-gradient(circle,#000 22%,transparent 62%);mask-image:radial-gradient(circle,#000 22%,transparent 62%)}
+.rv-badge .slam{animation:slam .6s cubic-bezier(.2,1.7,.4,1)!important;font-size:30px!important}
+@keyframes slam{0%{transform:scale(3.2);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:1}}
+.flash.goldf{background:radial-gradient(circle,#fffbe8 0%,#ffe9a8 35%,rgba(255,210,122,.7) 70%);animation:flash 1.2s ease-out forwards}
+.flash.prism{background:radial-gradient(circle,#fff 0%,rgba(255,138,216,.85) 40%,rgba(126,240,255,.7) 75%);animation:flash 1.2s ease-out forwards}
+.confetti{position:fixed;top:-12px;z-index:85;width:6px;height:11px;border-radius:2px;pointer-events:none;animation:fall 2.5s cubic-bezier(.3,.2,.6,1) forwards}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--sw),105vh) rotate(720deg);opacity:.2}}
+.rv-why.fadein{animation:pop .5s ease-out}
+@media(prefers-reduced-motion:reduce){.flip.primed,.flip.charging,.flip.landed,.confetti,.rv-badge .slam{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="index.html" class="home" aria-label="Back to the Hessle CC site"><img src="logo.png" alt="Hessle CC"></a>
+  <h1 class="bc">THE HAMMERS COLLECTION</h1><span class="beta">BETA</span>
+  <span class="sp"></span>
+  <button type="button" class="chip sndb" id="sndBtn" onclick="toggleSound(this)" aria-label="Sound" aria-pressed="false"></button>
+  <span class="chip" id="ptsChip"><i></i><span id="pts">0</span> pts</span>
+<div class="beta-tools" id="betaTools">
+  <button type="button" onclick="document.getElementById('betaTools').classList.toggle('open')" aria-label="Beta tools">TOOLS</button>
+  <div class="bt">
+    <a href="index.html" style="display:block;border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:9px 10px;font-size:13px;font-weight:700;color:var(--text);text-decoration:none">← Back to the Hessle CC site</a>
+    <button type="button" onclick="betaAddPack()">+1 weekly pack</button>
+    <button type="button" onclick="betaAddPoints()">+500 points</button>
+    <button type="button" onclick="ST.betaSpecials=!ST.betaSpecials;save();render();toast(ST.betaSpecials?'All special editions unlocked':'Special editions back to their dates')">Unlock every special edition</button>
+    <button type="button" onclick="betaReset(this)">Reset my collection</button>
+    <table id="oddsTable"></table>
+  </div>
+</div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<main id="app"><div class="loading">Loading the scorecards…</div></main>
+<script>
+// ════════════════════════════════════════════════════════════════════════════
+// The Hammers Collection (beta). Every card is built from the scorecards in data.json; the collection is kept in
+// this browser only (localStorage) while it's a beta. Rules: one pack of 5 each Monday 9am (up to 4 stack),
+// 3 Common + 1 Rare-or-better + 1 wildcard; duplicates turn into points; points buy missing cards.
+// ════════════════════════════════════════════════════════════════════════════
+var KMAP = {"k0":"% of TR","k1":"4s","k2":"6s","k3":"Balls","k4":"Bat/Field First","k5":"Batter","k6":"Boundary%","k7":"Bowler","k8":"Date","k9":"Dismissal","k10":"Economy","k11":"Economy.1","k12":"Fielder","k13":"Home/Away","k14":"Innings","k15":"Keeper","k16":"MOTM","k17":"Maidens","k18":"No Balls","k19":"Opp Overs","k20":"Opp Runs","k21":"Opp Runs.1","k22":"Opponent","k23":"Overs","k24":"Overs Batted","k25":"Overs Bowled","k26":"Pos","k27":"Result","k28":"Runs","k29":"Runs Conceded","k30":"Runs Scored","k31":"SR","k32":"Strike Rate","k33":"Team","k34":"Team Runs","k35":"Toss Won/Lost","k36":"W/L","k37":"Wickets","k38":"Wickets Lost","k39":"Wickets Taken","k40":"Wides","k41":"months","k42":"player","k43":"wins"};
+var NOT_PLAYERS = { 'Unsure': 1 };
+var RAR = ['common', 'rare', 'epic', 'legendary', 'one'];
+var RLABEL = { common: 'COMMON', rare: 'RARE', epic: 'EPIC', legendary: 'LEGENDARY', one: '1 OF 1' };
+var RCOL = { common: '#9aa4b2', rare: '#6fb3ff', epic: '#b48cff', legendary: '#ffb347', one: '#ff8ad8' };
+var DUPE_PTS = { common: 5, rare: 20, epic: 60, legendary: 200, one: 500 };
+var BUY_PTS = { common: 50, rare: 200, epic: 600, legendary: 2000 };
+var WILD = { common: 55, rare: 30, epic: 11, legendary: 3.5, one: 0.5 };
+var RAREPLUS = { rare: 75, epic: 20, legendary: 4.5, one: 0.5 };
+var TYPE_NAME = { P: 'Player', S: 'Season', H: 'Moment · Hundred', F: 'Moment · Five-for', M: 'Milestone', A: 'Player of the Month', L: 'Legend', R: 'Record Breaker', X: 'Special edition' };
+var LEGEND_GAMES = 150;   // Legends: 150+ games for the club
+// Special editions: limited cards that only drop between these dates. Afterwards they can't be got.
+var SPECIALS = [
+  { id: 'winter26', name: 'Winter Edition', short: 'WINTER ’26', from: '2026-11-30', to: '2026-12-13', blurb: 'The top run-scorer and wicket-taker of 2026 in each XI.' },
+  { id: 'xmas26', name: 'Christmas Edition', short: 'CHRISTMAS ’26', from: '2026-12-21', to: '2026-12-27', blurb: 'The 2026 Man of the Match leaders, in festive wrapping.' }
+];
+var STORE_KEY = 'hammers-cards-beta-v1';
+var WEEKLY = 20;   // free packs every Monday; unopened ones carry over, up to two weeks' worth
+// packs you can buy with points (the weekly free pack is 'weekly')
+var SHOP_PACKS = [
+  { id: 'standard', name: 'Standard pack', n: 5, cost: 100, desc: '5 cards: 3 Common, 1 Rare or better, 1 wildcard. The same as a free pack.', bg: 'linear-gradient(150deg,#e04452,#a3192a 38%,#6e0f1a 72%,#3d0a12)', ink: '#f6d77a' },
+  { id: 'xi', name: 'XI pack', n: 5, cost: 150, pick: 'xi', desc: '5 Player or Season cards from one XI. Choose the XI.', bg: 'linear-gradient(150deg,#46c27c,#2fa35a 40%,#0f4a28 75%,#061a0f)', ink: '#c8f0d6' },
+  { id: 'season', name: 'Season pack', n: 5, cost: 150, pick: 'year', desc: '5 cards from one season: its Season cards plus any Moments, Milestones and Gold cards from that year.', bg: 'conic-gradient(from 210deg,#7ef0ff,#9b8cff,#ff8ad8,#ffd27a,#8affc1,#7ef0ff)', ink: '#ffffff' },
+  { id: 'moments', name: 'Moments pack', n: 5, cost: 300, desc: '5 Moment or Milestone cards: hundreds, five-fors and career landmarks. At least one Epic chance in every card.', bg: 'linear-gradient(150deg,#3d7fe0,#1c4f99 38%,#6e0f1a 80%)', ink: '#9cc4ff' },
+  { id: 'gold', name: 'Gold pack', n: 3, cost: 900, desc: '3 cards, every one Epic or better: Player of the Month Golds, 150s, seven-fors. Small chance of a Legend or a 1 of 1.', bg: 'linear-gradient(135deg,#f7e7a6,#e2bd55 22%,#b8892a 48%,#f2d77c 68%,#a77a20)', ink: '#2b1d05' },
+  { id: 'legend', name: 'Legends pack', n: 1, cost: 1500, desc: '1 card, guaranteed Legendary, with a 1 in 25 chance of a 1 of 1 Record Breaker instead.', bg: 'linear-gradient(135deg,#2a2418,#121009 60%,#070604)', ink: '#e9c867', edge: '#c49a35' }
+];
+var SHOP_PICK = { xi: '1st', year: '' };
+var SPECIAL_PACK = { id: 'special', name: 'Special edition pack', n: 3, cost: 400, desc: '3 cards: one guaranteed special edition card, one Rare or better, one Common. Only while an edition is out.', bg: 'linear-gradient(150deg,#dff4ff,#8ec9ff 35%,#2b5fa8 75%,#13284f)', ink: '#ffffff' };
+var BINDER = { on: false, page: 0 };
+var D = null, PHOTOS = {}, CARDS = [], BYID = {}, ST = null, VIEW = 'pack', LIM = 60, FILT = { type: '', rar: '', own: '', q: '' };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function num(v) { return typeof v === 'number' && !isNaN(v); }
+function fmt(n) { return Number(n).toLocaleString('en-GB'); }
+function sdate(iso) { var d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' }) + ' ' + d.getFullYear(); }
+function opp(o) { return String(o || '').replace(/\s+(CC|C\.C\.|Cricket Club)$/i, ''); }
+function notOut(r) { return /not out|retired/i.test(r.Dismissal || ''); }
+function oversToBalls(o) { o = Number(o) || 0; return Math.floor(o) * 6 + Math.round((o % 1) * 10); }
+function photo(n) { if (typeof PHOTO_URI !== 'undefined' && PHOTO_URI[n]) return PHOTO_URI[n]; return PHOTOS[n] ? 'players/' + PHOTOS[n] : null; }
+function logoSrc() { var i = document.querySelector('.top img'); return i ? i.getAttribute('src') : 'logo.png'; }
+
+// ════ 1. Build every card from the data ════
+function buildCards() {
+  var bat = D.batting.filter(function(r) { return !NOT_PLAYERS[r.Batter]; }), bowl = D.bowling.filter(function(r) { return !NOT_PLAYERS[r.Bowler]; });
+  var P = {};
+  function pl(n) { return P[n] || (P[n] = { name: n, games: {}, yrs: {}, runs: 0, outs: 0, inns: 0, hs: -1, hsno: false, f50: 0, h100: 0, wk: 0, rc: 0, balls: 0, bb: null, events: [] }); }
+  function yr(p, y) { return p.yrs[y] || (p.yrs[y] = { games: {}, teams: {}, runs: 0, outs: 0, inns: 0, hs: -1, hsno: false, wk: 0, rc: 0, balls: 0, bb: null, f50: 0, h100: 0 }); }
+  bat.forEach(function(r) {
+    var p = pl(r.Batter), y = yr(p, r.Date.slice(0, 4)), g = r.Date + '|' + r.Team;
+    p.games[g] = r; y.games[g] = 1; y.teams[r.Team] = (y.teams[r.Team] || 0) + 1;
+    if (!num(r.Runs)) return;
+    var no = notOut(r);
+    [p, y].forEach(function(o) { o.runs += r.Runs; o.inns++; if (!no) o.outs++; if (r.Runs > o.hs || (r.Runs === o.hs && no)) { o.hs = r.Runs; o.hsno = no; } if (r.Runs >= 100) o.h100++; else if (r.Runs >= 50) o.f50++; });
+    p.events.push({ d: r.Date, t: r.Team, o: r.Opponent, runs: r.Runs, wk: 0 });
+  });
+  bowl.forEach(function(r) {
+    var p = pl(r.Bowler), y = yr(p, r.Date.slice(0, 4)), g = r.Date + '|' + r.Team;
+    if (!p.games[g]) p.games[g] = r; y.games[g] = 1; y.teams[r.Team] = (y.teams[r.Team] || 0) + 1;
+    var w = num(r.Wickets) ? r.Wickets : 0, rc = num(r.Runs) ? r.Runs : 0;
+    [p, y].forEach(function(o) { o.wk += w; o.rc += rc; o.balls += oversToBalls(r.Overs); if (w && (!o.bb || w > o.bb.w || (w === o.bb.w && rc < o.bb.r))) o.bb = { w: w, r: rc }; });
+    p.events.push({ d: r.Date, t: r.Team, o: r.Opponent, runs: 0, wk: w });
+  });
+  var motm = {}; (D.motm || []).forEach(function(r) { if (!NOT_PLAYERS[r.MOTM]) motm[r.MOTM] = (motm[r.MOTM] || 0) + 1; });
+  var out = [];
+  function avg(o) { return o.outs ? (o.runs / o.outs).toFixed(2) : (o.inns ? '–' : '–'); }
+  function bavg(o) { return o.wk ? (o.rc / o.wk).toFixed(2) : '–'; }
+  function hs(o) { return o.hs < 0 ? '–' : o.hs + (o.hsno ? '*' : ''); }
+  function best(o) { return o.bb ? o.bb.w + '-' + o.bb.r : '–'; }
+  function role(n, g, w, r) { var bw = w / g, bt = r / g; return bw >= 0.8 && bt < 15 ? 'BOWLER' : bw < 0.4 ? 'BATTER' : 'ALL-ROUNDER'; }
+  function stats(o, g) {
+    var rl = role(0, g, o.wk, o.runs);
+    if (rl === 'BOWLER') return [[g, 'MATCHES'], [o.wk, 'WICKETS'], [bavg(o), 'AVERAGE'], [best(o), 'BEST']];
+    if (rl === 'BATTER') return [[g, 'MATCHES'], [fmt(o.runs), 'RUNS'], [avg(o), 'AVERAGE'], [hs(o), 'HIGH SCORE']];
+    return [[g, 'MATCHES'], [fmt(o.runs), 'RUNS'], [o.wk, 'WICKETS'], [hs(o), 'HIGH SCORE']];
+  }
+  Object.keys(P).forEach(function(n) {
+    var p = P[n], g = Object.keys(p.games).length; p.g = g;
+    var yrs = Object.keys(p.yrs).sort(), mainTeam = function(y) { var t = p.yrs[y].teams; return Object.keys(t).sort(function(a, b) { return t[b] - t[a]; })[0]; };
+    var teamsAll = {}; Object.keys(p.games).forEach(function(k) { var t = k.split('|')[1]; teamsAll[t] = (teamsAll[t] || 0) + 1; });
+    var team = Object.keys(teamsAll).sort(function(a, b) { return teamsAll[b] - teamsAll[a]; })[0];
+    var seasons = yrs.map(function(y) { var o = p.yrs[y]; return { y: y, team: mainTeam(y), g: Object.keys(o.games).length, runs: o.runs, wk: o.wk, hs: hs(o), bb: best(o) }; });
+    var career = { g: g, runs: p.runs, avg: avg(p), hs: hs(p), wk: p.wk, bavg: bavg(p), bb: best(p), f50: p.f50, h100: p.h100 };
+    p.seasons = seasons; p.career = career; p.team = team;
+    if (g >= 3) out.push({ id: 'P:' + n, t: 'P', r: 'common', name: n, role: role(n, g, p.wk, p.runs), team: team, stats: stats(p, g), from: yrs[0], to: yrs[yrs.length - 1], motm: motm[n] || 0, sort: yrs[yrs.length - 1], seasons: seasons, career: career });
+    yrs.forEach(function(y) {
+      var o = p.yrs[y], gy = Object.keys(o.games).length; if (gy < 3) return;
+      out.push({ id: 'S:' + n + ':' + y, t: 'S', r: 'common', name: n, year: y, team: mainTeam(y), role: role(n, gy, o.wk, o.runs), stats: stats(o, gy), sort: y + '-12', line: { g: gy, runs: o.runs, avg: avg(o), hs: hs(o), wk: o.wk, bavg: bavg(o), bb: best(o), f50: o.f50, h100: o.h100 }, career: career });
+    });
+    if (g >= LEGEND_GAMES) out.push({ id: 'L:' + n, t: 'L', r: 'legendary', name: n, g: g, from: yrs[0], to: yrs[yrs.length - 1], role: role(n, g, p.wk, p.runs),
+      stats: p.wk >= p.runs / 12 ? [[p.wk, 'WICKETS'], [bavg(p), 'AVERAGE'], [best(p), 'BEST']] : [[fmt(p.runs), 'RUNS'], [avg(p), 'AVERAGE'], [hs(p), 'HIGH SCORE']], motm: motm[n] || 0, sort: yrs[yrs.length - 1], seasons: seasons, career: career });
+    // milestones, in date order
+    var ev = p.events.slice().sort(function(a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }), cr = 0, cw = 0, seen = {}, gi = 0, gseen = {};
+    ev.forEach(function(e) {
+      var gk = e.d + '|' + e.t; if (!gseen[gk]) { gseen[gk] = 1; gi++; if (gi === 100 || gi === 150 || gi === 200) out.push({ id: 'M:' + n + ':g' + gi, t: 'M', r: gi >= 200 ? 'epic' : 'rare', name: n, val: gi, lab: 'MATCHES', d: e.d, team: e.t, o: e.o, sort: e.d }); }
+      var r0 = cr, w0 = cw; cr += e.runs; cw += e.wk; e.g = gi;
+      [1000, 2000, 3000, 4000, 5000].forEach(function(m) { if (r0 < m && cr >= m) out.push({ id: 'M:' + n + ':r' + m, t: 'M', r: m >= 3000 ? 'epic' : 'rare', name: n, val: fmt(m), lab: 'CAREER RUNS', d: e.d, team: e.t, o: e.o, sort: e.d }); });
+      [100, 200, 300].forEach(function(m) { if (w0 < m && cw >= m) out.push({ id: 'M:' + n + ':w' + m, t: 'M', r: m >= 300 ? 'epic' : 'rare', name: n, val: m, lab: 'CAREER WICKETS', d: e.d, team: e.t, o: e.o, sort: e.d }); });
+    });
+  });
+  out.forEach(function(c) { if (c.t === 'M' && P[c.name]) c.career = P[c.name].career; });
+  bat.forEach(function(r) { if (num(r.Runs) && r.Runs >= 100) {
+    var b = num(r.Balls) && !r.BallsEstimated && r.Balls > 0 ? r.Balls : null, f4 = num(r['4s']) ? r['4s'] : null, f6 = num(r['6s']) ? r['6s'] : null;
+    out.push({ id: 'H:' + r.Date + ':' + r.Team + ':' + r.Batter, t: 'H', r: r.Runs >= 150 ? 'epic' : 'rare', name: r.Batter, val: r.Runs + (notOut(r) ? '*' : ''), runs: r.Runs, d: r.Date, team: r.Team, o: r.Opponent,
+      stats: [[b == null ? '–' : b, 'BALLS'], [f4 == null ? '–' : f4, 'FOURS'], [f6 == null ? '–' : f6, 'SIXES']], sort: r.Date });
+  } });
+  bowl.forEach(function(r) { if (num(r.Wickets) && r.Wickets >= 5) {
+    out.push({ id: 'F:' + r.Date + ':' + r.Team + ':' + r.Bowler, t: 'F', r: r.Wickets >= 7 ? 'epic' : 'rare', name: r.Bowler, val: r.Wickets + '-' + r.Runs, wk: r.Wickets, d: r.Date, team: r.Team, o: r.Opponent,
+      stats: [[r.Overs, 'OVERS'], [num(r.Maidens) ? r.Maidens : '–', 'MAIDENS'], [r.Runs, 'RUNS']], sort: r.Date });
+  } });
+  (D.potm || []).forEach(function(x) { if (NOT_PLAYERS[x.player]) return; (x.months || []).forEach(function(m) {
+    var p = P[x.player], dt = new Date('1 ' + m), iso = isNaN(dt) ? '0000-00' : dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+    out.push({ id: 'A:' + x.player + ':' + m, t: 'A', r: 'epic', name: x.player, month: m, wins: x.wins, g: p ? p.g : 0, role: p ? role(x.player, p.g, p.wk, p.runs) : '', stats: p ? stats(p, p.g).slice(0, 3) : [], sort: iso + '-28' });
+  }); });
+  // one-of-one club records
+  var allP = Object.keys(P).map(function(n) { return P[n]; });
+  var topBat = bat.filter(function(r) { return num(r.Runs); }).sort(function(a, b) { return b.Runs - a.Runs || (notOut(b) - notOut(a)); })[0];
+  var topBowl = bowl.filter(function(r) { return num(r.Wickets); }).sort(function(a, b) { return b.Wickets - a.Wickets || a.Runs - b.Runs; })[0];
+  var mostR = allP.slice().sort(function(a, b) { return b.runs - a.runs; })[0], mostW = allP.slice().sort(function(a, b) { return b.wk - a.wk; })[0], mostG = allP.slice().sort(function(a, b) { return b.g - a.g; })[0];
+  var mm = Object.keys(motm).sort(function(a, b) { return motm[b] - motm[a]; })[0];
+  if (topBat) out.push({ id: 'R:hs', t: 'R', r: 'one', name: topBat.Batter, val: topBat.Runs + (notOut(topBat) ? '*' : ''), lab: 'HIGHEST SCORE', line: topBat.Team + ' XI v ' + opp(topBat.Opponent) + ' · ' + sdate(topBat.Date), sort: '9999' });
+  if (topBowl) out.push({ id: 'R:bb', t: 'R', r: 'one', name: topBowl.Bowler, val: topBowl.Wickets + '-' + topBowl.Runs, lab: 'BEST BOWLING', line: topBowl.Team + ' XI v ' + opp(topBowl.Opponent) + ' · ' + sdate(topBowl.Date), sort: '9999' });
+  if (mostR) out.push({ id: 'R:runs', t: 'R', r: 'one', name: mostR.name, val: fmt(mostR.runs), lab: 'MOST CAREER RUNS', line: 'Since records began in 2011', sort: '9999' });
+  if (mostW) out.push({ id: 'R:wk', t: 'R', r: 'one', name: mostW.name, val: mostW.wk, lab: 'MOST CAREER WICKETS', line: 'Since records began in 2011', sort: '9999' });
+  if (mostG) out.push({ id: 'R:g', t: 'R', r: 'one', name: mostG.name, val: mostG.g, lab: 'MOST APPEARANCES', line: 'Since records began in 2011', sort: '9999' });
+  if (mm) out.push({ id: 'R:motm', t: 'R', r: 'one', name: mm, val: motm[mm], lab: 'MOST MAN OF THE MATCH', line: 'Since records began in 2011', sort: '9999' });
+  var second = function(arr, key) { return arr[1] ? arr[1] : null; };
+  var bats = bat.filter(function(r) { return num(r.Runs); }).sort(function(a, b) { return b.Runs - a.Runs; }), bowls = bowl.filter(function(r) { return num(r.Wickets); }).sort(function(a, b) { return b.Wickets - a.Wickets || a.Runs - b.Runs; });
+  var byR = allP.slice().sort(function(a, b) { return b.runs - a.runs; }), byW = allP.slice().sort(function(a, b) { return b.wk - a.wk; }), byG = allP.slice().sort(function(a, b) { return b.g - a.g; }), byM = Object.keys(motm).sort(function(a, b) { return motm[b] - motm[a]; });
+  var nxt = { hs: bats[1] && bats[1].Batter + ' ' + bats[1].Runs + (notOut(bats[1]) ? '*' : ''), bb: bowls[1] && bowls[1].Bowler + ' ' + bowls[1].Wickets + '-' + bowls[1].Runs, runs: byR[1] && byR[1].name + ' ' + fmt(byR[1].runs), wk: byW[1] && byW[1].name + ' ' + byW[1].wk, g: byG[1] && byG[1].name + ' ' + byG[1].g, motm: byM[1] && byM[1] + ' ' + motm[byM[1]] };
+  out.forEach(function(c) { if (c.t === 'R') { c.next = nxt[c.id.slice(2)]; if (P[c.name]) c.career = P[c.name].career; } if ((c.t === 'H' || c.t === 'F') && c.d) c.match = matchLine(c.d, c.team); if (c.t === 'A' && P[c.name]) { c.career = P[c.name].career; c.months = ((D.potm || []).find(function(x) { return x.player === c.name; }) || {}).months || []; } });
+  // special editions
+  var lastY = Object.keys(allP.reduce(function(a, p) { Object.keys(p.yrs).forEach(function(y) { a[y] = 1; }); return a; }, {})).sort().pop();
+  SPECIALS.forEach(function(ed) {
+    var picks = [];
+    if (ed.id === 'winter26') ['1st', '2nd', '3rd'].forEach(function(t) {
+      var inT = allP.filter(function(p) { var o = p.yrs[lastY]; return o && Object.keys(o.teams).sort(function(a, b) { return o.teams[b] - o.teams[a]; })[0] === t; });
+      var tr = inT.slice().sort(function(a, b) { return b.yrs[lastY].runs - a.yrs[lastY].runs; })[0], tw = inT.slice().sort(function(a, b) { return b.yrs[lastY].wk - a.yrs[lastY].wk; })[0];
+      if (tr) picks.push({ p: tr, val: fmt(tr.yrs[lastY].runs), lab: 'RUNS IN ' + lastY, team: t, why: 'Top run-scorer for the ' + t + ' XI in ' + lastY });
+      if (tw) picks.push({ p: tw, val: tw.yrs[lastY].wk, lab: 'WICKETS IN ' + lastY, team: t, why: 'Top wicket-taker for the ' + t + ' XI in ' + lastY });
+    });
+    if (ed.id === 'xmas26') {
+      var mo = {}; (D.motm || []).forEach(function(r) { if (r.Date && r.Date.slice(0, 4) === lastY && !NOT_PLAYERS[r.MOTM]) mo[r.MOTM] = (mo[r.MOTM] || 0) + 1; });
+      Object.keys(mo).sort(function(a, b) { return mo[b] - mo[a]; }).slice(0, 5).forEach(function(n) { if (P[n]) picks.push({ p: P[n], val: mo[n], lab: 'MAN OF THE MATCH IN ' + lastY, team: P[n].team, why: mo[n] + ' Man of the Match awards in ' + lastY }); });
+    }
+    picks.forEach(function(x) { out.push({ id: 'X:' + ed.id + ':' + x.p.name + ':' + x.lab, t: 'X', r: 'epic', ed: ed.id, edName: ed.name, edShort: ed.short, from: ed.from, until: ed.to, name: x.p.name, val: x.val, lab: x.lab, team: x.team, why: x.why, career: x.p.career, sort: ed.from }); });
+  });
+  // numbering by type, oldest first
+  var counters = {};
+  ['X', 'R', 'L', 'A', 'M', 'H', 'F', 'S', 'P'].forEach(function(t) {
+    out.filter(function(c) { return c.t === t; }).sort(function(a, b) { return a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : a.name < b.name ? -1 : 1; })
+      .forEach(function(c, i) { c.no = t + '-' + String(i + 1).padStart(3, '0'); });
+  });
+  CARDS = out; BYID = {}; out.forEach(function(c) { BYID[c.id] = c; });
+}
+
+function matchLine(d, t) {
+  var m = D.matches.find(function(x) { return x.Date === d && x.Team === t; }); if (!m || !num(m['Runs Scored'])) return null;
+  var sc = function(r, w) { return r + (w === 10 ? '' : '/' + w); }, res = { W: 'Won', L: 'Lost', D: 'Drawn', T: 'Tied' }[m.Result] || '';
+  var mg = '';
+  if (m.Result === 'W' || m.Result === 'L') { var won = m.Result === 'W', first = m['Bat/Field First'] === 'Bat'; if (won === first) mg = 'by ' + Math.abs(m['Runs Scored'] - m['Runs Conceded']) + ' runs'; else mg = 'by ' + (10 - (won ? m['Wickets Lost'] : m['Wickets Taken'])) + ' wickets'; }
+  return { us: sc(m['Runs Scored'], m['Wickets Lost']), them: sc(m['Runs Conceded'], m['Wickets Taken']), opp: opp(m.Opponent), res: res + (mg ? ' ' + mg : ''), home: m['Home/Away'] === 'Home' };
+}
+function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function edActive(ed) { if (ST && ST.betaSpecials) return true; var t = todayISO(); return t >= ed.from && t <= ed.to; }
+function activeEds() { return SPECIALS.filter(edActive); }
+function edById(id) { return SPECIALS.find(function(e) { return e.id === id; }); }
+function dmy(iso) { var d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' }); }
+
+// ════ 2. Drawing a card ════
+function nmSize(n, max, w) { return Math.min(max, Math.floor((w || 230) / (n.length * 0.47))); }
+function cardHTML(c, s, opt) {
+  opt = opt || {};
+  var wrap = function(inner, cls) { return '<div class="cw" style="--s:' + s + '"><div class="card ' + cls + '">' + inner + '</div></div>'; };
+  if (opt.back) return wrap('<div class="in"><img src="' + logoSrc() + '" alt=""><span>THE HAMMERS</span></div>', 'back');
+  if (opt.missing) return wrap('<div class="in"><div class="q">?</div><div class="nm" style="top:240px;font-size:' + nmSize(c.name, 26) + 'px">' + esc(c.name) + '</div><div class="sub" style="top:268px">' + esc(TYPE_NAME[c.t].toUpperCase()) + (c.year ? ' · ' + c.year : '') + '</div><div class="ft"><span>' + RLABEL[c.r] + '</span><span>' + c.no + '</span></div></div>', 'missing r-' + c.r);
+  var ph = photo(c.name), img = ph ? '<img class="ph" src="' + ph + '" alt="" loading="lazy">' : '<img class="crest" src="' + logoSrc() + '" alt="">';
+  var gem = '<span class="gem">' + RLABEL[c.r] + '</span>', N = c.name.toUpperCase(), stt = function(arr, four) { return '<div class="st' + (four ? ' four' : '') + '">' + arr.map(function(x) { return '<div><b>' + esc(x[0]) + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>'; };
+  var ft = function(l) { return '<div class="ft"><span>' + esc(l) + '</span><span>' + c.no + '</span></div>'; }, sh = '<div class="shine"></div>';
+  var h = '';
+  if (c.t === 'P') h = '<div class="in"><div class="bgnum">HCC</div>' + img + '<span class="tag">' + esc(c.role) + '</span>' + gem +
+      '<div class="nm" style="top:206px;font-size:' + nmSize(N, 38) + 'px">' + esc(N) + '</div><div class="sub" style="top:246px;color:#f4c9cd">' + esc(c.team) + ' XI · ' + c.from + (c.to !== c.from ? '–' + c.to : '') + '</div>' + stt(c.stats, 1) + ft(c.motm ? 'Man of the Match ×' + c.motm : 'Hessle CC') + sh + '</div>';
+  if (c.t === 'S') h = '<div class="in"><span class="yr">' + c.year + '</span>' + gem + img +
+      '<div class="nm" style="top:210px;font-size:' + nmSize(N, 36) + 'px">' + esc(N) + '</div><div class="sub" style="top:248px">' + esc(c.role) + ' · ' + esc(c.team) + ' XI · ' + c.year + ' SEASON</div>' + stt(c.stats, 1) + ft('Season card') + sh + '</div>';
+  if (c.t === 'H' || c.t === 'F') h = '<div class="in"><div class="bgnum" style="font-size:' + (String(c.val).length > 4 ? 110 : 140) + 'px">' + esc(c.val) + '</div>' + img + '<span class="tag">MOMENT</span>' + gem +
+      '<div class="big" style="top:176px;font-size:62px;color:' + (c.t === 'H' ? '#f6d77a' : '#9cc4ff') + '">' + esc(c.val) + '</div>' +
+      '<div class="nm" style="top:228px;font-size:' + nmSize(N, 30) + 'px">' + esc(N) + '</div>' + stt(c.stats) + ft(c.team + ' XI v ' + opp(c.o) + ' · ' + sdate(c.d)) + sh + '</div>';
+  if (c.t === 'M') h = '<div class="in">' + img + '<span class="tag" style="color:#0e3b22">MILESTONE</span>' + gem +
+      '<div class="big" style="top:178px;font-size:58px;color:#6fe0a0">' + esc(c.val) + '</div><div class="sub" style="top:226px;font-size:11px;color:#c8f0d6;font-family:\'Barlow Condensed\',sans-serif;font-style:italic">' + c.lab + '</div>' +
+      '<div class="nm" style="top:246px;font-size:' + nmSize(N, 30) + 'px">' + esc(N) + '</div>' + ft('Reached v ' + opp(c.o) + ' · ' + sdate(c.d)) + sh + '</div>';
+  if (c.t === 'A') h = '<div class="in">' + img + '<span class="tag" style="background:#2b1d05;color:#f2d77c">GOLD</span>' + gem +
+      '<div class="sub" style="top:208px;font-size:9px;color:#5a3d08">PLAYER OF THE MONTH</div><div class="big" style="top:222px;font-size:34px;color:#2b1d05;text-shadow:none">' + esc(c.month.toUpperCase()) + '</div>' +
+      '<div class="nm" style="top:254px;font-size:' + nmSize(N, 28) + 'px;color:#2b1d05">' + esc(N) + '</div>' + stt(c.stats) + ft(c.wins > 1 ? c.wins + '× Player of the Month' : 'Player of the Month') + '<div class="shine" style="background:repeating-linear-gradient(118deg,rgba(255,255,255,0) 0 16px,rgba(255,255,255,.16) 16px 18px)"></div></div>';
+  if (c.t === 'L') h = '<div class="in"><div class="sub" style="top:12px;left:12px;right:auto;text-align:left;font-family:\'Playfair Display\',serif;font-size:16px;letter-spacing:4px;color:#e9c867">LEGEND</div>' + gem + img +
+      '<div class="nm" style="top:208px;font-size:' + Math.min(30, nmSize(c.name, 30)) + 'px">' + esc(c.name) + '</div><div class="sub" style="top:244px;color:#c4a565">' + esc(c.role) + ' · ' + c.from + '–' + c.to + ' · ' + c.g + ' MATCHES</div>' + stt(c.stats) + ft(c.motm ? 'Man of the Match ×' + c.motm : 'Hall of Fame') + '</div>';
+  if (c.t === 'X') h = '<div class="in"><div class="snow"></div><span class="tag ltd">LIMITED · ' + esc(c.edShort) + '</span>' + img +
+      '<div class="big" style="top:178px;font-size:56px">' + esc(c.val) + '</div><div class="sub" style="top:224px">' + esc(c.lab) + '</div>' +
+      '<div class="nm" style="top:242px;font-size:' + nmSize(N, 30) + 'px">' + esc(N) + '</div><div class="sub" style="top:276px;opacity:.85">' + esc(c.team) + ' XI · ' + esc(c.edName.toUpperCase()) + '</div>' + ft('Out ' + dmy(c.from) + ' – ' + dmy(c.until) + ' only') + '</div>';
+  if (c.t === 'R') h = '<div class="in"><span class="tag" style="background:#fff;color:#0b0c11">RECORD</span>' + gem + (ph ? img : '<img class="crest" src="' + logoSrc() + '" alt="">') +
+      '<div class="sub" style="top:200px;color:#c9ced8">CLUB RECORD · ' + c.lab + '</div><div class="big" style="top:214px;font-size:58px">' + esc(c.val) + '</div>' +
+      '<div class="nm" style="top:266px;font-size:' + nmSize(N, 28) + 'px">' + esc(N) + '</div>' + ft(c.line) + '</div>';
+  return wrap(h, 't-' + c.t + ' r-' + c.r + (c.t === 'S' ? ' tm-' + c.team : '') + (c.t === 'X' ? ' r-special ed-' + c.ed : ''));
+}
+// the back of a card: the numbers behind it
+function backHTML(c, s) {
+  var row = function(a, b) { return '<div class="bk-r"><span>' + a + '</span><b>' + b + '</b></div>'; }, body = '', cr = c.career;
+  var careerRows = function() { return cr ? row('Matches', cr.g) + (cr.runs ? row('Runs', fmt(cr.runs) + ' at ' + cr.avg) + row('High score', cr.hs) : '') + (cr.h100 || cr.f50 ? row('100s / 50s', cr.h100 + ' / ' + cr.f50) : '') + (cr.wk ? row('Wickets', cr.wk + ' at ' + cr.bavg) + row('Best bowling', cr.bb) : '') : ''; };
+  if ((c.t === 'P' || c.t === 'L') && c.seasons) {
+    var ss = c.seasons.slice(-9);
+    body = '<div class="bk-h">SEASON BY SEASON</div><table class="bk-t"><tr><th>Year</th><th>XI</th><th>M</th><th>Runs</th><th>Wkts</th></tr>' +
+      ss.map(function(x) { return '<tr><td>' + x.y + '</td><td>' + x.team + '</td><td>' + x.g + '</td><td>' + x.runs + '</td><td>' + x.wk + '</td></tr>'; }).join('') +
+      '<tr class="tot"><td>Total</td><td></td><td>' + cr.g + '</td><td>' + cr.runs + '</td><td>' + cr.wk + '</td></tr></table>' +
+      (c.seasons.length > 9 ? '<div class="bk-n">Showing the last 9 of ' + c.seasons.length + ' seasons</div>' : '') +
+      '<div class="bk-h">CAREER BESTS</div>' + row('High score', cr.hs) + row('Best bowling', cr.bb) + (c.motm ? row('Man of the Match', '×' + c.motm) : '');
+  } else if (c.t === 'S') {
+    var l = c.line; body = '<div class="bk-h">' + c.year + ' · ' + c.team + ' XI</div>' + row('Matches', l.g) + (l.runs ? row('Runs', fmt(l.runs) + ' at ' + l.avg) + row('High score', l.hs) : '') + (l.h100 || l.f50 ? row('100s / 50s', l.h100 + ' / ' + l.f50) : '') + (l.wk ? row('Wickets', l.wk + ' at ' + l.bavg) + row('Best bowling', l.bb) : '') +
+      '<div class="bk-h">WHOLE CAREER</div>' + careerRows();
+  } else if (c.t === 'H' || c.t === 'F') {
+    var m = c.match; body = '<div class="bk-h">THE GAME</div>' + (m ? row('Hessle', m.us) + row(esc(m.opp), m.them) + row('Result', m.res) + row('Ground', m.home ? 'Livingstone Road' : 'Away') : '') + row('Date', sdate(c.d)) +
+      '<div class="bk-h">' + (c.t === 'H' ? 'THE INNINGS' : 'THE SPELL') + '</div>' + c.stats.map(function(x) { return row(x[1].charAt(0) + x[1].slice(1).toLowerCase(), x[0]); }).join('') + '<div class="bk-h">CAREER</div>' + careerRows();
+  } else if (c.t === 'M') {
+    body = '<div class="bk-h">THE MILESTONE</div>' + row(c.lab.charAt(0) + c.lab.slice(1).toLowerCase(), c.val) + row('Reached', sdate(c.d)) + row('Against', esc(opp(c.o))) + row('For', c.team + ' XI') + '<div class="bk-h">CAREER SO FAR</div>' + careerRows();
+  } else if (c.t === 'A') {
+    body = '<div class="bk-h">PLAYER OF THE MONTH</div><div class="bk-chips">' + (c.months || [c.month]).map(function(m) { return '<span' + (m === c.month ? ' class="on"' : '') + '>' + esc(m) + '</span>'; }).join('') + '</div><div class="bk-h">CAREER</div>' + careerRows();
+  } else if (c.t === 'R') {
+    body = '<div class="bk-h">THE RECORD</div>' + row(c.lab.charAt(0) + c.lab.slice(1).toLowerCase(), c.val) + row('Details', esc(c.line)) + (c.next ? row('Next best', esc(c.next)) : '') + (cr ? '<div class="bk-h">CAREER</div>' + careerRows() : '');
+  } else if (c.t === 'X') {
+    body = '<div class="bk-h">' + esc(c.edName.toUpperCase()) + '</div><p class="bk-p">' + esc(c.why) + '. Only out ' + dmy(c.from) + ' – ' + dmy(c.until) + ' ' + c.until.slice(0, 4) + '; after that it can’t be got.</p><div class="bk-h">CAREER</div>' + careerRows();
+  }
+  return '<div class="cw" style="--s:' + s + '"><div class="card bk r-' + c.r + '"><div class="in"><div class="bk-top"><img src="' + logoSrc() + '" alt=""><div><b>' + esc(c.name.toUpperCase()) + '</b><span>' + esc(TYPE_NAME[c.t]) + ' · ' + RLABEL[c.r] + '</span></div><em>' + c.no + '</em></div><div class="bk-b">' + body + '</div><div class="bk-f">HESSLE CC · THE HAMMERS COLLECTION</div></div></div></div>';
+}
+
+// ════ 3. Saved state ════
+function weekStart(d) { var x = new Date(d); x.setHours(9, 0, 0, 0); var dow = (x.getDay() + 6) % 7; x.setDate(x.getDate() - dow); if (x > d) x.setDate(x.getDate() - 7); return x; }
+function load() {
+  try { ST = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { ST = null; }
+  if (!ST) ST = { have: {}, pts: 0, packs: WEEKLY, last: null, starter: false, me: null, log: [] };
+  var ws = weekStart(new Date()).getTime();
+  if (ST.last == null) ST.last = ws;
+  var weeks = Math.round((ws - ST.last) / (7 * 864e5));
+  if (weeks > 0) { ST.packs = Math.min(WEEKLY * 2, ST.packs + weeks * WEEKLY); ST.last = ws; }
+  save();
+}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(ST)); } catch (e) {} }
+function owned(id) { return ST.have[id] || 0; }
+function nextMonday() { var w = weekStart(new Date()); w.setDate(w.getDate() + 7); return w.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }); }
+
+// ════ 4. Packs ════
+function pickRarity(table) { var tot = 0, k; for (k in table) tot += table[k]; var x = Math.random() * tot; for (k in table) { x -= table[k]; if (x < 0) return k; } return 'common'; }
+function pickCard(r, avoid) {
+  var pool = CARDS.filter(function(c) { return c.r === r && c.t !== 'X' && !avoid[c.id]; });
+  if (!pool.length) pool = CARDS.filter(function(c) { return c.r === r && c.t !== 'X'; });
+  // lean towards cards you don't have yet (half the time)
+  var miss = pool.filter(function(c) { return !owned(c.id); });
+  var from = miss.length && Math.random() < 0.5 ? miss : pool;
+  return from[Math.floor(Math.random() * from.length)];
+}
+function recentCards() {
+  var last = D.matches.reduce(function(a, m) { return m.Date > a ? m.Date : a; }, '');
+  if (!last || (Date.now() - new Date(last + 'T12:00:00')) / 864e5 > 9) return [];
+  var lo = new Date(new Date(last + 'T12:00:00').getTime() - 3 * 864e5).toISOString().slice(0, 10), yr = last.slice(0, 4);
+  var played = {}; D.batting.concat(D.bowling).forEach(function(r) { if (r.Date >= lo) played[r.Batter || r.Bowler] = 1; });
+  return CARDS.filter(function(c) { return (c.d && c.d >= lo) || (c.t === 'S' && c.year === yr && played[c.name]); });
+}
+function makePack(kind, opt) {
+  var picks = [], avoid = {}, add = function(c) { if (c) { picks.push(c); avoid[c.id] = 1; } };
+  if (kind === 'starter') {
+    if (ST.me && BYID['P:' + ST.me]) add(BYID['P:' + ST.me]);
+    while (picks.length < 7) add(pickCard('common', avoid));
+    add(pickCard('rare', avoid)); add(pickCard('rare', avoid)); add(pickCard(pickRarity({ epic: 85, legendary: 14, one: 1 }), avoid));
+    return picks;
+  }
+  if (kind === 'weekly' || kind === 'standard') {
+    var rec = recentCards();
+    if (rec.length) add(rec[Math.floor(Math.random() * rec.length)]);
+    while (picks.length < 3) add(pickCard('common', avoid));
+    add(pickCard(pickRarity(RAREPLUS), avoid));
+    var live = activeEds(), sx = live.length && Math.random() < 0.2 ? CARDS.filter(function(c) { return c.t === 'X' && live.some(function(e) { return e.id === c.ed; }); }) : [];
+    add(sx.length ? sx[Math.floor(Math.random() * sx.length)] : pickCard(pickRarity(WILD), avoid));
+    return picks;
+  }
+  if (kind === 'special') { var ed = opt || (activeEds()[0] || {}).id, xs = CARDS.filter(function(c) { return c.t === 'X' && c.ed === ed; }); var src2 = xs.filter(function(c) { return !owned(c.id); }); add((src2.length ? src2 : xs)[Math.floor(Math.random() * (src2.length || xs.length))]); add(pickCard(pickRarity(RAREPLUS), avoid)); add(pickCard('common', avoid)); return picks; }
+  var from = function(pool) { var miss = pool.filter(function(c) { return !owned(c.id) && !avoid[c.id]; }), all = pool.filter(function(c) { return !avoid[c.id]; }); var src = miss.length && Math.random() < 0.5 ? miss : (all.length ? all : pool); return src[Math.floor(Math.random() * src.length)]; };
+  if (kind === 'xi') { var pool = CARDS.filter(function(c) { return (c.t === 'P' || c.t === 'S') && c.team === opt; }); while (picks.length < 5) add(from(pool)); return picks; }
+  if (kind === 'season') {
+    var sc = CARDS.filter(function(c) { return c.t === 'S' && c.year === opt; }), extra = CARDS.filter(function(c) { return (c.t === 'H' || c.t === 'F' || c.t === 'M') && c.d && c.d.slice(0, 4) === opt || (c.t === 'A' && c.month && c.month.slice(-4) === opt); });
+    while (picks.length < 5) add(from(extra.length && Math.random() < 0.3 ? extra : sc)); return picks;
+  }
+  if (kind === 'moments') { var mo = CARDS.filter(function(c) { return c.t === 'H' || c.t === 'F' || c.t === 'M'; }); while (picks.length < 5) { var r = pickRarity({ rare: 80, epic: 20 }); add(from(mo.filter(function(c) { return c.r === r; }))); } return picks; }
+  if (kind === 'gold') { while (picks.length < 3) add(pickCard(pickRarity({ epic: 90, legendary: 8.5, one: 1.5 }), avoid)); return picks; }
+  if (kind === 'legend') { add(pickCard(Math.random() < 0.04 ? 'one' : 'legendary', avoid)); return picks; }
+  return picks;
+}
+function addToCollection(cards) {
+  return cards.map(function(c) {
+    var had = owned(c.id); ST.have[c.id] = had + 1;
+    var pts = had ? DUPE_PTS[c.r] : 0; ST.pts += pts;
+    return { c: c, isNew: !had, pts: pts };
+  });
+}
+
+// ════ 5. Views ════
+function setView(v) { VIEW = v; LIM = 60; render(); window.scrollTo(0, 0); }
+function renderTabs() {
+  var n = Object.keys(ST.have).length;
+  document.getElementById('tabs').innerHTML = [['pack', 'Open packs', ST.packs + (ST.starter ? 0 : 1)], ['col', 'Collection (' + n + ')'], ['sets', 'Sets'], ['shop', 'Shop'], ['how', 'How it works']].map(function(t) {
+    return '<button type="button" class="tab' + (VIEW === t[0] ? ' on' : '') + '" onclick="setView(\'' + t[0] + '\')">' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>';
+  }).join('');
+  document.getElementById('pts').textContent = fmt(ST.pts);
+}
+function render() {
+  renderTabs();
+  var el = document.getElementById('app');
+  if (VIEW === 'pack') el.innerHTML = viewPack();
+  if (VIEW === 'col') { el.innerHTML = viewCol(); if (BINDER.on) bindBinder(); }
+  if (VIEW === 'sets') el.innerHTML = viewSets();
+  if (VIEW === 'shop') el.innerHTML = viewShop();
+  if (VIEW === 'how') el.innerHTML = viewHow();
+  document.getElementById('oddsTable').innerHTML = '<tr><td colspan="2" style="color:#e8edf3;font-weight:700;padding-bottom:4px">Wildcard odds</td></tr>' + RAR.map(function(r) { return '<tr><td>' + RLABEL[r] + '</td><td>' + WILD[r] + '%</td></tr>'; }).join('') +
+    '<tr><td colspan="2" style="padding-top:6px">' + CARDS.length + ' cards in the set</td></tr>';
+}
+function packHTML(starter) {
+  return '<div class="packstage"><div class="packglow"></div><div class="packshadow"></div><div class="pack' + (starter ? ' starter' : '') + '" id="pack" onpointerdown="packDown(event)" onpointermove="packMove(event)" onpointerup="packUp()" onpointercancel="packUp()" onkeydown="if(event.key===\'Enter\')openPack()" role="button" tabindex="0" aria-label="Swipe across the top to tear the pack open, or press Enter">' +
+    '<div class="side"></div><div class="front" style="clip-path:polygon(0 0,5% 2.1%,10% 0,15% 2.1%,20% 0,25% 2.1%,30% 0,35% 2.1%,40% 0,45% 2.1%,50% 0,55% 2.1%,60% 0,65% 2.1%,70% 0,75% 2.1%,80% 0,85% 2.1%,90% 0,95% 2.1%,100% 0,100% 100%,95% 97.9%,90% 100%,85% 97.9%,80% 100%,75% 97.9%,70% 100%,65% 97.9%,60% 100%,55% 97.9%,50% 100%,45% 97.9%,40% 100%,35% 97.9%,30% 100%,25% 97.9%,20% 100%,15% 97.9%,10% 100%,5% 97.9%,0 100%)">' +
+    '<div class="toplip"><div class="crimp" style="top:0"></div></div><div class="crimp" style="bottom:0"></div><div class="tearline"></div>' +
+    '<div class="face"><img src="' + logoSrc() + '" alt=""><b class="bc">THE HAMMERS<br><span>COLLECTION</span></b><em>' + (starter ? 'STARTER PACK · 10 CARDS' : 'WEEKLY PACK · 5 CARDS') + '</em><small>' + (starter ? 'YOUR FIRST CARDS' : '1 RARE OR BETTER GUARANTEED') + '</small></div>' +
+    '<div class="pillow"></div><div class="gloss"></div></div></div><div class="tearhint" id="tearHint"><span class="finger"></span>Swipe across the top to tear it open</div></div>';
+}
+function viewPack() {
+  if (!ST.starter) {
+    var names = CARDS.filter(function(c) { return c.t === 'P'; }).map(function(c) { return c.name; }).sort();
+    return '<div class="welcome"><b class="bc" style="font-size:40px;line-height:.95">WELCOME TO THE COLLECTION</b>' +
+      '<p class="muted">Every card is made from real Hessle scorecards: players, seasons, hundreds, five-fors, milestones and club records. You get ' + WEEKLY + ' free packs every Monday, and duplicates earn points to buy special packs.</p>' +
+      '<label class="muted" for="me" style="font-size:13px;font-weight:700">Play for Hessle? Pick yourself and your own card goes in your starter pack.</label>' +
+      '<select id="me"><option value="">I don’t play / skip</option>' + names.map(function(n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>' +
+      '<div class="packwrap">' + packHTML(true) + '<button type="button" class="btn ghost" onclick="openPack()">Or tap here to open it</button></div></div>';
+  }
+  if (ST.packs < 1) return '<div class="packwrap"><div style="opacity:.35;filter:grayscale(.6)">' + packHTML(false).replace('onpointerdown="packDown(event)"', '').replace('id="tearHint"', 'id="tearHint" hidden') + '</div>' +
+    '<b class="bc" style="font-size:32px">NO FREE PACKS LEFT</b><p class="muted">Your next ' + WEEKLY + ' arrive ' + nextMonday() + ' at 9am. You can still buy packs with points.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn gold" onclick="setView(\'shop\')">Buy a pack (' + fmt(ST.pts) + ' pts)</button><button type="button" class="btn ghost" onclick="setView(\'col\')">Look through your collection</button></div></div>';
+  return '<div class="packwrap"><div style="text-align:center"><div class="muted" style="font-size:12px;font-weight:800;letter-spacing:3px">' + (ST.packs > 1 ? ST.packs + ' PACKS WAITING' : 'YOUR PACK IS READY') + '</div></div>' + packHTML(false) +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn ghost" onclick="openPack()">Tap to open</button><button type="button" class="btn ghost" onclick="openPack(\'weekly\',null,true)">Quick open (skip the flips)</button>' + (ST.packs > 1 ? '<button type="button" class="btn ghost" onclick="quickOpenAll()">Open all ' + ST.packs + '</button>' : '') + '</div>' +
+    '<div class="muted" style="font-size:13px;text-align:center">' + WEEKLY + ' free packs every Monday at 9am (next ' + nextMonday() + ') · ' + Object.keys(ST.have).length + ' / ' + fmt(CARDS.length) + ' collected<br>Got points? <a href="#" style="color:#f6d77a" onclick="setView(\'shop\');return false">Buy other packs</a></div></div>';
+}
+// opening: shake, burst, then flip the cards one at a time
+var RV = null;
+function openPack(kind, opt, quick) {
+  if (RV) return;
+  var starter = !ST.starter, sp = null;
+  kind = starter ? 'starter' : (kind || 'weekly');
+  if (kind === 'weekly' && ST.packs < 1) return;
+  if (kind !== 'weekly' && kind !== 'starter') { sp = SHOP_PACKS.concat(SPECIAL_PACK).find(function(x) { return x.id === kind; }); if (!sp || ST.pts < sp.cost) return; if (kind === 'special' && !activeEds().length) return; }
+  if (starter) { var sel = document.getElementById('me'); ST.me = sel && sel.value ? sel.value : null; }
+  var cards = makePack(kind, opt);
+  if (sp) ST.pts -= sp.cost;
+  // rarest last, so the big one is the finale
+  cards.sort(function(a, b) { return RAR.indexOf(a.r) - RAR.indexOf(b.r); });
+  if (starter && ST.me) { var mi = cards.findIndex(function(c) { return c.id === 'P:' + ST.me; }); if (mi > 0) cards.unshift(cards.splice(mi, 1)[0]); }
+  var res = addToCollection(cards);
+  if (starter) ST.starter = true; else if (kind === 'weekly') ST.packs--;
+  ST.log.unshift({ at: Date.now(), ids: cards.map(function(c) { return c.id; }) }); ST.log = ST.log.slice(0, 30);
+  save();
+  RV = { res: res, i: -1, starter: starter, kind: kind };
+  if (quick) { showReveal(); summary(); return; }
+  var p = document.getElementById('pack');
+  if (p && p.classList.contains('torn')) { p.classList.add('burst'); setTimeout(showReveal, 450); }
+  else if (p) { sfx.tear(); p.classList.add('shake'); setTimeout(function() { p.classList.remove('shake'); p.classList.add('burst'); }, 500); setTimeout(showReveal, 900); } else showReveal();
+}
+function rvScale() { return Math.min(1.3, (window.innerHeight - 300) / 350, (window.innerWidth - 40) / 250); }
+function showReveal() {
+  var ov = document.createElement('div'); ov.className = 'reveal'; ov.id = 'reveal'; document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  nextCard();
+}
+function quickOpenAll() {
+  // opens every waiting free pack at once and shows what came out
+  if (RV || ST.packs < 1) return;
+  var all = [], n = ST.packs;
+  for (var i = 0; i < n; i++) all = all.concat(addToCollection(makePack('weekly').sort(function(a, b) { return RAR.indexOf(a.r) - RAR.indexOf(b.r); })));
+  ST.packs = 0; save();
+  all.sort(function(a, b) { return RAR.indexOf(b.c.r) - RAR.indexOf(a.c.r) || (b.isNew - a.isNew); });
+  RV = { res: all, i: -1, kind: 'all', n: n };
+  showReveal(); summary();
+}
+function nextCard() {
+  var ov = document.getElementById('reveal'); RV.i++; ov.classList.remove('dim', 'quake', 'godrays', 'blackout', 'hush'); ov.style.removeProperty('--glow');
+  if (RV.i >= RV.res.length) return summary();
+  var x = RV.res[RV.i], s = rvScale().toFixed(3), big = RAR.indexOf(x.c.r) >= 1;
+  ov.classList.remove('lit'); ov.style.setProperty('--glow', RCOL[x.c.r] + '33');
+  ov.innerHTML = '<div class="rays"></div><div class="rv-top"><span>Card <b style="color:#fff">' + (RV.i + 1) + '</b> of ' + RV.res.length + '</span><button type="button" onclick="summary()">Skip to the end</button></div>' +
+    '<div class="rv-badge" id="rvb"></div>' +
+    '<div class="flip" id="flip" style="--s:' + s + '" onclick="flipIt()" role="button" tabindex="0" aria-label="Flip the card"><div class="fi"><div class="fa">' + cardHTML(x.c, s, { back: 1 }) + '</div><div class="fb">' + tiltHTML(cardHTML(x.c, s)) +
+    '<span class="newtag' + (x.isNew ? '' : ' dup') + '">' + (x.isNew ? 'NEW' : 'DUPLICATE +' + x.pts) + '</span></div></div></div>' +
+    '<div class="rv-why" id="rvw">' + (big ? 'Something special in here…' : 'Tap the card to flip it') + '</div>' +
+    '<div class="rv-strip">' + RV.res.map(function(r, i) { return i < RV.i ? cardHTML(r.c, 0.176) : '<div class="slot' + (i === RV.i ? ' now' : '') + '"></div>'; }).join('') + '</div>' +
+    '<div class="rv-act"><button type="button" class="btn ghost" id="rvNext" onclick="nextCard()" disabled>' + (RV.i + 1 < RV.res.length ? 'Next card' : 'See all') + '</button></div>';
+  var huge = x.c.r === 'legendary' || x.c.r === 'one';
+  if (huge) { var f0 = document.getElementById('flip'); f0.classList.add('primed', 'p-' + x.c.r); document.getElementById('rvw').innerHTML = '<b style="color:#ffd27a">Something legendary is in here…</b><br>Tap it.'; ov.classList.add('hush'); }
+  else if (big) { var f = document.getElementById('flip'); f.style.animation = 'shake .6s ease-in-out 2'; }
+}
+function flipIt() {
+  var f = document.getElementById('flip'); if (f && f.classList.contains('busy')) return; if (!f || f.classList.contains('open')) { if (f) nextCard(); return; }
+  var x = RV.res[RV.i]; f.style.animation = '';
+  if (x.c.r === 'legendary' || x.c.r === 'one') return dramaFlip(f, x);
+  f.classList.add('open'); sfx.flip();
+  attachTilt(f.querySelector('.tiltwrap')); setTimeout(function() { pullFx(x.c.r, f); }, 280);
+  var ov = document.getElementById('reveal'); ov.style.setProperty('--glow', RCOL[x.c.r] + (x.c.r === 'common' ? '22' : '55'));
+  if (x.c.r !== 'common') { ov.classList.add('lit'); document.getElementById('rvb').innerHTML = '<span class="bc" style="background:' + (x.c.r === 'one' ? 'linear-gradient(90deg,#7ef0ff,#ff8ad8,#ffd27a);color:#0b0c11' : RCOL[x.c.r]) + ';box-shadow:0 0 24px ' + RCOL[x.c.r] + '">' + RLABEL[x.c.r] + ' PULL</span>'; }
+  document.getElementById('rvw').innerHTML = cardFact(x.c);
+  var n = document.getElementById('rvNext'); n.disabled = false; n.className = 'btn ' + (RV.i + 1 < RV.res.length ? 'red' : 'gold');
+}
+function cardFact(c) {
+  var n = '<b style="color:#fff">' + esc(c.name) + '</b>';
+  if (c.t === 'P') return n + ' · ' + esc(c.role.toLowerCase()) + ', mostly ' + c.team + ' XI, ' + c.from + (c.to !== c.from ? '–' + c.to : '') + '.';
+  if (c.t === 'S') return n + '’s ' + c.year + ' season with the ' + c.team + ' XI.';
+  if (c.t === 'H') return n + ' made ' + c.val + ' for the ' + c.team + ' XI v ' + esc(opp(c.o)) + ', ' + sdate(c.d) + '.' + (c.r === 'epic' ? ' A 150-plus score.' : '');
+  if (c.t === 'F') return n + ' took ' + c.val + ' for the ' + c.team + ' XI v ' + esc(opp(c.o)) + ', ' + sdate(c.d) + '.' + (c.r === 'epic' ? ' Seven or more wickets.' : '');
+  if (c.t === 'M') return n + ' reached ' + c.val + ' ' + c.lab.toLowerCase() + ' v ' + esc(opp(c.o)) + ', ' + sdate(c.d) + '.';
+  if (c.t === 'A') return n + ' was Player of the Month in ' + c.month + (c.wins > 1 ? ' (one of ' + c.wins + ' wins)' : '') + '.';
+  if (c.t === 'L') return n + ': ' + c.g + ' matches for the club, ' + c.from + '–' + c.to + '.';
+  if (c.t === 'X') return n + ' · ' + esc(c.why) + '. A ' + esc(c.edName) + ' card, only out ' + dmy(c.from) + ' – ' + dmy(c.until) + '.';
+  if (c.t === 'R') return n + ' holds the club record: ' + c.lab.toLowerCase() + ', ' + c.val + '.';
+  return n;
+}
+function summary() {
+  var ov = document.getElementById('reveal'); if (!ov) return;
+  ov.classList.remove('lit', 'dim', 'quake', 'godrays', 'blackout', 'hush');
+  var nNew = RV.res.filter(function(r) { return r.isNew; }).length, pts = RV.res.reduce(function(s, r) { return s + r.pts; }, 0);
+  var s = window.innerWidth < 560 ? 0.42 : 0.56, many = RV.res.length > 12;
+  if (many) s = window.innerWidth < 560 ? 0.3 : 0.4;
+  var shown = many ? RV.res.filter(function(r) { return r.isNew || RAR.indexOf(r.c.r) >= 1; }) : RV.res;
+  ov.innerHTML = '<div class="rv-top"><b class="bc" style="font-size:30px;color:#fff">' + (RV.kind === 'all' ? RV.n + ' PACKS OPENED' : 'PACK OPENED') + '</b><span class="chip"><i></i>' + fmt(ST.pts) + ' pts</span></div>' +
+    '<p class="muted" style="margin-top:6px;position:relative">' + nNew + ' new card' + (nNew === 1 ? '' : 's') + (pts ? ' · duplicates gave you ' + pts + ' points' : '') + ' · ' + Object.keys(ST.have).length + ' / ' + fmt(CARDS.length) + ' collected</p>' +
+    (many && shown.length < RV.res.length ? '<p class="muted" style="position:relative;font-size:13px;margin-top:2px">Showing your new cards and anything Rare or better (' + (RV.res.length - shown.length) + ' Common duplicates hidden)</p>' : '') +
+    '<div class="sumgrid" style="max-width:' + (many ? 900 : 640) + 'px">' + shown.map(function(r) { return '<button type="button" class="it gi" onclick="showCard(\'' + esc(r.c.id).replace(/'/g, '&#39;') + '\')">' + cardHTML(r.c, s) + '<span style="color:' + (r.isNew ? '#3fb06a' : '#f6d77a') + '">' + (r.isNew ? 'NEW' : 'DUPLICATE +' + r.pts) + ' · ' + RLABEL[r.c.r] + '</span></button>'; }).join('') + '</div>' +
+    '<div class="rv-act"><button type="button" class="btn ghost" onclick="closeReveal(\'col\')">View collection</button><button type="button" class="btn red" onclick="closeReveal(\'' + (RV.kind === 'weekly' || RV.kind === 'starter' || RV.kind === 'all' ? 'pack' : 'shop') + '\')">' + (RV.kind === 'weekly' && ST.packs > 0 ? 'Next pack (' + ST.packs + ' left)' : RV.kind !== 'weekly' && RV.kind !== 'starter' && RV.kind !== 'all' ? 'Back to the shop' : 'Done') + '</button></div>';
+}
+function closeReveal(v) { var ov = document.getElementById('reveal'); if (ov) ov.remove(); document.body.style.overflow = ''; RV = null; setView(v); }
+
+function filtered() {
+  var q = FILT.q.toLowerCase();
+  return CARDS.filter(function(c) {
+    if (FILT.type && c.t !== FILT.type) return false;
+    if (FILT.rar && c.r !== FILT.rar) return false;
+    var o = owned(c.id);
+    if (FILT.own === 'have' && !o) return false;
+    if (FILT.own === 'miss' && o) return false;
+    if (FILT.own === 'dupe' && o < 2) return false;
+    if (q && c.name.toLowerCase().indexOf(q) < 0 && String(c.year || '').indexOf(q) < 0) return false;
+    return true;
+  }).sort(function(a, b) { var oa = owned(a.id) ? 0 : 1, ob = owned(b.id) ? 0 : 1; return oa - ob || RAR.indexOf(b.r) - RAR.indexOf(a.r) || (a.sort < b.sort ? 1 : -1); });
+}
+function viewCol() {
+  var have = Object.keys(ST.have).length, list = filtered();
+  var opt = function(v, l, cur) { return '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + l + '</option>'; };
+  return '<div class="panel" style="margin-bottom:14px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-weight:700"><span>Your collection</span><span>' + have + ' <span class="muted">/ ' + fmt(CARDS.length) + '</span></span></div><div class="prog"><i style="width:' + (have / CARDS.length * 100).toFixed(2) + '%"></i></div></div>' +
+    '<div class="bar"><input type="search" placeholder="Search a player or year" value="' + esc(FILT.q) + '" oninput="FILT.q=this.value;LIM=60;BINDER.page=0;document.getElementById(\'cg\').innerHTML=BINDER.on?binderHTML():gridHTML();if(BINDER.on)bindBinder()" aria-label="Search">' +
+    '<select onchange="FILT.own=this.value;LIM=60;render()" aria-label="Owned">' + opt('', 'All cards', FILT.own) + opt('have', 'Got', FILT.own) + opt('miss', 'Missing', FILT.own) + opt('dupe', 'Duplicates', FILT.own) + '</select>' +
+    '<select onchange="FILT.type=this.value;LIM=60;render()" aria-label="Type">' + opt('', 'Every type', FILT.type) + Object.keys(TYPE_NAME).map(function(t) { return opt(t, TYPE_NAME[t], FILT.type); }).join('') + '</select>' +
+    '<select onchange="FILT.rar=this.value;LIM=60;render()" aria-label="Rarity">' + opt('', 'Any rarity', FILT.rar) + RAR.map(function(r) { return opt(r, RLABEL[r].charAt(0) + RLABEL[r].slice(1).toLowerCase(), FILT.rar); }).join('') + '</select></div>' +
+    '<div class="viewsw" role="group" aria-label="View"><button type="button" class="' + (BINDER.on ? '' : 'on') + '" onclick="BINDER.on=false;render()">Grid</button><button type="button" class="' + (BINDER.on ? 'on' : '') + '" onclick="BINDER.on=true;BINDER.page=0;render()">Binder</button></div>' +
+    '<div id="cg">' + (BINDER.on ? binderHTML() : gridHTML(list)) + '</div>';
+}
+function gridHTML(list) {
+  list = list || filtered();
+  if (!list.length) return '<div class="empty">No cards match.</div>';
+  var s = getComputedStyle(document.documentElement).getPropertyValue('--s') || '', sc = window.innerWidth < 560 ? 0.42 : 0.56;
+  return '<div class="grid">' + list.slice(0, LIM).map(function(c) { var o = owned(c.id); return '<button type="button" class="gi" onclick="showCard(\'' + esc(c.id).replace(/'/g, '&#39;') + '\')">' + (o > 1 ? '<span class="cnt">×' + o + '</span>' : '') + cardHTML(c, sc, { missing: !o }) + '</button>'; }).join('') + '</div>' +
+    (list.length > LIM ? '<div class="more"><button type="button" class="btn ghost" onclick="LIM+=60;document.getElementById(\'cg\').innerHTML=gridHTML()">Show more (' + (list.length - LIM) + ')</button></div>' : '');
+}
+function showCard(id) {
+  var c = BYID[id]; if (!c) return; var o = owned(id), s = Math.min(1.25, (window.innerWidth - 40) / 250, (window.innerHeight - 220) / 350);
+  var m = document.createElement('div'); m.className = 'modal'; m.onclick = function(e) { if (e.target === m) m.remove(); };
+  m.innerHTML = '<div class="mbox"><div class="mcard" onclick="if(this.querySelector(\'.tf\')){this.classList.toggle(\'over\');sfx.flip();}">' + (o ? tiltHTML(cardHTML(c, s.toFixed(3)), backHTML(c, s.toFixed(3))) : cardHTML(c, s.toFixed(3), { missing: true })) + (o ? '<div class="muted mhint">Tap the card to turn it over</div>' : '') + '</div><div class="minfo"><span class="muted" style="font-size:12px;font-weight:800;letter-spacing:2px">' + c.no + ' · ' + TYPE_NAME[c.t].toUpperCase() + ' · <span style="color:' + RCOL[c.r] + '">' + RLABEL[c.r] + '</span></span>' +
+    '<h2 class="bc">' + esc(c.name.toUpperCase()) + '</h2><p>' + cardFact(c) + '</p>' +
+    '<p class="muted">' + (o ? 'You have ' + (o > 1 ? o + ' copies' : 'this card') + '.' : 'You don’t have this one yet.') + '</p>' +
+    (!o && BUY_PTS[c.r] && c.t !== 'X' ? '<button type="button" class="btn ' + (ST.pts >= BUY_PTS[c.r] ? 'gold' : 'ghost') + '" ' + (ST.pts >= BUY_PTS[c.r] ? '' : 'disabled') + ' onclick="buy(\'' + esc(id).replace(/'/g, '&#39;') + '\',this)">Buy for ' + fmt(BUY_PTS[c.r]) + ' pts</button>' : '') +
+    (!o && c.r === 'one' ? '<p class="muted" style="font-size:13px">1 of 1 cards can only come out of packs.</p>' : '') +
+    '<button type="button" class="btn ghost" onclick="this.closest(\'.modal\').remove()">Close</button></div></div>';
+  document.body.appendChild(m); attachTilt(m.querySelector('.tiltwrap'));
+}
+function buy(id, btn) {
+  var c = BYID[id], cost = BUY_PTS[c.r]; if (!cost || c.t === 'X' || ST.pts < cost || owned(id)) return;
+  ST.pts -= cost; ST.have[id] = 1; save(); toast('Added ' + c.name + ' (' + TYPE_NAME[c.t] + ') to your collection');
+  var m = btn.closest('.modal'); if (m) m.remove(); render();
+}
+// sets
+function setsList() {
+  var S = [], byT = function(t) { return CARDS.filter(function(c) { return c.t === t; }); };
+  S.push({ name: 'Record Breakers', sub: 'Every club record holder', cards: byT('R') });
+  SPECIALS.forEach(function(ed) { var cs = CARDS.filter(function(c) { return c.ed === ed.id; }), t = todayISO(); S.unshift({ name: ed.name, sub: (edActive(ed) ? 'Out now · ends ' + dmy(ed.to) : t < ed.from ? 'Arrives ' + dmy(ed.from) : 'Ended ' + dmy(ed.to)) + ' · ' + ed.blurb, cards: cs, ltd: true }); });
+  S.push({ name: 'Legends', sub: 'Everyone with ' + LEGEND_GAMES + '+ games', cards: byT('L') });
+  S.push({ name: 'Every hundred', sub: 'All ' + byT('H').length + ' tons since 2011', cards: byT('H') });
+  S.push({ name: 'Every five-for', sub: 'All ' + byT('F').length + ' five-wicket hauls', cards: byT('F') });
+  S.push({ name: 'Player of the Month', sub: 'Every Gold card', cards: byT('A') });
+  S.push({ name: 'Milestones', sub: '1,000 runs, 100 wickets, 100 games and up', cards: byT('M') });
+  var yrs = Array.from(new Set(CARDS.filter(function(c) { return c.t === 'S'; }).map(function(c) { return c.year; }))).sort().reverse();
+  yrs.forEach(function(y) { ['1st', '2nd', '3rd'].forEach(function(t) { var cs = CARDS.filter(function(c) { return c.t === 'S' && c.year === y && c.team === t; }); if (cs.length) S.push({ name: y + ' ' + t + ' XI', sub: 'Season cards for the ' + t + ' XI squad', cards: cs }); }); });
+  if (ST.me) S.unshift({ name: 'My cards', sub: 'Every card of ' + ST.me, cards: CARDS.filter(function(c) { return c.name === ST.me; }) });
+  return S;
+}
+function viewSets() {
+  return '<div class="sets">' + setsList().map(function(s) {
+    var got = s.cards.filter(function(c) { return owned(c.id); }).length, done = got === s.cards.length && got > 0;
+    return '<div class="set' + (done ? ' done' : '') + (s.ltd ? ' ltd' : '') + '"><div style="display:flex;justify-content:space-between;gap:8px"><h3>' + esc(s.name) + '</h3>' + (done ? '<span style="color:#f6d77a;font-size:12px;font-weight:800">COMPLETE</span>' : '') + '</div>' +
+      '<div class="row"><span>' + esc(s.sub) + '</span><b style="color:#e8edf3">' + got + ' / ' + s.cards.length + '</b></div><div class="prog"><i style="width:' + (s.cards.length ? got / s.cards.length * 100 : 0).toFixed(1) + '%"></i></div></div>';
+  }).join('') + '</div>';
+}
+function viewShop() {
+  var years = Array.from(new Set(CARDS.filter(function(c) { return c.t === 'S'; }).map(function(c) { return c.year; }))).sort().reverse();
+  if (!SHOP_PICK.year) SHOP_PICK.year = years[0];
+  var live = activeEds();
+  var packs = (live.length ? [Object.assign({}, SPECIAL_PACK, { name: live[0].name + ' pack', desc: SPECIAL_PACK.desc + ' Ends ' + dmy(live[0].to) + '.' })] : []).concat(SHOP_PACKS).map(function(sp) {
+    var can = ST.pts >= sp.cost, pick = '';
+    if (sp.pick === 'xi') pick = '<select onchange="SHOP_PICK.xi=this.value" aria-label="Which XI">' + ['1st', '2nd', '3rd'].map(function(x) { return '<option' + (SHOP_PICK.xi === x ? ' selected' : '') + ' value="' + x + '">' + x + ' XI</option>'; }).join('') + '</select>';
+    if (sp.pick === 'year') pick = '<select onchange="SHOP_PICK.year=this.value" aria-label="Which season">' + years.map(function(y) { return '<option' + (SHOP_PICK.year === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
+    var arg = sp.pick ? 'SHOP_PICK.' + sp.pick : sp.id === 'special' ? JSON.stringify(live[0].id).replace(/"/g, "'") : 'null';
+    return '<div class="spk"><div class="mini" style="background:' + sp.bg + ';' + (sp.edge ? 'box-shadow:inset 0 0 0 2px ' + sp.edge + ';' : '') + '"><img src="' + logoSrc() + '" alt=""><b class="bc" style="color:' + sp.ink + '">' + sp.name.replace(' pack', '').toUpperCase() + '</b><span style="color:' + sp.ink + '">' + sp.n + ' CARD' + (sp.n > 1 ? 'S' : '') + '</span></div>' +
+      '<div class="spi"><h3>' + sp.name + (sp.id === 'special' ? ' <span class="ltdpill">LIMITED</span>' : '') + '</h3><p class="muted">' + sp.desc + '</p>' + (pick ? '<div class="bar" style="margin:0">' + pick + '</div>' : '') +
+      '<button type="button" class="btn ' + (can ? 'gold' : 'ghost') + '"' + (can ? '' : ' disabled') + ' onclick="openPack(\'' + sp.id + '\',' + arg + ')">' + fmt(sp.cost) + ' pts' + (can ? ' · Open' : '') + '</button></div></div>';
+  }).join('');
+  var miss = CARDS.filter(function(c) { return !owned(c.id) && BUY_PTS[c.r] && c.t !== 'X'; });
+  var cheap = miss.filter(function(c) { return BUY_PTS[c.r] <= ST.pts; });
+  return '<div class="panel" style="margin-bottom:14px"><b>You have ' + fmt(ST.pts) + ' points.</b> <span class="muted">Every duplicate earns points: Common 5, Rare 20, Epic 60, Legendary 200, 1 of 1 500.</span></div>' +
+    '<h2 class="bc" style="font-size:28px;margin:4px 0 10px">BUY A PACK</h2><div class="shop">' + packs + '</div>' +
+    '<h2 class="bc" style="font-size:28px;margin:22px 0 6px">OR BUY ONE CARD</h2>' +
+    '<p class="muted" style="margin:0 0 10px">Any card you’re missing: Common 50, Rare 200, Epic 600, Legendary 2,000 (1 of 1s only come from packs). ' + (cheap.length ? 'You can afford ' + cheap.length + '. Tap one to buy it.' : 'Not enough points for one yet.') + '</p>' +
+    '<div class="grid">' + (cheap.length ? cheap : miss).sort(function(a, b) { return RAR.indexOf(b.r) - RAR.indexOf(a.r); }).slice(0, 24).map(function(c) {
+      return '<button type="button" class="gi" onclick="showCard(\'' + esc(c.id).replace(/'/g, '&#39;') + '\')">' + cardHTML(c, window.innerWidth < 560 ? 0.42 : 0.56, { missing: true }) + '<span style="font-size:12px;font-weight:800;color:#f6d77a">' + fmt(BUY_PTS[c.r]) + ' pts</span></button>';
+    }).join('') + '</div>';
+}
+function viewHow() {
+  var cnt = {}; CARDS.forEach(function(c) { cnt[c.r] = (cnt[c.r] || 0) + 1; });
+  return '<div class="panel" style="max-width:720px;display:flex;flex-direction:column;gap:12px;line-height:1.55">' +
+    '<b class="bc" style="font-size:30px">HOW IT WORKS</b>' +
+    '<p>Every card is built from Hessle’s own scorecards since 2011, so the set grows every weekend.</p>' +
+    '<p><b>Free packs.</b> ' + WEEKLY + ' free packs every Monday at 9am, each with 5 cards: 3 Common, 1 Rare or better, and 1 wildcard that could be anything. Unopened packs carry over, up to ' + WEEKLY * 2 + '. In season, one card in each pack is from last weekend’s games.</p>' +
+    '<p><b>Shop packs.</b> ' + SHOP_PACKS.map(function(s) { return s.name + ' (' + fmt(s.cost) + ' pts)'; }).join(', ') + '. The XI and Season packs let you choose which XI or year.</p>' +
+    '<p><b>Rarity.</b> ' + RAR.map(function(r) { return '<span style="color:' + RCOL[r] + ';font-weight:700">' + RLABEL[r].charAt(0) + RLABEL[r].slice(1).toLowerCase() + '</span> (' + fmt(cnt[r] || 0) + ')'; }).join(' · ') + '</p>' +
+    '<p><b>Card types.</b> Player and Season cards are Common. Hundreds, five-fors and milestones are Rare (150+, seven-fors and the biggest milestones are Epic). Player of the Month cards are Gold Epics. Legends have ' + LEGEND_GAMES + '+ games. Special editions are limited cards that only drop for a week or two, in free packs and in their own shop pack, and never again. Record Breakers hold a club record.</p>' +
+    '<p><b>Duplicates and points.</b> A duplicate turns into points: Common 5, Rare 20, Epic 60, Legendary 200, 1 of 1 500. Spend them on shop packs, or on any single card you’re missing (except 1 of 1s).</p>' +
+    '<p><b>Sets.</b> Finish a set (a season’s XI, every hundred, the Legends) to complete it.</p>' +
+    '<p class="muted" style="font-size:13px">Beta: your collection is saved in this browser only, so it won’t follow you to another phone or computer yet.</p></div>';
+}
+// shrink any text that's wider than its box (long names, big numbers)
+function fitText(root) {
+  (root || document).querySelectorAll('.card .nm, .card .st b, .card .big, .card .sub').forEach(function(el) {
+    var box = el.classList.contains('nm') || el.classList.contains('big') || el.classList.contains('sub') ? el : el.parentElement, room = box.clientWidth, fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
+    if (!room) return;
+    el.style.whiteSpace = 'nowrap';
+    while (n++ < 30 && fs > 6 && el.scrollWidth > room + 0.5) { fs *= 0.93; el.style.fontSize = fs + 'px'; }
+  });
+}
+new MutationObserver(function(ms) { ms.forEach(function(m) { m.addedNodes.forEach(function(nd) { if (nd.nodeType === 1 && nd.querySelector && (nd.classList.contains('card') || nd.querySelector('.card'))) fitText(nd); }); }); }).observe(document.body, { childList: true, subtree: true });
+if (document.fonts) document.fonts.ready.then(function() { fitText(); });
+function toast(t) { var x = document.createElement('div'); x.className = 'toast'; x.textContent = t; document.body.appendChild(x); setTimeout(function() { x.remove(); }, 2600); }
+function betaAddPack() { ST.packs++; save(); setView('pack'); toast('Added a weekly pack'); }
+function betaAddPoints() { ST.pts += 500; save(); render(); toast('+500 points'); }
+function betaReset(btn) {
+  if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Tap again to wipe everything'; btn.style.borderColor = '#e5484d'; setTimeout(function() { delete btn.dataset.sure; btn.textContent = 'Reset my collection'; btn.style.borderColor = ''; }, 3000); return; }
+  try { localStorage.removeItem(STORE_KEY); } catch (e) {} ST = null; load(); setView('pack'); toast('Collection reset');
+  delete btn.dataset.sure; btn.textContent = 'Reset my collection'; btn.style.borderColor = '';
+}
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { var m = document.querySelector('.modal'); if (m) m.remove(); } if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.id === 'flip') { e.preventDefault(); flipIt(); } });
+window.addEventListener('pointermove', function(e) { var p = document.getElementById('pack'); if (!p || TEAR || p.classList.contains('shake') || p.classList.contains('burst')) return; var r = p.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width / 2)) / window.innerWidth, dy = (e.clientY - (r.top + r.height / 2)) / window.innerHeight; p.style.transform = 'rotateY(' + (24 + dx * 30).toFixed(1) + 'deg) rotateX(' + (7 - dy * 20).toFixed(1) + 'deg) rotateZ(-3deg)'; });
+
+
+// ════ Sound: made in the browser, no files. Off until you turn it on. ════
+var SND = { on: false, ctx: null, last: 0 };
+try { SND.on = localStorage.getItem('hammers-cards-sound') === '1'; } catch (e) {}
+function ac() {
+  if (!SND.on) return null;
+  try {
+    if (!SND.ctx) {
+      SND.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // everything goes through one quiet, warm output: low volume and the harsh top end rolled off
+      var lp = SND.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.5;
+      SND.out = SND.ctx.createGain(); SND.out.gain.value = 0.18; SND.out.connect(lp); lp.connect(SND.ctx.destination);
+    }
+    if (SND.ctx.state === 'suspended') SND.ctx.resume();
+  } catch (e) { return null; }
+  return SND.ctx;
+}
+function noise(dur, freq, vol) {
+  var c = ac(); if (!c) return; var n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (var i = 0; i < n; i++) { var k = i / n; d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * k) * (1 - k); }   // soft fade in and out, no click
+  var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(SND.out); s.start();
+}
+function tone(freq, at, dur, vol) {
+  var c = ac(); if (!c) return; var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+  o.type = 'sine'; o.frequency.value = freq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(SND.out); o.start(t); o.stop(t + dur + 0.05);
+}
+var sfx = {
+  crinkle: function() { var t = Date.now(); if (t - SND.last < 140) return; SND.last = t; noise(0.06, 1400 + Math.random() * 500, 0.25); },
+  tear: function() { noise(0.3, 1200, 0.45); },
+  flip: function() { noise(0.09, 900, 0.35); },
+  pull: function(r) {
+    if (r === 'common') return;
+    if (r === 'rare') { tone(660, 0, 0.5, 0.25); tone(880, 0.12, 0.6, 0.2); return; }
+    if (r === 'epic') { [523, 659, 784].forEach(function(f, i) { tone(f, i * 0.12, 0.9, 0.22); }); return; }
+    if (r === 'legendary') { [523, 659, 784, 1047].forEach(function(f, i) { tone(f, i * 0.14, 1.3, 0.22); }); return; }
+    [392, 494, 587].forEach(function(f) { tone(f, 0, 1.6, 0.14); }); [784, 988, 1175].forEach(function(f, i) { tone(f, 0.3 + i * 0.14, 1.2, 0.16); });
+  }
+};
+function toggleSound() { SND.on = !SND.on; try { localStorage.setItem('hammers-cards-sound', SND.on ? '1' : '0'); } catch (e) {} soundIcon(); if (SND.on) tone(660, 0, 0.4, 0.2); }
+function soundIcon() { var b = document.getElementById('sndBtn'); if (!b) return; b.setAttribute('aria-pressed', SND.on ? 'true' : 'false'); b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>' + (SND.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9 5 6M22 9l-5 6"/>') + '</svg>'; b.title = SND.on ? 'Sound on' : 'Sound off'; }
+
+// ════ Tilt and shine: the card leans towards your finger and the foil catches the light ════
+function tiltHTML(front, back) { return '<div class="tiltwrap"><div class="tilt">' + (back ? '<div class="tf"><div class="tfa">' + front + '</div><div class="tfb">' + back + '</div></div>' : front) + '<div class="glare"></div><div class="holo"></div></div></div>'; }
+function attachTilt(w) {
+  if (!w || w._t) return; w._t = 1; var t = w.querySelector('.tilt');
+  var set = function(x, y) { t.style.transform = 'rotateY(' + (x * 16).toFixed(1) + 'deg) rotateX(' + (-y * 16).toFixed(1) + 'deg)'; w.style.setProperty('--mx', ((x + 1) * 50).toFixed(1) + '%'); w.style.setProperty('--my', ((y + 1) * 50).toFixed(1) + '%'); w.style.setProperty('--ga', '1'); };
+  w.addEventListener('pointermove', function(e) { var r = w.getBoundingClientRect(); set(Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1))); });
+  w.addEventListener('pointerleave', function() { t.style.transform = ''; w.style.setProperty('--ga', '0'); });
+  w._set = set;
+}
+window.addEventListener('deviceorientation', function(e) {
+  if (e.gamma == null) return; var x = Math.max(-1, Math.min(1, e.gamma / 25)), y = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 25));
+  document.querySelectorAll('.tiltwrap').forEach(function(w) { if (w._set) w._set(x, y); });
+});
+
+// ════ Pull effects: the rarer the card, the bigger the moment ════
+function sparks(host, color, n, spread) {
+  var r = host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (var i = 0; i < n; i++) {
+    var s = document.createElement('i'), a = Math.random() * Math.PI * 2, d = (spread || 220) * (0.4 + Math.random() * 0.8);
+    s.className = 'spark'; s.style.left = cx + 'px'; s.style.top = cy + 'px'; s.style.background = Array.isArray(color) ? color[i % color.length] : color;
+    s.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px'); s.style.setProperty('--dy', (Math.sin(a) * d).toFixed(0) + 'px'); s.style.animationDelay = (Math.random() * 0.15).toFixed(2) + 's';
+    document.body.appendChild(s); setTimeout(function(x) { x.remove(); }.bind(null, s), 1400);
+  }
+}
+function pullFx(r, el) {
+  var ov = document.getElementById('reveal'); if (!ov) return;
+  sfx.pull(r);
+  if (r === 'rare') sparks(el, '#9fd0ff', 14, 160);
+  if (r === 'epic') { ov.classList.add('dim'); el.classList.add('rise'); sparks(el, ['#b48cff', '#ff8ad8', '#7ef0ff'], 28, 220); }
+  if (r === 'legendary') { ov.classList.add('dim', 'quake'); el.classList.add('rise'); sparks(el, ['#ffd27a', '#fff1b8', '#e9b949'], 60, 300); setTimeout(function() { sparks(el, ['#ffd27a', '#fff1b8'], 30, 260); }, 350); }
+  if (r === 'one') { var f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f); setTimeout(function() { f.remove(); }, 900); ov.classList.add('dim', 'quake'); el.classList.add('rise'); sparks(el, ['#7ef0ff', '#ff8ad8', '#ffd27a', '#8affc1', '#9b8cff'], 80, 340); }
+}
+
+// ════ Legendary and 1 of 1 pulls: a longer, bigger reveal ════
+function dramaFlip(f, x) {
+  var ov = document.getElementById('reveal'), fi = f.querySelector('.fi'), one = x.c.r === 'one', gold = one ? ['#7ef0ff', '#ff8ad8', '#ffd27a', '#8affc1', '#9b8cff'] : ['#ffd27a', '#fff1b8', '#e9b949', '#ffffff'];
+  f.classList.add('open', 'busy'); f.classList.remove('primed'); fi.style.transition = 'none'; fi.style.transform = 'rotateY(0deg)';
+  ov.classList.remove('hush'); ov.classList.add('blackout'); document.getElementById('rvw').innerHTML = '';
+  // 1. it charges up: shakes harder, the edges burn brighter, a low hum builds
+  f.classList.add('charging'); tone(98, 0, 1.6, 0.22); tone(147, 0.4, 1.3, 0.16); tone(196, 0.8, 1, 0.12);
+  // 2. it lifts and spins
+  setTimeout(function() {
+    f.classList.remove('charging'); f.classList.add('spin');
+    void fi.offsetWidth; fi.style.transition = 'transform 1.5s cubic-bezier(.6,0,.2,1)'; fi.style.transform = 'rotateY(1260deg)';
+    noise(1.2, 700, 0.3);
+  }, 1300);
+  // 3. it lands: flash, rays, the badge slams in, sparks everywhere
+  setTimeout(function() {
+    var fl = document.createElement('div'); fl.className = 'flash ' + (one ? 'prism' : 'goldf'); document.body.appendChild(fl); setTimeout(function() { fl.remove(); }, 1300);
+    f.classList.remove('spin'); f.classList.add('landed');
+    ov.classList.remove('blackout'); ov.classList.add('lit', 'godrays', 'quake'); ov.style.setProperty('--glow', one ? '#ff8ad8aa' : '#ffd27aaa');
+    document.getElementById('rvb').innerHTML = '<span class="bc slam" style="background:' + (one ? 'linear-gradient(90deg,#7ef0ff,#ff8ad8,#ffd27a);color:#0b0c11' : 'linear-gradient(90deg,#b8892a,#ffd27a,#b8892a);color:#2b1d05') + ';box-shadow:0 0 40px ' + (one ? '#ff8ad8' : '#ffd27a') + '">' + RLABEL[x.c.r] + ' PULL</span>';
+    sfx.pull(x.c.r); sparks(f, gold, 90, 360); setTimeout(function() { sparks(f, gold, 50, 280); }, 300); rain(gold, 70);
+    attachTilt(f.querySelector('.tiltwrap'));
+  }, 2850);
+  // 4. then the story of the card, and you can move on
+  setTimeout(function() {
+    ov.classList.remove('quake'); f.classList.remove('busy');
+    var w = document.getElementById('rvw'); w.innerHTML = cardFact(x.c); w.classList.add('fadein');
+    var n = document.getElementById('rvNext'); if (n) { n.disabled = false; n.className = 'btn ' + (RV.i + 1 < RV.res.length ? 'red' : 'gold'); }
+  }, 4300);
+}
+function rain(colors, n) {
+  for (var i = 0; i < n; i++) {
+    var s = document.createElement('i'); s.className = 'confetti'; s.style.left = (Math.random() * 100) + 'vw'; s.style.background = colors[i % colors.length];
+    s.style.animationDuration = (1.8 + Math.random() * 1.6).toFixed(2) + 's'; s.style.animationDelay = (Math.random() * 0.8).toFixed(2) + 's'; s.style.setProperty('--sw', (Math.random() * 80 - 40).toFixed(0) + 'px');
+    document.body.appendChild(s); setTimeout(function(x) { x.remove(); }.bind(null, s), 4200);
+  }
+}
+
+// ════ Swipe across the top of the pack to tear it open ════
+var TEAR = null;
+function packDown(e) {
+  var p = document.getElementById('pack'); if (!p || RV) return;
+  TEAR = { x: e.clientX, w: p.getBoundingClientRect().width, prog: 0, moved: false };
+  try { p.setPointerCapture(e.pointerId); } catch (err) {}
+  ac();
+}
+function packMove(e) {
+  if (!TEAR) return; var p = document.getElementById('pack'), dx = e.clientX - TEAR.x;
+  if (Math.abs(dx) > 6) TEAR.moved = true;
+  TEAR.prog = Math.max(0, Math.min(1, dx / (TEAR.w * 0.75)));
+  p.style.setProperty('--tear', (TEAR.prog * 100).toFixed(1) + '%'); p.classList.toggle('tearing', TEAR.prog > 0);
+  if (TEAR.prog > 0.02) sfx.crinkle();
+  if (TEAR.prog >= 1) { TEAR = null; sfx.tear(); p.classList.add('torn'); setTimeout(function() { openPack(); }, 180); }
+}
+function packUp() {
+  if (!TEAR) return; var p = document.getElementById('pack'), moved = TEAR.moved; TEAR = null;
+  if (!p) return; p.style.setProperty('--tear', '0%'); p.classList.remove('tearing');
+  if (!moved) { var h = document.getElementById('tearHint'); if (h) { h.classList.remove('nudge'); void h.offsetWidth; h.classList.add('nudge'); } }
+}
+
+// ════ Binder: your collection as pages of nine sleeves ════
+function binderList() { return filtered().slice().sort(function(a, b) { var ta = 'XRLAMHFSP'.indexOf(a.t), tb = 'XRLAMHFSP'.indexOf(b.t); return ta - tb || (a.no < b.no ? -1 : 1); }); }
+function binderHTML() {
+  var list = binderList(), two = window.innerWidth >= 900, per = 9, pages = Math.max(1, Math.ceil(list.length / per)), step = two ? 2 : 1;
+  BINDER.page = Math.max(0, Math.min(BINDER.page - (BINDER.page % step), pages - 1));
+  var s = two ? 0.44 : Math.min(0.42, (window.innerWidth - 84) / 3 / 250);
+  var page = function(i) {
+    if (i >= pages) return '<div class="bpage blank"></div>';
+    var items = list.slice(i * per, i * per + per);
+    while (items.length < per) items.push(null);
+    return '<div class="bpage"><div class="bgrid">' + items.map(function(c) {
+      if (!c) return '<div class="sleeve empty" style="--s:' + s + '"></div>';
+      var o = owned(c.id);
+      return '<button type="button" class="sleeve' + (o ? '' : ' empty') + '" style="--s:' + s + '" onclick="showCard(\'' + esc(c.id).replace(/'/g, '&#39;') + '\')">' + (o ? cardHTML(c, s) : '<span class="sl-no">' + c.no + '</span><span class="sl-nm">' + esc(c.name) + '</span>') + '</button>';
+    }).join('') + '</div><div class="bpn">' + (i + 1) + '</div></div>';
+  };
+  return '<div class="binder' + (two ? ' two' : '') + '" id="binder">' + page(BINDER.page) + (two ? page(BINDER.page + 1) : '') + '</div>' +
+    '<div class="bnav"><button type="button" class="btn ghost" onclick="turnPage(-1)" ' + (BINDER.page <= 0 ? 'disabled' : '') + ' aria-label="Previous page">‹ Back</button><span class="muted">Page ' + (BINDER.page + 1) + (two && BINDER.page + 1 < pages ? '–' + (BINDER.page + 2) : '') + ' of ' + pages + '</span><button type="button" class="btn ghost" onclick="turnPage(1)" ' + (BINDER.page + step >= pages ? 'disabled' : '') + ' aria-label="Next page">Next ›</button></div>';
+}
+function turnPage(d) {
+  var two = window.innerWidth >= 900, step = two ? 2 : 1, total = Math.ceil(binderList().length / 9), np = BINDER.page + d * step;
+  if (np < 0 || np >= total) return;
+  var b = document.getElementById('binder'); sfx.flip();
+  if (b) { b.classList.add(d > 0 ? 'turn-next' : 'turn-prev'); setTimeout(function() { BINDER.page = np; document.getElementById('cg').innerHTML = binderHTML(); bindBinder(); var nb = document.getElementById('binder'); if (nb) nb.classList.add(d > 0 ? 'in-next' : 'in-prev'); }, 240); } else { BINDER.page = np; }
+}
+function bindBinder() {
+  var b = document.getElementById('binder'); if (!b || b._b) return; b._b = 1; var sx = null;
+  b.addEventListener('pointerdown', function(e) { sx = e.clientX; });
+  b.addEventListener('pointerup', function(e) { if (sx == null) return; var dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 60) turnPage(dx < 0 ? 1 : -1); });
+}
+document.addEventListener('keydown', function(e) { if (VIEW === 'col' && BINDER.on && !document.querySelector('.modal') && !RV) { if (e.key === 'ArrowRight') turnPage(1); if (e.key === 'ArrowLeft') turnPage(-1); } });
+
+// ════ 6. Start ════
+(async function() {
+  try {
+    var phP = fetch('./players/index.json', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
+    var res = await fetch('./data.json', { cache: 'no-cache' }); if (!res.ok) throw new Error('HTTP ' + res.status);
+    var raw = await res.json(); D = {};
+    for (var g in raw) D[g] = raw[g].map(function(rec) { var o = {}; for (var k in rec) o[KMAP[k] || k] = rec[k]; return o; });
+    try { var ph = await phP; PHOTOS = (ph && ph.players) || {}; } catch (e) {}
+    buildCards(); load(); render(); soundIcon();
+  } catch (e) { console.error(e); document.getElementById('app').innerHTML = '<div class="empty">Couldn’t load the scorecards. Try refreshing.</div>'; }
+})();
+</script>
+</body>
+</html>
