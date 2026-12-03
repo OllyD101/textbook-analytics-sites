@@ -410,6 +410,55 @@ table.league th.num,table.league td.num{width:110px;}
   .more-btn:not([style*="none"]){display:inline-block !important;}
   #acct{display:none !important;}
 }
+
+/* ════ Sign in and create team: welcome panel beside the form ════ */
+.login{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;margin:28px 0 40px;border-radius:18px;overflow:hidden;border:1px solid var(--border);background:var(--surface);}
+.wel{position:relative;background:linear-gradient(115deg,#b02a37 0%,#6e1420 46%,#16243d 54%,#1f3e73 100%);color:#fff;padding:34px 38px 30px;display:flex;flex-direction:column;gap:18px;}
+.wel::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#d63a46 0 33.3%,#3d7fe0 33.3% 66.6%,#2fa35a 66.6%);}
+.wel-crest{display:flex;align-items:center;gap:12px;}
+.wel-crest img{height:58px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5));}
+.wel-crest span{font-weight:800;font-size:1.05rem;line-height:1.15;display:flex;flex-direction:column;} .wel-crest b{font-weight:600;font-size:.82rem;color:rgba(255,255,255,.78);}
+.wel h1{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:2.5rem;line-height:1.05;letter-spacing:-1px;margin:4px 0 0;max-width:15ch;}
+.wel-steps{list-style:none;margin:0;padding:0;counter-reset:st;display:flex;flex-direction:column;gap:12px;}
+.wel-steps li{counter-increment:st;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:12px;}
+.wel-steps li::before{content:counter(st);grid-row:span 2;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.1rem;}
+.wel-steps b{font-size:1rem;} .wel-steps span{font-size:.88rem;color:rgba(255,255,255,.85);line-height:1.45;}
+.wel-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:auto;}
+.wel-facts>div{background:rgba(0,0,0,.28);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;}
+.wel-facts b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2rem;line-height:1;font-variant-numeric:tabular-nums;}
+.wel-facts span{font-size:.76rem;color:rgba(255,255,255,.82);margin-top:2px;}
+.login-card{border:0;border-radius:0;padding:34px 38px 26px;display:flex;flex-direction:column;}
+.login-card h2{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:1.9rem;letter-spacing:-.5px;margin:0 0 4px;}
+.login-card>.muted{margin:0 0 6px;}
+.login-card form{display:flex;flex-direction:column;gap:14px;margin-top:14px;}
+.login-card label{font-size:.85rem;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:6px;}
+.login-card input[type=email],.login-card input[type=password],.login-card input[type=text]{font-size:16px;padding:12px 14px;}
+.pw{position:relative;display:block;} .pw input{padding-right:64px !important;}
+.pw-show{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--accent2);font-weight:700;font-size:.8rem;cursor:pointer;padding:6px;}
+.login-go{padding:13px 16px;font-size:1rem;margin-top:2px;}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:22px;}
+.seg button{background:none;border:0;border-radius:9px;padding:10px;font-weight:700;color:var(--muted);cursor:pointer;font-size:.9rem;}
+.seg button.on{background:var(--surface2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.login-below{margin-top:14px;font-size:.88rem;}
+.login-foot{margin-top:auto;padding-top:22px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--muted);}
+.login-foot a{color:var(--accent2);}
+.login-card .form-err:empty{display:none;}
+.np{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
+.np-h{font-size:.72rem;color:var(--muted);font-weight:600;}
+.np-row{display:flex;align-items:center;gap:12px;margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(214,58,70,.1);box-shadow:inset 3px 0 0 var(--hessle);}
+.np-row .num{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.2rem;}
+.np-t{flex:1;min-width:0;display:flex;flex-direction:column;} .np-t b{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .np-t small{color:var(--muted);}
+@media (max-width:820px){
+  .login{grid-template-columns:1fr;margin:0 -12px 24px;border-radius:0;border-left:0;border-right:0;}
+  .wel{padding:22px 18px 20px;gap:14px;}
+  .wel-crest{display:none;}
+  .wel h1{font-size:1.75rem;max-width:none;}
+  .wel-steps{gap:8px;} .wel-steps span{display:none;} .wel-steps li{grid-template-columns:28px minmax(0,1fr);align-items:center;} .wel-steps li::before{width:24px;height:24px;font-size:.9rem;grid-row:auto;}
+  .wel-facts{grid-template-columns:repeat(3,minmax(0,1fr));} .wel-facts>div{padding:8px 10px;} .wel-facts b{font-size:1.45rem;} .wel-facts span{font-size:.68rem;}
+  .login-card{padding:22px 18px;}
+  .login-foot{margin-top:18px;padding-top:16px;}
+  .login-card h2{font-size:1.55rem;}
+}
 /* phone: bottom tab bar instead of the tabs row */
 .tabbar{display:none;}
 @media (max-width:700px){
@@ -423,6 +472,7 @@ table.league th.num,table.league td.num{width:110px;}
   #view{margin-top:14px;}
   body.has-tabbar{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px));}
   .tabbar{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--border);padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.35);}
+  .tabbar:empty{display:none;}
   .tabbar button{background:none;border:0;color:var(--muted);font:inherit;font-size:.68rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;cursor:pointer;}
   .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
   .tabbar button.active{color:var(--accent2);} .tabbar button.active svg{stroke-width:2.3;}
@@ -908,20 +958,48 @@ function renderTabbar(tabs) {
 }
 function go(v) { S.view = v; render(); window.scrollTo(0, 0); }
 
+// ---------------------------------------------------------------- sign in: the game's welcome panel beside the form
+function welcomePanel() {
+  const ng = nextGw(), sg = scoredGws(API.now()), last = sg[sg.length - 1], P = (last && S.points[last]) || {};
+  const top = Object.entries(P).sort((a, b) => b[1].points - a[1].points)[0];
+  const facts = [
+    ng ? [countdown(ng.deadline), `until Gameweek ${gwNumber(ng.gw)} locks`] : null,
+    S.players.length ? [String(S.players.length), 'Hessle players to pick from'] : null,
+    top ? [String(top[1].points), `points for ${esc(top[0])} last week`] : null
+  ].filter(Boolean);
+  return `<section class="wel" aria-label="About the game">
+    <div class="wel-crest"><img src="logo.png" alt="Hessle CC crest"><span>Hessle CC<b>Fantasy Cricket</b></span></div>
+    <h1>Pick the club’s best eleven. Beat everyone else at it.</h1>
+    <ol class="wel-steps">
+      <li><b>Pick 14 players</b><span>11 starters and 3 subs from all three XIs, with £${RULES.budget}m to spend.</span></li>
+      <li><b>Score from real games</b><span>Every run, wicket and catch in Saturday’s scorecards counts. Your captain scores double.</span></li>
+      <li><b>Top the club league</b><span>Make transfers each week as form and prices change.</span></li>
+    </ol>
+    ${facts.length ? `<div class="wel-facts">${facts.map(f => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div>` : ''}
+  </section>`;
+}
 function authView() {
   const m = S.authMode;
-  const title = { signin: 'Sign in', signup: 'Create your account', reset: 'Reset your password', newpass: 'Choose a new password' }[m];
-  const intro = { signin: 'Pick 11 Hessle players, score points from real matches, and top the club league.', signup: 'Free to enter. One team per person.',
-    reset: 'Enter your email and we\u2019ll send a reset link.', newpass: 'Enter a new password for your account.' }[m];
-  const fields = m === 'newpass' ? `<label>New password<input type="password" id="pw" autocomplete="new-password" minlength="8" required></label>`
-    : `<label>Email<input type="email" id="email" autocomplete="email" required></label>` + (m === 'reset' ? '' : `<label>Password<input type="password" id="pw" autocomplete="${m === 'signup' ? 'new-password' : 'current-password'}" minlength="${m === 'signup' ? 8 : 1}" required></label>`);
+  const title = { signin: 'Welcome back', signup: 'Join the game', reset: 'Reset your password', newpass: 'Choose a new password' }[m];
+  const intro = { signin: 'Sign in to pick your team for this week.', signup: 'Free to enter. One team per person, and it takes a minute.',
+    reset: 'Enter your email and we’ll send you a link to set a new one.', newpass: 'Enter a new password for your account.' }[m];
+  const pw = (ac, min) => `<label>Password<span class="pw"><input type="password" id="pw" autocomplete="${ac}" minlength="${min}" required><button type="button" class="pw-show" onclick="const i=document.getElementById('pw');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Show':'Hide'" aria-label="Show or hide the password">Show</button></span>${min > 1 ? '<small class="hint">At least 8 characters.</small>' : ''}</label>`;
+  const fields = m === 'newpass' ? pw('new-password', 8)
+    : `<label>Email<input type="email" id="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>` + (m === 'reset' ? '' : pw(m === 'signup' ? 'new-password' : 'current-password', m === 'signup' ? 8 : 1));
   const btn = { signin: 'Sign in', signup: 'Create account', reset: 'Send reset link', newpass: 'Save new password' }[m];
-  const sw = m === 'signin' ? `New here? <button onclick="authMode('signup')">Create an account</button> · <button onclick="authMode('reset')">Forgotten password?</button>`
-    : `Already have an account? <button onclick="authMode('signin')">Sign in</button>`;
-  return `<div class="auth card"><h1>${title}</h1><div class="muted">${intro}</div>
-    <form novalidate onsubmit="event.preventDefault();doAuth()">${fields}<div class="form-err" id="ferr"></div><button class="btn btn-red" type="submit" id="abtn">${btn}</button></form>
-    ${m === 'newpass' ? '' : `<div class="switch">${sw}</div>`}
-    ${LIVE ? `<div class="switch">Trouble signing in? <button onclick="runCheck()">Run a check</button></div><div id="diag"></div>` : ''}</div>`;
+  const seg = (m === 'signin' || m === 'signup') ? `<div class="seg" role="tablist" aria-label="Sign in or create an account">
+      <button type="button" role="tab" aria-selected="${m === 'signin'}" class="${m === 'signin' ? 'on' : ''}" onclick="authMode('signin')">Sign in</button>
+      <button type="button" role="tab" aria-selected="${m === 'signup'}" class="${m === 'signup' ? 'on' : ''}" onclick="authMode('signup')">Create account</button></div>` : '';
+  const below = m === 'signin' ? `<button type="button" class="linkish" onclick="authMode('reset')">Forgotten your password?</button>`
+    : m === 'reset' ? `<button type="button" class="linkish" onclick="authMode('signin')">‹ Back to sign in</button>` : '';
+  return `<div class="login">${welcomePanel()}
+    <section class="login-card card">${seg}
+      <h2>${title}</h2><p class="muted">${intro}</p>
+      <form novalidate onsubmit="event.preventDefault();doAuth()">${fields}<div class="form-err" id="ferr" role="alert"></div><button class="btn btn-red login-go" type="submit" id="abtn">${btn}</button></form>
+      ${below ? `<div class="login-below">${below}</div>` : ''}
+      <div class="login-foot">${LIVE ? `<a href="fantasy-demo.html">Try the demo first</a><span>·</span><button type="button" class="linkish" onclick="runCheck()">Trouble signing in?</button>` : '<span>This is the demo: nothing is saved online.</span>'}</div>
+      ${LIVE ? '<div id="diag"></div>' : ''}
+    </section></div>`;
 }
 function authMode(m) { S.authMode = m; render(); }
 async function runCheck() {
@@ -992,16 +1070,22 @@ async function doAuthInner(err, btn) {
 async function signOut() { await API.signOut(); S.session = null; S.manager = null; S.entries = []; S.view = 'home'; render(); }
 
 function createTeamView() {
-  return `<div class="auth card"><h1>Name your team</h1><div class="muted">This is how you\u2019ll appear in the league table.</div>
-    <form novalidate onsubmit="event.preventDefault();doCreate()"><label>Team name<input type="text" id="tn" maxlength="40" required placeholder="e.g. The Humber Hitters"></label>
-    <label>Your name<input type="text" id="mn" maxlength="40" required placeholder="First name is fine"></label><div class="form-err" id="ferr"></div>
-    <button class="btn btn-red" type="submit">Create team</button></form></div>`;
+  return `<div class="login">${welcomePanel()}
+    <section class="login-card card"><div class="kick" style="color:var(--muted)">Last step</div>
+      <h2>Name your team</h2><p class="muted">This is how you’ll appear in the club league.</p>
+      <form novalidate onsubmit="event.preventDefault();doCreate()">
+        <label>Team name<input type="text" id="tn" maxlength="40" required placeholder="e.g. The Humber Hitters" oninput="namePreview()"></label>
+        <label>Your name<input type="text" id="mn" maxlength="40" required placeholder="First name is fine" oninput="namePreview()"></label>
+        <div class="np" aria-hidden="true"><span class="np-h">How it’ll look in the league</span><div class="np-row"><span class="num">1</span><span class="np-t"><b id="np-t">Your team</b><small id="np-m">You</small></span><b class="num">0</b></div></div>
+        <div class="form-err" id="ferr" role="alert"></div>
+        <button class="btn btn-red login-go" type="submit">Create team and pick players</button></form></section></div>`;
 }
+function namePreview() { const t = document.getElementById('tn').value.trim(), m = document.getElementById('mn').value.trim(); document.getElementById('np-t').textContent = t || 'Your team'; document.getElementById('np-m').textContent = m || 'You'; }
 async function doCreate() {
   const tn = document.getElementById('tn').value.trim(), mn = document.getElementById('mn').value.trim(), err = document.getElementById('ferr');
   if (tn.length < 2) { err.textContent = 'Give your team a name (at least 2 characters).'; document.getElementById('tn').focus(); return; }
   if (!mn) { err.textContent = 'Add your name, so people know whose team it is.'; document.getElementById('mn').focus(); return; }
-  try { S.manager = await API.createManager(tn, mn); S.entries = []; resetDraft(); render(); } catch (e) { err.textContent = e.message; }
+  try { S.manager = await API.createManager(tn, mn); S.entries = []; resetDraft(); S.view = 'transfers'; render(); } catch (e) { err.textContent = e.message; }
 }
 
 // ---------------------------------------------------------------- my team
