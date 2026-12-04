@@ -7,6 +7,7 @@
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0c1016;--surface:#121821;--surface2:#18202b;--border:#232c38;--text:#e8edf3;--muted:#8a96a6;--red:#c8202f;--gold:#f6d77a;--green:#3fb06a;
@@ -422,6 +423,57 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 .mwho{font-size:12px;color:var(--muted);padding:6px 10px 8px;border-bottom:1px solid var(--border);margin-bottom:4px;line-height:1.4}
 .giftbox{max-width:420px;display:flex;flex-direction:column;gap:10px;text-align:center}
 .giftbox p{color:#c4ccd6;line-height:1.5}
+/* ===== 100 Club ===== */
+.card.t-C.r-epic{background:linear-gradient(135deg,#fbefc2,#c49a35 25%,#1f2a22 50%,#c49a35 75%,#fbefc2)}
+.t-C{background:linear-gradient(135deg,#e9c867,#8a6418 30%,#2a2418 50%,#c49a35 75%,#fbefc2)}
+.t-C .in{background:radial-gradient(80% 55% at 50% 30%,#1f2a22,#0d140f 60%,#050805);box-shadow:inset 0 0 0 1.5px rgba(233,200,103,.6)}
+.club100{position:absolute;left:50%;top:28px;width:176px;height:176px;margin-left:-88px;border-radius:50%;border:3px solid rgba(233,200,103,.55);box-shadow:inset 0 0 0 6px rgba(233,200,103,.12);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.club100 b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:96px;line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(233,200,103,.45)}
+.club100 span{font-size:11px;font-weight:800;letter-spacing:6px;color:rgba(233,200,103,.5);margin-top:4px}
+.t-C .st{border-color:rgba(233,200,103,.4)}.t-C .st b{color:#fbefc2}
+/* ===== the new special editions ===== */
+.card .award{position:absolute;left:0;right:0;top:34px;z-index:5;text-align:center;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:15px;letter-spacing:3px;color:#f6d77a;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.card .pair{position:absolute;left:8px;right:8px;top:34px;height:150px;display:flex;justify-content:center;gap:0}
+.card .pair img{height:150px;width:auto;max-width:50%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));-webkit-mask-image:linear-gradient(180deg,#000 86%,transparent);mask-image:linear-gradient(180deg,#000 86%,transparent)}
+.card .pair img.pc{height:90px;margin-top:30px}
+.card .snow.hearts{background-image:none}
+.card.r-special.ed-val27{background:linear-gradient(135deg,#ffd1dc,#e8456b 30%,#8a0f2f 60%,#ffb3c6 85%,#e8456b)}
+.card.r-special.ed-val27 .in{background:radial-gradient(90% 65% at 50% 30%,#a3173f,#5a0a22 60%,#2a0410);box-shadow:inset 0 0 0 1.5px #ffd1dc}
+.card.r-special.ed-val27 .in::before{content:'';position:absolute;inset:0;opacity:.18;background-image:radial-gradient(circle at 30% 35%,#fff 0 2px,transparent 2.5px),radial-gradient(circle at 70% 35%,#fff 0 2px,transparent 2.5px);background-size:22px 22px}
+.card.r-special.ed-val27 .big{color:#ffd1dc}.card.r-special.ed-val27 .sub{color:#ffb3c6}
+.card.r-special.ed-val27 .tag.ltd{background:#ffd1dc;color:#8a0f2f}
+.card.r-special.ed-open27{background:linear-gradient(90deg,#c8202f 0 33%,#ffffff 33% 66%,#1f5fbf 66%)}
+.card.r-special.ed-open27 .in{background:linear-gradient(180deg,#ffffff,#eef2f8);box-shadow:inset 0 0 0 1.5px rgba(20,33,61,.25)}
+.card.r-special.ed-open27 .in::before{content:'';position:absolute;left:0;right:0;bottom:62px;height:6px;background:linear-gradient(90deg,#c8202f 0 50%,#1f5fbf 50%)}
+.card.r-special.ed-open27 .big,.card.r-special.ed-open27 .nm{color:#14213d}.card.r-special.ed-open27 .sub{color:#1f5fbf}.card.r-special.ed-open27 .ft{color:#14213d}
+.card.r-special.ed-open27 .tag.ltd{background:#14213d;color:#fff}.card.r-special.ed-open27 .in::after{opacity:.4}
+.card.r-special.ed-bh27{background:repeating-linear-gradient(90deg,#ffcf3f 0 14px,#ffffff 14px 28px,#3fa9f5 28px 42px,#ffffff 42px 56px)}
+.card.r-special.ed-bh27 .in{background:linear-gradient(180deg,#7cc7ff 0%,#3f8fd9 55%,#1d5fa8 100%);box-shadow:inset 0 0 0 1.5px #fff}
+.card.r-special.ed-bh27 .in::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff6c2,#ffd23f 50%,rgba(255,210,63,0) 70%)}
+.card.r-special.ed-bh27 .big{color:#fff6c2}.card.r-special.ed-bh27 .tag.ltd{background:#ffcf3f;color:#1d3a5f}
+.card.r-special.ed-awards26{background:linear-gradient(120deg,#8a6418,#fbefc2 20%,#c49a35 40%,#fff6d6 55%,#b8892a 75%,#fbefc2)}
+.card.r-special.ed-awards26 .in{background:radial-gradient(80% 60% at 50% 30%,#22242b,#0b0c10 65%);box-shadow:inset 0 0 0 1.5px #e9c867,inset 0 0 0 5px #0b0c10,inset 0 0 0 6px rgba(233,200,103,.5)}
+.card.r-special.ed-awards26 .big{color:#f6d77a}.card.r-special.ed-awards26 .sub{color:#c4a565}.card.r-special.ed-awards26 .tag.ltd{background:#f6d77a;color:#0b0c10}
+.card.r-special.ed-promo26{background:linear-gradient(160deg,#6fe0a0,#1f8a4c 45%,#0b3d22)}
+.card.r-special.ed-promo26 .in{background:repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 18px,rgba(111,224,160,.07) 18px 20px),radial-gradient(90% 65% at 50% 30%,#1f6b45,#0e3b22 60%,#06190f);box-shadow:inset 0 0 0 1.5px #c8f0d6}
+.card.r-special.ed-promo26 .in::before{content:'';position:absolute;inset:0;opacity:.14;background:repeating-linear-gradient(135deg,transparent 0 14px,#6fe0a0 14px 16px),repeating-linear-gradient(45deg,transparent 0 14px,#6fe0a0 14px 16px);-webkit-mask-image:linear-gradient(0deg,#000,transparent 70%);mask-image:linear-gradient(0deg,#000,transparent 70%)}
+.card.r-special.ed-promo26 .big{color:#c8f0d6}.card.r-special.ed-promo26 .sub{color:#8fe0b4}.card.r-special.ed-promo26 .tag.ltd{background:#6fe0a0;color:#0b3d22}
+.card.r-special.ed-awards26 .snow,.card.r-special.ed-promo26 .snow,.card.r-special.ed-open27 .snow,.card.r-special.ed-bh27 .snow{display:none}
+/* ===== Dressing Room (joke) cards ===== */
+.t-J,.card.t-J.r-rare{background:linear-gradient(135deg,#ff3e7f,#ffd23f 50%,#3fd2ff)}
+.t-J .in{background:#fff3b0;box-shadow:inset 0 0 0 2px #1a1033}
+.t-J .dots{position:absolute;inset:0;background-image:radial-gradient(circle,#ffb3c9 1.6px,transparent 2px);background-size:9px 9px;opacity:.7}
+.t-J .in::after{content:'';position:absolute;left:-40px;right:-40px;top:40px;height:180px;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(255,255,255,.55) 0deg 8deg,rgba(255,255,255,0) 8deg 20deg);-webkit-mask-image:radial-gradient(circle at 50% 60%,#000 20%,transparent 70%);mask-image:radial-gradient(circle at 50% 60%,#000 20%,transparent 70%);pointer-events:none}
+.t-J .jpair{position:absolute;left:6px;right:6px;top:22px;height:150px;display:flex;justify-content:center;align-items:flex-end;z-index:2}
+.t-J .jpair img{height:150px;width:auto;max-width:52%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(3px 3px 0 #1a1033)}
+.t-J .jpair img:first-child{height:118px}
+.t-J .jpair.solo img{height:150px;max-width:70%}
+.t-J .jpair img.pc{height:80px}
+.t-J .jtitle{position:absolute;left:8px;right:8px;top:180px;white-space:nowrap;z-index:3;text-align:center;font-family:'Bangers','Barlow Condensed',sans-serif;font-size:34px;line-height:.95;letter-spacing:1.5px;color:#ff3e7f;-webkit-text-stroke:1.2px #1a1033;text-shadow:3px 3px 0 #1a1033;transform:rotate(-3deg)}
+.t-J .bubble{position:absolute;left:18px;right:18px;top:222px;z-index:3;background:#fff;border:2px solid #1a1033;border-radius:14px;padding:6px 8px;font-size:10.5px;font-weight:800;line-height:1.25;text-align:center;color:#1a1033;box-shadow:2px 2px 0 #1a1033}
+.t-J .bubble::before{content:'';position:absolute;left:30px;top:-9px;border:8px solid transparent;border-bottom-color:#1a1033;border-top:0}
+.t-J .ft{color:#1a1033;opacity:1}
+.t-J .gem{background:rgba(255,255,255,.7)}
 </style>
 </head>
 <body>
@@ -452,7 +504,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 // this browser only (localStorage) while it's a beta. Rules: one pack of 5 each Monday 9am (up to 4 stack),
 // 3 Common + 1 Rare-or-better + 1 wildcard; duplicates turn into points; points buy missing cards.
 // ════════════════════════════════════════════════════════════════════════════
-var KMAP = {"k0":"% of TR","k1":"4s","k2":"6s","k3":"Balls","k4":"Bat/Field First","k5":"Batter","k6":"Boundary%","k7":"Bowler","k8":"Date","k9":"Dismissal","k10":"Economy","k11":"Economy.1","k12":"Fielder","k13":"Home/Away","k14":"Innings","k15":"Keeper","k16":"MOTM","k17":"Maidens","k18":"No Balls","k19":"Opp Overs","k20":"Opp Runs","k21":"Opp Runs.1","k22":"Opponent","k23":"Overs","k24":"Overs Batted","k25":"Overs Bowled","k26":"Pos","k27":"Result","k28":"Runs","k29":"Runs Conceded","k30":"Runs Scored","k31":"SR","k32":"Strike Rate","k33":"Team","k34":"Team Runs","k35":"Toss Won/Lost","k36":"W/L","k37":"Wickets","k38":"Wickets Lost","k39":"Wickets Taken","k40":"Wides","k41":"months","k42":"player","k43":"wins"};
+var KMAP = {"k0":"% of TR","k1":"4s","k2":"6s","k3":"Balls","k4":"Bat/Field First","k5":"Batter","k6":"Boundary%","k7":"Bowler","k8":"Date","k9":"Dismissal","k10":"Economy","k11":"Economy.1","k12":"Fielder","k13":"Home/Away","k14":"Innings","k15":"Keeper","k16":"MOTM","k17":"Maidens","k18":"No Balls","k19":"Opp Overs","k20":"Opp Runs","k21":"Opp Runs.1","k22":"Opponent","k23":"Overs","k24":"Overs Batted","k25":"Overs Bowled","k26":"Pos","k27":"Result","k28":"Runs","k29":"Runs Conceded","k30":"Runs Scored","k31":"SR","k32":"Strike Rate","k33":"Team","k34":"Team Runs","k35":"Toss Won/Lost","k36":"W/L","k37":"Wickets","k38":"Wickets Lost","k39":"Wickets Taken","k40":"Wides","k41":"months","k42":"player","k43":"wins","k49":"Wicket","k52":"Batter1","k53":"Batter2","k54":"Unbroken"};
 var NOT_PLAYERS = { 'Unsure': 1 };
 var RAR = ['common', 'rare', 'epic', 'legendary', 'one'];
 var RLABEL = { common: 'COMMON', rare: 'RARE', epic: 'EPIC', legendary: 'LEGENDARY', one: '1 OF 1' };
@@ -461,13 +513,24 @@ var DUPE_PTS = { common: 5, rare: 20, epic: 60, legendary: 200, one: 500 };
 var BUY_PTS = { common: 50, rare: 200, epic: 600, legendary: 2000 };
 var WILD = { common: 55, rare: 30, epic: 11, legendary: 3.5, one: 0.5 };
 var RAREPLUS = { rare: 75, epic: 20, legendary: 4.5, one: 0.5 };
-var TYPE_NAME = { P: 'Player', S: 'Season', H: 'Moment · Hundred', F: 'Moment · Five-for', M: 'Milestone', A: 'Player of the Month', L: 'Legend', R: 'Record Breaker', X: 'Special edition' };
+var TYPE_NAME = { P: 'Player', S: 'Season', H: 'Moment · Hundred', F: 'Moment · Five-for', M: 'Milestone', C: '100 Club', A: 'Player of the Month', L: 'Legend', R: 'Record Breaker', X: 'Special edition', J: 'Dressing Room' };
+// Dressing Room cards: joke cards. Live ones come from the cards_jokes table (Admin tab); this one is the
+// stand-in when the page can't reach the server.
+var JOKES_DEFAULT = [{ id: 1, title: 'JORDAN\u2019S LAPDOG', line: 'Where Jordan goes, Jonny follows.', p1: 'Jonny Leighton', p2: 'Jordan Callis', active: true }];
+var JOKES = [];
 var LEGEND_GAMES = 150;   // Legends: 150+ games for the club
 // Special editions: limited cards that only drop between these dates. Afterwards they can't be got.
 var SPECIALS = [
   { id: 'winter26', name: 'Winter Edition', short: 'WINTER ’26', from: '2026-11-30', to: '2026-12-13', blurb: 'The top run-scorer and wicket-taker of 2026 in each XI.' },
-  { id: 'xmas26', name: 'Christmas Edition', short: 'CHRISTMAS ’26', from: '2026-12-21', to: '2026-12-27', blurb: 'The 2026 Man of the Match leaders, in festive wrapping.' }
+  { id: 'awards26', name: 'Awards Night', short: 'AWARDS ’26', from: '2026-12-14', to: '2026-12-20', blurb: 'The 2026 Golden Bat, Golden Ball, Golden Glove and Man of the Match king in each XI.' },
+  { id: 'xmas26', name: 'Christmas Edition', short: 'CHRISTMAS ’26', from: '2026-12-21', to: '2026-12-27', blurb: 'The 2026 Man of the Match leaders, in festive wrapping.' },
+  { id: 'promo26', name: 'Promotion Edition', short: 'PROMOTED ’26', from: '2027-01-04', to: '2027-01-17', blurb: 'Everyone who played for the 2nd XI in 2026, the season they went up.' },
+  { id: 'val27', name: 'Valentine’s Partnerships', short: 'VALENTINE’S', from: '2027-02-08', to: '2027-02-14', blurb: 'The club’s biggest batting partnerships, two players to a card.' },
+  { id: 'open27', name: 'Season Opener', short: 'OPENER ’27', from: '2027-04-19', to: '2027-04-25', blurb: 'Each XI’s regulars from 2026, ready for the new season.' },
+  { id: 'bh27', name: 'Bank Holiday Edition', short: 'BANK HOLIDAY', from: '2027-04-30', to: '2027-05-09', blurb: 'The best batting and bowling ever seen in Hessle’s bank holiday games.' }
 ];
+// Seasons a Hessle XI won promotion. Add more as { year: '2019', xi: '3rd' } and the Promotion Edition grows.
+var PROMOTIONS = [{ year: '2026', xi: '2nd' }];
 var STORE_KEY = 'hammers-cards-beta-v1';
 var WEEKLY = 20;   // free packs every Monday; unopened ones carry over, up to two weeks' worth
 // packs you can buy with points (the weekly free pack is 'weekly')
@@ -503,7 +566,7 @@ function buildCards() {
   bat.forEach(function(r) {
     var p = pl(r.Batter), y = yr(p, r.Date.slice(0, 4)), g = r.Date + '|' + r.Team;
     p.games[g] = r; y.games[g] = 1; y.teams[r.Team] = (y.teams[r.Team] || 0) + 1;
-    if (!num(r.Runs)) return;
+    if (!num(r.Runs)) { p.events.push({ d: r.Date, t: r.Team, o: r.Opponent, runs: 0, wk: 0 }); return; }
     var no = notOut(r);
     [p, y].forEach(function(o) { o.runs += r.Runs; o.inns++; if (!no) o.outs++; if (r.Runs > o.hs || (r.Runs === o.hs && no)) { o.hs = r.Runs; o.hsno = no; } if (r.Runs >= 100) o.h100++; else if (r.Runs >= 50) o.f50++; });
     p.events.push({ d: r.Date, t: r.Team, o: r.Opponent, runs: r.Runs, wk: 0 });
@@ -546,13 +609,13 @@ function buildCards() {
     // milestones, in date order
     var ev = p.events.slice().sort(function(a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }), cr = 0, cw = 0, seen = {}, gi = 0, gseen = {};
     ev.forEach(function(e) {
-      var gk = e.d + '|' + e.t; if (!gseen[gk]) { gseen[gk] = 1; gi++; if (gi === 100 || gi === 150 || gi === 200) out.push({ id: 'M:' + n + ':g' + gi, t: 'M', r: gi >= 200 ? 'epic' : 'rare', name: n, val: gi, lab: 'MATCHES', d: e.d, team: e.t, o: e.o, sort: e.d }); }
+      var gk = e.d + '|' + e.t; if (!gseen[gk]) { gseen[gk] = 1; gi++; if (gi === 100) out.push({ id: 'C:' + n, t: 'C', r: 'epic', name: n, d: e.d, team: e.t, o: e.o, sort: e.d }); else if (gi === 150 || gi === 200) out.push({ id: 'M:' + n + ':g' + gi, t: 'M', r: gi >= 200 ? 'epic' : 'rare', name: n, val: gi, lab: 'MATCHES', d: e.d, team: e.t, o: e.o, sort: e.d }); }
       var r0 = cr, w0 = cw; cr += e.runs; cw += e.wk; e.g = gi;
       [1000, 2000, 3000, 4000, 5000].forEach(function(m) { if (r0 < m && cr >= m) out.push({ id: 'M:' + n + ':r' + m, t: 'M', r: m >= 3000 ? 'epic' : 'rare', name: n, val: fmt(m), lab: 'CAREER RUNS', d: e.d, team: e.t, o: e.o, sort: e.d }); });
       [100, 200, 300].forEach(function(m) { if (w0 < m && cw >= m) out.push({ id: 'M:' + n + ':w' + m, t: 'M', r: m >= 300 ? 'epic' : 'rare', name: n, val: m, lab: 'CAREER WICKETS', d: e.d, team: e.t, o: e.o, sort: e.d }); });
     });
   });
-  out.forEach(function(c) { if (c.t === 'M' && P[c.name]) c.career = P[c.name].career; });
+  out.forEach(function(c) { if ((c.t === 'M' || c.t === 'C') && P[c.name]) { c.career = P[c.name].career; if (c.t === 'C') { c.g = P[c.name].g; c.from = P[c.name].seasons[0].y; } } });
   bat.forEach(function(r) { if (num(r.Runs) && r.Runs >= 100) {
     var b = num(r.Balls) && !r.BallsEstimated && r.Balls > 0 ? r.Balls : null, f4 = num(r['4s']) ? r['4s'] : null, f6 = num(r['6s']) ? r['6s'] : null;
     out.push({ id: 'H:' + r.Date + ':' + r.Team + ':' + r.Batter, t: 'H', r: r.Runs >= 150 ? 'epic' : 'rare', name: r.Batter, val: r.Runs + (notOut(r) ? '*' : ''), runs: r.Runs, d: r.Date, team: r.Team, o: r.Opponent,
@@ -597,11 +660,67 @@ function buildCards() {
       var mo = {}; (D.motm || []).forEach(function(r) { if (r.Date && r.Date.slice(0, 4) === lastY && !NOT_PLAYERS[r.MOTM]) mo[r.MOTM] = (mo[r.MOTM] || 0) + 1; });
       Object.keys(mo).sort(function(a, b) { return mo[b] - mo[a]; }).slice(0, 5).forEach(function(n) { if (P[n]) picks.push({ p: P[n], val: mo[n], lab: 'MAN OF THE MATCH IN ' + lastY, team: P[n].team, why: mo[n] + ' Man of the Match awards in ' + lastY }); });
     }
-    picks.forEach(function(x) { out.push({ id: 'X:' + ed.id + ':' + x.p.name + ':' + x.lab, t: 'X', r: 'epic', ed: ed.id, edName: ed.name, edShort: ed.short, from: ed.from, until: ed.to, name: x.p.name, val: x.val, lab: x.lab, team: x.team, why: x.why, career: x.p.career, sort: ed.from }); });
+    var main = function(p, y) { var o = p.yrs[y]; return o ? Object.keys(o.teams).sort(function(a, b) { return o.teams[b] - o.teams[a]; })[0] : null; };
+    var inXI = function(t, y) { return allP.filter(function(p) { return main(p, y) === t; }); };
+    if (ed.id === 'awards26') ['1st', '2nd', '3rd'].forEach(function(t) {
+      var ps = inXI(t, lastY); if (!ps.length) return;
+      var ct = {}; (D.fielding || []).forEach(function(r) { if (r.Date && r.Date.slice(0, 4) === lastY && r.Team === t && /caught/i.test(r.Dismissal || '') && !NOT_PLAYERS[r.Fielder]) ct[r.Fielder] = (ct[r.Fielder] || 0) + 1; });
+      var mo = {}; (D.motm || []).forEach(function(r) { if (r.Date && r.Date.slice(0, 4) === lastY && r.Team === t && !NOT_PLAYERS[r.MOTM]) mo[r.MOTM] = (mo[r.MOTM] || 0) + 1; });
+      var bat = ps.slice().sort(function(a, b) { return b.yrs[lastY].runs - a.yrs[lastY].runs; })[0], bow = ps.slice().sort(function(a, b) { return b.yrs[lastY].wk - a.yrs[lastY].wk; })[0];
+      var fc = Object.keys(ct).sort(function(a, b) { return ct[b] - ct[a]; })[0], mm = Object.keys(mo).sort(function(a, b) { return mo[b] - mo[a]; })[0];
+      if (bat) picks.push({ p: bat, val: fmt(bat.yrs[lastY].runs), lab: 'GOLDEN BAT · RUNS', team: t, why: 'Most runs for the ' + t + ' XI in ' + lastY, award: 'GOLDEN BAT' });
+      if (bow) picks.push({ p: bow, val: bow.yrs[lastY].wk, lab: 'GOLDEN BALL · WICKETS', team: t, why: 'Most wickets for the ' + t + ' XI in ' + lastY, award: 'GOLDEN BALL' });
+      if (fc && P[fc]) picks.push({ p: P[fc], val: ct[fc], lab: 'GOLDEN GLOVE · CATCHES', team: t, why: 'Most catches for the ' + t + ' XI in ' + lastY, award: 'GOLDEN GLOVE' });
+      if (mm && P[mm]) picks.push({ p: P[mm], val: mo[mm], lab: 'MAN OF THE MATCH AWARDS', team: t, why: 'Most Man of the Match awards for the ' + t + ' XI in ' + lastY, award: 'MOTM KING' });
+    });
+    if (ed.id === 'promo26') PROMOTIONS.forEach(function(pr) {
+      allP.filter(function(p) { return Object.keys(p.games).some(function(k) { return k.slice(0, 4) === pr.year && k.split('|')[1] === pr.xi; }); }).forEach(function(p) {
+        var g = Object.keys(p.games).filter(function(k) { return k.slice(0, 4) === pr.year && k.split('|')[1] === pr.xi; }).length;
+        picks.push({ p: p, val: g, lab: 'GAMES IN THE PROMOTION SEASON', team: pr.xi, why: 'Played ' + g + ' game' + (g === 1 ? '' : 's') + ' for the ' + pr.xi + ' XI in ' + pr.year + ', the year they were promoted', key: pr.year + pr.xi });
+      });
+    });
+    if (ed.id === 'val27') (D.partnerships || []).filter(function(r) { return num(r.Runs) && r.Batter1 && r.Batter2 && !NOT_PLAYERS[r.Batter1] && !NOT_PLAYERS[r.Batter2]; }).sort(function(a, b) { return b.Runs - a.Runs; }).slice(0, 8).forEach(function(r) {
+      var w = r.Wicket, ord = w + (w % 100 >= 11 && w % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[w % 10] || 'th');
+      picks.push({ p: P[r.Batter1] || { name: r.Batter1 }, p2: r.Batter2, val: r.Runs + (r.Unbroken ? '*' : ''), lab: ord.toUpperCase() + '-WICKET STAND', team: r.Team, why: r.Batter1 + ' and ' + r.Batter2 + ' put on ' + r.Runs + (r.Unbroken ? ' unbroken' : '') + ' for the ' + ord + ' wicket for the ' + r.Team + ' XI v ' + opp(r.Opponent) + ', ' + sdate(r.Date), key: r.Date + r.Team + w });
+    });
+    if (ed.id === 'open27') ['1st', '2nd', '3rd'].forEach(function(t) {
+      var ms = D.matches.filter(function(m) { return m.Team === t && m.Date.slice(0, 4) === lastY && /^[WLDT]$/.test(m.Result || ''); }), w = ms.filter(function(m) { return m.Result === 'W'; }).length, l = ms.filter(function(m) { return m.Result === 'L'; }).length;
+      inXI(t, lastY).sort(function(a, b) { return Object.keys(b.yrs[lastY].games).length - Object.keys(a.yrs[lastY].games).length; }).slice(0, 3).forEach(function(p) {
+        var g = Object.keys(p.yrs[lastY].games).length;
+        picks.push({ p: p, val: g, lab: 'GAMES IN ' + lastY + ' · XI WON ' + w + ', LOST ' + l, team: t, why: 'One of the ' + t + ' XI’s regulars in ' + lastY + ', with ' + g + ' games' });
+      });
+    });
+    if (ed.id === 'bh27') {
+      var mon = function(d) { return new Date(d + 'T12:00:00').getDay() === 1; };
+      bat.filter(function(r) { return num(r.Runs) && mon(r.Date); }).sort(function(a, b) { return b.Runs - a.Runs; }).slice(0, 6).forEach(function(r) { if (P[r.Batter]) picks.push({ p: P[r.Batter], val: r.Runs + (notOut(r) ? '*' : ''), lab: 'RUNS ON A BANK HOLIDAY', team: r.Team, why: r.Runs + (notOut(r) ? '*' : '') + ' for the ' + r.Team + ' XI v ' + opp(r.Opponent) + ' on bank holiday Monday, ' + sdate(r.Date), key: r.Date + r.Team }); });
+      bowl.filter(function(r) { return num(r.Wickets) && r.Wickets > 0 && mon(r.Date); }).sort(function(a, b) { return b.Wickets - a.Wickets || a.Runs - b.Runs; }).slice(0, 6).forEach(function(r) { if (P[r.Bowler]) picks.push({ p: P[r.Bowler], val: r.Wickets + '-' + r.Runs, lab: 'BOWLING ON A BANK HOLIDAY', team: r.Team, why: r.Wickets + ' for ' + r.Runs + ' for the ' + r.Team + ' XI v ' + opp(r.Opponent) + ' on bank holiday Monday, ' + sdate(r.Date), key: r.Date + r.Team }); });
+    }
+    picks.forEach(function(x) { out.push({ id: 'X:' + ed.id + ':' + x.p.name + (x.p2 ? '&' + x.p2 : '') + ':' + x.lab + (x.key ? ':' + x.key : ''), t: 'X', r: ed.id === 'promo26' ? 'rare' : 'epic', p2: x.p2, award: x.award, ed: ed.id, edName: ed.name, edShort: ed.short, from: ed.from, until: ed.to, name: x.p.name, val: x.val, lab: x.lab, team: x.team, why: x.why, career: x.p.career, sort: ed.from }); });
   });
+  // fun 1 of 1s: the club's oddities and one-season wonders
+  var top2 = function(arr, score) { var s = arr.slice().sort(function(a, b) { return score(b) - score(a); }); return s[0] && (!s[1] || score(s[0]) > score(s[1])) ? [s[0], s[1]] : null; };
+  var tally = function(rows, f, key) { var m = {}; rows.forEach(function(r) { if (f(r)) m[r[key]] = (m[r[key]] || 0) + 1; }); return Object.keys(m).map(function(k) { return { n: k, v: m[k] }; }); };
+  var realBalls = function(r) { return num(r.Balls) && !r.BallsEstimated && r.Balls > 0; };
+  var addFun = function(id, t, nm, val, lab, title, why, line, next, curio) { out.push({ id: 'R:' + id, t: 'R', r: 'one', name: nm, val: val, lab: lab, title: title, why: why, line: line, next: next, curio: !!curio, sort: '9999' }); };
+  var w;
+  if ((w = top2(tally(bat, function(r) { return r.Runs === 0 && !notOut(r); }, 'Batter'), function(x) { return x.v; }))) addFun('ducks', 'R', w[0].n, w[0].v, 'MOST DUCKS', 'THE DUCK KING', w[0].n + ' has been out for nought ' + w[0].v + ' times, more than anyone in club records', 'Out for 0 · ' + w[0].v + ' times', w[1] && w[1].n + ' ' + w[1].v, 1);
+  if ((w = top2(tally(bat, function(r) { return r.Runs === 0 && r.Balls === 1 && realBalls(r) && !notOut(r); }, 'Batter'), function(x) { return x.v; }))) addFun('golden', 'R', w[0].n, w[0].v, 'MOST GOLDEN DUCKS', 'FIRST BALL, BACK IN', w[0].n + ' has been out first ball ' + w[0].v + ' times', 'Out first ball · ' + w[0].v + ' times', w[1] && w[1].n + ' ' + w[1].v, 1);
+  if ((w = top2(bat.filter(function(r) { return num(r['6s']); }), function(r) { return r['6s']; }))) { var r6 = w[0]; addFun('sixes', 'R', r6.Batter, r6['6s'], 'MOST SIXES IN AN INNINGS', 'SIX MACHINE', r6.Batter + ' hit ' + r6['6s'] + ' sixes in ' + r6.Runs + (notOut(r6) ? '*' : '') + (realBalls(r6) ? ' off ' + r6.Balls + ' balls' : '') + ' v ' + opp(r6.Opponent) + ', ' + sdate(r6.Date), r6.Runs + (realBalls(r6) ? ' off ' + r6.Balls : '') + ' v ' + opp(r6.Opponent) + ' · ' + sdate(r6.Date), w[1] && w[1].Batter + ' ' + w[1]['6s']); }
+  if ((w = top2(bat.filter(realBalls), function(r) { return r.Balls; }))) { var rl = w[0]; addFun('long', 'R', rl.Batter, rl.Balls, 'MOST BALLS FACED IN AN INNINGS', 'THE LONG HAUL', rl.Batter + ' batted ' + rl.Balls + ' balls for ' + rl.Runs + ' v ' + opp(rl.Opponent) + ', ' + sdate(rl.Date), rl.Runs + ' off ' + rl.Balls + ' v ' + opp(rl.Opponent) + ' · ' + sdate(rl.Date), w[1] && w[1].Batter + ' ' + w[1].Balls + ' balls', 1); }
+  if ((w = top2(bowl.filter(function(r) { return num(r.Runs); }), function(r) { return r.Runs; }))) { var rx = w[0]; addFun('leaky', 'R', rx.Bowler, rx.Wickets + '-' + rx.Runs, 'MOST RUNS CONCEDED IN A SPELL', 'LEAKIEST SPELL', rx.Bowler + ' went for ' + rx.Runs + ' off ' + rx.Overs + ' overs v ' + opp(rx.Opponent) + ', ' + sdate(rx.Date) + (rx.Wickets ? ', though he did take ' + rx.Wickets : ''), rx.Overs + ' overs v ' + opp(rx.Opponent) + ' · ' + sdate(rx.Date), w[1] && w[1].Bowler + ' ' + w[1].Runs + ' runs', 1); }
+  if ((w = top2(bowl.filter(function(r) { return Number(r.Overs) >= 8 && num(r.Runs); }), function(r) { return -r.Runs / oversToBalls(r.Overs); }))) { var rm = w[0]; addFun('miser', 'R', rm.Bowler, rm.Wickets + '-' + rm.Runs, 'BEST ECONOMY (8+ OVERS)', 'THE MISER', rm.Bowler + ' bowled ' + rm.Overs + ' overs' + (num(rm.Maidens) ? ' (' + rm.Maidens + ' maidens)' : '') + ' for just ' + rm.Runs + ' runs v ' + opp(rm.Opponent) + ', ' + sdate(rm.Date), rm.Overs + ' overs · ' + (num(rm.Maidens) ? rm.Maidens + ' maidens · ' : '') + sdate(rm.Date), w[1] && w[1].Bowler + ' ' + w[1].Wickets + '-' + w[1].Runs + ' off ' + w[1].Overs); }
+  if ((w = top2(bat.filter(function(r) { return r.Pos >= 10 && num(r.Runs); }), function(r) { return r.Runs; }))) { var rt = w[0]; addFun('tail', 'R', rt.Batter, rt.Runs + (notOut(rt) ? '*' : ''), 'HIGHEST SCORE FROM NO. ' + rt.Pos + ' OR LOWER', 'TAIL-END HERO', rt.Batter + ' made ' + rt.Runs + (notOut(rt) ? '*' : '') + ' batting at number ' + rt.Pos + ' v ' + opp(rt.Opponent) + ', ' + sdate(rt.Date), 'Batting at ' + rt.Pos + ' v ' + opp(rt.Opponent) + ' · ' + sdate(rt.Date), w[1] && w[1].Batter + ' ' + w[1].Runs, 1); }
+  var seasonRuns = []; allP.forEach(function(p) { Object.keys(p.yrs).forEach(function(y) { seasonRuns.push({ n: p.name, y: y, runs: p.yrs[y].runs, wk: p.yrs[y].wk }); }); });
+  if ((w = top2(seasonRuns, function(x) { return x.runs; }))) addFun('srun', 'R', w[0].n, fmt(w[0].runs), 'MOST RUNS IN A SEASON', 'SEASON OF A LIFETIME', w[0].n + ' scored ' + fmt(w[0].runs) + ' runs in ' + w[0].y, w[0].y + ' season', w[1] && w[1].n + ' ' + w[1].runs + ' (' + w[1].y + ')');
+  if ((w = top2(seasonRuns, function(x) { return x.wk; }))) addFun('swk', 'R', w[0].n, w[0].wk, 'MOST WICKETS IN A SEASON', 'WICKET MACHINE', w[0].n + ' took ' + w[0].wk + ' wickets in ' + w[0].y, w[0].y + ' season', w[1] && w[1].n + ' ' + w[1].wk + ' (' + w[1].y + ')');
+  var mms = {}; (D.motm || []).forEach(function(r) { if (!NOT_PLAYERS[r.MOTM] && r.Date) { var k = r.MOTM + '|' + r.Date.slice(0, 4); mms[k] = (mms[k] || 0) + 1; } });
+  if ((w = top2(Object.keys(mms).map(function(k) { return { n: k.split('|')[0], y: k.split('|')[1], v: mms[k] }; }), function(x) { return x.v; }))) addFun('smotm', 'R', w[0].n, w[0].v, 'MOST MAN OF THE MATCH IN A SEASON', 'MR CONSISTENT', w[0].n + ' was Man of the Match ' + w[0].v + ' times in ' + w[0].y, w[0].y + ' season', w[1] && w[1].n + ' ' + w[1].v + ' (' + w[1].y + ')');
+  var firstM = D.matches.slice().sort(function(a, b) { return a.Date < b.Date ? -1 : 1; })[0];
+  if (firstM) { var fb = bat.filter(function(r) { return r.Date === firstM.Date && r.Team === firstM.Team && num(r.Runs); }).sort(function(a, b) { return b.Runs - a.Runs; });
+    if (fb[0] && (!fb[1] || fb[0].Runs > fb[1].Runs)) addFun('day1', 'R', fb[0].Batter, fb[0].Runs, 'TOP SCORER IN THE FIRST GAME ON RECORD', 'WHERE IT ALL BEGAN', fb[0].Batter + ' top-scored with ' + fb[0].Runs + ' in the first game in the club’s records: ' + firstM.Team + ' XI v ' + opp(firstM.Opponent) + ', ' + sdate(firstM.Date), firstM.Team + ' XI v ' + opp(firstM.Opponent) + ' · ' + sdate(firstM.Date), null, 1); }
   // numbering by type, oldest first
   var counters = {};
-  ['X', 'R', 'L', 'A', 'M', 'H', 'F', 'S', 'P'].forEach(function(t) {
+  ['X', 'R', 'L', 'A', 'C', 'M', 'H', 'F', 'S', 'P'].forEach(function(t) {
     out.filter(function(c) { return c.t === t; }).sort(function(a, b) { return a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : a.name < b.name ? -1 : 1; })
       .forEach(function(c, i) { c.no = t + '-' + String(i + 1).padStart(3, '0'); });
   });
@@ -620,6 +739,22 @@ function edActive(ed) { if (ST && ST.betaSpecials) return true; var t = todayISO
 function activeEds() { return SPECIALS.filter(edActive); }
 function edById(id) { return SPECIALS.find(function(e) { return e.id === id; }); }
 function dmy(iso) { var d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' }); }
+
+// Dressing Room cards are added after the main set, so they can change without rebuilding everything
+function addJokeCards(list) {
+  CARDS = CARDS.filter(function(c) { return c.t !== 'J'; });
+  var games = {}; D.batting.concat(D.bowling).forEach(function(r) { var n = r.Batter || r.Bowler; (games[n] = games[n] || {})[r.Date + '|' + r.Team] = 1; });
+  JOKES = (list || []).filter(function(j) { return j.active !== false && j.p1; });
+  JOKES.forEach(function(j, i) {
+    var a = games[j.p1] || {}, b = j.p2 ? games[j.p2] || {} : null, both = b ? Object.keys(a).filter(function(k) { return b[k]; }).length : Object.keys(a).length;
+    CARDS.push({ id: 'J:' + j.id, t: 'J', r: 'rare', name: j.p1, p2: j.p2 || null, title: j.title, line: j.line || '', together: both, sort: '9999', no: 'J-' + String(i + 1).padStart(3, '0') });
+  });
+  BYID = {}; CARDS.forEach(function(c) { BYID[c.id] = c; });
+}
+async function loadJokes() {
+  if (!NET.ok) { addJokeCards(JOKES_DEFAULT); return; }
+  try { var r = await NET.sb.from('cards_jokes').select('*').order('id'); if (r.error) throw r.error; NET.jokesAll = r.data || []; addJokeCards(NET.jokesAll); } catch (e) { addJokeCards([]); }
+}
 
 // ════ 2. Drawing a card ════
 function nmSize(n, max, w) { return Math.min(max, Math.floor((w || 230) / (n.length * 0.47))); }
@@ -647,11 +782,26 @@ function cardHTML(c, s, opt) {
       '<div class="nm" style="top:254px;font-size:' + nmSize(N, 28) + 'px;color:#2b1d05">' + esc(N) + '</div>' + stt(c.stats) + ft(c.wins > 1 ? c.wins + '× Player of the Month' : 'Player of the Month') + '<div class="shine" style="background:repeating-linear-gradient(118deg,rgba(255,255,255,0) 0 16px,rgba(255,255,255,.16) 16px 18px)"></div></div>';
   if (c.t === 'L') h = '<div class="in"><div class="sub" style="top:12px;left:12px;right:auto;text-align:left;font-family:\'Playfair Display\',serif;font-size:16px;letter-spacing:4px;color:#e9c867">LEGEND</div>' + gem + img +
       '<div class="nm" style="top:208px;font-size:' + Math.min(30, nmSize(c.name, 30)) + 'px">' + esc(c.name) + '</div><div class="sub" style="top:244px;color:#c4a565">' + esc(c.role) + ' · ' + c.from + '–' + c.to + ' · ' + c.g + ' MATCHES</div>' + stt(c.stats) + ft(c.motm ? 'Man of the Match ×' + c.motm : 'Hall of Fame') + '</div>';
-  if (c.t === 'X') h = '<div class="in"><div class="snow"></div><span class="tag ltd">LIMITED · ' + esc(c.edShort) + '</span>' + img +
+  if (c.t === 'J') { var jp2 = c.p2 ? photo(c.p2) : null;
+    h = '<div class="in"><div class="dots"></div><span class="tag" style="background:#ff3e7f;color:#fff">DRESSING ROOM</span>' + gem +
+      '<div class="jpair' + (c.p2 ? '' : ' solo') + '">' + (ph ? '<img src="' + ph + '" alt="">' : '<img class="pc" src="' + logoSrc() + '" alt="">') + (c.p2 ? (jp2 ? '<img src="' + jp2 + '" alt="">' : '<img class="pc" src="' + logoSrc() + '" alt="">') : '') + '</div>' +
+      '<div class="jtitle">' + esc(c.title) + '</div>' + (c.line ? '<div class="bubble">' + esc(c.line) + '</div>' : '') +
+      '<div class="nm" style="top:286px;font-size:' + nmSize((N + (c.p2 ? ' & ' + c.p2.toUpperCase() : '')), 16) + 'px;color:#1a1033">' + esc(N) + (c.p2 ? ' &amp; ' + esc(c.p2.toUpperCase()) : '') + '</div>' +
+      ft(c.p2 ? c.together + ' games together' : c.together + ' games for Hessle') + '</div>'; }
+  if (c.t === 'C') h = '<div class="in"><div class="club100" aria-hidden="true"><b>100</b><span>CLUB</span></div>' + img + '<span class="tag" style="background:#e9c867;color:#1a1208">100 CLUB</span>' + gem +
+      '<div class="nm" style="top:214px;font-size:' + nmSize(N, 32) + 'px;color:#fbefc2">' + esc(N) + '</div><div class="sub" style="top:250px;color:#c4a565">MEMBER SINCE ' + esc(sdate(c.d).toUpperCase()) + '</div>' +
+      stt([[c.g, 'GAMES NOW'], [c.career ? fmt(c.career.runs) : '–', 'RUNS'], [c.career ? c.career.wk : '–', 'WICKETS']]) + ft('100th game v ' + opp(c.o) + ' · ' + c.team + ' XI') + '</div>';
+  if (c.t === 'X' && c.p2) { var ph2 = photo(c.p2);
+    h = '<div class="in"><div class="snow hearts"></div><span class="tag ltd">LIMITED · ' + esc(c.edShort) + '</span>' +
+      '<div class="pair">' + (ph ? '<img src="' + ph + '" alt="">' : '<img class="pc" src="' + logoSrc() + '" alt="">') + (ph2 ? '<img src="' + ph2 + '" alt="">' : '<img class="pc" src="' + logoSrc() + '" alt="">') + '</div>' +
+      '<div class="big" style="top:170px;font-size:58px">' + esc(c.val) + '</div><div class="sub" style="top:216px">' + esc(c.lab) + '</div>' +
+      '<div class="nm" style="top:236px;font-size:' + nmSize(N + ' &', 24) + 'px">' + esc(N) + ' &amp;</div><div class="nm" style="top:262px;font-size:' + nmSize(c.p2.toUpperCase(), 24) + 'px">' + esc(c.p2.toUpperCase()) + '</div>' + ft(c.team + ' XI · ' + c.edName) + '</div>'; }
+  else if (c.t === 'X') h = '<div class="in"><div class="snow"></div><span class="tag ltd">LIMITED · ' + esc(c.edShort) + '</span>' + (c.award ? '<span class="award">' + esc(c.award) + '</span>' : '') + img +
       '<div class="big" style="top:178px;font-size:56px">' + esc(c.val) + '</div><div class="sub" style="top:224px">' + esc(c.lab) + '</div>' +
       '<div class="nm" style="top:242px;font-size:' + nmSize(N, 30) + 'px">' + esc(N) + '</div><div class="sub" style="top:276px;opacity:.85">' + esc(c.team) + ' XI · ' + esc(c.edName.toUpperCase()) + '</div>' + ft('Out ' + dmy(c.from) + ' – ' + dmy(c.until) + ' only') + '</div>';
-  if (c.t === 'R') h = '<div class="in"><span class="tag" style="background:#fff;color:#0b0c11">RECORD</span>' + gem + (ph ? img : '<img class="crest" src="' + logoSrc() + '" alt="">') +
-      '<div class="sub" style="top:200px;color:#c9ced8">CLUB RECORD · ' + c.lab + '</div><div class="big" style="top:214px;font-size:58px">' + esc(c.val) + '</div>' +
+  if (c.t === 'R') h = '<div class="in"><span class="tag" style="background:' + (c.curio ? '#ffd27a' : '#fff') + ';color:#0b0c11">' + (c.curio ? 'CLUB CURIO' : 'RECORD') + '</span>' + gem + (ph ? img : '<img class="crest" src="' + logoSrc() + '" alt="">') +
+      (c.title ? '<div class="sub" style="top:186px;font-family:\'Barlow Condensed\',sans-serif;font-style:italic;font-size:15px;letter-spacing:2px;color:#fff">' + esc(c.title) + '</div>' : '') +
+      '<div class="sub" style="top:204px;color:#c9ced8">' + (c.title ? '' : 'CLUB RECORD · ') + c.lab + '</div><div class="big" style="top:214px;font-size:58px">' + esc(c.val) + '</div>' +
       '<div class="nm" style="top:266px;font-size:' + nmSize(N, 28) + 'px">' + esc(N) + '</div>' + ft(c.line) + '</div>';
   return wrap(h, 't-' + c.t + ' r-' + c.r + (c.t === 'S' ? ' tm-' + c.team : '') + (c.t === 'X' ? ' r-special ed-' + c.ed : ''));
 }
@@ -672,6 +822,10 @@ function backHTML(c, s) {
   } else if (c.t === 'H' || c.t === 'F') {
     var m = c.match; body = '<div class="bk-h">THE GAME</div>' + (m ? row('Hessle', m.us) + row(esc(m.opp), m.them) + row('Result', m.res) + row('Ground', m.home ? 'Livingstone Road' : 'Away') : '') + row('Date', sdate(c.d)) +
       '<div class="bk-h">' + (c.t === 'H' ? 'THE INNINGS' : 'THE SPELL') + '</div>' + c.stats.map(function(x) { return row(x[1].charAt(0) + x[1].slice(1).toLowerCase(), x[0]); }).join('') + '<div class="bk-h">CAREER</div>' + careerRows();
+  } else if (c.t === 'J') {
+    body = '<div class="bk-h">DRESSING ROOM</div><p class="bk-p">' + esc(c.line || c.title) + '</p>' + (c.p2 ? row('Games together', c.together) : row('Games for Hessle', c.together)) + '<p class="bk-p" style="margin-top:6px;color:#8a96a6">A joke card, not a stat.</p>';
+  } else if (c.t === 'C') {
+    body = '<div class="bk-h">THE 100 CLUB</div>' + row('100th game', sdate(c.d)) + row('Against', esc(opp(c.o))) + row('For', c.team + ' XI') + row('Games now', c.g) + '<div class="bk-h">CAREER</div>' + careerRows();
   } else if (c.t === 'M') {
     body = '<div class="bk-h">THE MILESTONE</div>' + row(c.lab.charAt(0) + c.lab.slice(1).toLowerCase(), c.val) + row('Reached', sdate(c.d)) + row('Against', esc(opp(c.o))) + row('For', c.team + ' XI') + '<div class="bk-h">CAREER SO FAR</div>' + careerRows();
   } else if (c.t === 'A') {
@@ -741,7 +895,7 @@ function makePack(kind, opt) {
     var sc = CARDS.filter(function(c) { return c.t === 'S' && c.year === opt; }), extra = CARDS.filter(function(c) { return (c.t === 'H' || c.t === 'F' || c.t === 'M') && c.d && c.d.slice(0, 4) === opt || (c.t === 'A' && c.month && c.month.slice(-4) === opt); });
     while (picks.length < 5) add(from(extra.length && Math.random() < 0.3 ? extra : sc)); return picks;
   }
-  if (kind === 'moments') { var mo = CARDS.filter(function(c) { return c.t === 'H' || c.t === 'F' || c.t === 'M'; }); while (picks.length < 5) { var r = pickRarity({ rare: 80, epic: 20 }); add(from(mo.filter(function(c) { return c.r === r; }))); } return picks; }
+  if (kind === 'moments') { var mo = CARDS.filter(function(c) { return c.t === 'H' || c.t === 'F' || c.t === 'M' || c.t === 'C'; }); while (picks.length < 5) { var r = pickRarity({ rare: 80, epic: 20 }); add(from(mo.filter(function(c) { return c.r === r; }))); } return picks; }
   if (kind === 'gold') { while (picks.length < 3) add(pickCard(pickRarity({ epic: 90, legendary: 8.5, one: 1.5 }), avoid)); return picks; }
   if (kind === 'legend') { add(pickCard(Math.random() < 0.04 ? 'one' : 'legendary', avoid)); return picks; }
   return picks;
@@ -883,7 +1037,10 @@ function cardFact(c) {
   if (c.t === 'M') return n + ' reached ' + c.val + ' ' + c.lab.toLowerCase() + ' v ' + esc(opp(c.o)) + ', ' + sdate(c.d) + '.';
   if (c.t === 'A') return n + ' was Player of the Month in ' + c.month + (c.wins > 1 ? ' (one of ' + c.wins + ' wins)' : '') + '.';
   if (c.t === 'L') return n + ': ' + c.g + ' matches for the club, ' + c.from + '–' + c.to + '.';
+  if (c.t === 'J') return '<b style="color:#fff">' + esc(c.title) + '</b> · ' + esc(c.line || '') + (c.p2 ? ' (' + esc(c.name) + ' and ' + esc(c.p2) + ' have played ' + c.together + ' games together.)' : '');
+  if (c.t === 'C') return n + ' joined the 100 Club on ' + sdate(c.d) + ', playing his 100th game for Hessle v ' + esc(opp(c.o)) + '. ' + c.g + ' games now.';
   if (c.t === 'X') return n + ' · ' + esc(c.why) + '. A ' + esc(c.edName) + ' card, only out ' + dmy(c.from) + ' – ' + dmy(c.until) + '.';
+  if (c.t === 'R' && c.why) return esc(c.why) + '.';
   if (c.t === 'R') return n + ' holds the club record: ' + c.lab.toLowerCase() + ', ' + c.val + '.';
   return n;
 }
@@ -953,13 +1110,15 @@ function buy(id, btn) {
 // sets
 function setsList() {
   var S = [], byT = function(t) { return CARDS.filter(function(c) { return c.t === t; }); };
-  S.push({ name: 'Record Breakers', sub: 'Every club record holder', cards: byT('R') });
+  S.push({ name: 'Record Breakers', sub: 'Every club record holder and club curio (1 of 1s)', cards: byT('R') });
   SPECIALS.forEach(function(ed) { var cs = CARDS.filter(function(c) { return c.ed === ed.id; }), t = todayISO(); S.unshift({ name: ed.name, sub: (edActive(ed) ? 'Out now · ends ' + dmy(ed.to) : t < ed.from ? 'Arrives ' + dmy(ed.from) : 'Ended ' + dmy(ed.to)) + ' · ' + ed.blurb, cards: cs, ltd: true }); });
   S.push({ name: 'Legends', sub: 'Everyone with ' + LEGEND_GAMES + '+ games', cards: byT('L') });
   S.push({ name: 'Every hundred', sub: 'All ' + byT('H').length + ' tons since 2011', cards: byT('H') });
   S.push({ name: 'Every five-for', sub: 'All ' + byT('F').length + ' five-wicket hauls', cards: byT('F') });
   S.push({ name: 'Player of the Month', sub: 'Every Gold card', cards: byT('A') });
-  S.push({ name: 'Milestones', sub: '1,000 runs, 100 wickets, 100 games and up', cards: byT('M') });
+  if (byT('J').length) S.push({ name: 'Dressing Room', sub: 'The joke cards', cards: byT('J') });
+  S.push({ name: 'The 100 Club', sub: 'Everyone who has played 100 games for Hessle', cards: byT('C') });
+  S.push({ name: 'Milestones', sub: '1,000 runs, 100 wickets, 150 games and up', cards: byT('M') });
   var yrs = Array.from(new Set(CARDS.filter(function(c) { return c.t === 'S'; }).map(function(c) { return c.year; }))).sort().reverse();
   yrs.forEach(function(y) { ['1st', '2nd', '3rd'].forEach(function(t) { var cs = CARDS.filter(function(c) { return c.t === 'S' && c.year === y && c.team === t; }); if (cs.length) S.push({ name: y + ' ' + t + ' XI', sub: 'Season cards for the ' + t + ' XI squad', cards: cs }); }); });
   if (ST.me) S.unshift({ name: 'My cards', sub: 'Every card of ' + ST.me, cards: CARDS.filter(function(c) { return c.name === ST.me; }) });
@@ -1003,7 +1162,7 @@ function viewHow() {
     '<p><b>Free packs.</b> ' + WEEKLY + ' free packs every Monday at 9am, each with 5 cards: 3 Common, 1 Rare or better, and 1 wildcard that could be anything. Unopened packs carry over, up to ' + WEEKLY * 2 + '. In season, one card in each pack is from last weekend’s games.</p>' +
     '<p><b>Shop packs.</b> ' + SHOP_PACKS.map(function(s) { return s.name + ' (' + fmt(s.cost) + ' pts)'; }).join(', ') + '. The XI and Season packs let you choose which XI or year.</p>' +
     '<p><b>Rarity.</b> ' + RAR.map(function(r) { return '<span style="color:' + RCOL[r] + ';font-weight:700">' + RLABEL[r].charAt(0) + RLABEL[r].slice(1).toLowerCase() + '</span> (' + fmt(cnt[r] || 0) + ')'; }).join(' · ') + '</p>' +
-    '<p><b>Card types.</b> Player and Season cards are Common. Hundreds, five-fors and milestones are Rare (150+, seven-fors and the biggest milestones are Epic). Player of the Month cards are Gold Epics. Legends have ' + LEGEND_GAMES + '+ games. Special editions are limited cards that only drop for a week or two, in free packs and in their own shop pack, and never again. Record Breakers hold a club record.</p>' +
+    '<p><b>Card types.</b> Player and Season cards are Common. Hundreds, five-fors and milestones are Rare (150+, seven-fors and the biggest milestones are Epic). Everyone with 100 games for the club has a 100 Club card (Epic). Player of the Month cards are Gold Epics. Legends have ' + LEGEND_GAMES + '+ games. Special editions are limited cards that only drop for a week or two, in free packs and in their own shop pack, and never again. Record Breakers hold a club record.</p>' +
     '<p><b>Duplicates and points.</b> A duplicate turns into points: Common 5, Rare 20, Epic 60, Legendary 200, 1 of 1 500. Spend them on shop packs, or on any single card you’re missing (except 1 of 1s).</p>' +
     '<p><b>Sets.</b> Finish a set (a season’s XI, every hundred, the Legends) to complete it.</p>' +
     '<p><b>Your collection.</b> Sign in with your Fantasy Cricket login and your cards are saved to your account, so they follow you to any phone or computer. Everyone can look through everyone’s collection from the Club tab, and you can share a link to yours.</p>' +
@@ -1011,8 +1170,8 @@ function viewHow() {
 }
 // shrink any text that's wider than its box (long names, big numbers)
 function fitText(root) {
-  (root || document).querySelectorAll('.card .nm, .card .st b, .card .big, .card .sub').forEach(function(el) {
-    var box = el.classList.contains('nm') || el.classList.contains('big') || el.classList.contains('sub') ? el : el.parentElement, room = box.clientWidth, fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
+  (root || document).querySelectorAll('.card .nm, .card .st b, .card .big, .card .sub, .card .jtitle').forEach(function(el) {
+    var box = el.classList.contains('nm') || el.classList.contains('big') || el.classList.contains('sub') || el.classList.contains('jtitle') ? el : el.parentElement, room = box.clientWidth, fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
     if (!room) return;
     el.style.whiteSpace = 'nowrap';
     while (n++ < 30 && fs > 6 && el.scrollWidth > room + 0.5) { fs *= 0.93; el.style.fontSize = fs + 'px'; }
@@ -1168,7 +1327,7 @@ function packUp() {
 }
 
 // ════ Binder: your collection as pages of nine sleeves ════
-function binderList() { return filtered().slice().sort(function(a, b) { var ta = 'XRLAMHFSP'.indexOf(a.t), tb = 'XRLAMHFSP'.indexOf(b.t); return ta - tb || (a.no < b.no ? -1 : 1); }); }
+function binderList() { return filtered().slice().sort(function(a, b) { var ta = 'XRLACMHFSPJ'.indexOf(a.t), tb = 'XRLACMHFSPJ'.indexOf(b.t); return ta - tb || (a.no < b.no ? -1 : 1); }); }
 function binderHTML() {
   var list = binderList(), two = window.innerWidth >= 900, per = 9, pages = Math.max(1, Math.ceil(list.length / per)), step = two ? 2 : 1;
   BINDER.page = Math.max(0, Math.min(BINDER.page - (BINDER.page % step), pages - 1));
@@ -1485,6 +1644,11 @@ function viewAdmin() {
     '<section class="panel"><h2 class="bc">1 OF 1s</h2>' + CARDS.filter(function(c) { return c.r === 'one'; }).map(function(c) { var o = NET.ones[c.id]; return '<div class="onerow"><span style="text-align:left;color:#c4ccd6">' + esc(c.lab.charAt(0) + c.lab.slice(1).toLowerCase()) + ' · ' + esc(c.name) + '</span><span>' + (o ? '<b>' + esc(o.display_name || 'Someone') + '</b> ' + two('Release', 'releaseOne(\'' + c.id + '\')') : '<em>Not pulled yet</em>') + '</span></div>'; }).join('') + '<p class="muted" style="font-size:13px;margin-top:8px">Releasing takes the card off its owner and puts it back into packs for anyone to pull.</p></section>' +
     '<section class="panel"><h2 class="bc">SPECIAL EDITIONS</h2>' + SPECIALS.map(function(ed) { return '<div class="edrow"><b>' + esc(ed.name) + '</b><label>From <input type="date" id="edf-' + ed.id + '" value="' + ed.from + '"></label><label>To <input type="date" id="edt-' + ed.id + '" value="' + ed.to + '"></label><span class="muted" style="font-size:13px">' + (edActive(ed) ? 'Out now' : todayISO() < ed.from ? 'Not out yet' : 'Ended') + '</span></div>'; }).join('') +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn gold sm" onclick="saveEds()">Save dates</button></div><p class="muted" style="font-size:13px;margin-top:6px">Change the dates to start an edition early or keep it going longer. Everyone sees the change straight away.</p></section>' +
+    '<section class="panel"><h2 class="bc">DRESSING ROOM CARDS</h2><p class="muted" style="font-size:13px;margin-bottom:8px">Joke cards. Make sure the players are in on it. Switch one off and it disappears from the game, including from collections.</p>' +
+      (NET.jokesAll || []).map(function(j) { return '<div class="onerow"><span style="text-align:left;color:#c4ccd6"><b style="color:#fff">' + esc(j.title) + '</b> · ' + esc(j.p1) + (j.p2 ? ' &amp; ' + esc(j.p2) : '') + (j.line ? '<br><span class="muted" style="font-size:12px">' + esc(j.line) + '</span>' : '') + '</span><span class="acts"><button type="button" class="btn ghost sm" onclick="toggleJoke(' + j.id + ',' + !j.active + ')">' + (j.active ? 'On' : 'Off') + '</button>' + two('Delete', 'deleteJoke(' + j.id + ')', 'danger') + '</span></div>'; }).join('') +
+      '<div class="aform" style="margin-top:12px"><label for="jP1">Player</label><select id="jP1">' + jokeNames() + '</select><label for="jP2">With (optional)</label><select id="jP2"><option value="">Nobody</option>' + jokeNames() + '</select>' +
+      '<label for="jTitle">Title</label><input id="jTitle" maxlength="40" placeholder="e.g. THE TEA LADY"><label for="jLine">Line</label><input id="jLine" maxlength="120" placeholder="e.g. Never misses a sandwich"></div>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button type="button" class="btn gold sm" onclick="addJoke(this)">Add card</button><span class="muted" id="jMsg" style="font-size:13px"></span></div></section>' +
     '<section class="panel"><h2 class="bc">ADMINS</h2>' + (ADM.admins ? ADM.admins.map(function(a) { return '<div class="onerow"><span style="text-align:left;color:#c4ccd6">' + esc(a.email) + '</span><span>' + (a.email === (NET.user.email || '') ? '<em>You</em>' : two('Remove', 'removeAdmin(\'' + esc(a.email) + '\')')) + '</span></div>'; }).join('') : '<p class="muted">Couldn’t list admins (' + esc(ADM.adminErr || '') + ').</p>') +
       '<div class="aform" style="margin-top:10px"><label for="aNew">Add by email</label><input id="aNew" type="email" placeholder="their.email@example.com"></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button type="button" class="btn gold sm" onclick="addAdmin()">Make admin</button><span class="muted" style="font-size:13px">They need an account first. Admins here are also Fantasy admins.</span></div></section>' +
     '</div>';
@@ -1540,6 +1704,17 @@ async function saveEds() {
   var r = await NET.sb.from('cards_settings').upsert({ key: 'specials', value: v, updated_at: new Date().toISOString() }, { onConflict: 'key' });
   if (r.error) return toast('Couldn’t save: ' + r.error.message); toast('Special edition dates saved'); render();
 }
+function jokeNames() { return CARDS.filter(function(c) { return c.t === 'P'; }).map(function(c) { return c.name; }).sort().map(function(n) { return '<option>' + esc(n) + '</option>'; }).join(''); }
+async function addJoke(btn) {
+  var p1 = document.getElementById('jP1').value, p2 = document.getElementById('jP2').value || null, title = (document.getElementById('jTitle').value || '').trim().toUpperCase(), line = (document.getElementById('jLine').value || '').trim() || null, msg = document.getElementById('jMsg');
+  if (!title) { msg.textContent = 'Give it a title.'; return; }
+  if (p2 === p1) { msg.textContent = 'Pick two different players, or nobody.'; return; }
+  btn.disabled = true; var r = await NET.sb.from('cards_jokes').insert({ title: title, line: line, p1: p1, p2: p2 }); btn.disabled = false;
+  if (r.error) { msg.textContent = 'Couldn’t add: ' + r.error.message; return; }
+  await loadJokes(); toast('Added. It can come out of packs now.'); render();
+}
+async function toggleJoke(id, on) { var r = await NET.sb.from('cards_jokes').update({ active: on }).eq('id', id); if (r.error) return toast('Couldn’t change it: ' + r.error.message); await loadJokes(); toast(on ? 'Switched on' : 'Switched off'); render(); }
+async function deleteJoke(id) { var r = await NET.sb.from('cards_jokes').delete().eq('id', id); if (r.error) return toast('Couldn’t delete: ' + r.error.message); await loadJokes(); toast('Deleted'); render(); }
 async function addAdmin() {
   var em = (document.getElementById('aNew').value || '').trim(); if (!em) return;
   var r = await NET.sb.rpc('cards_add_admin', { p_email: em });
@@ -1551,13 +1726,16 @@ async function removeAdmin(em) { var r = await NET.sb.rpc('cards_remove_admin', 
 // ════ 6. Start ════
 (async function() {
   try {
+    var detP = fetch('./data-detail.json', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
     var phP = fetch('./players/index.json', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
     var res = await fetch('./data.json', { cache: 'no-cache' }); if (!res.ok) throw new Error('HTTP ' + res.status);
     var raw = await res.json(); D = {};
     for (var g in raw) D[g] = raw[g].map(function(rec) { var o = {}; for (var k in rec) o[KMAP[k] || k] = rec[k]; return o; });
     try { var ph = await phP; PHOTOS = (ph && ph.players) || {}; } catch (e) {}
+    try { var det = await detP; if (det && det.partnerships) D.partnerships = det.partnerships.map(function(rec) { var o = {}; for (var k in rec) o[KMAP[k] || k] = rec[k]; return o; }); } catch (e) {}
     buildCards();
     await netInit();
+    await loadJokes();
     if (!NET.ok) load();
     NET.started = true; render(); soundIcon(); route();
     if (NET.failed) toast('Couldn’t reach the server, so this is playing on this device only for now.');
