@@ -531,6 +531,7 @@ var SPECIALS = [
 ];
 // Seasons a Hessle XI won promotion. Add more as { year: '2019', xi: '3rd' } and the Promotion Edition grows.
 var PROMOTIONS = [{ year: '2026', xi: '2nd' }];
+var CARDS_VERSION = '4 Dec 2026 · build 7 (Dressing Room)';
 var STORE_KEY = 'hammers-cards-beta-v1';
 var WEEKLY = 20;   // free packs every Monday; unopened ones carry over, up to two weeks' worth
 // packs you can buy with points (the weekly free pack is 'weekly')
@@ -934,7 +935,7 @@ function render() {
   if (VIEW === 'admin') el.innerHTML = viewAdmin();
   if (VIEW === 'how') el.innerHTML = viewHow();
   document.getElementById('oddsTable').innerHTML = '<tr><td colspan="2" style="color:#e8edf3;font-weight:700;padding-bottom:4px">Wildcard odds</td></tr>' + RAR.map(function(r) { return '<tr><td>' + RLABEL[r] + '</td><td>' + WILD[r] + '%</td></tr>'; }).join('') +
-    '<tr><td colspan="2" style="padding-top:6px">' + CARDS.length + ' cards in the set</td></tr>';
+    '<tr><td colspan="2" style="padding-top:6px">' + CARDS.length + ' cards in the set</td></tr><tr><td colspan="2" style="padding-top:4px">Version: ' + CARDS_VERSION + '</td></tr>';
 }
 function packHTML(starter) {
   return '<div class="packstage"><div class="packglow"></div><div class="packshadow"></div><div class="pack' + (starter ? ' starter' : '') + '" id="pack" onpointerdown="packDown(event)" onpointermove="packMove(event)" onpointerup="packUp()" onpointercancel="packUp()" onkeydown="if(event.key===\'Enter\')openPack()" role="button" tabindex="0" aria-label="Swipe across the top to tear the pack open, or press Enter">' +
@@ -1166,6 +1167,7 @@ function viewHow() {
     '<p><b>Duplicates and points.</b> A duplicate turns into points: Common 5, Rare 20, Epic 60, Legendary 200, 1 of 1 500. Spend them on shop packs, or on any single card you’re missing (except 1 of 1s).</p>' +
     '<p><b>Sets.</b> Finish a set (a season’s XI, every hundred, the Legends) to complete it.</p>' +
     '<p><b>Your collection.</b> Sign in with your Fantasy Cricket login and your cards are saved to your account, so they follow you to any phone or computer. Everyone can look through everyone’s collection from the Club tab, and you can share a link to yours.</p>' +
+    '<p class="muted" style="font-size:12px">Version: ' + CARDS_VERSION + ' · ' + fmt(CARDS.length) + ' cards</p>' +
     '<p><b>1 of 1s.</b> There’s exactly one of each Record Breaker in the whole club. Whoever pulls it first keeps it for good, and it never comes out of a pack again.</p></div>';
 }
 // shrink any text that's wider than its box (long names, big numbers)
