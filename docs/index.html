@@ -1494,6 +1494,39 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .wx-who li small{color:var(--muted)}
 @media(max-width:1000px){.wx-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.wx-charts{grid-template-columns:1fr}.wx-who{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.wx-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wx-who{grid-template-columns:1fr}}
+.wx-tabs{margin-bottom:16px;flex-wrap:wrap}
+.wx-metric{margin:4px 0 12px}
+.wx-v{background:var(--accent2)}
+.wx-tile[data-mc]{cursor:pointer}.wx-tile[data-mc]:hover{border-color:var(--accent2)}
+.wx-ctl label,.wx-rg{font-size:0.82rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.wx-sc{padding:10px}.wx-sc svg{display:block;width:100%;height:auto}
+.wx-sc text{fill:var(--muted);font-size:12px}.wx-sc .ax{font-size:13px}.wx-sc .g{stroke:var(--border);stroke-width:1}
+.wx-sc circle{stroke:var(--bg);stroke-width:1;cursor:pointer;opacity:.85}.wx-sc circle:hover{opacity:1;stroke:#fff;stroke-width:2}
+.wx-sc .rW{fill:var(--green)}.wx-sc .rL{fill:var(--red)}.wx-sc .rD,.wx-sc .rT{fill:#8b949e}
+.wx-trend{fill:none;stroke:var(--accent2);stroke-width:3;stroke-linejoin:round;opacity:.9}
+.wx-builder{margin-bottom:14px}
+.wx-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.wx-chip{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:5px 14px;cursor:pointer;font-size:0.82rem}
+.wx-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.wx-ranges{display:flex;flex-wrap:wrap;gap:10px 22px}
+.wx-rg input{width:70px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:5px 8px}
+.wx-cmp{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wx-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.wx-two .fx-h2 select{font-size:0.8rem;padding:4px 8px;margin-left:8px;vertical-align:2px}
+.wx-tw{max-height:520px;overflow:auto}.wx-tall{max-height:70vh}
+.wx-tw th,.wx-mini th{position:sticky;top:0;background:var(--surface2);z-index:1}
+.wx-th{cursor:pointer;user-select:none;white-space:nowrap}.wx-th:hover{color:var(--text)}
+.wx-tw td,.wx-tw th,.wx-mini td,.wx-mini th{padding:7px 10px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.wx-tw .up{color:var(--green);font-weight:700}.wx-tw .dn{color:var(--red)}
+.wx-tw a{color:var(--accent2);text-decoration:none}
+.wx-click{cursor:pointer}.wx-click:hover td{background:var(--surface2)}
+.wx-mini{font-size:0.8rem}.wx-none td{color:var(--muted);opacity:.6}
+.wx-psel{min-width:220px}
+.wx-pl{grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr))}
+#wx-body a{color:var(--accent2);text-decoration:none}#wx-body a:hover{text-decoration:underline}
+.wx-tw th.num,.wx-mini th.num{text-align:right}
+@media(max-width:1000px){.wx-two{grid-template-columns:1fr}.wx-cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* network */
 .nw-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .nw-svg{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
@@ -12355,6 +12388,34 @@ function _wxGames() {
     return /^[WLDT]$/.test(m.Result || '') && WX.data[m.Date + '|' + m.Team] && (WX.venue === 'all' || m['Home/Away'] === WX.venue) && (WX.xi === 'all' || m.Team === WX.xi) && (WX.from === 'all' || m.Date.slice(0, 4) >= WX.from);
   }).map(function(m) { return { m: m, w: WX.data[m.Date + '|' + m.Team] }; });
 }
+var WX_TABS = [['overview', 'Overview'], ['games', 'Every game'], ['build', 'Build conditions'], ['player', 'Player'], ['table', 'All games']];
+WX.tab = 'overview'; WX.metric = 'win'; WX.sx = 't'; WX.sy = 'for';
+WX.cond = { t: [null, 14], r: [null, null], w: [null, null] }; WX.minInn = 5; WX.minWk = 5;
+WX.bs = { k: 'diff', d: -1 }; WX.ws = { k: 'diff', d: -1 }; WX.gs = { k: 'date', d: -1 }; WX.player = '';
+var WX_VARS = { t: { l: 'Temperature', u: '°C', f: function(v) { return Math.round(v) + '°'; } }, r: { l: 'Rain', u: 'mm', f: function(v) { return v.toFixed(1) + 'mm'; } }, w: { l: 'Wind', u: 'km/h', f: function(v) { return Math.round(v) + ' km/h'; } }, g: { l: 'Gusts', u: 'km/h', f: function(v) { return Math.round(v) + ' km/h'; } } };
+var WX_PRESETS = [['Cold', { t: [null, 14], r: [null, null], w: [null, null] }], ['Heat', { t: [22, null], r: [null, null], w: [null, null] }], ['Windy', { t: [null, null], r: [null, null], w: [30, null] }],
+  ['After rain', { t: [null, null], r: [1, null], w: [null, null] }], ['Perfect day', { t: [18, null], r: [null, 0.1], w: [null, 20] }]];
+function _wxIn(w, c) { return ['t', 'r', 'w'].every(function(k) { var v = w[k], lo = c[k][0], hi = c[k][1]; return (lo == null || v >= lo) && (hi == null || v < hi); }); }
+function _wxSort(arr, s, val) { return arr.sort(function(a, b) { var x = val(a, s.k), y = val(b, s.k); if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * s.d; }); }
+function _wxTh(id, cols, s) { return '<tr>' + cols.map(function(c) { return '<th class="wx-th' + (c[2] ? ' num' : '') + '" data-t="' + id + '" data-k="' + c[0] + '">' + c[1] + (s.k === c[0] ? (s.d < 0 ? ' ▾' : ' ▴') : '') + '</th>'; }).join('') + '</tr>'; }
+function _wxOvers(o) { var n = Math.floor(o), b = Math.round((o - n) * 10); return n * 6 + b; }
+
+// batting and bowling records for one player list over a set of games ({ key: weather })
+function _wxRecords(keys) {
+  var bat = {}, bowl = {};
+  (CRICKET_DATA.batting || []).forEach(function(r) {
+    if (!keys[r.Date + '|' + r.Team] || !_fxNum(r.Runs) || r.Dismissal === 'DNB' || NOT_PLAYERS.has(r.Batter)) return;
+    var o = bat[r.Batter] = bat[r.Batter] || { runs: 0, inn: 0, out: 0, balls: 0, bf: 0, hs: 0 };
+    o.runs += r.Runs; o.inn++; if (!_fxNotOut(r)) o.out++; if (_fxNum(r.Balls) && r.Balls > 0) { o.balls += r.Balls; o.bf += r.Runs; } o.hs = Math.max(o.hs, r.Runs);
+  });
+  (CRICKET_DATA.bowling || []).forEach(function(r) {
+    if (!keys[r.Date + '|' + r.Team] || !_fxNum(r.Wickets) || NOT_PLAYERS.has(r.Bowler)) return;
+    var o = bowl[r.Bowler] = bowl[r.Bowler] || { runs: 0, wk: 0, g: 0, balls: 0 };
+    o.runs += _fxNum(r.Runs) ? r.Runs : 0; o.wk += r.Wickets; o.g++; o.balls += _fxNum(r.Overs) ? _wxOvers(r.Overs) : 0;
+  });
+  return { bat: bat, bowl: bowl };
+}
+
 function renderWeather() {
   var el = document.getElementById('wx-body'); if (!el) return;
   var f = document.getElementById('wx-filters');
@@ -12370,54 +12431,151 @@ function renderWeather() {
   if (!WX.data) { el.innerHTML = '<p class="fx-empty">Loading the weather…</p>'; wxLoad(); return; }
   var G = _wxGames();
   if (!G.length) { el.innerHTML = '<p class="fx-empty">' + (WX.err || 'No weather yet for these games. It fills in after the nightly update runs.') + '</p>'; return; }
+  var tabs = '<div class="fx-seg wx-tabs">' + WX_TABS.map(function(t) { return '<button data-tab="' + t[0] + '"' + (WX.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>';
+  var body = WX.tab === 'games' ? wxScatter(G) : WX.tab === 'build' ? wxBuild(G) : WX.tab === 'player' ? wxPlayer(G) : WX.tab === 'table' ? wxTable(G) : wxOverview(G);
+  el.innerHTML = (WX.err ? '<p class="fx-note">' + _esc(WX.err) + '</p>' : '') + tabs + body;
+  el.querySelectorAll('.wx-tabs button').forEach(function(b) { b.onclick = function() { WX.tab = b.dataset.tab; renderWeather(); }; });
+  el.querySelectorAll('[data-wx]').forEach(function(c) {   // every control: data-wx="path" sets WX[path] and redraws
+    var ev = c.tagName === 'BUTTON' ? 'onclick' : 'onchange';
+    c[ev] = function() {
+      var p = c.dataset.wx, v = c.tagName === 'BUTTON' ? c.dataset.v : c.value;
+      if (p === 'preset') WX.cond = JSON.parse(JSON.stringify(WX_PRESETS[+v][1]));
+      else if (p.indexOf('cond.') === 0) { var q = p.split('.'); WX.cond[q[1]][+q[2]] = v === '' ? null : +v; }
+      else WX[p] = /^(minInn|minWk)$/.test(p) ? +v : v;
+      renderWeather();
+    };
+  });
+  el.querySelectorAll('.wx-th').forEach(function(th) { th.onclick = function() { var s = WX[th.dataset.t]; if (s.k === th.dataset.k) s.d = -s.d; else { s.k = th.dataset.k; s.d = -1; } renderWeather(); }; });
+  el.querySelectorAll('[data-mc]').forEach(function(r) { r.onclick = function(e) { if (e.target.closest('a')) return; var a = r.dataset.mc.split('|'); openMatchCentre(a[0], a[1], a[2]); }; });
+  var dots = el.querySelector('.wx-sc svg');
+  if (dots) dots.onclick = function(e) { var d = e.target.closest('[data-mc]'); if (d) { var a = d.dataset.mc.split('|'); openMatchCentre(a[0], a[1], a[2]); } };
+}
+
+function wxOverview(G) {
   var W = G.filter(function(x) { return x.m.Result === 'W'; }).length;
   var pick = function(fn) { return G.slice().sort(fn)[0]; };
   var cold = pick(function(a, b) { return a.w.t - b.w.t; }), hot = pick(function(a, b) { return b.w.t - a.w.t; }), wet = pick(function(a, b) { return b.w.r - a.w.r; }), gale = pick(function(a, b) { return b.w.w - a.w.w; });
   var gm = function(x) { return '<span class="wx-gm">' + _shortDate(x.m.Date) + ' · ' + _esc(x.m.Team) + ' XI ' + (x.m['Home/Away'] === 'Home' ? 'v ' : 'at ') + _esc(x.m.Opponent) + ' · <b class="r-' + x.m.Result + '">' + x.m.Result + '</b></span>'; };
-  var tile = function(lbl, val, x) { return '<div class="wx-tile"><div class="wx-tl">' + lbl + '</div><div class="wx-tv">' + val + '</div>' + gm(x) + '</div>'; };
-  var html = (WX.err ? '<p class="fx-note">' + _esc(WX.err) + '</p>' : '') +
-    '<div class="wx-tiles">' +
+  var tile = function(lbl, val, x) { return '<div class="wx-tile" data-mc="' + _esc(x.m.Date + '|' + x.m.Team + '|' + x.m.Opponent) + '"><div class="wx-tl">' + lbl + '</div><div class="wx-tv">' + val + '</div>' + gm(x) + '</div>'; };
+  var html = '<div class="wx-tiles">' +
     '<div class="wx-tile wx-lead"><div class="wx-tl">Games with weather</div><div class="wx-tv">' + G.length + '</div><span class="wx-gm">Won ' + Math.round(100 * W / G.length) + '% overall</span></div>' +
     tile('Coldest', Math.round(cold.w.t) + '°', cold) + tile('Hottest', Math.round(hot.w.t) + '°', hot) + tile('Wettest', wet.w.r.toFixed(1) + 'mm', wet) + tile('Windiest', Math.round(gale.w.w) + ' km/h', gale) + '</div>';
-  // win % by conditions
+  html += '<div class="fx-seg wx-metric">' + [['win', 'Win %'], ['for', 'Avg score'], ['against', 'Avg conceded'], ['wk', 'Avg wickets taken']].map(function(v) { return '<button data-wx="metric" data-v="' + v[0] + '"' + (WX.metric === v[0] ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('') + '</div>';
   html += '<div class="wx-charts">' + Object.keys(WX_BUCKETS).map(function(k) {
-    var B = WX_BUCKETS[k], rows = B.cuts.map(function() { return { n: 0, W: 0, L: 0, D: 0 }; });
-    G.forEach(function(x) { var i = _wxBucket(k, x.w[k]); if (i < 0) return; var r = rows[i]; r.n++; if (x.m.Result === 'W') r.W++; else if (x.m.Result === 'L') r.L++; else r.D++; });
+    var B = WX_BUCKETS[k], rows = B.cuts.map(function() { return { n: 0, W: 0, L: 0, D: 0, f: 0, fn: 0, a: 0, an: 0, wk: 0, wn: 0 }; });
+    G.forEach(function(x) {
+      var i = _wxBucket(k, x.w[k]); if (i < 0) return; var r = rows[i], m = x.m; r.n++;
+      if (m.Result === 'W') r.W++; else if (m.Result === 'L') r.L++; else r.D++;
+      if (_fxNum(m['Runs Scored'])) { r.f += m['Runs Scored']; r.fn++; } if (_fxNum(m['Runs Conceded'])) { r.a += m['Runs Conceded']; r.an++; } if (_fxNum(m['Wickets Taken'])) { r.wk += m['Wickets Taken']; r.wn++; }
+    });
+    var val = function(r) { return WX.metric === 'for' ? (r.fn ? r.f / r.fn : null) : WX.metric === 'against' ? (r.an ? r.a / r.an : null) : WX.metric === 'wk' ? (r.wn ? r.wk / r.wn : null) : null; };
+    var max = Math.max.apply(null, rows.map(function(r) { return val(r) || 0; }).concat([1]));
     return '<div class="profile-card wx-chart"><div class="profile-section-title" style="margin-top:0">' + B.label + ' <small>' + B.unit + '</small></div>' + rows.map(function(r, i) {
-      var pct = r.n ? Math.round(100 * r.W / r.n) : 0;
-      return '<div class="wx-row"><div class="wx-rl">' + B.cuts[i][2] + '</div><div class="wx-bar"><span class="wx-w" style="width:' + (r.n ? 100 * r.W / r.n : 0) + '%"></span><span class="wx-d" style="width:' + (r.n ? 100 * r.D / r.n : 0) + '%"></span><span class="wx-l" style="width:' + (r.n ? 100 * r.L / r.n : 0) + '%"></span></div>' +
-        '<div class="wx-rv">' + (r.n ? '<b>' + pct + '%</b> <small>' + r.W + '-' + r.L + (r.D ? '-' + r.D : '') + '</small>' : '<small>no games</small>') + '</div></div>';
+      var bar, txt;
+      if (WX.metric === 'win') {
+        bar = '<span class="wx-w" style="width:' + (r.n ? 100 * r.W / r.n : 0) + '%"></span><span class="wx-d" style="width:' + (r.n ? 100 * r.D / r.n : 0) + '%"></span><span class="wx-l" style="width:' + (r.n ? 100 * r.L / r.n : 0) + '%"></span>';
+        txt = r.n ? '<b>' + Math.round(100 * r.W / r.n) + '%</b> <small>' + r.W + '-' + r.L + (r.D ? '-' + r.D : '') + '</small>' : '<small>no games</small>';
+      } else {
+        var v = val(r); bar = '<span class="wx-v" style="width:' + (v ? 100 * v / max : 0) + '%"></span>';
+        txt = v != null ? '<b>' + (WX.metric === 'wk' ? v.toFixed(1) : Math.round(v)) + '</b> <small>' + r.n + ' games</small>' : '<small>no games</small>';
+      }
+      return '<div class="wx-row"><div class="wx-rl">' + B.cuts[i][2] + '</div><div class="wx-bar">' + bar + '</div><div class="wx-rv">' + txt + '</div></div>';
     }).join('') + '</div>';
-  }).join('') + '</div><p class="fx-note wx-legend"><span class="wx-k wx-w"></span>Won <span class="wx-k wx-d"></span>Drawn / tied / no result <span class="wx-k wx-l"></span>Lost. Win % is of completed games. Figures after it are won-lost(-drawn).</p>';
-  html += wxPlayers(G);
-  el.innerHTML = html;
-}
-// who does best in which conditions: batting average and bowling average in each condition, min sample
-function wxPlayers(G) {
-  var keys = {}; G.forEach(function(x) { keys[x.m.Date + '|' + x.m.Team] = x.w; });
-  var conds = [
-    { id: 'cold', label: 'In the cold', note: 'day’s high under 14°', test: function(w) { return w.t < 14; } },
-    { id: 'hot', label: 'In the heat', note: 'day’s high 22° or more', test: function(w) { return w.t >= 22; } },
-    { id: 'wind', label: 'In the wind', note: 'wind 30 km/h or more', test: function(w) { return w.w >= 30; } },
-    { id: 'wet', label: 'After rain', note: '1mm or more that day', test: function(w) { return w.r >= 1; } }
-  ];
-  var bat = {}, bowl = {};
-  (CRICKET_DATA.batting || []).forEach(function(r) {
-    var w = keys[r.Date + '|' + r.Team]; if (!w || !_fxNum(r.Runs) || r.Dismissal === 'DNB' || NOT_PLAYERS.has(r.Batter)) return;
-    conds.forEach(function(c) { if (!c.test(w)) return; var o = (bat[c.id] = bat[c.id] || {})[r.Batter] = (bat[c.id][r.Batter] || { runs: 0, inn: 0, out: 0 }); o.runs += r.Runs; o.inn++; if (!_fxNotOut(r)) o.out++; });
-  });
-  (CRICKET_DATA.bowling || []).forEach(function(r) {
-    var w = keys[r.Date + '|' + r.Team]; if (!w || !_fxNum(r.Wickets) || NOT_PLAYERS.has(r.Bowler)) return;
-    conds.forEach(function(c) { if (!c.test(w)) return; var o = (bowl[c.id] = bowl[c.id] || {})[r.Bowler] = (bowl[c.id][r.Bowler] || { runs: 0, wk: 0, g: 0 }); o.runs += (_fxNum(r.Runs) ? r.Runs : 0); o.wk += r.Wickets; o.g++; });
-  });
-  return '<h2 class="fx-h2">Who thrives in what</h2><p class="fx-note">Best batting average (at least 5 innings and 2 outs) and best bowling average (at least 8 wickets) in each condition.</p><div class="wx-who">' + conds.map(function(c) {
-    var b = Object.keys(bat[c.id] || {}).map(function(p) { var o = bat[c.id][p]; return { p: p, v: o.out ? o.runs / o.out : 0, s: o.runs + ' runs, ' + o.inn + ' inns', ok: o.inn >= 5 && o.out >= 2 }; }).filter(function(x) { return x.ok; }).sort(function(a, z) { return z.v - a.v; }).slice(0, 3);
-    var w = Object.keys(bowl[c.id] || {}).map(function(p) { var o = bowl[c.id][p]; return { p: p, v: o.runs / o.wk, s: o.wk + ' wkts, ' + o.g + ' games', ok: o.wk >= 8 }; }).filter(function(x) { return x.ok; }).sort(function(a, z) { return a.v - z.v; }).slice(0, 3);
-    var li = function(x) { return '<li>' + sdLink(x.p) + ' <b>' + x.v.toFixed(1) + '</b> <small>' + x.s + '</small></li>'; };
-    return '<div class="profile-card"><div class="profile-section-title" style="margin-top:0">' + c.label + ' <small>' + c.note + '</small></div>' +
-      '<div class="wx-sub">Batting</div>' + (b.length ? '<ol>' + b.map(li).join('') + '</ol>' : '<p class="fx-empty">Not enough innings.</p>') +
-      '<div class="wx-sub">Bowling</div>' + (w.length ? '<ol>' + w.map(li).join('') + '</ol>' : '<p class="fx-empty">Not enough wickets.</p>') + '</div>';
   }).join('') + '</div>';
+  html += WX.metric === 'win' ? '<p class="fx-note wx-legend"><span class="wx-k wx-w"></span>Won <span class="wx-k wx-d"></span>Drawn / tied / no result <span class="wx-k wx-l"></span>Lost. Figures after the % are won-lost(-drawn).</p>' : '<p class="fx-note">Averages per game across the games in each band.</p>';
+  return html + '<p class="fx-note">Want more? <b>Every game</b> plots them all, <b>Build conditions</b> ranks every player in the weather you pick, and <b>Player</b> shows one player across all weathers.</p>';
+}
+
+function wxScatter(G) {
+  var ys = { for: ['Hessle score', function(m) { return m['Runs Scored']; }], against: ['Opposition score', function(m) { return m['Runs Conceded']; }], wk: ['Wickets taken', function(m) { return m['Wickets Taken']; }], lost: ['Wickets lost', function(m) { return m['Wickets Lost']; }] };
+  var Y = ys[WX.sy], pts = G.filter(function(x) { return _fxNum(Y[1](x.m)) && _fxNum(x.w[WX.sx]); });
+  var ctl = '<div class="fx-filters wx-ctl"><label>Across <select data-wx="sx">' + _fxOpts(Object.keys(WX_VARS).map(function(k) { return { v: k, l: WX_VARS[k].l }; }), WX.sx) + '</select></label>' +
+    '<label>Up <select data-wx="sy">' + _fxOpts(Object.keys(ys).map(function(k) { return { v: k, l: ys[k][0] }; }), WX.sy) + '</select></label></div>';
+  if (!pts.length) return ctl + '<p class="fx-empty">No games to plot.</p>';
+  var W = 900, H = 440, L = 48, R = 16, T = 14, B = 40;
+  var xs = pts.map(function(p) { return p.w[WX.sx]; }), yv = pts.map(function(p) { return Y[1](p.m); });
+  var x0 = Math.floor(Math.min.apply(null, xs)), x1 = Math.ceil(Math.max.apply(null, xs)), y0 = 0, y1 = Math.ceil(Math.max.apply(null, yv) / 50) * 50 || 10;
+  if (x1 === x0) x1 = x0 + 1;
+  var sx = function(v) { return L + (v - x0) / (x1 - x0) * (W - L - R); }, sy = function(v) { return H - B - (v - y0) / (y1 - y0) * (H - T - B); };
+  var ticks = function(a, b, n) { var raw = (b - a) / n, mg = Math.pow(10, Math.floor(Math.log10(raw || 1))), st = Math.max(1, [1, 2, 5, 10].map(function(k) { return k * mg; }).find(function(s) { return s >= raw; })), out = []; for (var v = Math.ceil(a / st) * st; v <= b; v += st) out.push(v); return out; };
+  var grid = ticks(y0, y1, 5).map(function(v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(v) + '" y2="' + sy(v) + '" class="g"/><text x="' + (L - 6) + '" y="' + (sy(v) + 4) + '" text-anchor="end">' + v + '</text>'; }).join('') +
+    ticks(x0, x1, 8).map(function(v) { return '<text x="' + sx(v) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + v + '</text>'; }).join('');
+  // a simple trend: average y in equal-width slices of x
+  var n = 6, sl = [], line = '';
+  for (var i = 0; i < n; i++) { var a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + 1) / n, inn = pts.filter(function(p) { var v = p.w[WX.sx]; return v >= a && (i === n - 1 ? v <= b : v < b); }); if (inn.length >= 5) sl.push([(a + b) / 2, inn.reduce(function(s, p) { return s + Y[1](p.m); }, 0) / inn.length]); }
+  if (sl.length > 1) line = '<polyline class="wx-trend" points="' + sl.map(function(p) { return sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1); }).join(' ') + '"/>';
+  var dots = pts.map(function(p) { var m = p.m; return '<circle data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '" class="r' + m.Result + '" cx="' + sx(p.w[WX.sx]).toFixed(1) + '" cy="' + sy(Y[1](m)).toFixed(1) + '" r="4.5"><title>' + _esc(_shortDate(m.Date) + ' · ' + m.Team + ' XI v ' + m.Opponent + ' · ' + m.Result + '\n' + WX_VARS[WX.sx].l + ' ' + WX_VARS[WX.sx].f(p.w[WX.sx]) + ' · ' + Y[0] + ' ' + Y[1](m)) + '</title></circle>'; }).join('');
+  return ctl + '<div class="wx-sc profile-card"><svg viewBox="0 0 ' + W + ' ' + H + '">' + grid + '<text x="' + ((W + L) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" class="ax">' + WX_VARS[WX.sx].l + ' (' + WX_VARS[WX.sx].u + ')</text>' + line + dots + '</svg></div>' +
+    '<p class="fx-note wx-legend"><span class="wx-k wx-w"></span>Won <span class="wx-k wx-d"></span>Drawn / tied <span class="wx-k wx-l"></span>Lost. The line is the average in each slice of the range (where 5+ games). Hover for the game; click to open it. ' + pts.length + ' games.</p>';
+}
+
+function _wxRange(k, lbl, u) { var c = WX.cond[k]; return '<label class="wx-rg">' + lbl + ' <input type="number" step="any" data-wx="cond.' + k + '.0" value="' + (c[0] == null ? '' : c[0]) + '" placeholder="any"> to <input type="number" step="any" data-wx="cond.' + k + '.1" value="' + (c[1] == null ? '' : c[1]) + '" placeholder="any"> ' + u + '</label>'; }
+function wxBuild(G) {
+  var inK = {}, outK = {}, inG = [];
+  G.forEach(function(x) { var k = x.m.Date + '|' + x.m.Team; if (_wxIn(x.w, WX.cond)) { inK[k] = 1; inG.push(x); } else outK[k] = 1; });
+  var html = '<div class="profile-card wx-builder"><div class="wx-presets">' + WX_PRESETS.map(function(p, i) { return '<button class="wx-chip' + (JSON.stringify(p[1]) === JSON.stringify(WX.cond) ? ' on' : '') + '" data-wx="preset" data-v="' + i + '">' + p[0] + '</button>'; }).join('') + '</div>' +
+    '<div class="wx-ranges">' + _wxRange('t', 'Temperature', '°C') + _wxRange('r', 'Rain', 'mm') + _wxRange('w', 'Wind', 'km/h') + '</div><p class="fx-note" style="margin:4px 0 0">Lower limit included, upper not. Blank = any.</p></div>';
+  if (!inG.length) return html + '<p class="fx-empty">No games in those conditions.</p>';
+  var rec = function(arr) { var w = 0, l = 0, d = 0; arr.forEach(function(x) { if (x.m.Result === 'W') w++; else if (x.m.Result === 'L') l++; else d++; }); return { w: w, l: l, d: d, n: arr.length }; };
+  var a = rec(inG), b = rec(G.filter(function(x) { return outK[x.m.Date + '|' + x.m.Team]; }));
+  var avg = function(arr, f) { var v = arr.map(function(x) { return x.m[f]; }).filter(_fxNum); return v.length ? Math.round(v.reduce(function(s, x) { return s + x; }, 0) / v.length) : '–'; };
+  var outG = G.filter(function(x) { return outK[x.m.Date + '|' + x.m.Team]; });
+  html += '<div class="wx-tiles wx-cmp">' +
+    '<div class="wx-tile wx-lead"><div class="wx-tl">Games in these conditions</div><div class="wx-tv">' + a.n + '</div><span class="wx-gm">' + b.n + ' games otherwise</span></div>' +
+    '<div class="wx-tile"><div class="wx-tl">Win %</div><div class="wx-tv">' + Math.round(100 * a.w / a.n) + '%</div><span class="wx-gm">' + a.w + '-' + a.l + (a.d ? '-' + a.d : '') + ' · otherwise ' + (b.n ? Math.round(100 * b.w / b.n) + '%' : '–') + '</span></div>' +
+    '<div class="wx-tile"><div class="wx-tl">Avg score</div><div class="wx-tv">' + avg(inG, 'Runs Scored') + '</div><span class="wx-gm">otherwise ' + avg(outG, 'Runs Scored') + '</span></div>' +
+    '<div class="wx-tile"><div class="wx-tl">Avg conceded</div><div class="wx-tv">' + avg(inG, 'Runs Conceded') + '</div><span class="wx-gm">otherwise ' + avg(outG, 'Runs Conceded') + '</span></div></div>';
+  var I = _wxRecords(inK), O = _wxRecords(outK);
+  var bat = Object.keys(I.bat).map(function(p) { var o = I.bat[p], x = O.bat[p]; var av = o.out ? o.runs / o.out : null, ov = x && x.out ? x.runs / x.out : null; return { p: p, inn: o.inn, runs: o.runs, hs: o.hs, avg: av, sr: o.balls ? 100 * o.bf / o.balls : null, oavg: ov, diff: av != null && ov != null ? av - ov : null }; }).filter(function(r) { return r.inn >= WX.minInn; });
+  var bowl = Object.keys(I.bowl).map(function(p) { var o = I.bowl[p], x = O.bowl[p]; var av = o.wk ? o.runs / o.wk : null, ov = x && x.wk ? x.runs / x.wk : null; return { p: p, g: o.g, wk: o.wk, avg: av, econ: o.balls ? 6 * o.runs / o.balls : null, sr: o.wk && o.balls ? o.balls / o.wk : null, oavg: ov, diff: av != null && ov != null ? ov - av : null }; }).filter(function(r) { return r.wk >= WX.minWk; });
+  var f1 = function(v) { return v == null ? '–' : v.toFixed(1); }, sg = function(v) { return v == null ? '–' : '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '</span>'; };
+  _wxSort(bat, WX.bs, function(r, k) { return k === 'p' ? r.p : r[k]; }); _wxSort(bowl, WX.ws, function(r, k) { return k === 'p' ? r.p : r[k]; });
+  html += '<div class="wx-two"><div><h2 class="fx-h2">Batting <select data-wx="minInn">' + _fxOpts([1, 3, 5, 10, 20].map(function(v) { return { v: v, l: v + '+ innings' }; }), WX.minInn) + '</select></h2>' +
+    '<div class="table-card"><div class="table-wrap wx-tw"><table><thead>' + _wxTh('bs', [['p', 'Player'], ['inn', 'Inns', 1], ['runs', 'Runs', 1], ['hs', 'HS', 1], ['avg', 'Avg', 1], ['sr', 'SR', 1], ['oavg', 'Avg otherwise', 1], ['diff', '+/−', 1]], WX.bs) + '</thead><tbody>' +
+    (bat.length ? bat.map(function(r) { return '<tr><td>' + sdLink(r.p) + '</td><td class="num">' + r.inn + '</td><td class="num">' + r.runs + '</td><td class="num">' + r.hs + '</td><td class="num"><b>' + f1(r.avg) + '</b></td><td class="num">' + f1(r.sr) + '</td><td class="num">' + f1(r.oavg) + '</td><td class="num">' + sg(r.diff) + '</td></tr>'; }).join('') : '<tr><td colspan="8" class="fx-empty">Nobody with enough innings.</td></tr>') + '</tbody></table></div></div></div>' +
+    '<div><h2 class="fx-h2">Bowling <select data-wx="minWk">' + _fxOpts([1, 3, 5, 10, 20].map(function(v) { return { v: v, l: v + '+ wickets' }; }), WX.minWk) + '</select></h2>' +
+    '<div class="table-card"><div class="table-wrap wx-tw"><table><thead>' + _wxTh('ws', [['p', 'Player'], ['g', 'Games', 1], ['wk', 'Wkts', 1], ['avg', 'Avg', 1], ['econ', 'Econ', 1], ['sr', 'SR', 1], ['oavg', 'Avg otherwise', 1], ['diff', '+/−', 1]], WX.ws) + '</thead><tbody>' +
+    (bowl.length ? bowl.map(function(r) { return '<tr><td>' + sdLink(r.p) + '</td><td class="num">' + r.g + '</td><td class="num">' + r.wk + '</td><td class="num"><b>' + f1(r.avg) + '</b></td><td class="num">' + f1(r.econ) + '</td><td class="num">' + f1(r.sr) + '</td><td class="num">' + f1(r.oavg) + '</td><td class="num">' + sg(r.diff) + '</td></tr>'; }).join('') : '<tr><td colspan="8" class="fx-empty">Nobody with enough wickets.</td></tr>') + '</tbody></table></div></div></div></div>' +
+    '<p class="fx-note">“Otherwise” is the same player in every other game with weather (same filters). +/− is how much better he is in these conditions: higher batting average, lower bowling average. Click a column to sort.</p>';
+  return html;
+}
+
+function wxPlayer(G) {
+  var keys = {}; G.forEach(function(x) { keys[x.m.Date + '|' + x.m.Team] = x; });
+  var names = new Set(); (CRICKET_DATA.batting || []).forEach(function(r) { if (keys[r.Date + '|' + r.Team] && !NOT_PLAYERS.has(r.Batter)) names.add(r.Batter); }); (CRICKET_DATA.bowling || []).forEach(function(r) { if (keys[r.Date + '|' + r.Team] && !NOT_PLAYERS.has(r.Bowler)) names.add(r.Bowler); });
+  names = Array.from(names).sort();
+  if (!WX.player || names.indexOf(WX.player) < 0) { var c = {}; (CRICKET_DATA.batting || []).forEach(function(r) { if (keys[r.Date + '|' + r.Team]) c[r.Batter] = (c[r.Batter] || 0) + 1; }); WX.player = names.slice().sort(function(a, b) { return (c[b] || 0) - (c[a] || 0); })[0] || ''; }
+  var P = WX.player, html = '<div class="fx-filters"><select data-wx="player" class="wx-psel">' + _fxOpts(names, P) + '</select><span class="fx-note" style="margin:0">' + sdLink(P) + '’s profile</span></div>';
+  var games = {};
+  (CRICKET_DATA.batting || []).forEach(function(r) { var k = r.Date + '|' + r.Team; if (r.Batter === P && keys[k]) (games[k] = games[k] || { x: keys[k] }).bat = r; });
+  (CRICKET_DATA.bowling || []).forEach(function(r) { var k = r.Date + '|' + r.Team; if (r.Bowler === P && keys[k]) (games[k] = games[k] || { x: keys[k] }).bowl = r; });
+  var list = Object.keys(games).map(function(k) { return games[k]; });
+  if (!list.length) return html + '<p class="fx-empty">No games with weather for this player.</p>';
+  html += '<div class="wx-charts wx-pl">' + Object.keys(WX_BUCKETS).map(function(k) {
+    var B = WX_BUCKETS[k], rows = B.cuts.map(function() { return { g: 0, inn: 0, runs: 0, out: 0, wk: 0, br: 0 }; });
+    list.forEach(function(g) {
+      var i = _wxBucket(k, g.x.w[k]); if (i < 0) return; var r = rows[i]; r.g++;
+      if (g.bat && _fxNum(g.bat.Runs) && g.bat.Dismissal !== 'DNB') { r.inn++; r.runs += g.bat.Runs; if (!_fxNotOut(g.bat)) r.out++; }
+      if (g.bowl && _fxNum(g.bowl.Wickets)) { r.wk += g.bowl.Wickets; r.br += _fxNum(g.bowl.Runs) ? g.bowl.Runs : 0; }
+    });
+    return '<div class="profile-card wx-chart"><div class="profile-section-title" style="margin-top:0">' + B.label + '</div><div class="table-wrap"><table class="wx-mini"><thead><tr><th></th><th class="num">G</th><th class="num">Runs</th><th class="num">Bat avg</th><th class="num">Wkts</th><th class="num">Bowl avg</th></tr></thead><tbody>' +
+      rows.map(function(r, i) { return '<tr' + (r.g ? '' : ' class="wx-none"') + '><td>' + B.cuts[i][2] + '</td><td class="num">' + r.g + '</td><td class="num">' + (r.inn ? r.runs : '–') + '</td><td class="num"><b>' + (r.out ? (r.runs / r.out).toFixed(1) : '–') + '</b></td><td class="num">' + (r.wk || '–') + '</td><td class="num"><b>' + (r.wk ? (r.br / r.wk).toFixed(1) : '–') + '</b></td></tr>'; }).join('') + '</tbody></table></div></div>';
+  }).join('') + '</div>';
+  list.sort(function(a, b) { return a.x.m.Date < b.x.m.Date ? 1 : -1; });
+  html += '<h2 class="fx-h2">' + _esc(P) + '’s games <small class="fx-note">' + list.length + '</small></h2><div class="table-card"><div class="table-wrap wx-tw"><table><thead><tr><th>Date</th><th>Game</th><th class="num">Temp</th><th class="num">Rain</th><th class="num">Wind</th><th class="num">Batting</th><th class="num">Bowling</th><th>Result</th></tr></thead><tbody>' +
+    list.map(function(g) { var m = g.x.m, w = g.x.w, bt = g.bat, bw = g.bowl;
+      return '<tr class="wx-click" data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '"><td>' + _shortDate(m.Date) + '</td><td>' + _esc(m.Team) + ' XI ' + (m['Home/Away'] === 'Home' ? 'v ' : 'at ') + _esc(m.Opponent) + '</td><td class="num">' + Math.round(w.t) + '°</td><td class="num">' + w.r.toFixed(1) + '</td><td class="num">' + Math.round(w.w) + '</td>' +
+        '<td class="num">' + (bt && _fxNum(bt.Runs) && bt.Dismissal !== 'DNB' ? bt.Runs + (_fxNotOut(bt) ? '*' : '') + (_fxNum(bt.Balls) ? ' <small>(' + bt.Balls + ')</small>' : '') : '–') + '</td><td class="num">' + (bw && _fxNum(bw.Wickets) ? bw.Wickets + '-' + bw.Runs : '–') + '</td><td><b class="r-' + m.Result + '">' + m.Result + '</b></td></tr>'; }).join('') +
+    '</tbody></table></div></div><p class="fx-note">Rain in mm, wind in km/h. Click a game to open it.</p>';
+  return html;
+}
+
+function wxTable(G) {
+  var rows = G.map(function(x) { var m = x.m, w = x.w; return { x: x, date: m.Date, xi: m.Team, opp: m.Opponent, ha: m['Home/Away'], t: w.t, r: w.r, w: w.w, g: w.g, for: m['Runs Scored'], against: m['Runs Conceded'], res: m.Result }; });
+  _wxSort(rows, WX.gs, function(r, k) { return r[k]; });
+  return '<div class="table-card"><div class="table-wrap wx-tw wx-tall"><table><thead>' + _wxTh('gs', [['date', 'Date'], ['xi', 'XI'], ['opp', 'Opponent'], ['ha', 'H/A'], ['t', 'Temp °C', 1], ['r', 'Rain mm', 1], ['w', 'Wind km/h', 1], ['g', 'Gusts km/h', 1], ['for', 'Scored', 1], ['against', 'Conceded', 1], ['res', 'Result']], WX.gs) + '</thead><tbody>' +
+    rows.map(function(r) { return '<tr class="wx-click" data-mc="' + _esc(r.date + '|' + r.xi + '|' + r.opp) + '"><td>' + _shortDate(r.date) + '</td><td>' + _esc(r.xi) + '</td><td>' + _esc(r.opp) + '</td><td>' + (r.ha === 'Home' ? 'H' : 'A') + '</td><td class="num">' + r.t.toFixed(1) + '</td><td class="num">' + r.r.toFixed(1) + '</td><td class="num">' + Math.round(r.w) + '</td><td class="num">' + (_fxNum(r.g) ? Math.round(r.g) : '–') + '</td><td class="num">' + (_fxNum(r.for) ? r.for : '–') + '</td><td class="num">' + (_fxNum(r.against) ? r.against : '–') + '</td><td><b class="r-' + r.res + '">' + r.res + '</b></td></tr>'; }).join('') +
+    '</tbody></table></div></div><p class="fx-note">' + rows.length + ' games. Click a heading to sort, or a game to open it.</p>';
 }
 
 // ═══════════════ 3. CLUB NETWORK ═══════════════
