@@ -89,6 +89,7 @@ jobs:
       - name: Match-day weather
         if: success() && steps.gate.outputs.go == 'yes'
         continue-on-error: true            # the weather lookup must never stop the results going up
+        timeout-minutes: 12                # a slow night can't hold up the rest of the update
         run: python pipeline/weather.py
 
       - name: Publish changes to the site
