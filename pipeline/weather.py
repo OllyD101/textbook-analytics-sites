@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, timedelta
@@ -63,16 +64,37 @@ def ground(m):
     return o, GROUNDS.get(o, FALLBACK)
 
 
+START = time.time()
+BUDGET = 8 * 60      # stop looking things up after 8 minutes; the next run carries on where this one stopped
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def save(games):
+    out = {"source": "Open-Meteo historical weather (open-meteo.com)", "updated": date.today().isoformat(), "home": HOME, "games": games}
+    with open(OUT, "w") as f:
+        json.dump(out, f, separators=(",", ":"))
+
+
 def fetch(lat, lon, start, end):
     q = urllib.parse.urlencode({"latitude": lat, "longitude": lon, "start_date": start, "end_date": end, "timezone": "Europe/London",
                                 "daily": "temperature_2m_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max"})
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(API + "?" + q, timeout=60) as r:
+            with urllib.request.urlopen(API + "?" + q, timeout=20) as r:
                 return json.load(r).get("daily") or {}
+        except urllib.error.HTTPError as e:
+            if e.code == 429:   # over the free per-minute limit: wait for the minute to roll over
+                log("  rate limited, waiting 60s")
+                time.sleep(60)
+            else:
+                log(f"  retry {attempt + 1}: {e}")
+                time.sleep(3)
         except Exception as e:  # noqa: BLE001
-            print(f"  retry {attempt + 1}: {e}")
-            time.sleep(5 * (attempt + 1))
+            log(f"  retry {attempt + 1}: {e}")
+            time.sleep(3)
     return {}
 
 
@@ -90,8 +112,12 @@ def main():
             continue
         name, ll = ground(m)
         need.setdefault((name, tuple(ll)), []).append((m["Date"], key))
-    print(f"{sum(len(v) for v in need.values())} games to look up at {len(need)} grounds")
+    log(f"{sum(len(v) for v in need.values())} games to look up at {len(need)} grounds")
+    done = 0
     for (name, ll), items in need.items():
+        if time.time() - START > BUDGET:
+            log("Time's up for tonight; the rest will be looked up on the next run")
+            break
         dates = sorted(d for d, _ in items)
         # one request per run of seasons keeps each request small
         by_year = {}
@@ -110,12 +136,12 @@ def main():
                 if t is None:
                     continue
                 games[key] = {"t": round(t, 1), "r": round(r or 0, 1), "w": round(w or 0), "g": round(g or 0), "at": name}
-            time.sleep(0.4)
-        print(f"  {name}: {len(items)} games")
-    out = {"source": "Open-Meteo historical weather (open-meteo.com)", "updated": date.today().isoformat(), "home": HOME, "games": games}
-    with open(OUT, "w") as f:
-        json.dump(out, f, separators=(",", ":"))
-    print(f"weather.json: {len(games)} games")
+            time.sleep(1.5)   # stays under the free service's per-minute limit
+        done += 1
+        log(f"  {name}: {len(items)} games ({done}/{len(need)} grounds)")
+        save(games)   # keep progress even if the step is stopped
+    save(games)
+    log(f"weather.json: {len(games)} games")
 
 
 if __name__ == "__main__":
