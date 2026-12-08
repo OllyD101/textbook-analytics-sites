@@ -1527,6 +1527,19 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 #wx-body a{color:var(--accent2);text-decoration:none}#wx-body a:hover{text-decoration:underline}
 .wx-tw th.num,.wx-mini th.num{text-align:right}
 @media(max-width:1000px){.wx-two{grid-template-columns:1fr}.wx-cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wx-sm{font-size:1.25rem}.wx-sm small{font-size:0.8rem;color:var(--muted);font-weight:500}
+.wx-call{margin:0 0 14px}
+.wx-call-out{display:flex;gap:16px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.wx-call-v .wx-vd{font-size:1.05rem;padding:8px 14px}
+.wx-call-txt{font-size:0.88rem;line-height:1.55;color:var(--muted)}.wx-call-txt b{color:var(--text)}
+.wx-vd{display:inline-block;font-weight:700;font-size:0.75rem;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid var(--border);color:var(--muted)}
+.wx-vd-bat{background:rgba(91,147,232,.15);border-color:var(--blue);color:#9cc0f5}
+.wx-vd-field{background:rgba(63,176,106,.15);border-color:var(--green);color:#7fd6a0}
+.wx-vd-even{color:var(--text)}
+.wx-sim{margin-top:12px}.wx-sim summary{cursor:pointer;color:var(--accent2);font-size:0.85rem}
+.wx-sim .wx-tw{margin-top:8px;max-height:360px}
+.wx-mini small{color:var(--muted)}
+@media(max-width:560px){.wx-call-out{flex-direction:column;align-items:flex-start}}
 /* network */
 .nw-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .nw-svg{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
@@ -2507,7 +2520,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div id="fp-grid" class="fp-grid"></div>
 </div>
 <div id="page-weather" class="page">
-  <header class="pg-head"><h1>Weather</h1><p>Every game since 2011 matched with the day’s weather at the ground. How results change with the cold, rain and wind, and who handles them best.</p></header>
+  <header class="pg-head"><h1>Weather</h1><p>Every game since 2011 matched with the day’s weather at the ground. How results change with the cold, rain and wind, who handles them best, and what to do at the toss.</p></header>
   <div id="wx-filters" class="fx-filters"></div>
   <div id="wx-body"></div>
   <p class="fx-note">Weather from Open-Meteo’s historical records for the ground’s town or village: the day’s highest temperature, total rain and strongest wind, not the conditions at the exact time of play.</p>
@@ -3408,8 +3421,17 @@ function toggleNavDropdown(key) {
     dd.classList.add('open');
     var btn = dd.querySelector('.nav-dropdown-btn');
     if (btn) btn.setAttribute('aria-expanded', 'true');
+    _fitNavMenu(dd);
   }
 }
+// keep an open dropdown menu inside the window: if it would run off the right, shift it left
+function _fitNavMenu(dd) {
+  var m = dd && dd.querySelector('.nav-dropdown-menu'); if (!m) return;
+  m.style.left = '0px'; m.style.right = 'auto';
+  var r = m.getBoundingClientRect(), vw = document.documentElement.clientWidth, pad = 10;
+  if (r.right > vw - pad) m.style.left = Math.max(pad - (r.left - m.offsetLeft), m.offsetLeft - (r.right - vw + pad)) + 'px';
+}
+window.addEventListener('resize', function() { _fitNavMenu(document.querySelector('.nav-dropdown.open')); });
 
 // Close any open nav dropdown when clicking outside it
 document.addEventListener('click', function(e){
@@ -12388,7 +12410,7 @@ function _wxGames() {
     return /^[WLDT]$/.test(m.Result || '') && WX.data[m.Date + '|' + m.Team] && (WX.venue === 'all' || m['Home/Away'] === WX.venue) && (WX.xi === 'all' || m.Team === WX.xi) && (WX.from === 'all' || m.Date.slice(0, 4) >= WX.from);
   }).map(function(m) { return { m: m, w: WX.data[m.Date + '|' + m.Team] }; });
 }
-var WX_TABS = [['overview', 'Overview'], ['games', 'Every game'], ['build', 'Build conditions'], ['player', 'Player'], ['table', 'All games']];
+var WX_TABS = [['overview', 'Overview'], ['toss', 'Toss'], ['games', 'Every game'], ['build', 'Build conditions'], ['player', 'Player'], ['table', 'All games']];
 WX.tab = 'overview'; WX.metric = 'win'; WX.sx = 't'; WX.sy = 'for';
 WX.cond = { t: [null, 14], r: [null, null], w: [null, null] }; WX.minInn = 5; WX.minWk = 5;
 WX.bs = { k: 'diff', d: -1 }; WX.ws = { k: 'diff', d: -1 }; WX.gs = { k: 'date', d: -1 }; WX.player = '';
@@ -12432,8 +12454,9 @@ function renderWeather() {
   var G = _wxGames();
   if (!G.length) { el.innerHTML = '<p class="fx-empty">' + (WX.err || 'No weather yet for these games. It fills in after the nightly update runs.') + '</p>'; return; }
   var tabs = '<div class="fx-seg wx-tabs">' + WX_TABS.map(function(t) { return '<button data-tab="' + t[0] + '"' + (WX.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>';
-  var body = WX.tab === 'games' ? wxScatter(G) : WX.tab === 'build' ? wxBuild(G) : WX.tab === 'player' ? wxPlayer(G) : WX.tab === 'table' ? wxTable(G) : wxOverview(G);
+  var body = WX.tab === 'toss' ? wxToss(G) : WX.tab === 'games' ? wxScatter(G) : WX.tab === 'build' ? wxBuild(G) : WX.tab === 'player' ? wxPlayer(G) : WX.tab === 'table' ? wxTable(G) : wxOverview(G);
   el.innerHTML = (WX.err ? '<p class="fx-note">' + _esc(WX.err) + '</p>' : '') + tabs + body;
+  document.querySelectorAll('#wx-venue button').forEach(function(b) { b.classList.toggle('on', b.dataset.v === WX.venue); });
   el.querySelectorAll('.wx-tabs button').forEach(function(b) { b.onclick = function() { WX.tab = b.dataset.tab; renderWeather(); }; });
   el.querySelectorAll('[data-wx]').forEach(function(c) {   // every control: data-wx="path" sets WX[path] and redraws
     var ev = c.tagName === 'BUTTON' ? 'onclick' : 'onchange';
@@ -12441,6 +12464,7 @@ function renderWeather() {
       var p = c.dataset.wx, v = c.tagName === 'BUTTON' ? c.dataset.v : c.value;
       if (p === 'preset') WX.cond = JSON.parse(JSON.stringify(WX_PRESETS[+v][1]));
       else if (p.indexOf('cond.') === 0) { var q = p.split('.'); WX.cond[q[1]][+q[2]] = v === '' ? null : +v; }
+      else if (p.indexOf('fc.') === 0) { var k2 = p.slice(3); WX.fc[k2] = k2 === 'r' ? v : (v === '' ? 0 : +v); }
       else WX[p] = /^(minInn|minWk)$/.test(p) ? +v : v;
       renderWeather();
     };
@@ -12484,6 +12508,54 @@ function wxOverview(G) {
   }).join('') + '</div>';
   html += WX.metric === 'win' ? '<p class="fx-note wx-legend"><span class="wx-k wx-w"></span>Won <span class="wx-k wx-d"></span>Drawn / tied / no result <span class="wx-k wx-l"></span>Lost. Figures after the % are won-lost(-drawn).</p>' : '<p class="fx-note">Averages per game across the games in each band.</p>';
   return html + '<p class="fx-note">Want more? <b>Every game</b> plots them all, <b>Build conditions</b> ranks every player in the weather you pick, and <b>Player</b> shows one player across all weathers.</p>';
+}
+
+// ── the toss: does the side batting first or chasing do better in these conditions?
+WX.fc = { t: 16, r: 'dry', w: 20 };
+function _wxTossStats(arr) {
+  var s = { n: 0, bfw: 0, hb: { w: 0, l: 0, d: 0 }, hf: { w: 0, l: 0, d: 0 }, fi: 0, fin: 0 };
+  arr.forEach(function(x) {
+    var m = x.m, bat = m['Bat/Field First'] === 'Bat', res = m.Result; if (!/^(Bat|Field)$/.test(m['Bat/Field First'] || '')) return;
+    var side = bat ? s.hb : s.hf; if (res === 'W') side.w++; else if (res === 'L') side.l++; else side.d++;
+    if (res === 'W' || res === 'L') { s.n++; if ((bat && res === 'W') || (!bat && res === 'L')) s.bfw++; }
+    var f = bat ? m['Runs Scored'] : m['Runs Conceded']; if (_fxNum(f)) { s.fi += f; s.fin++; }
+  });
+  s.pct = s.n ? 100 * s.bfw / s.n : null;
+  s.verdict = s.n < 10 ? ['few', 'Too few games'] : s.pct >= 60 ? ['bat', 'Bat first'] : s.pct <= 40 ? ['field', 'Field first'] : ['even', 'No clear edge'];
+  return s;
+}
+function _wxRec(o) { var n = o.w + o.l + o.d; return n ? o.w + '-' + o.l + (o.d ? '-' + o.d : '') + ' <small>(' + Math.round(100 * o.w / n) + '%)</small>' : '–'; }
+function _wxVerdict(s) { return '<span class="wx-vd wx-vd-' + s.verdict[0] + '">' + s.verdict[1] + '</span>'; }
+function wxToss(G) {
+  var all = _wxTossStats(G), where = WX.venue === 'Home' ? 'at Livingstone Road' : WX.venue === 'Away' ? 'at away grounds' : 'home and away';
+  var html = '<div class="fx-filters">' + (WX.venue !== 'Home' ? '<button class="wx-chip" data-wx="venue" data-v="Home">Livingstone Road only</button>' : '<button class="wx-chip" data-wx="venue" data-v="all">Show home and away</button>') + '<span class="fx-note" style="margin:0">Showing games ' + where + '. Results only (draws and no results left out).</span></div>';
+  html += '<div class="wx-tiles wx-cmp">' +
+    '<div class="wx-tile wx-lead"><div class="wx-tl">Side batting first won</div><div class="wx-tv">' + (all.pct == null ? '–' : Math.round(all.pct) + '%') + '</div><span class="wx-gm">of ' + all.n + ' decided games</span></div>' +
+    '<div class="wx-tile"><div class="wx-tl">Hessle batting first</div><div class="wx-tv wx-sm">' + _wxRec(all.hb) + '</div><span class="wx-gm">won-lost(-drawn)</span></div>' +
+    '<div class="wx-tile"><div class="wx-tl">Hessle fielding first</div><div class="wx-tv wx-sm">' + _wxRec(all.hf) + '</div><span class="wx-gm">won-lost(-drawn)</span></div>' +
+    '<div class="wx-tile"><div class="wx-tl">Avg first-innings score</div><div class="wx-tv">' + (all.fin ? Math.round(all.fi / all.fin) : '–') + '</div><span class="wx-gm">by either side</span></div></div>';
+  // call the toss from a forecast
+  var rc = { dry: [0, 0.1], showers: [0.1, 2], wet: [2, 999] }, R = rc[WX.fc.r] || rc.dry, tol = [[3, 8], [5, 12]], sim = [], used;
+  for (var i = 0; i < tol.length; i++) { used = tol[i]; sim = G.filter(function(x) { return Math.abs(x.w.t - WX.fc.t) <= used[0] && Math.abs(x.w.w - WX.fc.w) <= used[1] && x.w.r >= R[0] && x.w.r < R[1]; }); if (_wxTossStats(sim).n >= 10) break; }
+  var ss = _wxTossStats(sim);
+  html += '<div class="profile-card wx-call"><div class="profile-section-title" style="margin-top:0">Call the toss <small>put in the forecast</small></div>' +
+    '<div class="wx-ranges"><label class="wx-rg">High of <input type="number" data-wx="fc.t" value="' + WX.fc.t + '"> °C</label>' +
+    '<label class="wx-rg">Rain <select data-wx="fc.r">' + _fxOpts([{ v: 'dry', l: 'Dry' }, { v: 'showers', l: 'Showers' }, { v: 'wet', l: 'Wet (2mm+)' }], WX.fc.r) + '</select></label>' +
+    '<label class="wx-rg">Wind about <input type="number" data-wx="fc.w" value="' + WX.fc.w + '"> km/h</label></div>' +
+    '<div class="wx-call-out">' + (ss.n ? '<div class="wx-call-v">' + _wxVerdict(ss) + '</div><div class="wx-call-txt">In <b>' + sim.length + '</b> similar games ' + where + ' (within ' + used[0] + '° and ' + used[1] + ' km/h, same rain), the side batting first won <b>' + Math.round(ss.pct) + '%</b> of ' + ss.n + ' decided games. Hessle batting first: ' + _wxRec(ss.hb) + '. Fielding first: ' + _wxRec(ss.hf) + '. Average first innings: <b>' + (ss.fin ? Math.round(ss.fi / ss.fin) : '–') + '</b>.</div>' : '<div class="fx-empty">No similar games. Try a wider forecast or home and away.</div>') + '</div>' +
+    (sim.length ? '<details class="wx-sim"><summary>See the ' + sim.length + ' games</summary><div class="table-wrap wx-tw"><table><thead><tr><th>Date</th><th>Game</th><th class="num">Temp</th><th class="num">Rain</th><th class="num">Wind</th><th>Hessle</th><th class="num">1st inns</th><th>Result</th></tr></thead><tbody>' +
+      sim.slice().sort(function(a, b) { return a.m.Date < b.m.Date ? 1 : -1; }).map(function(x) { var m = x.m, bat = m['Bat/Field First'] === 'Bat', f = bat ? m['Runs Scored'] : m['Runs Conceded'];
+        return '<tr class="wx-click" data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '"><td>' + _shortDate(m.Date) + '</td><td>' + _esc(m.Team) + ' XI ' + (m['Home/Away'] === 'Home' ? 'v ' : 'at ') + _esc(m.Opponent) + '</td><td class="num">' + Math.round(x.w.t) + '°</td><td class="num">' + x.w.r.toFixed(1) + '</td><td class="num">' + Math.round(x.w.w) + '</td><td>' + (bat ? 'Batted first' : 'Fielded first') + '</td><td class="num">' + (_fxNum(f) ? f : '–') + '</td><td><b class="r-' + m.Result + '">' + m.Result + '</b></td></tr>'; }).join('') +
+      '</tbody></table></div></details>' : '') + '</div>';
+  // by band
+  html += '<div class="wx-charts wx-pl">' + Object.keys(WX_BUCKETS).map(function(k) {
+    var B = WX_BUCKETS[k];
+    return '<div class="profile-card wx-chart"><div class="profile-section-title" style="margin-top:0">' + B.label + ' <small>' + B.unit + '</small></div><div class="table-wrap"><table class="wx-mini"><thead><tr><th></th><th class="num">Bat 1st won</th><th class="num">Hessle bat 1st</th><th class="num">Hessle field 1st</th><th class="num">1st inns</th><th>Call</th></tr></thead><tbody>' +
+      B.cuts.map(function(c, i) { var s = _wxTossStats(G.filter(function(x) { return _wxBucket(k, x.w[k]) === i; }));
+        return '<tr' + (s.n ? '' : ' class="wx-none"') + '><td>' + c[2] + '</td><td class="num"><b>' + (s.pct == null ? '–' : Math.round(s.pct) + '%') + '</b> <small>of ' + s.n + '</small></td><td class="num">' + _wxRec(s.hb) + '</td><td class="num">' + _wxRec(s.hf) + '</td><td class="num">' + (s.fin ? Math.round(s.fi / s.fin) : '–') + '</td><td>' + _wxVerdict(s) + '</td></tr>'; }).join('') +
+      '</tbody></table></div></div>';
+  }).join('') + '</div>';
+  return html + '<p class="fx-note">“Bat 1st won” counts whichever side batted first, so it shows what the conditions favour, not just how Hessle did. The call needs 10+ decided games: <b>Bat first</b> when the side batting first won 60%+ of them, <b>Field first</b> at 40% or less, otherwise no clear edge. These are past results, not a guarantee: the toss is one factor among the pitch, the teams and the format.</p>';
 }
 
 function wxScatter(G) {
