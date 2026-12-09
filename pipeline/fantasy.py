@@ -158,6 +158,16 @@ def season_points(data, season):
     return {gw: {p: {'total': e['total'], 'parts': dict(e['parts']), 'matches': e['matches']} for p, e in ps.items()} for gw, ps in sorted(gws.items())}
 
 
+def fantasy_gw_points(data, seasons):
+    """docs/fantasy-gw.json for the dashboard's What's new feed: each player's fantasy points per gameweek,
+    {"season": latest, "gameweeks": {"YYYY-MM-DD": {player: total}}} across the given seasons, oldest gameweek first."""
+    gws = {}
+    for s in seasons:
+        for gw, ps in season_points(data, s).items():
+            gws[gw] = {p: v['total'] for p, v in ps.items()}
+    return {'season': max(seasons), 'gameweeks': {g: gws[g] for g in sorted(gws)}}
+
+
 # ---------------------------------------------------------------- positions
 def _profile_role(data, p, upto):
     """Same Batter / Bowler / All-rounder rules as the player profile badge (career to date)."""

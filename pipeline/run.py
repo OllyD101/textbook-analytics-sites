@@ -732,6 +732,12 @@ def main():
             write_json(os.path.join(os.path.dirname(data_path), "fantasy-form.json"), fantasy_form(data))
         except Exception as e:   # never stops the update
             report["warnings"].append(f"fantasy-form.json not written ({e})")
+        try:   # each player's fantasy points per gameweek, for the What's new feed on the home page
+            from fantasy import fantasy_gw_points
+            latest = max((int(m["Date"][:4]) for m in data["matches"]), default=date.today().year)
+            write_json(os.path.join(os.path.dirname(data_path), "fantasy-gw.json"), fantasy_gw_points(data, [latest - 1, latest]))
+        except Exception as e:   # never stops the update
+            report["warnings"].append(f"fantasy-gw.json not written ({e})")
         if report["league"] or any(": saved" in x for x in report["league_history"]):
             league["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
             write_json(league_path, league, compact=False)

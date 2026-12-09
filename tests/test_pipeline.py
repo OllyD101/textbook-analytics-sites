@@ -195,6 +195,23 @@ def test_league_table_written():
 
 
 
+def test_fantasy_gw_written():
+    import datetime
+    import fantasy
+    tmp = sandbox(); run(tmp)
+    out = json.load(open(os.path.join(tmp, "docs", "fantasy-gw.json")))
+    d = data(tmp)
+    latest = max(int(m["Date"][:4]) for m in d["matches"])
+    assert out["season"] == latest
+    gws = out["gameweeks"]
+    assert gws and list(gws) == sorted(gws)
+    assert all(datetime.date.fromisoformat(g).weekday() == 5 for g in gws)   # Saturdays
+    sp = fantasy.season_points(d, latest)
+    g = sorted(sp)[-1]
+    assert gws[g] == {p: v["total"] for p, v in sp[g].items()}
+    return f"fantasy-gw.json: {len(gws)} gameweeks"
+
+
 # ---------------------------------------------------------------- Match Value awards (2027 onwards)
 def add_2027_match(tmp, src_date="05/09/2026", team_id="1001", new_date="01/05/2027", new_id=700001):
     """Clone a real 2026 scorecard as if it were played in 2027 (Hessle 1st XI v Sutton: Owen Waterson 7/53)."""
