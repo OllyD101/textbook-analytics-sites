@@ -188,7 +188,7 @@ function wnFeed(opts) {
   if (off) gws = gws.slice(0, 1);
   var me = opts.me || null;
   var weeks = gws.map(function(gw, wi) {
-    var items = [].concat(off ? _wnSeasonItems(season, gw) : [], wnRecordItems(gw), _wnRaceItems(gw), _wnStreakItems(gw), _wnRatingItems(gw), _wnFantasyItems(gw, opts.fantasy));
+    var items = [].concat(off ? _wnSeasonItems(season, gw) : [], wnRecordItems(gw), off ? [] : _wnRaceItems(gw), _wnStreakItems(gw), _wnRatingItems(gw), _wnFantasyItems(gw, opts.fantasy));
     items.forEach(function(i) { i.isMe = !!me && i.players.indexOf(me) >= 0; });
     items.sort(function(a, b) { return (b.isMe - a.isMe) || (WN_TYPE_ORDER.indexOf(a.type) - WN_TYPE_ORDER.indexOf(b.type)) || (a.src < b.src ? 1 : a.src > b.src ? -1 : 0); });
     var cap = wi === 0 ? WN.maxLatest : WN.maxOlder, per = {}, kept = [];

@@ -1789,7 +1789,7 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 /* What's new feed and races on the home page */
 .wn{margin-top:20px}
 .wn-h{margin:0 0 4px;font-size:.95rem;font-weight:800}
-.wn-meprompt{margin:0 0 10px;font-size:.82rem}.wn-meprompt a{color:var(--muted)}
+.wn-meprompt{margin:0 0 4px;font-size:.82rem}.wn-meprompt a{display:inline-block;padding:12px 0;color:var(--muted)}
 .wn-wk{margin:12px 0 6px;font-size:.74rem;font-weight:700;color:var(--muted)}
 .wn-item{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;margin:0 0 6px;border-radius:12px;background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);border-left:3px solid transparent;color:var(--text);font:inherit;font-size:.88rem;line-height:1.35;text-align:left;cursor:pointer}
 .wn-item:hover{border-color:rgba(255,255,255,.18)}
@@ -1812,7 +1812,7 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 .wn-mv{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .wn-val{font-variant-numeric:tabular-nums;font-size:.95rem}
 .wn-none{color:var(--muted);font-size:.85rem;margin:6px 0}
-.wn-all{display:inline-block;margin-top:8px;padding:10px 0;font-size:.82rem}
+.wn-all{display:inline-block;margin-top:4px;padding:13px 0;font-size:.82rem}
 .pf2-me{min-height:44px;padding:0 14px;border-radius:999px;background:none;border:1px solid var(--border);color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}
 .pf2-me[aria-pressed=true]{border-color:var(--accent);background:rgba(200,32,47,.12)}
 </style>
@@ -15040,7 +15040,7 @@ function wnFeed(opts) {
   if (off) gws = gws.slice(0, 1);
   var me = opts.me || null;
   var weeks = gws.map(function(gw, wi) {
-    var items = [].concat(off ? _wnSeasonItems(season, gw) : [], wnRecordItems(gw), _wnRaceItems(gw), _wnStreakItems(gw), _wnRatingItems(gw), _wnFantasyItems(gw, opts.fantasy));
+    var items = [].concat(off ? _wnSeasonItems(season, gw) : [], wnRecordItems(gw), off ? [] : _wnRaceItems(gw), _wnStreakItems(gw), _wnRatingItems(gw), _wnFantasyItems(gw, opts.fantasy));
     items.forEach(function(i) { i.isMe = !!me && i.players.indexOf(me) >= 0; });
     items.sort(function(a, b) { return (b.isMe - a.isMe) || (WN_TYPE_ORDER.indexOf(a.type) - WN_TYPE_ORDER.indexOf(b.type)) || (a.src < b.src ? 1 : a.src > b.src ? -1 : 0); });
     var cap = wi === 0 ? WN.maxLatest : WN.maxOlder, per = {}, kept = [];

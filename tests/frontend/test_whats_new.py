@@ -221,3 +221,19 @@ def test_me_unknown_player(browser, site_url):
     page.wait_for_selector("#hb-wn .wn-item")
     assert page.locator(".wn-you, .wn-rr.wn-me").count() == 0
     assert not errors
+
+
+def test_off_season_no_race_repeats(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    f = _feed(page, "2026-12-09")
+    assert not [i for i in f["weeks"][0]["items"] if i["type"] == "race"]   # the season items already say who won
+    assert not errors
+
+
+def test_feed_tap_targets(browser, site_url):
+    (page, errors), _ = _in_season(browser, site_url, width=375, height=812)
+    page.wait_for_selector(".wn-race li.wn-rr")
+    small = page.evaluate("Array.from(document.querySelectorAll('#hb-wn button, #hb-wn a')).filter(function(e) {"
+                          " var r = e.getBoundingClientRect(); return r.height && r.height < 44; }).map(function(e) { return e.className || e.textContent; })")
+    assert small == []
+    assert not errors
