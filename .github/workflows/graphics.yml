@@ -1,0 +1,68 @@
+name: Social graphics
+
+# Redraws the social graphics whenever the dashboard data changes and publishes them (JPG to post, PDF for Canva)
+# to the rolling "graphics-latest" release:
+#   https://github.com/OllyD101/textbook-analytics-sites/releases/tag/graphics-latest
+on:
+  workflow_run:
+    workflows: ["Update dashboard from Play-Cricket"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: graphics
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  TAG: graphics-latest
+
+jobs:
+  draw:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Anything new to draw?
+        id: check
+        run: |
+          mkdir -p graphics/out
+          gh release download "$TAG" -p manifest.json -D graphics/out 2>/dev/null || echo "No graphics published yet"
+          state=$(python graphics/build.py --check)
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && state=changed
+          echo "Graphics: $state"; echo "state=$state" >> "$GITHUB_OUTPUT"
+      - name: Install drawing tools
+        if: steps.check.outputs.state == 'changed'
+        run: |
+          pip install playwright pillow numpy "opencv-contrib-python-headless==4.10.0.84"
+          python -m playwright install --with-deps chromium
+      - name: Draw
+        if: steps.check.outputs.state == 'changed'
+        run: python graphics/build.py --force
+      - name: Publish to the graphics-latest release
+        if: steps.check.outputs.state == 'changed'
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Latest social graphics" --latest=false \
+            --notes "Redrawn automatically after each data update. JPG to post, PDF to import into Canva. manifest.json lists them."
+          for a in $(gh release view "$TAG" --json assets -q '.assets[].name'); do
+            [ -e "graphics/out/$a" ] || gh release delete-asset "$TAG" "$a" -y
+          done
+          gh release upload "$TAG" graphics/out/* --clobber
+      - name: Save newly enlarged player photos
+        if: steps.check.outputs.state == 'changed'
+        run: |
+          git config user.name "dashboard-bot"
+          git config user.email "dashboard-bot@users.noreply.github.com"
+          git add graphics/cache
+          if git diff --cached --quiet; then echo "No new photos"; exit 0; fi
+          git commit -m "Cache enlarged player photos for graphics"
+          git pull --rebase --autostash
+          git push

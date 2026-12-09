@@ -7,3 +7,4 @@
 - The rating formula exists in `pipeline/ratings.py` and in `_mcRating` (frontend/src/137-match-centre.js); a test checks they agree.
 - Every PR gets a Netlify preview link (netlify.toml). Visual changes: describe what changed and what to look at.
 - Keep additions small. Skip decorative animation and libraries unless the owner asks; this is a data dashboard used on phones.
+- Social graphics live in `graphics/` (see graphics/README.md). Outputs go to the `graphics-latest` release, never into `docs/`.
