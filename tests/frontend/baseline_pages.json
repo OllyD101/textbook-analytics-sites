@@ -11,9 +11,9 @@
   "active": true,
   "buttons": 71,
   "canvases": 6,
-  "chars": 3717,
-  "elements": 100970,
-  "sha1": "43afcf657861"
+  "chars": 3714,
+  "elements": 100971,
+  "sha1": "1c0f0e41ba83"
  },
  "bestxi": {
   "active": true,
@@ -45,7 +45,7 @@
   "canvases": 0,
   "chars": 6622,
   "elements": 1081,
-  "sha1": "db9cf52d9cfc"
+  "sha1": "665c04ab6f84"
  },
  "dataquality": {
   "active": true,

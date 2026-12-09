@@ -175,7 +175,7 @@ function _mcStats(m, d) {
   }).join('');
   var hbar = function(list, max) { return list.map(function(e) { return '<div class="mc2-hb"><span class="mc2-ell">' + e[0] + '</span><span class="mc2-track"><i style="width:' + Math.min(100, 100 * e[1] / max) + '%"></i></span><span class="mc2-hv"><b>' + e[2] + '</b> <span class="mc2-mut">' + e[3] + '</span></span></div>'; }).join(''); };
   var eco = d.bowl.filter(function(r) { return _mcBalls(r.Overs); }).map(function(r) { var e = _mcEcon(r.Runs, r.Overs); return [sdLink(r.Bowler), e, e.toFixed(2), (r.Wickets || 0) + '/' + (r.Runs || 0)]; }).sort(function(a, b) { return a[1] - b[1]; });
-  var sr = bb.filter(function(r) { return r.Balls >= 6; }).map(function(r) { var s = 100 * r.Runs / r.Balls; return [sdLink(r.Batter), s, s.toFixed(0), r.Runs + ' (' + r.Balls + ')']; }).sort(function(a, b) { return b[1] - a[1]; });
+  var sr = bb.filter(function(r) { return r.Balls >= 6 && !r.BallsEstimated; }).map(function(r) { var s = 100 * r.Runs / r.Balls; return [sdLink(r.Batter), s, s.toFixed(0), r.Runs + ' (' + r.Balls + ')']; }).sort(function(a, b) { return b[1] - a[1]; });
   var how = function(rows) {
     var c = {}; rows.forEach(function(r) { var h = r.Dismissal; if (!h || /not out|DNB|Absent|^-$/i.test(h)) return; h = { 'Ct & B': 'Caught', 'Caught': 'Caught' }[h] || h; c[h] = (c[h] || 0) + 1; });
     return Object.keys(c).map(function(k) { return [k, c[k]]; }).sort(function(a, b) { return b[1] - a[1]; });

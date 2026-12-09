@@ -292,7 +292,7 @@ function renderRecentRecords() {
 
   addRate('Best Batting Average', bat, function(r) { return r.Runs; }, function(r) { return r.Dismissal === 'Not Out' ? 0 : 1; },
     function(r) { return r.Batter; }, 10, true, function(v) { return v.toFixed(1); });
-  addRate('Best Strike Rate', bat.filter(function(r) { return r.Balls > 0; }), function(r) { return r.Runs; }, function(r) { return r.Balls; },
+  addRate('Best Strike Rate', bat.filter(realBalls), function(r) { return r.Runs; }, function(r) { return r.Balls; },
     function(r) { return r.Batter; }, 10, true, function(v) { return (v * 100).toFixed(1); });
   addRate('Best Bowling Average', bowl, function(r) { return r.Runs || 0; }, function(r) { return r.Wickets; },
     function(r) { return r.Bowler; }, 10, false, function(v) { return v.toFixed(1); });

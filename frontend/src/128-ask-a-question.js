@@ -592,7 +592,7 @@ function runStatQueryLeaderboard(cat) {
       }
     } else if (measure.agg === 'strikerate') {
       // Only innings with balls recorded — otherwise runs get counted without their balls and SR inflates
-      if (typeof r.Balls === 'number' && r.Balls > 0) { a.runsSum += (r.Runs || 0); a.ballsSum += r.Balls; }
+      if (realBalls(r)) { a.runsSum += (r.Runs || 0); a.ballsSum += r.Balls; }
     } else if (measure.agg === 'battingavg') {
       a.runsSum += (r.Runs || 0);
       if (!['not out','retired not out'].includes((r.Dismissal||'').toLowerCase())) a.outsSum++;
