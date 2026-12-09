@@ -98,16 +98,43 @@ function _pf2MainXI(p) { var c = {}; (_pf2Cache().games[p] || new Set()).forEach
 function _pf2Pos(a) { var k = Object.keys(a.pos).sort(function(x, y) { return a.pos[y] - a.pos[x]; })[0]; return k ? 'Bats No. ' + k : ''; }
 function _pf2MatchOf(k) { var p = k.split('|'); return CRICKET_DATA.matches.find(function(m) { return m.Date === p[0] && m.Team === p[1]; }); }
 
+// ── Player picker: a searchable grid of everyone, shown until a player is chosen
+var PF2G = { q: '', scope: null };
+function _pf2Ini(n) { return String(n).split(/\s+/).map(function(w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); }
+function _pf2Grid(C, el, sel) {
+  var names = Object.keys(C.all), year = '';
+  names.forEach(function(n) { C.games[n].forEach(function(k) { if (k.slice(0, 4) > year) year = k.slice(0, 4); }); });
+  var recent = names.filter(function(n) { return Array.from(C.games[n]).some(function(k) { return k.slice(0, 4) === year; }); });
+  if (PF2G.scope === null) PF2G.scope = recent.length >= 6 ? 'season' : 'all';
+  el.innerHTML = '<div class="pf2g"><div class="pf2g-bar">' +
+    '<input type="search" class="pf2g-q" placeholder="Search ' + names.length + ' players" aria-label="Search players" value="' + _esc(PF2G.q) + '" autocomplete="off">' +
+    '<div class="pf2-seg" role="group" aria-label="Which players">' +
+    '<button type="button" data-sc="season"' + (PF2G.scope === 'season' ? ' class="on"' : '') + '>Played in ' + year + ' (' + recent.length + ')</button>' +
+    '<button type="button" data-sc="all"' + (PF2G.scope === 'all' ? ' class="on"' : '') + '>Everyone (' + names.length + ')</button></div></div>' +
+    '<div class="pf2g-grid" id="pf2g-grid"></div></div>';
+  function fill() {
+    var q = PF2G.q.trim().toLowerCase(), pool = PF2G.scope === 'season' && !q ? recent : names;
+    var list = pool.filter(function(n) { return !q || n.toLowerCase().indexOf(q) !== -1; })
+      .sort(function(a, b) { return C.all[b].games - C.all[a].games || (a < b ? -1 : 1); });
+    var g = document.getElementById('pf2g-grid'); if (!g) return;
+    g.innerHTML = list.length ? list.map(function(n) {
+      var a = C.all[n], ph = photoFor(n);
+      return '<button type="button" class="pf2g-card" data-p="' + _esc(n) + '">' +
+        (ph ? '<img class="pf2g-av" src="' + ph + '" alt="" loading="lazy">' : '<span class="pf2g-av pf2g-ini" aria-hidden="true">' + _esc(_pf2Ini(n)) + '</span>') +
+        '<span class="pf2g-name">' + _esc(n) + '</span><span class="pf2g-sub">' + a.games + ' games' + (a.rating != null ? ' · ' + a.rating.toFixed(1) : '') + '</span></button>';
+    }).join('') : '<p class="pf2g-none">No player matches \u201c' + _esc(PF2G.q) + '\u201d.</p>';
+    g.querySelectorAll('[data-p]').forEach(function(b) { b.onclick = function() { sel.value = b.dataset.p; pf2Render(); window.scrollTo(0, 0); }; });
+  }
+  fill();
+  el.querySelector('.pf2g-q').oninput = function() { PF2G.q = this.value; fill(); };
+  el.querySelectorAll('[data-sc]').forEach(function(b) { b.onclick = function() { PF2G.scope = b.dataset.sc; pf2Render(); }; });
+}
+
 function pf2Render() {
   var sel = document.getElementById('profileSelect'), el = document.getElementById('profile-content'); if (!sel || !el) return;
   var p = sel.value, C = _pf2Cache();
   try { updateURL({ page: 'profiles', player: p || null }); } catch (e) {}
-  if (!p || !C.all[p]) {
-    var top = Object.keys(C.all).sort(function(a, b) { return C.all[b].games - C.all[a].games; }).slice(0, 12);
-    el.innerHTML = '<div class="pf2-pick"><p>Pick a player above, or start with one of the club’s most capped:</p><div>' + top.map(function(n) { return '<button class="pf2-chip" data-p="' + _esc(n) + '">' + _esc(n) + '</button>'; }).join('') + '</div></div>';
-    el.querySelectorAll('[data-p]').forEach(function(b) { b.onclick = function() { sel.value = b.dataset.p; pf2Render(); }; });
-    return;
-  }
+  if (!p || !C.all[p]) { _pf2Grid(C, el, sel); return; }
   if (PF2.player !== p) { PF2.player = p; PF2.cmp = null; PF2.mSeason = 'all'; PF2.mXI = 'all'; PF2.mRes = 'all'; }
   var a = C.all[p], photo = photoFor(p), rk = _pf2Rank(p, function(x) { return x.rated >= 20 ? x.rating : null; });
   var tabs = [['profile', 'Profile'], ['matches', 'Matches'], ['stats', 'Stats'], ['career', 'Career'], ['compare', 'Compare']];
