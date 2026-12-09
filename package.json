@@ -1,0 +1,12 @@
+{
+  "name": "textbook-analytics-sites",
+  "private": true,
+  "description": "Dev tooling for the dashboard front end (tests and build). The site itself is plain files in docs/.",
+  "scripts": {
+    "build": "node frontend/build.mjs",
+    "check-build": "node frontend/build.mjs --check"
+  },
+  "devDependencies": {
+    "chart.js": "4.4.1"
+  }
+}
