@@ -51,7 +51,7 @@ function _navSyncBack() {
   var st = history.state || {};
   var show = (st.depth || 0) > 0 && !st.mnav;
   b.hidden = !show;
-  if (show) b.querySelector('span').textContent = st.from ? 'Back to ' + st.from : 'Back';
+  if (show) b.querySelector('span').textContent = st.from ? 'Back to ' + (st.from === 'What do you want to know?' ? 'Home' : st.from) : 'Back';
 }
 function navBack() { history.back(); }
 function _navRestore(st) {
