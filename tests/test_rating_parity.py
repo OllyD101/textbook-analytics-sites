@@ -20,3 +20,15 @@ def test_js_rating_matches_python():
     js_vals = json.loads(out)
     bad = [(s, rating(s), j) for s, j in zip(SCORES, js_vals) if abs(rating(s) - j) > 1e-9]
     assert not bad, f"Python and JS ratings differ, e.g. {bad[:5]}"
+
+
+def test_estimated_balls_give_no_strike_rate_bonus():
+    """An innings with estimated balls scores on runs only, in Python and in the page's JS."""
+    from ratings import game_ratings
+    row = {"Batter": "Test Player", "Runs": 60, "Balls": 30, "Dismissal": "bowled", "Pos": 1}
+    g = lambda r: {"batting": [r], "bowling": [], "fielding": [], "keeping": []}
+    real = game_ratings(g(row))["Test Player"]["rating"]
+    est = game_ratings(g(dict(row, BallsEstimated=True)))["Test Player"]["rating"]
+    assert est < real            # 200 strike rate bonus only counts when the balls are real
+    runs_only = game_ratings(g(dict(row, Balls=0)))["Test Player"]["rating"]
+    assert est == runs_only

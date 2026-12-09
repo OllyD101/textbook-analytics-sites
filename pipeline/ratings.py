@@ -1,6 +1,7 @@
 """Match ratings out of 10: the same numbers the dashboard shows in each Match Centre and on the Form page.
 
-Keep in step with _mcPerformers / _mcRating in docs/index.html. For each Hessle player in a game:
+Keep in step with _mcPerformers / _mcRating in docs/index.html. Estimated balls faced (BallsEstimated) count as no balls: the innings
+scores on runs only, with no strike-rate bonus, as in the Match Value awards. For each Hessle player in a game:
   score = runs (+10 for a fifty)
         + strike-rate bonus: (strike rate - 75) x balls / 250, never below -10
         + 22 a wicket (+15 for five or more)
@@ -48,7 +49,7 @@ def game_ratings(g):
     for r in sorted(g["batting"], key=lambda r: r.get("Pos") or 99):
         if r.get("Batter") in NOT_PLAYERS or not _did_bat(r):
             continue
-        p = get(r["Batter"]); p["runs"] = r["Runs"]; p["balls"] = r["Balls"] if _num(r.get("Balls")) else 0; p["played"] = True
+        p = get(r["Batter"]); p["runs"] = r["Runs"]; p["balls"] = r["Balls"] if _num(r.get("Balls")) and not r.get("BallsEstimated") else 0; p["played"] = True
         p["out"] = "not out" not in (r.get("Dismissal") or "").lower()
     for r in g["bowling"]:
         if r.get("Bowler") in NOT_PLAYERS:

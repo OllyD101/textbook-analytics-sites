@@ -52,12 +52,12 @@ var _did = function(r) { return r.Dismissal && ['DNB', 'Absent', '-'].indexOf(r.
 function _mcPerformers(m, d) {
   var P = {};
   var get = function(n, side) { return P[side + n] || (P[side + n] = { name: n, side: side, runs: 0, balls: 0, out: true, w: 0, r: 0, o: 0, ct: 0, st: 0, ro: 0 }); };
-  d.bat.filter(_did).forEach(function(r) { var p = get(r.Batter, 'us'); p.runs = r.Runs; p.balls = typeof r.Balls === 'number' ? r.Balls : 0; p.out = !/not out/i.test(r.Dismissal); });
+  d.bat.filter(_did).forEach(function(r) { var p = get(r.Batter, 'us'); p.runs = r.Runs; p.balls = typeof r.Balls === 'number' && !r.BallsEstimated ? r.Balls : 0; p.out = !/not out/i.test(r.Dismissal); });
   d.bowl.forEach(function(r) { var p = get(r.Bowler, 'us'); p.w = +r.Wickets || 0; p.r = +r.Runs || 0; p.o = +r.Overs || 0; });
   // catches, run-outs, and the keeper's catches and stumpings (kept in their own table) all count the same
   d.fld.forEach(function(r) { if (!r.Fielder) return; if (/caught/i.test(r.Dismissal || '')) get(r.Fielder, 'us').ct++; else if (/run out/i.test(r.Dismissal || '')) get(r.Fielder, 'us').ro++; });
   (d.keep || []).forEach(function(r) { if (!r.Keeper) return; if (/caught/i.test(r.Dismissal || '')) get(r.Keeper, 'us').ct++; else if (/stump/i.test(r.Dismissal || '')) get(r.Keeper, 'us').st++; });
-  d.oBat.filter(_did).forEach(function(r) { var p = get(r.Batter, 'them'); p.runs = r.Runs; p.balls = typeof r.Balls === 'number' ? r.Balls : 0; p.out = !/not out/i.test(r.Dismissal); });
+  d.oBat.filter(_did).forEach(function(r) { var p = get(r.Batter, 'them'); p.runs = r.Runs; p.balls = typeof r.Balls === 'number' && !r.BallsEstimated ? r.Balls : 0; p.out = !/not out/i.test(r.Dismissal); });
   d.oBowl.forEach(function(r) { var p = get(r.Bowler, 'them'); p.w = r.Wickets || 0; p.r = r.Runs || 0; p.o = r.Overs || 0; });
   Object.keys(P).forEach(function(k) {
     var p = P[k], econ = p.o ? p.r / p.o : 0;
