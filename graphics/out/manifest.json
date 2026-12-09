@@ -1,0 +1,22 @@
+{
+ "generated": "2026-12-09T21:56:35Z",
+ "source": "1172559e9dcc0c67",
+ "items": [
+  {
+   "id": "result-1st-6068f901e74c",
+   "name": "result-1st",
+   "type": "result",
+   "xi": "1st",
+   "jpg": "result-1st.jpg",
+   "pdf": "result-1st.pdf"
+  },
+  {
+   "id": "table-1st-ee0d6830dd69",
+   "name": "table-1st",
+   "type": "table",
+   "xi": "1st",
+   "jpg": "table-1st.jpg",
+   "pdf": "table-1st.pdf"
+  }
+ ]
+}
