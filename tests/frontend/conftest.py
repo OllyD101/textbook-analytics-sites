@@ -39,10 +39,20 @@ def browser():
         b.close()
 
 
-def open_site(browser, url, width=1280, height=900):
-    """Returns (page, errors). errors collects uncaught exceptions and console errors from our own code."""
+def open_site(browser, url, width=1280, height=900, now=None, storage=None, reduced_motion=False, fantasy_gw=None):
+    """Returns (page, errors). errors collects uncaught exceptions and console errors from our own code.
+
+    now: ISO time for the frozen clock (default FROZEN_NOW). storage: dict put in localStorage before the page loads,
+    or "blocked" to make every localStorage call throw. reduced_motion: ask for prefers-reduced-motion: reduce.
+    fantasy_gw: dict served as fantasy-gw.json; with None that file answers 404."""
+    import json
     assert CHART_JS.exists(), "Run `npm install` first (Chart.js is needed so the page works offline)."
-    ctx = browser.new_context(viewport={"width": width, "height": height}, service_workers="block")
+    ctx = browser.new_context(viewport={"width": width, "height": height}, service_workers="block",
+                              reduced_motion="reduce" if reduced_motion else "no-preference")
+    if storage == "blocked":
+        ctx.add_init_script("Object.defineProperty(window, 'localStorage', { get: function() { throw new Error('storage blocked'); } });")
+    elif storage:
+        ctx.add_init_script("(function(s){ for (var k in s) localStorage.setItem(k, s[k]); })(" + json.dumps(storage) + ");")
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
@@ -50,6 +60,10 @@ def open_site(browser, url, width=1280, height=900):
 
     def route(r):
         u = r.request.url
+        if u.split("?")[0].endswith("/fantasy-gw.json"):
+            if fantasy_gw is None:
+                return r.fulfill(status=404, body="")
+            return r.fulfill(body=json.dumps(fantasy_gw), content_type="application/json")
         if u.startswith(url):
             return r.continue_()
         if "Chart.js" in u or "chart.js" in u.lower():
@@ -57,7 +71,7 @@ def open_site(browser, url, width=1280, height=900):
         return r.abort()
 
     page.route("**/*", route)
-    page.clock.install(time=FROZEN_NOW)
+    page.clock.install(time=now or FROZEN_NOW)
     page.goto(url + "/index.html")
     page.wait_for_function("typeof CRICKET_DATA !== 'undefined' && CRICKET_DATA && CRICKET_DATA.matches && CRICKET_DATA.matches.length > 0", timeout=30000)
     page.wait_for_timeout(500)
