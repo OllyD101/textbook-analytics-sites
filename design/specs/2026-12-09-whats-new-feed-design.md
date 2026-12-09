@@ -1,6 +1,6 @@
 # "What's new" feed and "This is me": design
 
-Date: 2026-12-09. Owner: Olly (Hessle CC). Status: draft for approval.
+Date: 2026-12-09. Owner: Olly (Hessle CC). Status: awaiting Olly's approval.
 
 Note on location: specs live in `design/specs/`, not `docs/superpowers/specs/`, because `docs/` is the live GitHub Pages site and anything in it gets published.
 
@@ -92,7 +92,7 @@ A gameweek uses the same rule as Fantasy and `_hbFacts`: a match belongs to the 
    - highest team total
    - highest partnership, for any wicket
    In addition, a stand that becomes the new number 1 for its wicket in the per-wicket partnership table (`renderPartnershipRecords`) gets an item. Lower places in the per-wicket lists don't.
-   - Wording: "New club record: …" for a new number 1, otherwise "Xth-best ever …". Wording for the data's starting year: see the open question at the end.
+   - Wording: never "club record" or "ever". The club formed in 1838 and the online stats start in 2011 (Olly confirmed), so it's "Best since 2011: …" for a new number 1 and "3rd-best since 2011: …" otherwise. The year comes from the earliest match in the data, not a hard-coded value.
    - Partnership items appear only once `data-detail.json` has loaded. They must not block the rest.
 2. **Races:** season runs and season wickets, whole club.
    - Items: a new leader, someone moving into the top 3, and the gap at the top when it is under 20 runs or 3 wickets.
@@ -153,7 +153,7 @@ The feed goes in `renderHub()` (145-home.js) between the hero and the tile group
 [ What do you want to know?  (search) ]
 What's new · week of 14 Jun            New
   Smith moves top of the run race (412)     ›
-  New club record: highest 3rd XI total…    ›
+  Best since 2011: 3rd XI total of 287      ›
   ...
 [Show earlier weeks]
 Run race          Wicket race
@@ -204,6 +204,6 @@ When there's no match in the last 21 days (the same idea as `_offSeason()` in 13
 5. The only motion is the race reshuffle, once per change, with arrows as the fallback.
 6. Specs stored in `design/specs/` so they aren't published on the live site.
 
-## Open question for Olly
+## Answered by Olly
 
-Does the site's data (2011 onwards) hold every club record, or are there older records it doesn't have? The answer decides whether items can say "club record" and "best ever", or must say "best since 2011".
+- The data begins in 2011 and is the only record available (club founded 1838). Record items say "since 2011".
