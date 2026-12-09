@@ -1757,6 +1757,14 @@ a{color:var(--link)}
   .nw-wrap{display:flex;flex-direction:column}
   .nw-side{order:-1}
 }
+
+/* Design review fixes: centre the capped pages, bigger tap targets, no sub-11px result chips */
+#hub,#mt2,#sqx,.pf2{margin-left:auto;margin-right:auto}
+@media (max-width:760px){
+  .tab{min-height:40px;display:inline-flex;align-items:center}
+  .st-link{min-height:32px}
+}
+span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 </style>
 </head>
 <body>
@@ -7640,7 +7648,7 @@ function _navSyncBack() {
   var st = history.state || {};
   var show = (st.depth || 0) > 0 && !st.mnav;
   b.hidden = !show;
-  if (show) b.querySelector('span').textContent = st.from ? 'Back to ' + st.from : 'Back';
+  if (show) b.querySelector('span').textContent = st.from ? 'Back to ' + (st.from === 'What do you want to know?' ? 'Home' : st.from) : 'Back';
 }
 function navBack() { history.back(); }
 function _navRestore(st) {

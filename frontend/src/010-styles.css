@@ -1740,3 +1740,11 @@ a{color:var(--link)}
   .nw-wrap{display:flex;flex-direction:column}
   .nw-side{order:-1}
 }
+
+/* Design review fixes: centre the capped pages, bigger tap targets, no sub-11px result chips */
+#hub,#mt2,#sqx,.pf2{margin-left:auto;margin-right:auto}
+@media (max-width:760px){
+  .tab{min-height:40px;display:inline-flex;align-items:center}
+  .st-link{min-height:32px}
+}
+span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
