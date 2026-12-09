@@ -121,11 +121,11 @@
  },
  "overview": {
   "active": true,
-  "buttons": 24,
+  "buttons": 31,
   "canvases": 2,
-  "chars": 926,
-  "elements": 287,
-  "sha1": "daf54ae577d3"
+  "chars": 1774,
+  "elements": 391,
+  "sha1": "7e39780562c5"
  },
  "profiles": {
   "active": true,
