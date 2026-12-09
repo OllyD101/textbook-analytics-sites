@@ -92,3 +92,67 @@ def test_off_season(browser, site_url):
     assert len(f["weeks"]) == 1 and [i["type"] for i in f["weeks"][0]["items"]][:3] == ["season"] * 3
     assert not any(i["isNew"] for i in f["weeks"][0]["items"])
     assert not errors
+
+
+def _in_season(browser, site_url, **kw):
+    """Opens the site 2 days after the latest match, so the feed is in-season. Returns ((page, errors), latest)."""
+    import datetime as dt
+    p0, _ = open_site(browser, site_url); last = _latest(p0); p0.context.close()
+    return open_site(browser, site_url, now=(dt.date.fromisoformat(last) + dt.timedelta(days=2)).isoformat() + "T12:00:00", **kw), last
+
+
+def test_feed_renders_on_home(browser, site_url):
+    (page, errors), last = _in_season(browser, site_url, width=375, height=812)
+    page.wait_for_selector("#hb-wn .wn-item")
+    assert page.locator("#hb-wn h2.wn-h").inner_text() == "What's new"
+    assert page.locator(".wn-meprompt").count() == 1
+    assert page.evaluate("localStorage.getItem('hessle.feedSeen')") == last
+    assert page.locator(".wn-week").count() >= 2 and page.locator("button.wn-more").count() == 1
+    page.locator("button.wn-more").click()
+    assert page.locator(".wn-week[hidden]").count() == 0
+    assert not errors
+
+
+def test_new_chip_on_home(browser, site_url):
+    import datetime as dt
+    p0, _ = open_site(browser, site_url); last = _latest(p0); p0.context.close()
+    seen = (dt.date.fromisoformat(last) - dt.timedelta(days=1)).isoformat()
+    (page, errors), _ = _in_season(browser, site_url, storage={"hessle.feedSeen": seen})
+    page.wait_for_selector("#hb-wn .wn-item")
+    assert page.locator(".wn-item .wn-new").count() >= 1
+    assert page.locator(".wn-item .wn-new").first.inner_text() == "New"
+    assert not errors
+
+
+def test_feed_without_fantasy_file(browser, site_url):
+    (page, errors), _ = _in_season(browser, site_url)            # fantasy_gw=None -> 404
+    page.wait_for_selector("#hb-wn .wn-item")
+    assert page.locator(".wn-item[data-type=fantasy]").count() == 0
+    assert not errors
+
+
+def test_fantasy_items_from_file(browser, site_url):
+    p0, _ = open_site(browser, site_url); last = _latest(p0); gw = p0.evaluate(f"wnGameweek('{last}')"); p0.context.close()
+    (page, errors), _ = _in_season(browser, site_url, fantasy_gw={"season": int(last[:4]), "gameweeks": {gw: {"Test Player": 99}}})
+    page.wait_for_selector(".wn-item[data-type=fantasy]")
+    assert "Top fantasy scorer this week: Test Player, 99 points" in page.locator(".wn-item[data-type=fantasy]").first.inner_text()
+    assert not errors
+
+
+def test_partnership_items_arrive_after_detail(browser, site_url):
+    (page, errors), _ = _in_season(browser, site_url)
+    page.wait_for_selector("#hb-wn .wn-item")
+    assert page.evaluate("DETAIL_READY") is False
+    page.fill("#hbQ", "runs")
+    page.clock.run_for(7000)                                     # detail loads at 6s
+    page.wait_for_function("DETAIL_READY === true")
+    page.wait_for_function("document.getElementById('hb-wn').dataset.detail === '1'")
+    assert page.input_value("#hbQ") == "runs"                    # hub not re-rendered
+    assert not errors
+
+
+def test_no_storage(browser, site_url):
+    (page, errors), _ = _in_season(browser, site_url, storage="blocked")
+    page.wait_for_selector("#hb-wn .wn-item")
+    assert page.locator(".wn-new").count() == 0
+    assert not errors

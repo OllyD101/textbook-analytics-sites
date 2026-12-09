@@ -1769,3 +1769,16 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
   .mc2-tabin{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);padding-right:40px !important}
 }
 
+/* What's new feed and races on the home page */
+.wn{margin-top:20px}
+.wn-h{margin:0 0 4px;font-size:.95rem;font-weight:800}
+.wn-meprompt{margin:0 0 10px;font-size:.82rem}.wn-meprompt a{color:var(--muted)}
+.wn-wk{margin:12px 0 6px;font-size:.74rem;font-weight:700;color:var(--muted)}
+.wn-item{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;margin:0 0 6px;border-radius:12px;background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);border-left:3px solid transparent;color:var(--text);font:inherit;font-size:.88rem;line-height:1.35;text-align:left;cursor:pointer}
+.wn-item:hover{border-color:rgba(255,255,255,.18)}
+.wn-item.wn-me{border-left-color:var(--accent)}
+.wn-t{flex:1;min-width:0}
+.wn-new{flex:none;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(229,72,77,.15);color:#ff8a8e}
+.wn-go{flex:none;color:var(--muted);font-size:1.1rem}
+.wn-item[data-type=game]{background:transparent}
+.wn-more{min-height:44px;padding:0 14px;border-radius:12px;background:none;border:1px solid var(--border);color:var(--text);font:inherit;font-size:.85rem;cursor:pointer}

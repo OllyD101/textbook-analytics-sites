@@ -77,6 +77,7 @@ function renderHub() {
       '<div class="hb-chips">' + HB_EX.map(function(x) { return '<button type="button" class="hb-chip" data-ex="' + _esc(x) + '">' + _esc(x) + '</button>'; }).join('') + '</div>' +
       '<div id="hbAns" class="hb-ans" aria-live="polite"></div></div>' +
       '<div class="hb-nums">' + [['Games', f.games], ['Players', f.players], [f.season, f.rec], ['Seasons', f.seasons]].map(function(n) { return '<div><small>' + n[0] + '</small><b>' + n[1] + '</b></div>'; }).join('') + '</div></section>' +
+    '<div id="hb-wn" class="wn"></div>' +
     '<div class="hb-groups">' + groups.map(function(g, gi) { return '<div class="hb-group"><h2>' + g[0] + '</h2><div class="hb-row">' + g[1].map(function(t) { return tile(t, gi === 0); }).join('') + '</div></div>'; }).join('') + '</div>' +
     (f.last.length ? '<div class="hb-latest-h"><h2>Latest results</h2><a href="#" onclick="event.preventDefault();showPage(\'matches\')">All matches</a></div><div class="hb-scores">' + f.last.map(mini).join('') + '</div>' : '');
   var q = document.getElementById('hbQ');
@@ -86,6 +87,7 @@ function renderHub() {
   el.querySelectorAll('.hb-score[data-mc]').forEach(function(b) { b.onclick = function() { var a = b.dataset.mc.split('|'); openMatchCentre(a[0], a[1], a.slice(2).join('|')); }; });
   if (val) hbAnswer();
   if (keep) q.focus();
+  if (typeof _wnSchedule === 'function') _wnSchedule();
 }
 
 // Enter: open the full answer (Stat Query) or the top search match

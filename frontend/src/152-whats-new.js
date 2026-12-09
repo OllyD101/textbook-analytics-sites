@@ -206,3 +206,54 @@ function wnFeed(opts) {
   });
   return { offSeason: off, season: season, heading: off ? 'How the ' + season + ' season finished' : "What's new", weeks: weeks };
 }
+
+// ── On the home page ──────────────────────────────────────────────────────────────────────────────
+var WN_FANTASY = null, _wnFantasyLoad = null;
+function _wnGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function _wnSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function _wnLoadFantasy() {
+  if (!_wnFantasyLoad) _wnFantasyLoad = fetch('fantasy-gw.json', { cache: 'no-cache' })
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .then(function(j) { WN_FANTASY = j && j.gameweeks ? j : null; }, function() { WN_FANTASY = null; });
+  return _wnFantasyLoad;
+}
+function _wnGwLabel(gw) { return 'Weekend of ' + _isoDay(gw).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); }
+
+function renderWhatsNew() {
+  var el = document.getElementById('hb-wn'); if (!el) return;
+  var me = _wnGet('hessle.me'), seen = _wnGet('hessle.feedSeen');
+  var f = wnFeed({ today: _wnIso(new Date()), seen: seen, me: me, fantasy: WN_FANTASY });
+  var row = function(i) {
+    return '<button type="button" class="wn-item' + (i.isMe ? ' wn-me' : '') + '" data-type="' + i.type + '" onclick="' + _esc(i.link) + '">' +
+      '<span class="wn-t">' + _esc(i.text) + '</span>' + (i.isNew ? '<span class="wn-new">New</span>' : '') + '<span class="wn-go" aria-hidden="true">›</span></button>';
+  };
+  el.innerHTML = '<h2 class="wn-h">' + _esc(f.heading) + '</h2>' +
+    (me ? '' : '<p class="wn-meprompt"><a href="#" onclick="event.preventDefault();showPage(\'profiles\')">Find yourself in Profiles and tap This is me to see your own numbers first.</a></p>') +
+    f.weeks.map(function(w, i) {
+      return '<div class="wn-week" data-gw="' + w.gw + '"' + (i ? ' hidden' : '') + '><h3 class="wn-wk">' + _wnGwLabel(w.gw) + '</h3>' + w.items.map(row).join('') + '</div>';
+    }).join('') +
+    (f.weeks.length > 1 ? '<button type="button" class="wn-more" onclick="_wnMore(this)">Show earlier weeks</button>' : '') +
+    '<div class="wn-races"></div>';
+  el.dataset.detail = DETAIL_READY ? '1' : '0';
+  if (!f.offSeason) {
+    var newest = f.weeks.reduce(function(a, w) { return w.items.reduce(function(b, i) { return i.src > b ? i.src : b; }, a); }, '');
+    if (newest && (!seen || newest > seen)) _wnSet('hessle.feedSeen', newest);
+  }
+  if (typeof renderWnRaces === 'function') renderWnRaces(f);
+}
+function _wnMore(btn) { document.querySelectorAll('#hb-wn .wn-week[hidden]').forEach(function(w) { w.hidden = false; }); btn.remove(); }
+
+// build after the hub's first paint, then again once the fantasy file and the partnership data arrive
+function _wnSchedule() {
+  setTimeout(function() { try { renderWhatsNew(); } catch (e) { console.warn('What\'s new not shown', e); } }, 0);
+  _wnLoadFantasy().then(function() { if (WN_FANTASY && document.getElementById('hb-wn')) renderWhatsNew(); });
+}
+(function() {
+  var _ld = _loadDetailData;
+  _loadDetailData = function() {
+    return Promise.resolve(_ld.apply(this, arguments)).then(function() {
+      var act = document.querySelector('.page.active');
+      if (act && act.id === 'page-overview' && document.getElementById('hb-wn')) renderWhatsNew();
+    });
+  };
+})();
