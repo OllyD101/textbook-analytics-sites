@@ -257,3 +257,67 @@ function _wnSchedule() {
     });
   };
 })();
+
+// ── The run and wicket races, and "This is me" ──────────────────────────────────────────────────────
+function wnGetMe() { return _wnGet('hessle.me'); }
+function wnSetMe(name) {
+  _wnSet('hessle.me', name || null);
+  document.querySelectorAll('button.pf2-me').forEach(function(b) { _wnMeButton(b); });
+  if (typeof siteToast === 'function') siteToast(name ? 'Saved: you\'re ' + _esc(name) + ' on this phone' : 'Cleared', 3000);
+}
+function _wnMeButton(b) {
+  var on = wnGetMe() === b.dataset.name;
+  b.textContent = on ? 'Not me' : 'This is me'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function wnMeButtonHTML(name) {
+  var on = wnGetMe() === name;
+  return '<button type="button" class="pf2-me" data-name="' + _esc(name) + '" aria-pressed="' + on + '" onclick="wnSetMe(wnGetMe() === this.dataset.name ? null : this.dataset.name)">' + (on ? 'Not me' : 'This is me') + '</button>';
+}
+
+function _wnRaceSeen() { try { return JSON.parse(_wnGet('hessle.raceSeen') || 'null'); } catch (e) { return null; } }
+function renderWnRaces(f) {
+  var box = document.querySelector('#hb-wn .wn-races'); if (!box) return;
+  var r = wnRaces(f.season, f.season + '-12-31'), me = wnGetMe(), seen = f.offSeason ? null : _wnRaceSeen();
+  var html = [['runs', 'Run race', 'batting', 'Batting'], ['wkts', 'Wicket race', 'bowling', 'Bowling']].map(function(k) {
+    var all = r[k[0]], top = all.slice(0, WN.raceShow), prev = seen && seen[k[0]] || [];
+    var li = function(x, i, extra) {
+      var was = prev.indexOf(x.name), mv = '';
+      if (was >= 0 && i < WN.raceShow && was !== i) mv = (was > i ? '▲' : '▼') + Math.abs(was - i);
+      return '<li class="wn-rr' + (x.name === me ? ' wn-me' : '') + (extra || '') + '" data-name="' + _esc(x.name) + '"><span class="wn-pos">' + x.pos + '</span>' + _hbFace(x.name) +
+        '<span class="wn-nm">' + _esc(x.name) + '</span><span class="wn-mv">' + mv + '</span><b class="wn-val">' + x.value + '</b></li>';
+    };
+    var mine = all.filter(function(x, i) { return x.name === me && i >= WN.raceShow; })[0];
+    return '<section class="wn-race" data-k="' + k[0] + '"><h3>' + k[1] + (f.offSeason ? ' ' + f.season : '') + '</h3>' +
+      (top.length ? '<ol>' + top.map(function(x, i) { return li(x, i); }).join('') + '</ol>' + (mine ? '<ol class="wn-youl">' + li(mine, all.indexOf(mine), ' wn-you') + '</ol>' : '') : '<p class="wn-none">No ' + (k[0] === 'runs' ? 'runs' : 'wickets') + ' yet this season</p>') +
+      '<a href="#" class="wn-all" onclick="event.preventDefault();showPage(\'' + k[2] + '\')">' + k[3] + ' leaderboard</a></section>';
+  }).join('');
+  box.innerHTML = html;
+  if (f.offSeason) return;
+  box.querySelectorAll('.wn-race').forEach(function(sec) {
+    var k = sec.dataset.k, names = Array.from(sec.querySelectorAll('ol:not(.wn-youl) li.wn-rr')).map(function(li) { return li.dataset.name; });
+    var prev = seen && seen[k];
+    var done = function() {
+      var s = _wnRaceSeen() || {}; s[k] = names; _wnSet('hessle.raceSeen', JSON.stringify(s));
+      if (prev && prev.join('|') !== names.join('|') && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) _wnFlip(sec.querySelector('ol'), prev);
+    };
+    if (!('IntersectionObserver' in window)) return done();
+    var io = new IntersectionObserver(function(es) { if (es.some(function(e) { return e.isIntersecting; })) { io.disconnect(); done(); } }, { threshold: 0.5 });
+    io.observe(sec);
+  });
+}
+// slide the rows from the order this phone last saw to the new one (transform only, once)
+function _wnFlip(listEl, prevNames) {
+  if (!listEl) return;
+  var rows = Array.from(listEl.children), h = rows.length ? rows[0].getBoundingClientRect().height : 0; if (!h) return;
+  rows.forEach(function(li, i) {
+    var was = prevNames.indexOf(li.dataset.name), from = was >= 0 ? Math.min(was, rows.length) : rows.length;
+    if (from === i) return;
+    li.style.transition = 'none'; li.style.transform = 'translateY(' + ((from - i) * h) + 'px)';
+  });
+  void listEl.offsetHeight;
+  rows.forEach(function(li) {
+    if (!li.style.transform) return;
+    li.style.transition = 'transform 300ms cubic-bezier(0.645, 0.045, 0.355, 1)'; li.style.transform = 'none';
+    li.addEventListener('transitionend', function() { li.style.transition = ''; li.style.transform = ''; }, { once: true });
+  });
+}

@@ -156,3 +156,68 @@ def test_no_storage(browser, site_url):
     page.wait_for_selector("#hb-wn .wn-item")
     assert page.locator(".wn-new").count() == 0
     assert not errors
+
+
+def test_races_and_arrows(browser, site_url):
+    p0, _ = open_site(browser, site_url); last = _latest(p0)
+    r = p0.evaluate(f"wnRaces('{last[:4]}', '{last}')"); p0.context.close()
+    names = [x["name"] for x in r["runs"][:5]]
+    seen = {"runs": [names[1], names[0]] + names[2:], "wkts": []}
+    (page, errors), _ = _in_season(browser, site_url, width=375, height=812, storage={"hessle.raceSeen": json.dumps(seen)})
+    page.wait_for_selector(".wn-race[data-k=runs] li.wn-rr")
+    assert page.locator(".wn-race[data-k=runs] li.wn-rr").count() == min(5, len(r["runs"]))
+    assert page.locator(".wn-race[data-k=runs] li.wn-rr[data-name=\"%s\"] .wn-mv" % names[0]).inner_text() == "▲1"
+    assert page.locator(".wn-race[data-k=runs] li.wn-rr[data-name=\"%s\"] .wn-mv" % names[2]).inner_text() == ""
+    assert not errors
+
+
+def test_reduced_motion_no_transform(browser, site_url):
+    p0, _ = open_site(browser, site_url); last = _latest(p0)
+    names = [x["name"] for x in p0.evaluate(f"wnRaces('{last[:4]}', '{last}')")["runs"][:5]]; p0.context.close()
+    seen = {"runs": list(reversed(names)), "wkts": []}
+    (page, errors), _ = _in_season(browser, site_url, reduced_motion=True, storage={"hessle.raceSeen": json.dumps(seen)})
+    page.wait_for_selector(".wn-race[data-k=runs] li.wn-rr")
+    page.locator(".wn-race[data-k=runs]").scroll_into_view_if_needed()
+    page.wait_for_function("(JSON.parse(localStorage.getItem('hessle.raceSeen')) || {}).runs[0] === %s" % json.dumps(names[0]))
+    tf = page.eval_on_selector_all(".wn-race[data-k=runs] li.wn-rr", "els => els.map(e => e.style.transform)")
+    assert all(t in ("", "none") for t in tf)
+    assert json.loads(page.evaluate("localStorage.getItem('hessle.raceSeen')"))["runs"] == names
+    assert not errors
+
+
+def test_slide_plays_when_order_changed(browser, site_url):
+    p0, _ = open_site(browser, site_url); last = _latest(p0)
+    names = [x["name"] for x in p0.evaluate(f"wnRaces('{last[:4]}', '{last}')")["runs"][:5]]; p0.context.close()
+    seen = {"runs": list(reversed(names)), "wkts": []}
+    (page, errors), _ = _in_season(browser, site_url, storage={"hessle.raceSeen": json.dumps(seen)})
+    page.wait_for_selector(".wn-race[data-k=runs] li.wn-rr")
+    page.evaluate("window.__moved = []; document.querySelectorAll('.wn-race[data-k=runs] li.wn-rr').forEach(function(li) {"
+                  " new MutationObserver(function(recs) { recs.forEach(function(r) { if (/translateY/.test(r.oldValue || '')) window.__moved.push(li.dataset.name); }); })"
+                  ".observe(li, { attributes: true, attributeFilter: ['style'], attributeOldValue: true }); });")
+    page.locator(".wn-race[data-k=runs]").scroll_into_view_if_needed()
+    page.wait_for_function("JSON.parse(localStorage.getItem('hessle.raceSeen')).runs[0] === %s" % json.dumps(names[0]))
+    page.wait_for_function("window.__moved.length > 0")
+    assert not errors
+
+
+def test_this_is_me(browser, site_url):
+    (page, errors), _ = _in_season(browser, site_url, width=375, height=812)
+    page.wait_for_selector(".wn-race[data-k=runs] li.wn-rr")
+    who = page.locator(".wn-race[data-k=runs] li.wn-rr").first.get_attribute("data-name")
+    page.evaluate("(n) => goToPlayer(n)", who)
+    page.wait_for_selector("button.pf2-me")
+    assert page.locator("button.pf2-me").inner_text() == "This is me"
+    page.locator("button.pf2-me").click()
+    assert page.evaluate("localStorage.getItem('hessle.me')") == who
+    assert page.locator("button.pf2-me").get_attribute("aria-pressed") == "true"
+    assert page.locator("button.pf2-me").inner_text() == "Not me"
+    page.evaluate("showPage('overview')"); page.wait_for_selector(".wn-race li.wn-rr.wn-me")
+    assert page.locator(".wn-meprompt").count() == 0
+    assert not errors
+
+
+def test_me_unknown_player(browser, site_url):
+    (page, errors), _ = _in_season(browser, site_url, storage={"hessle.me": "Nobody At All"})
+    page.wait_for_selector("#hb-wn .wn-item")
+    assert page.locator(".wn-you, .wn-rr.wn-me").count() == 0
+    assert not errors
