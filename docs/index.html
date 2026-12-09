@@ -2515,7 +2515,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
   <div id="data-stamp" class="data-stamp" aria-live="polite"></div>
 </div>
 
-<div class="main">
+<main class="main">
 <button type="button" id="navBack" class="nav-back" hidden onclick="navBack()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
 
 <!-- OVERVIEW -->
@@ -3763,7 +3763,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
   </div>
 </div>
 
-</div><!-- /main -->
+</main><!-- /main -->
 
 <script>
 
@@ -14330,7 +14330,7 @@ function renderStAwards() {
   var pos = _stPOS(), years = Object.keys(pos).sort().reverse(), D = CRICKET_DATA;
   var yr = ST.awY || years[0] || _stSeason();
   var yrs = years.slice(0, 3).map(function(y) { return [y, y]; });
-  var sel = '<select class="st-sel" onchange="stAwY(this.value)">' + years.map(function(y) { return '<option' + (y === yr ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
+  var sel = '<select class="st-sel" aria-label="Season" onchange="stAwY(this.value)">' + years.map(function(y) { return '<option' + (y === yr ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
   var pc = ['1st', '2nd', '3rd'].map(function(x) {
     var n = (pos[yr] || {})[x];
     if (!n) return '<div class="st-pos x' + x + ' none"><span class="st-xi x' + x + '">' + x + ' XI</span><small>No award</small></div>';

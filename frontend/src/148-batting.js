@@ -318,7 +318,7 @@ function renderStAwards() {
   var pos = _stPOS(), years = Object.keys(pos).sort().reverse(), D = CRICKET_DATA;
   var yr = ST.awY || years[0] || _stSeason();
   var yrs = years.slice(0, 3).map(function(y) { return [y, y]; });
-  var sel = '<select class="st-sel" onchange="stAwY(this.value)">' + years.map(function(y) { return '<option' + (y === yr ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
+  var sel = '<select class="st-sel" aria-label="Season" onchange="stAwY(this.value)">' + years.map(function(y) { return '<option' + (y === yr ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
   var pc = ['1st', '2nd', '3rd'].map(function(x) {
     var n = (pos[yr] || {})[x];
     if (!n) return '<div class="st-pos x' + x + ' none"><span class="st-xi x' + x + '">' + x + ' XI</span><small>No award</small></div>';
