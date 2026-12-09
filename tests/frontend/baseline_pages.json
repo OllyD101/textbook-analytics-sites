@@ -129,11 +129,11 @@
  },
  "profiles": {
   "active": true,
-  "buttons": 0,
+  "buttons": 54,
   "canvases": 0,
-  "chars": 3129,
-  "elements": 454,
-  "sha1": "2a7076f20c81"
+  "chars": 4679,
+  "elements": 669,
+  "sha1": "bfa90d46cc9c"
  },
  "records": {
   "active": true,

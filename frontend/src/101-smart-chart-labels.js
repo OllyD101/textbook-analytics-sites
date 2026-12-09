@@ -255,6 +255,7 @@ var PAGE_RENDERERS = {
   bowling: ['renderStBowl', 'renderBowlStats', 'renderBowlSpells', 'renderBowlCharts', 'renderWinSpells', 'renderBowlPartnerships', 'renderBowlExtras', 'renderBowlVictims'],
   fielding: ['renderStField', 'renderFielding', 'renderBowlerFielderPartnerships'],
   season: ['renderSs'],
+  profiles: ['renderProfile'],
   opponents: ['renderOpponents'],
   form: ['renderFx', 'renderForm'],
   compare: ['renderCx'],
