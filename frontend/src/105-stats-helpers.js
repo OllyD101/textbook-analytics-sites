@@ -1,6 +1,9 @@
 // ============================================================
 // STATS HELPERS
 // ============================================================
+// Balls faced that were really recorded. Older scorecards have estimated balls (BallsEstimated), which are fine to show
+// but must never feed a strike rate: the Match Value awards already leave them out, and so does everything below.
+function realBalls(r) { return typeof r.Balls === 'number' && r.Balls > 0 && !r.BallsEstimated; }
 function computeBatStats(rows) {
   const p = {};
   rows.forEach(r => {
@@ -15,7 +18,7 @@ function computeBatStats(rows) {
     v.sixes+=(typeof r['6s']==='number'?r['6s']:0);
     // strike rate only counts innings where balls faced were recorded (older scorecards often have none),
     // so runs without balls don't inflate it
-    if(typeof r.Balls==='number'&&r.Balls>0){ v.balls+=r.Balls; v.srRuns+=runs; v.srInn++; }
+    if(realBalls(r)){ v.balls+=r.Balls; v.srRuns+=runs; v.srInn++; }
     if(d==='not out'||d==='retired not out') v.notOuts++;
     if(runs>=100) v.hundreds++; else if(runs>=50) v.fifties++;
   });

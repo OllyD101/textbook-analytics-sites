@@ -45,7 +45,7 @@ function stLB(cat, key, yr, team, min) {
     if (cat === 'batting') {
       var ru = r.Runs || 0;
       x.runs += ru; if (!_ST_NO.test(r.Dismissal || '')) x.outs++;
-      if (typeof r.Balls === 'number' && r.Balls > 0) { x.sr = (x.sr || 0) + ru; x.balls += r.Balls; }
+      if (realBalls(r)) { x.sr = (x.sr || 0) + ru; x.balls += r.Balls; }
       if (key === 'sixes') x.v += r['6s'] || 0;
       if (key === 'fifties' && ru >= 50) x.v++;
       if (key === 'hundreds' && ru >= 100) x.v++;

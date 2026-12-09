@@ -4706,6 +4706,9 @@ const hBarOpts = (extra={}) => ({...chartOpts(extra), indexAxis:'y', plugins:{le
 // ============================================================
 // STATS HELPERS
 // ============================================================
+// Balls faced that were really recorded. Older scorecards have estimated balls (BallsEstimated), which are fine to show
+// but must never feed a strike rate: the Match Value awards already leave them out, and so does everything below.
+function realBalls(r) { return typeof r.Balls === 'number' && r.Balls > 0 && !r.BallsEstimated; }
 function computeBatStats(rows) {
   const p = {};
   rows.forEach(r => {
@@ -4720,7 +4723,7 @@ function computeBatStats(rows) {
     v.sixes+=(typeof r['6s']==='number'?r['6s']:0);
     // strike rate only counts innings where balls faced were recorded (older scorecards often have none),
     // so runs without balls don't inflate it
-    if(typeof r.Balls==='number'&&r.Balls>0){ v.balls+=r.Balls; v.srRuns+=runs; v.srInn++; }
+    if(realBalls(r)){ v.balls+=r.Balls; v.srRuns+=runs; v.srInn++; }
     if(d==='not out'||d==='retired not out') v.notOuts++;
     if(runs>=100) v.hundreds++; else if(runs>=50) v.fifties++;
   });
@@ -8383,7 +8386,7 @@ function renderRecentRecords() {
 
   addRate('Best Batting Average', bat, function(r) { return r.Runs; }, function(r) { return r.Dismissal === 'Not Out' ? 0 : 1; },
     function(r) { return r.Batter; }, 10, true, function(v) { return v.toFixed(1); });
-  addRate('Best Strike Rate', bat.filter(function(r) { return r.Balls > 0; }), function(r) { return r.Runs; }, function(r) { return r.Balls; },
+  addRate('Best Strike Rate', bat.filter(realBalls), function(r) { return r.Runs; }, function(r) { return r.Balls; },
     function(r) { return r.Batter; }, 10, true, function(v) { return (v * 100).toFixed(1); });
   addRate('Best Bowling Average', bowl, function(r) { return r.Runs || 0; }, function(r) { return r.Wickets; },
     function(r) { return r.Bowler; }, 10, false, function(v) { return v.toFixed(1); });
@@ -9302,7 +9305,7 @@ function runStatQueryLeaderboard(cat) {
       }
     } else if (measure.agg === 'strikerate') {
       // Only innings with balls recorded — otherwise runs get counted without their balls and SR inflates
-      if (typeof r.Balls === 'number' && r.Balls > 0) { a.runsSum += (r.Runs || 0); a.ballsSum += r.Balls; }
+      if (realBalls(r)) { a.runsSum += (r.Runs || 0); a.ballsSum += r.Balls; }
     } else if (measure.agg === 'battingavg') {
       a.runsSum += (r.Runs || 0);
       if (!['not out','retired not out'].includes((r.Dismissal||'').toLowerCase())) a.outsSum++;
@@ -11918,7 +11921,7 @@ function _mcStats(m, d) {
   }).join('');
   var hbar = function(list, max) { return list.map(function(e) { return '<div class="mc2-hb"><span class="mc2-ell">' + e[0] + '</span><span class="mc2-track"><i style="width:' + Math.min(100, 100 * e[1] / max) + '%"></i></span><span class="mc2-hv"><b>' + e[2] + '</b> <span class="mc2-mut">' + e[3] + '</span></span></div>'; }).join(''); };
   var eco = d.bowl.filter(function(r) { return _mcBalls(r.Overs); }).map(function(r) { var e = _mcEcon(r.Runs, r.Overs); return [sdLink(r.Bowler), e, e.toFixed(2), (r.Wickets || 0) + '/' + (r.Runs || 0)]; }).sort(function(a, b) { return a[1] - b[1]; });
-  var sr = bb.filter(function(r) { return r.Balls >= 6; }).map(function(r) { var s = 100 * r.Runs / r.Balls; return [sdLink(r.Batter), s, s.toFixed(0), r.Runs + ' (' + r.Balls + ')']; }).sort(function(a, b) { return b[1] - a[1]; });
+  var sr = bb.filter(function(r) { return r.Balls >= 6 && !r.BallsEstimated; }).map(function(r) { var s = 100 * r.Runs / r.Balls; return [sdLink(r.Batter), s, s.toFixed(0), r.Runs + ' (' + r.Balls + ')']; }).sort(function(a, b) { return b[1] - a[1]; });
   var how = function(rows) {
     var c = {}; rows.forEach(function(r) { var h = r.Dismissal; if (!h || /not out|DNB|Absent|^-$/i.test(h)) return; h = { 'Ct & B': 'Caught', 'Caught': 'Caught' }[h] || h; c[h] = (c[h] || 0) + 1; });
     return Object.keys(c).map(function(k) { return [k, c[k]]; }).sort(function(a, b) { return b[1] - a[1]; });
@@ -12309,7 +12312,7 @@ function _wxRecords(keys) {
   (CRICKET_DATA.batting || []).forEach(function(r) {
     if (!keys[r.Date + '|' + r.Team] || !_fxNum(r.Runs) || r.Dismissal === 'DNB' || NOT_PLAYERS.has(r.Batter)) return;
     var o = bat[r.Batter] = bat[r.Batter] || { runs: 0, inn: 0, out: 0, balls: 0, bf: 0, hs: 0 };
-    o.runs += r.Runs; o.inn++; if (!_fxNotOut(r)) o.out++; if (_fxNum(r.Balls) && r.Balls > 0) { o.balls += r.Balls; o.bf += r.Runs; } o.hs = Math.max(o.hs, r.Runs);
+    o.runs += r.Runs; o.inn++; if (!_fxNotOut(r)) o.out++; if (realBalls(r)) { o.balls += r.Balls; o.bf += r.Runs; } o.hs = Math.max(o.hs, r.Runs);
   });
   (CRICKET_DATA.bowling || []).forEach(function(r) {
     if (!keys[r.Date + '|' + r.Team] || !_fxNum(r.Wickets) || NOT_PLAYERS.has(r.Bowler)) return;
@@ -14107,7 +14110,7 @@ function stLB(cat, key, yr, team, min) {
     if (cat === 'batting') {
       var ru = r.Runs || 0;
       x.runs += ru; if (!_ST_NO.test(r.Dismissal || '')) x.outs++;
-      if (typeof r.Balls === 'number' && r.Balls > 0) { x.sr = (x.sr || 0) + ru; x.balls += r.Balls; }
+      if (realBalls(r)) { x.sr = (x.sr || 0) + ru; x.balls += r.Balls; }
       if (key === 'sixes') x.v += r['6s'] || 0;
       if (key === 'fifties' && ru >= 50) x.v++;
       if (key === 'hundreds' && ru >= 100) x.v++;

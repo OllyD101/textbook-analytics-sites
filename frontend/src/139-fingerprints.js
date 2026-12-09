@@ -158,7 +158,7 @@ function _wxRecords(keys) {
   (CRICKET_DATA.batting || []).forEach(function(r) {
     if (!keys[r.Date + '|' + r.Team] || !_fxNum(r.Runs) || r.Dismissal === 'DNB' || NOT_PLAYERS.has(r.Batter)) return;
     var o = bat[r.Batter] = bat[r.Batter] || { runs: 0, inn: 0, out: 0, balls: 0, bf: 0, hs: 0 };
-    o.runs += r.Runs; o.inn++; if (!_fxNotOut(r)) o.out++; if (_fxNum(r.Balls) && r.Balls > 0) { o.balls += r.Balls; o.bf += r.Runs; } o.hs = Math.max(o.hs, r.Runs);
+    o.runs += r.Runs; o.inn++; if (!_fxNotOut(r)) o.out++; if (realBalls(r)) { o.balls += r.Balls; o.bf += r.Runs; } o.hs = Math.max(o.hs, r.Runs);
   });
   (CRICKET_DATA.bowling || []).forEach(function(r) {
     if (!keys[r.Date + '|' + r.Team] || !_fxNum(r.Wickets) || NOT_PLAYERS.has(r.Bowler)) return;
