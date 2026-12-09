@@ -67,3 +67,142 @@ function wnRecordItems(gw) {
   }
   return out;
 }
+
+function _wnDayBefore(iso) { var d = _isoDay(iso); d.setDate(d.getDate() - 1); return _wnIso(d); }
+function _wnLatestIn(gw, rows, who, name) {   // latest date in a gameweek on which a player appears in rows
+  return rows.reduce(function(a, r) { return _wnInGw(r.Date, gw) && (!name || r[who] === name) && r.Date > a ? r.Date : a; }, '');
+}
+
+// run race and wicket race moves in a gameweek: a new leader, moving into the top 3, a close race at the top
+function _wnRaceItems(gw) {
+  var season = gw.slice(0, 4), b4 = wnRaces(season, _wnDayBefore(gw)), now = wnRaces(season, wnGwEnd(gw)), out = [];
+  [['runs', 'run race', 'batting', 'Batter', WN.raceGapRuns, 'run'], ['wkts', 'wicket race', 'bowling', 'Bowler', WN.raceGapWkts, 'wicket']].forEach(function(k) {
+    var before = b4[k[0]], after = now[k[0]], link = "showPage('" + k[2] + "')";
+    if (!after.length) return;
+    var src = function(n) { return _wnLatestIn(gw, CRICKET_DATA[k[2]], k[3], n) || _wnLatestIn(gw, CRICKET_DATA.matches); };
+    var add = function(players, text) { out.push({ gw: gw, src: src(players[0]), type: 'race', players: players, text: text, link: link }); };
+    if (before.length) {
+      var wasPos = {}; before.forEach(function(x) { wasPos[x.name] = x.pos; });
+      if (after[0].name !== before[0].name && after[0].value > before[0].value) add([after[0].name], after[0].name + ' moves top of the ' + k[1] + ' (' + after[0].value + ')');
+      after.forEach(function(x, i) {
+        if (i === 0 || x.pos > 3 || (wasPos[x.name] && wasPos[x.name] <= 3)) return;
+        add([x.name], x.name + ' moves up to ' + _wnOrd(x.pos) + ' in the ' + k[1] + ' (' + x.value + ')');
+      });
+    }
+    if (after.length > 1) {
+      var gap = after[0].value - after[1].value;
+      if (gap > 0 && gap < k[4]) add([after[0].name, after[1].name], after[0].name + ' leads ' + after[1].name + ' by ' + gap + ' ' + k[5] + (gap === 1 ? '' : 's') + ' in the ' + k[1]);
+    }
+  });
+  return out;
+}
+
+// player streaks within a season: innings in double figures, games with a wicket
+function _wnStreakItems(gw) {
+  var season = gw.slice(0, 4), end = wnGwEnd(gw), start = _wnDayBefore(gw), out = [];
+  var kinds = [
+    { rows: 'batting', who: 'Batter', ok: function(r) { return typeof r.Runs === 'number' && r.Dismissal !== 'DNB'; }, test: function(r) { return r.Runs >= 10; },
+      now: function(n, c) { return n + ' has ' + c + ' innings in a row in double figures'; }, ended: function(n, c) { return n + "'s run of " + c + ' innings in double figures ended'; } },
+    { rows: 'bowling', who: 'Bowler', ok: function(r) { return typeof r.Wickets === 'number'; }, test: function(r) { return r.Wickets > 0; },
+      now: function(n, c) { return n + ' has taken a wicket in ' + c + ' games in a row'; }, ended: function(n, c) { return n + "'s run of " + c + ' games with a wicket ended'; } }
+  ];
+  kinds.forEach(function(k) {
+    var by = {};
+    CRICKET_DATA[k.rows].forEach(function(r) { if (r.Date.slice(0, 4) === season && r.Date <= end && r[k.who] && !NOT_PLAYERS.has(r[k.who]) && k.ok(r)) (by[r[k.who]] = by[r[k.who]] || []).push(r); });
+    var state = function(upto) {   // each player's best and current run, and the season's longest, up to a date
+      var s = { p: {}, max: 0 };
+      Object.keys(by).forEach(function(n) {
+        var rows = by[n].filter(function(r) { return r.Date <= upto; }).sort(function(a, b) { return a.Date < b.Date ? -1 : a.Date > b.Date ? 1 : 0; });
+        if (!rows.length) return;
+        var r = _skRuns(rows, k.test); s.p[n] = { best: r.best, cur: r.cur, rows: rows }; if (r.best.n > s.max) s.max = r.best.n;
+      });
+      return s;
+    };
+    var before = state(start), after = state(end);
+    Object.keys(after.p).forEach(function(n) {
+      var cur = after.p[n].cur;
+      if (cur.n >= 3 && cur.n >= after.max && _wnInGw(cur.to.Date, gw))
+        out.push({ gw: gw, src: cur.to.Date, type: 'streak', players: [n], text: k.now(n, cur.n), link: "showPage('streaks')" });
+      var was = before.p[n];
+      if (was && was.cur.n >= 3 && was.cur.n >= before.max) {
+        var broke = after.p[n].rows.filter(function(r) { return _wnInGw(r.Date, gw); })[0];
+        if (broke && !k.test(broke)) out.push({ gw: gw, src: broke.Date, type: 'streak', players: [n], text: k.ended(n, was.cur.n), link: "showPage('streaks')" });
+      }
+    });
+  });
+  return out;
+}
+
+// a player's best match rating this season, when it's a big one
+function _wnRatingItems(gw) {
+  var season = gw.slice(0, 4), end = wnGwEnd(gw), rows = allRatings().filter(function(x) { return x.m.Date.slice(0, 4) === season && x.m.Date <= end; }), best = {}, out = [];
+  rows.forEach(function(x) { if (!best[x.name] || x.r > best[x.name]) best[x.name] = x.r; });
+  rows.forEach(function(x) {
+    if (!_wnInGw(x.m.Date, gw) || x.r < WN.ratingMin || x.r < best[x.name]) return;
+    out.push({ gw: gw, src: x.m.Date, type: 'rating', players: [x.name], text: x.name + ' rated ' + x.r.toFixed(1) + ' v ' + x.m.Opponent + ', their best this season', link: _wnMc(x.m) });
+  });
+  return out;
+}
+
+function _wnFantasyItems(gw, fantasy) {
+  var pts = fantasy && fantasy.gameweeks && fantasy.gameweeks[gw]; if (!pts) return [];
+  var src = _wnLatestIn(gw, CRICKET_DATA.matches), link = "location.href='fantasy.html'";
+  var a = Object.keys(pts).map(function(n) { return { n: n, p: pts[n] }; }).filter(function(x) { return x.p > 0; }).sort(function(x, y) { return y.p - x.p || (x.n < y.n ? -1 : 1); });
+  return a.filter(function(x, i) { return i === 0 || x.p >= WN.fantasyBig; }).map(function(x, i) {
+    return { gw: gw, src: src || gw, type: 'fantasy', players: [x.n], text: i === 0 ? 'Top fantasy scorer this week: ' + x.n + ', ' + x.p + ' points' : x.n + ' scored ' + x.p + ' fantasy points', link: link };
+  });
+}
+
+// one line per match in the gameweek, with the best rating in it
+function _wnGameItems(gw) {
+  var ratings = allRatings();
+  return CRICKET_DATA.matches.filter(function(m) { return _wnInGw(m.Date, gw); })
+    .sort(function(a, b) { return XI_ORDER.indexOf(a.Team) - XI_ORDER.indexOf(b.Team) || (a.Date < b.Date ? -1 : 1); })
+    .map(function(m) {
+      var verb = m.Result === 'W' ? ' beat ' : m.Result === 'L' ? ' lost to ' : m.Result === 'T' ? ' tied with ' : m.Result === 'D' ? ' drew with ' : ' v ';
+      var margin = m.Result === 'W' || m.Result === 'L' ? _mcMargin(m) : '';
+      var top = ratings.filter(function(x) { return x.m === m; }).sort(function(a, b) { return b.r - a.r; })[0];
+      return { gw: gw, src: m.Date, type: 'game', players: top ? [top.name] : [],
+        text: m.Team + ' XI' + verb + m.Opponent + (margin ? ' ' + margin : '') + (top ? '. Best rating: ' + top.name + ' ' + top.r.toFixed(1) : ''), link: _wnMc(m) };
+    });
+}
+
+// how the season finished: the two race winners and the season's best rating
+function _wnSeasonItems(season, gw) {
+  var r = wnRaces(season, season + '-12-31'), out = [], src = _wnLatestIn(gw, CRICKET_DATA.matches) || gw;
+  if (r.runs.length) out.push({ gw: gw, src: src, type: 'season', players: [r.runs[0].name], text: r.runs[0].name + ' finished top of the run race with ' + r.runs[0].value, link: "showPage('batting')" });
+  if (r.wkts.length) out.push({ gw: gw, src: src, type: 'season', players: [r.wkts[0].name], text: r.wkts[0].name + ' finished top of the wicket race with ' + r.wkts[0].value, link: "showPage('bowling')" });
+  var best = allRatings().filter(function(x) { return x.m.Date.slice(0, 4) === season; }).sort(function(a, b) { return b.r - a.r; })[0];
+  if (best) out.push({ gw: gw, src: best.m.Date, type: 'season', players: [best.name], text: best.name + ' rated ' + best.r.toFixed(1) + ' v ' + best.m.Opponent + ', the best of the season', link: _wnMc(best.m) });
+  return out;
+}
+
+var WN_TYPE_ORDER = ['season', 'record', 'race', 'streak', 'rating', 'fantasy'];
+// opts: {today: 'YYYY-MM-DD', seen: newest match date already seen or null, me: player name or null, fantasy: fantasy-gw.json or null}
+function wnFeed(opts) {
+  opts = opts || {};
+  var last = CRICKET_DATA.matches.reduce(function(a, m) { return /^[WLDT]$/.test(m.Result || '') && m.Date > a ? m.Date : a; }, '');
+  var season = last.slice(0, 4), today = opts.today || _wnIso(new Date());
+  var off = !last || (_isoDay(today) - _isoDay(last)) / 864e5 > WN.offSeasonDays;
+  var gws = Array.from(new Set(CRICKET_DATA.matches.filter(function(m) { return m.Date.slice(0, 4) === season; }).map(function(m) { return wnGameweek(m.Date); }))).sort().reverse();
+  if (off) gws = gws.slice(0, 1);
+  var me = opts.me || null;
+  var weeks = gws.map(function(gw, wi) {
+    var items = [].concat(off ? _wnSeasonItems(season, gw) : [], wnRecordItems(gw), _wnRaceItems(gw), _wnStreakItems(gw), _wnRatingItems(gw), _wnFantasyItems(gw, opts.fantasy));
+    items.forEach(function(i) { i.isMe = !!me && i.players.indexOf(me) >= 0; });
+    items.sort(function(a, b) { return (b.isMe - a.isMe) || (WN_TYPE_ORDER.indexOf(a.type) - WN_TYPE_ORDER.indexOf(b.type)) || (a.src < b.src ? 1 : a.src > b.src ? -1 : 0); });
+    var cap = wi === 0 ? WN.maxLatest : WN.maxOlder, per = {}, kept = [];
+    items.forEach(function(i) {
+      if (i.type === 'season') { kept.push(i); return; }
+      if (kept.filter(function(x) { return x.type !== 'season'; }).length >= cap) return;
+      if (i.players.some(function(p) { return p !== me && (per[p] || 0) >= WN.perPlayer; })) return;
+      i.players.forEach(function(p) { per[p] = (per[p] || 0) + 1; });
+      kept.push(i);
+    });
+    var games = _wnGameItems(gw); games.forEach(function(i) { i.isMe = !!me && i.players.indexOf(me) >= 0; });
+    kept = kept.concat(games);
+    kept.forEach(function(i) { i.isNew = !off && !!opts.seen && i.src > opts.seen; });
+    return { gw: gw, items: kept };
+  });
+  return { offSeason: off, season: season, heading: off ? 'How the ' + season + ' season finished' : "What's new", weeks: weeks };
+}
