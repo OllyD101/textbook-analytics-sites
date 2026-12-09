@@ -1,0 +1,11 @@
+# Netlify is used only for pull-request previews. The live site stays on GitHub Pages (textbookanalytics.co.uk).
+# The site is plain files, so there is nothing to build: Netlify just serves docs/.
+[build]
+  publish = "docs"
+  command = ""
+
+# Never let preview copies be indexed by search engines.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
