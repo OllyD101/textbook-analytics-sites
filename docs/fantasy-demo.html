@@ -79,7 +79,7 @@ input:focus,select:focus{border-color:var(--hessle);box-shadow:0 0 0 2px rgba(20
 .auth form{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
 .auth label{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:4px;}
 .auth .switch{margin-top:14px;font-size:.88rem;color:var(--muted);}
-.auth .switch button{background:none;border:none;color:#8db8f2;cursor:pointer;padding:0;text-decoration:underline;}
+.auth .switch button{background:none;border:none;color:var(--text);cursor:pointer;padding:0;text-decoration:underline;text-decoration-color:var(--hessle);text-underline-offset:3px;}
 .form-err{color:#f08a92;font-size:.86rem;min-height:1.2em;}
 /* status strip */
 .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:stretch;margin-bottom:14px;}
@@ -164,7 +164,7 @@ table.league tbody tr{cursor:pointer;} table.league tbody tr:hover td{background
   .mrow,.mhead{gap:6px;}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
-.linkish{background:none;border:none;padding:0;color:#8db8f2;text-decoration:underline;cursor:pointer;font-size:inherit;}
+.linkish{background:none;border:none;padding:0;color:var(--text);text-decoration:underline;text-decoration-color:var(--hessle);text-underline-offset:3px;cursor:pointer;font-size:inherit;}.linkish:hover{color:#fff;text-decoration-thickness:2px;}
 
 .gwnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px;text-align:center;}
 .gwnav .btn{width:42px;height:42px;font-size:1.3rem;padding:0;}
@@ -441,7 +441,7 @@ table.league th.num,table.league td.num{width:110px;}
 .seg button.on{background:var(--surface2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.4);}
 .login-below{margin-top:14px;font-size:.88rem;}
 .login-foot{margin-top:auto;padding-top:22px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--muted);}
-.login-foot a{color:var(--accent2);}
+.login-foot a{color:var(--text);text-decoration-color:var(--hessle);text-underline-offset:3px;}
 .login-card .form-err:empty{display:none;}
 .np{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
 .np-h{font-size:.72rem;color:var(--muted);font-weight:600;}
@@ -476,7 +476,7 @@ table.league th.num,table.league td.num{width:110px;}
   .tabbar:empty{display:none;}
   .tabbar button{background:none;border:0;color:var(--muted);font:inherit;font-size:.68rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;cursor:pointer;}
   .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
-  .tabbar button.active{color:var(--accent2);} .tabbar button.active svg{stroke-width:2.3;}
+  .tabbar button.active{color:#fff;background:#24324a;border-radius:12px;} .tabbar button.active svg{stroke-width:2.3;}
   .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px));}
   .strip{grid-template-columns:repeat(2,minmax(0,1fr));}
   .strip .stat{box-shadow:inset -1px 0 0 var(--border),inset 0 -1px 0 var(--border);}

@@ -1779,6 +1779,13 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 .pf2g-none{color:var(--muted);grid-column:1/-1}
 @media (max-width:760px){.pf2g-grid{grid-template-columns:repeat(2,1fr)}}
 
+/* Match Centre: space after the back arrow; all six summary stats on phones (3 x 2); show that the tab strip scrolls */
+.mc2-meta a{gap:6px}
+@media (max-width:760px){
+  .mc2-strip>div:nth-child(n+4){display:block}
+  .mc2-tabin{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);padding-right:40px !important}
+}
+
 </style>
 </head>
 <body>
