@@ -35,30 +35,36 @@ function wnRaces(season, upto) {
 function wnRecordItems(gw) {
   var D = CRICKET_DATA, end = wnGwEnd(gw), Y = wnSinceYear(), out = [];
   var byDate = function(a, b) { return a.Date < b.Date ? -1 : a.Date > b.Date ? 1 : 0; };
-  var lead = function(rank) { return rank === 1 ? 'Best since ' + Y + ': ' : _wnOrd(rank) + '-best since ' + Y + ': '; };
+  // equal performances share a place, and say "Equal" (as the races share a position)
+  var lead = function(rank, tied) { return (tied ? 'Equal ' : '') + (rank === 1 ? (tied ? 'best' : 'Best') : _wnOrd(rank) + '-best') + ' since ' + Y + ': '; };
   var list = function(rows, cmp, fmt) {
-    var top = rows.filter(function(r) { return r.Date <= end; }).sort(function(a, b) { return cmp(a, b) || byDate(a, b); }).slice(0, WN.top);
-    top.forEach(function(r, i) { if (_wnInGw(r.Date, gw)) out.push(fmt(r, i + 1)); });
+    var all = rows.filter(function(r) { return r.Date <= end; }).sort(function(a, b) { return cmp(a, b) || byDate(a, b); }), rank = 0;
+    for (var i = 0; i < all.length; i++) {
+      if (!i || cmp(all[i - 1], all[i])) rank = i + 1;
+      if (rank > WN.top) break;
+      var tied = (i > 0 && !cmp(all[i - 1], all[i])) || (i + 1 < all.length && !cmp(all[i + 1], all[i]));
+      if (_wnInGw(all[i].Date, gw)) out.push(fmt(all[i], rank, tied));
+    }
   };
   var item = function(r, text, players) { return { gw: gw, src: r.Date, type: 'record', players: players, text: text, link: _wnMc(r) }; };
   var notOut = function(r) { return /not out/i.test(r.Dismissal || '') ? '*' : ''; };
 
   list(D.batting.filter(function(r) { return typeof r.Runs === 'number' && r.Batter && !NOT_PLAYERS.has(r.Batter); }),
     function(a, b) { return b.Runs - a.Runs; },
-    function(r, k) { return item(r, lead(k) + r.Runs + notOut(r) + ' by ' + r.Batter + ' v ' + r.Opponent + ' (' + r.Team + ' XI)', [r.Batter]); });
+    function(r, k, t) { return item(r, lead(k, t) + r.Runs + notOut(r) + ' by ' + r.Batter + ' v ' + r.Opponent + ' (' + r.Team + ' XI)', [r.Batter]); });
   list(D.bowling.filter(function(r) { return typeof r.Wickets === 'number' && r.Wickets > 0 && r.Bowler && !NOT_PLAYERS.has(r.Bowler); }),
     function(a, b) { return b.Wickets - a.Wickets || (a.Runs || 0) - (b.Runs || 0); },
-    function(r, k) { return item(r, lead(k) + r.Wickets + '/' + (r.Runs || 0) + ' by ' + r.Bowler + ' v ' + r.Opponent + ' (' + r.Team + ' XI)', [r.Bowler]); });
+    function(r, k, t) { return item(r, lead(k, t) + r.Wickets + '/' + (r.Runs || 0) + ' by ' + r.Bowler + ' v ' + r.Opponent + ' (' + r.Team + ' XI)', [r.Bowler]); });
   list(D.matches.filter(function(m) { return typeof m['Runs Scored'] === 'number'; }),
     function(a, b) { return b['Runs Scored'] - a['Runs Scored']; },
-    function(m, k) { return item(m, lead(k) + 'a ' + m.Team + ' XI total of ' + m['Runs Scored'] + ' v ' + m.Opponent, []); });
+    function(m, k, t) { return item(m, lead(k, t) + 'a ' + m.Team + ' XI total of ' + m['Runs Scored'] + ' v ' + m.Opponent, []); });
 
   if (typeof DETAIL_READY === 'undefined' || DETAIL_READY) {
     var ps = (D.partnerships || []).filter(function(r) { return typeof r.Runs === 'number' && !NOT_PLAYERS.has(r.Batter1) && !NOT_PLAYERS.has(r.Batter2); });
     var stand = function(r) { return r.Runs + (r.Unbroken ? '*' : ''); };
     var shown = [];
     list(ps, function(a, b) { return b.Runs - a.Runs; },
-      function(r, k) { shown.push(r); return item(r, lead(k) + 'a stand of ' + stand(r) + ' by ' + r.Batter1 + ' and ' + r.Batter2 + ' v ' + r.Opponent, [r.Batter1, r.Batter2]); });
+      function(r, k, t) { shown.push(r); return item(r, lead(k, t) + 'a stand of ' + stand(r) + ' by ' + r.Batter1 + ' and ' + r.Batter2 + ' v ' + r.Opponent, [r.Batter1, r.Batter2]); });
     for (var w = 1; w <= 10; w++) {
       var best = ps.filter(function(r) { return r.Wicket === w && r.Date <= end; }).sort(function(a, b) { return b.Runs - a.Runs || byDate(a, b); })[0];
       if (best && _wnInGw(best.Date, gw) && shown.indexOf(best) < 0)
@@ -68,6 +74,7 @@ function wnRecordItems(gw) {
   return out;
 }
 
+function _wnAnd(names) { return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]; }
 function _wnDayBefore(iso) { var d = _isoDay(iso); d.setDate(d.getDate() - 1); return _wnIso(d); }
 function _wnLatestIn(gw, rows, who, name) {   // latest date in a gameweek on which a player appears in rows
   return rows.reduce(function(a, r) { return _wnInGw(r.Date, gw) && (!name || r[who] === name) && r.Date > a ? r.Date : a; }, '');
@@ -83,7 +90,7 @@ function _wnRaceItems(gw) {
     var add = function(players, text) { out.push({ gw: gw, src: src(players[0]), type: 'race', players: players, text: text, link: link }); };
     if (before.length) {
       var wasPos = {}; before.forEach(function(x) { wasPos[x.name] = x.pos; });
-      if (after[0].name !== before[0].name && after[0].value > before[0].value) add([after[0].name], after[0].name + ' moves top of the ' + k[1] + ' (' + after[0].value + ')');
+      if (after[0].name !== before[0].name && after[0].value > before[0].value && !(after[1] && after[1].value === after[0].value)) add([after[0].name], after[0].name + ' moves top of the ' + k[1] + ' (' + after[0].value + ')');
       after.forEach(function(x, i) {
         if (i === 0 || x.pos > 3 || (wasPos[x.name] && wasPos[x.name] <= 3)) return;
         add([x.name], x.name + ' moves up to ' + _wnOrd(x.pos) + ' in the ' + k[1] + ' (' + x.value + ')');
@@ -139,7 +146,7 @@ function _wnRatingItems(gw) {
   rows.forEach(function(x) { if (!best[x.name] || x.r > best[x.name]) best[x.name] = x.r; });
   rows.forEach(function(x) {
     if (!_wnInGw(x.m.Date, gw) || x.r < WN.ratingMin || x.r < best[x.name]) return;
-    out.push({ gw: gw, src: x.m.Date, type: 'rating', players: [x.name], text: x.name + ' rated ' + x.r.toFixed(1) + ' v ' + x.m.Opponent + ', their best this season', link: _wnMc(x.m) });
+    out.push({ gw: gw, src: x.m.Date, type: 'rating', players: [x.name], text: x.name + ' rated ' + x.r.toFixed(1) + ' v ' + x.m.Opponent + ', their best this season so far', link: _wnMc(x.m) });
   });
   return out;
 }
@@ -148,9 +155,14 @@ function _wnFantasyItems(gw, fantasy) {
   var pts = fantasy && fantasy.gameweeks && fantasy.gameweeks[gw]; if (!pts) return [];
   var src = _wnLatestIn(gw, CRICKET_DATA.matches), link = "location.href='fantasy.html'";
   var a = Object.keys(pts).map(function(n) { return { n: n, p: pts[n] }; }).filter(function(x) { return x.p > 0; }).sort(function(x, y) { return y.p - x.p || (x.n < y.n ? -1 : 1); });
-  return a.filter(function(x, i) { return i === 0 || x.p >= WN.fantasyBig; }).map(function(x, i) {
-    return { gw: gw, src: src || gw, type: 'fantasy', players: [x.n], text: i === 0 ? 'Top fantasy scorer this week: ' + x.n + ', ' + x.p + ' points' : x.n + ' scored ' + x.p + ' fantasy points', link: link };
+  if (!a.length) return [];
+  var tops = a.filter(function(x) { return x.p === a[0].p; }).map(function(x) { return x.n; });
+  var out = [{ gw: gw, src: src || gw, type: 'fantasy', players: tops, link: link,
+    text: (tops.length > 1 ? 'Joint top fantasy scorers this week: ' : 'Top fantasy scorer this week: ') + _wnAnd(tops) + ', ' + a[0].p + ' points' }];
+  a.slice(tops.length).filter(function(x) { return x.p >= WN.fantasyBig; }).forEach(function(x) {
+    out.push({ gw: gw, src: src || gw, type: 'fantasy', players: [x.n], text: x.n + ' scored ' + x.p + ' fantasy points', link: link });
   });
+  return out;
 }
 
 // one line per match in the gameweek, with the best rating in it
@@ -170,13 +182,16 @@ function _wnGameItems(gw) {
 // how the season finished: the two race winners and the season's best rating
 function _wnSeasonItems(season, gw) {
   var r = wnRaces(season, season + '-12-31'), out = [], src = _wnLatestIn(gw, CRICKET_DATA.matches) || gw;
-  if (r.runs.length) out.push({ gw: gw, src: src, type: 'season', players: [r.runs[0].name], text: r.runs[0].name + ' finished top of the run race with ' + r.runs[0].value, link: "showPage('batting')" });
-  if (r.wkts.length) out.push({ gw: gw, src: src, type: 'season', players: [r.wkts[0].name], text: r.wkts[0].name + ' finished top of the wicket race with ' + r.wkts[0].value, link: "showPage('bowling')" });
+  [['runs', 'run race', 'batting'], ['wkts', 'wicket race', 'bowling']].forEach(function(k) {
+    var tops = r[k[0]].filter(function(x) { return x.pos === 1; }).map(function(x) { return x.name; }); if (!tops.length) return;
+    out.push({ gw: gw, src: src, type: 'season', players: tops, text: _wnAnd(tops) + ' finished ' + (tops.length > 1 ? 'joint ' : '') + 'top of the ' + k[1] + ' with ' + r[k[0]][0].value, link: "showPage('" + k[2] + "')" });
+  });
   var best = allRatings().filter(function(x) { return x.m.Date.slice(0, 4) === season; }).sort(function(a, b) { return b.r - a.r; })[0];
   if (best) out.push({ gw: gw, src: best.m.Date, type: 'season', players: [best.name], text: best.name + ' rated ' + best.r.toFixed(1) + ' v ' + best.m.Opponent + ', the best of the season', link: _wnMc(best.m) });
   return out;
 }
 
+var _WN_CACHE = null;   // the work for each gameweek, kept until the data, the partnership data, the fantasy file or the season state changes
 var WN_TYPE_ORDER = ['season', 'record', 'race', 'streak', 'rating', 'fantasy'];
 // opts: {today: 'YYYY-MM-DD', seen: newest match date already seen or null, me: player name or null, fantasy: fantasy-gw.json or null}
 function wnFeed(opts) {
@@ -186,9 +201,15 @@ function wnFeed(opts) {
   var off = !last || (_isoDay(today) - _isoDay(last)) / 864e5 > WN.offSeasonDays;
   var gws = Array.from(new Set(CRICKET_DATA.matches.filter(function(m) { return m.Date.slice(0, 4) === season; }).map(function(m) { return wnGameweek(m.Date); }))).sort().reverse();
   if (off) gws = gws.slice(0, 1);
-  var me = opts.me || null;
+  var me = opts.me || null, fan = opts.fantasy || null, det = typeof DETAIL_READY === 'undefined' || DETAIL_READY;
+  var C = _WN_CACHE;
+  if (!C || C.src !== CRICKET_DATA.matches || C.det !== det || C.fan !== fan || C.off !== off) C = _WN_CACHE = { src: CRICKET_DATA.matches, det: det, fan: fan, off: off, gw: {} };
+  var copy = function(a) { return a.map(function(i) { var o = {}; for (var k in i) o[k] = i[k]; return o; }); };
   var weeks = gws.map(function(gw, wi) {
-    var items = [].concat(off ? _wnSeasonItems(season, gw) : [], wnRecordItems(gw), off ? [] : _wnRaceItems(gw), _wnStreakItems(gw), _wnRatingItems(gw), _wnFantasyItems(gw, opts.fantasy));
+    var c = C.gw[gw] || (C.gw[gw] = {
+      items: [].concat(off ? _wnSeasonItems(season, gw) : [], wnRecordItems(gw), off ? [] : _wnRaceItems(gw), _wnStreakItems(gw), _wnRatingItems(gw), _wnFantasyItems(gw, fan)),
+      games: _wnGameItems(gw) });
+    var items = copy(c.items);
     items.forEach(function(i) { i.isMe = !!me && i.players.indexOf(me) >= 0; });
     items.sort(function(a, b) { return (b.isMe - a.isMe) || (WN_TYPE_ORDER.indexOf(a.type) - WN_TYPE_ORDER.indexOf(b.type)) || (a.src < b.src ? 1 : a.src > b.src ? -1 : 0); });
     var cap = wi === 0 ? WN.maxLatest : WN.maxOlder, per = {}, kept = [];
@@ -199,7 +220,7 @@ function wnFeed(opts) {
       i.players.forEach(function(p) { per[p] = (per[p] || 0) + 1; });
       kept.push(i);
     });
-    var games = _wnGameItems(gw); games.forEach(function(i) { i.isMe = !!me && i.players.indexOf(me) >= 0; });
+    var games = copy(c.games); games.forEach(function(i) { i.isMe = !!me && i.players.indexOf(me) >= 0; });
     kept = kept.concat(games);
     kept.forEach(function(i) { i.isNew = !off && !!opts.seen && i.src > opts.seen; });
     return { gw: gw, items: kept };
@@ -208,7 +229,9 @@ function wnFeed(opts) {
 }
 
 // ── On the home page ──────────────────────────────────────────────────────────────────────────────
-var WN_FANTASY = null, _wnFantasyLoad = null;
+var WN_FANTASY = null, _wnFantasyLoad = null, _wnFantasyShown = false;
+// what this phone had seen when the page loaded: later re-renders compare against this, not against what they just saved
+var _wnSeen0, _wnRace0, _wnFlipped = {}, _wnIOs = [];
 function _wnGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function _wnSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 function _wnLoadFantasy() {
@@ -221,7 +244,8 @@ function _wnGwLabel(gw) { return 'Weekend of ' + _isoDay(gw).toLocaleDateString(
 
 function renderWhatsNew() {
   var el = document.getElementById('hb-wn'); if (!el) return;
-  var me = _wnGet('hessle.me'), seen = _wnGet('hessle.feedSeen');
+  if (_wnSeen0 === undefined) _wnSeen0 = _wnGet('hessle.feedSeen');
+  var me = _wnGet('hessle.me'), seen = _wnSeen0;
   var f = wnFeed({ today: _wnIso(new Date()), seen: seen, me: me, fantasy: WN_FANTASY });
   var row = function(i) {
     return '<button type="button" class="wn-item' + (i.isMe ? ' wn-me' : '') + '" data-type="' + i.type + '" onclick="' + _esc(i.link) + '">' +
@@ -246,7 +270,7 @@ function _wnMore(btn) { document.querySelectorAll('#hb-wn .wn-week[hidden]').for
 // build after the hub's first paint, then again once the fantasy file and the partnership data arrive
 function _wnSchedule() {
   setTimeout(function() { try { renderWhatsNew(); } catch (e) { console.warn('What\'s new not shown', e); } }, 0);
-  _wnLoadFantasy().then(function() { if (WN_FANTASY && document.getElementById('hb-wn')) renderWhatsNew(); });
+  _wnLoadFantasy().then(function() { if (WN_FANTASY && !_wnFantasyShown && document.getElementById('hb-wn')) { _wnFantasyShown = true; renderWhatsNew(); } });
 }
 (function() {
   var _ld = _loadDetailData;
@@ -277,7 +301,9 @@ function wnMeButtonHTML(name) {
 function _wnRaceSeen() { try { return JSON.parse(_wnGet('hessle.raceSeen') || 'null'); } catch (e) { return null; } }
 function renderWnRaces(f) {
   var box = document.querySelector('#hb-wn .wn-races'); if (!box) return;
-  var r = wnRaces(f.season, f.season + '-12-31'), me = wnGetMe(), seen = f.offSeason ? null : _wnRaceSeen();
+  _wnIOs.forEach(function(io) { io.disconnect(); }); _wnIOs = [];
+  if (_wnRace0 === undefined) _wnRace0 = _wnRaceSeen();
+  var r = wnRaces(f.season, f.season + '-12-31'), me = wnGetMe(), seen = f.offSeason ? null : _wnRace0;
   var html = [['runs', 'Run race', 'batting', 'Batting'], ['wkts', 'Wicket race', 'bowling', 'Bowling']].map(function(k) {
     var all = r[k[0]], top = all.slice(0, WN.raceShow), prev = seen && seen[k[0]] || [];
     var li = function(x, i, extra) {
@@ -298,11 +324,12 @@ function renderWnRaces(f) {
     var prev = seen && seen[k];
     var done = function() {
       var s = _wnRaceSeen() || {}; s[k] = names; _wnSet('hessle.raceSeen', JSON.stringify(s));
+      if (_wnFlipped[k]) return; _wnFlipped[k] = true;   // the slide plays once per page load, whatever re-renders follow
       if (prev && prev.join('|') !== names.join('|') && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) _wnFlip(sec.querySelector('ol'), prev);
     };
     if (!('IntersectionObserver' in window)) return done();
     var io = new IntersectionObserver(function(es) { if (es.some(function(e) { return e.isIntersecting; })) { io.disconnect(); done(); } }, { threshold: 0.5 });
-    io.observe(sec);
+    io.observe(sec); _wnIOs.push(io);
   });
 }
 // slide the rows from the order this phone last saw to the new one (transform only, once)

@@ -237,3 +237,82 @@ def test_feed_tap_targets(browser, site_url):
                           " var r = e.getBoundingClientRect(); return r.height && r.height < 44; }).map(function(e) { return e.className || e.textContent; })")
     assert small == []
     assert not errors
+
+
+def _gw_of_latest(browser, site_url):
+    p0, _ = open_site(browser, site_url); last = _latest(p0); gw = p0.evaluate(f"wnGameweek('{last}')")
+    names = [x["name"] for x in p0.evaluate(f"wnRaces('{last[:4]}', '{last}')")["runs"][:5]]; p0.context.close()
+    return last, gw, names
+
+
+def test_new_marks_survive_rerenders(browser, site_url):
+    import datetime as dt
+    last, gw, _ = _gw_of_latest(browser, site_url)
+    seen = (dt.date.fromisoformat(last) - dt.timedelta(days=1)).isoformat()
+    (page, errors), _ = _in_season(browser, site_url, storage={"hessle.feedSeen": seen},
+                                   fantasy_gw={"season": int(last[:4]), "gameweeks": {gw: {"Test Player": 99}}})
+    page.wait_for_selector(".wn-item[data-type=fantasy]")       # re-rendered once the fantasy file arrived
+    page.clock.run_for(7000)
+    page.wait_for_function("document.getElementById('hb-wn').dataset.detail === '1'")   # and again after the detail data
+    assert page.locator(".wn-item .wn-new").count() >= 1
+    assert not errors
+
+
+def test_race_arrows_survive_rerender(browser, site_url):
+    last, gw, names = _gw_of_latest(browser, site_url)
+    seen = {"runs": [names[1], names[0]] + names[2:], "wkts": []}
+    (page, errors), _ = _in_season(browser, site_url, storage={"hessle.raceSeen": json.dumps(seen)},
+                                   fantasy_gw={"season": int(last[:4]), "gameweeks": {gw: {"Test Player": 99}}})
+    page.wait_for_selector(".wn-item[data-type=fantasy]")
+    page.locator(".wn-race[data-k=runs]").scroll_into_view_if_needed()
+    page.wait_for_function("JSON.parse(localStorage.getItem('hessle.raceSeen')).runs[0] === %s" % json.dumps(names[0]))
+    page.evaluate("renderWhatsNew()")
+    assert page.locator(".wn-race[data-k=runs] li.wn-rr[data-name=\"%s\"] .wn-mv" % names[0]).inner_text() == "▲1"
+    assert not errors
+
+
+def test_feed_is_cached_between_renders(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    last = _latest(page)
+    ms = page.evaluate("(l) => { wnFeed({today: l}); var t = performance.now(); wnFeed({today: l, me: 'Someone'}); return performance.now() - t; }", last)
+    assert ms < 25, ms
+    assert not errors
+
+
+def test_no_leftover_observers(browser, site_url):
+    (page, errors), _ = _in_season(browser, site_url)
+    page.wait_for_selector(".wn-race li.wn-rr")
+    live = page.evaluate("""() => { var n = 0, IO = window.IntersectionObserver;
+        window.IntersectionObserver = function(cb, o) { var io = new IO(cb, o), obs = io.observe.bind(io), dis = io.disconnect.bind(io);
+          io.observe = function(t) { n++; obs(t); }; io.disconnect = function() { n = 0 > n - 1 ? 0 : n - 1; dis(); }; return io; };
+        for (var i = 0; i < 4; i++) renderWhatsNew();
+        window.IntersectionObserver = IO; return n; }""")
+    assert live <= 2, live
+    assert not errors
+
+
+def test_ties_are_not_claimed_as_wins(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    last = _latest(page); gw = page.evaluate(f"wnGameweek('{last}')")
+    out = page.evaluate("""([last, gw]) => {
+        var r = wnRaces(last.slice(0, 4), last).runs, a = r[0], b = r[1];
+        CRICKET_DATA.batting.push({Date: last, Team: '1st', Opponent: 'Test CC', Batter: b.name, Runs: a.value - b.value, Dismissal: 'bowled'});
+        var best = CRICKET_DATA.batting.filter(function(x) { return typeof x.Runs === 'number' && !NOT_PLAYERS.has(x.Batter); })
+          .sort(function(x, y) { return y.Runs - x.Runs; })[0];
+        CRICKET_DATA.batting.push({Date: last, Team: '1st', Opponent: 'Test CC', Batter: 'Tie Tester', Runs: best.Runs, Dismissal: 'bowled'});
+        var race = _wnRaceItems(gw).map(function(i) { return i.text; }), rec = wnRecordItems(gw).map(function(i) { return i.text; });
+        var fan = _wnFantasyItems(gw, {gameweeks: {}}), f2 = {gameweeks: {}}; f2.gameweeks[gw] = {'A Player': 50, 'B Player': 50};
+        return {race: race, rec: rec, top: wnRaces(last.slice(0, 4), wnGwEnd(gw)).runs.slice(0, 2), fan: _wnFantasyItems(gw, f2).map(function(i) { return i.text; })}; }""", [last, gw])
+    assert out["top"][0]["pos"] == out["top"][1]["pos"] == 1
+    assert not [t for t in out["race"] if "moves top" in t]
+    assert any(t.startswith("Equal best since 2011: ") and "Tie Tester" in t for t in out["rec"])
+    assert out["fan"][0] == "Joint top fantasy scorers this week: A Player and B Player, 50 points"
+    assert not errors
+
+
+def test_rating_wording_holds_for_older_weeks(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    f = _feed(page, _latest(page))
+    texts = [i["text"] for w in f["weeks"] for i in w["items"] if i["type"] == "rating"]
+    assert texts and all(t.endswith("their best this season so far") for t in texts)
+    assert not errors
