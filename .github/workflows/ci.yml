@@ -21,7 +21,7 @@ jobs:
         run: npm run check-build
       - name: Python tests
         run: |
-          pip install -r pipeline/requirements.txt pytest 2>/dev/null || pip install pytest
+          pip install pytest pywebpush==2.0.3 requests
           python -m pytest -q --ignore=tests/frontend
       - name: Front-end tests
         run: |
