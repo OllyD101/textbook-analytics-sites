@@ -1,0 +1,194 @@
+{
+ "awards": {
+  "active": true,
+  "buttons": 365,
+  "canvases": 2,
+  "chars": 959,
+  "elements": 10007,
+  "sha1": "dd8ae48fc9c8"
+ },
+ "batting": {
+  "active": true,
+  "buttons": 71,
+  "canvases": 6,
+  "chars": 3717,
+  "elements": 100970,
+  "sha1": "43afcf657861"
+ },
+ "bestxi": {
+  "active": true,
+  "buttons": 14,
+  "canvases": 0,
+  "chars": 7708,
+  "elements": 916,
+  "sha1": "ab26a3bc41fb"
+ },
+ "bowling": {
+  "active": true,
+  "buttons": 69,
+  "canvases": 10,
+  "chars": 3975,
+  "elements": 45803,
+  "sha1": "642fed8a6625"
+ },
+ "chasing": {
+  "active": true,
+  "buttons": 11,
+  "canvases": 4,
+  "chars": 700,
+  "elements": 7388,
+  "sha1": "555c7f670cbc"
+ },
+ "compare": {
+  "active": true,
+  "buttons": 3,
+  "canvases": 0,
+  "chars": 6622,
+  "elements": 1081,
+  "sha1": "db9cf52d9cfc"
+ },
+ "dataquality": {
+  "active": true,
+  "buttons": 1,
+  "canvases": 0,
+  "chars": 4468,
+  "elements": 138,
+  "sha1": "9d3d6f81f3ef"
+ },
+ "fielding": {
+  "active": true,
+  "buttons": 32,
+  "canvases": 2,
+  "chars": 3314,
+  "elements": 1600,
+  "sha1": "f149ee02966f"
+ },
+ "fingerprints": {
+  "active": true,
+  "buttons": 73,
+  "canvases": 0,
+  "chars": 3497,
+  "elements": 1441,
+  "sha1": "c24ba0b91226"
+ },
+ "form": {
+  "active": true,
+  "buttons": 522,
+  "canvases": 0,
+  "chars": 3970,
+  "elements": 1645,
+  "sha1": "5ee0959255ce"
+ },
+ "league": {
+  "active": true,
+  "buttons": 16,
+  "canvases": 0,
+  "chars": 1579,
+  "elements": 539,
+  "sha1": "b15dcc9236e3"
+ },
+ "matches": {
+  "active": true,
+  "buttons": 18,
+  "canvases": 0,
+  "chars": 3092,
+  "elements": 609,
+  "sha1": "1ab4cdf04347"
+ },
+ "methodology": {
+  "active": true,
+  "buttons": 0,
+  "canvases": 0,
+  "chars": 8261,
+  "elements": 92,
+  "sha1": "475e0917ae77"
+ },
+ "network": {
+  "active": true,
+  "buttons": 3,
+  "canvases": 0,
+  "chars": 1217,
+  "elements": 1382,
+  "sha1": "d0b3b3d06f32"
+ },
+ "opponents": {
+  "active": true,
+  "buttons": 54,
+  "canvases": 0,
+  "chars": 2665,
+  "elements": 655,
+  "sha1": "c8b6bf9d116a"
+ },
+ "overview": {
+  "active": true,
+  "buttons": 24,
+  "canvases": 2,
+  "chars": 926,
+  "elements": 287,
+  "sha1": "daf54ae577d3"
+ },
+ "profiles": {
+  "active": true,
+  "buttons": 0,
+  "canvases": 0,
+  "chars": 3129,
+  "elements": 454,
+  "sha1": "2a7076f20c81"
+ },
+ "records": {
+  "active": true,
+  "buttons": 405,
+  "canvases": 0,
+  "chars": 34496,
+  "elements": 4248,
+  "sha1": "a8fb71cfbefb"
+ },
+ "season": {
+  "active": true,
+  "buttons": 72,
+  "canvases": 2,
+  "chars": 2120,
+  "elements": 460,
+  "sha1": "abcf9908a23a"
+ },
+ "statquery": {
+  "active": true,
+  "buttons": 83,
+  "canvases": 0,
+  "chars": 1621,
+  "elements": 1068,
+  "sha1": "59e2773b7ef8"
+ },
+ "streaks": {
+  "active": true,
+  "buttons": 53,
+  "canvases": 0,
+  "chars": 2755,
+  "elements": 373,
+  "sha1": "03d85eb38b08"
+ },
+ "trends": {
+  "active": true,
+  "buttons": 4,
+  "canvases": 10,
+  "chars": 1213,
+  "elements": 1648,
+  "sha1": "7a31166f6360"
+ },
+ "watch": {
+  "active": true,
+  "buttons": 29,
+  "canvases": 0,
+  "chars": 2152,
+  "elements": 254,
+  "sha1": "eae0d342c740"
+ },
+ "weather": {
+  "active": true,
+  "buttons": 13,
+  "canvases": 0,
+  "chars": 1618,
+  "elements": 197,
+  "sha1": "de2b5b14e5a2"
+ }
+}

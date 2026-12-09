@@ -1,0 +1,110 @@
+// ════ Phone-friendly touches: short dates, the filter chip, short intros, game lists as cards, jump links, install nudge ════
+
+// ── Dates read "05 Apr 26" everywhere. Raw 2026-04-05 dates in any rendered text are rewritten as they appear;
+// table cells keep the original in data-iso so sorting and row clicks still work.
+var _ISO_RE = /\b(19|20)(\d\d)-(\d\d)-(\d\d)\b/g;
+function _fixText(n) {
+  var v = n.nodeValue; if (!v || v.indexOf('-') < 0 || !/\d{4}-\d\d-\d\d/.test(v)) return;
+  var first = null, out = v.replace(_ISO_RE, function(m, a, b, c, d) { var mo = +c; if (mo < 1 || mo > 12) return m; if (!first) first = m; return d + ' ' + _MONTHS[mo - 1] + ' ' + b; });
+  if (out === v) return;
+  n.nodeValue = out;
+  var p = n.parentNode, td = p && p.closest && p.closest('td,th'); if (td && first && !td.dataset.iso) td.dataset.iso = first;
+}
+function _fixDates(root) {
+  if (!root || !root.isConnected) return;
+  if (root.nodeType === 3) { _fixText(root); return; }
+  if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|CANVAS)$/.test(root.nodeName)) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+  while ((n = w.nextNode())) if (/\d{4}-\d\d-\d\d/.test(n.nodeValue) && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) list.push(n);
+  list.forEach(_fixText);
+}
+// a cell's value for sorting: the original date where we have it, short dates turned back into yyyymmdd
+function _cellSortText(c) {
+  if (!c) return '';
+  if (c.dataset && c.dataset.iso) return c.dataset.iso.replace(/-/g, '');
+  var t = c.textContent.trim(), m = t.match(/^(?:[A-Z][a-z]{2} )?(\d{1,2}) ([A-Z][a-z]{2}) (\d{2}|\d{4})$/);
+  if (m && _MONTHS.indexOf(m[2]) >= 0) { var y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + ('0' + (_MONTHS.indexOf(m[2]) + 1)).slice(-2) + ('0' + m[1]).slice(-2); }
+  return t;
+}
+
+// ── Game lists become cards on phones (labels come from the table's own headings), with a Sort menu in place of the headings
+var M_CARD_TABLES = ['tblSeason', 'tblAllMatches', 'tblOppGames', 'tblMotmLog', 'tblBatInnings', 'tblBowlSpells', 'tblClose', 'tblBestChases', 'tblFailedChases', 'tblDefLost', 'tblBestDef', 'tblWinSpells', 'tblChaseBandDetail', 'tblDefBandDetail'];
+function _cardify() {
+  M_CARD_TABLES.forEach(function(id) { var t = document.getElementById(id); if (t) t.classList.add('m-cards'); });
+  document.querySelectorAll('table.m-cards').forEach(function(t) {
+    var hr = t.tHead && t.tHead.rows[0]; if (!hr || !t.tBodies[0]) return;
+    var labels = [].map.call(hr.cells, function(c) { return c.textContent.replace(/[▾▴▲▼]/g, '').trim(); });
+    [].forEach.call(t.tBodies[0].rows, function(r) {
+      if (r.dataset.ml === String(labels.length)) return; r.dataset.ml = labels.length;
+      [].forEach.call(r.cells, function(c, i) { c.setAttribute('data-l', r.cells.length === 1 ? '' : labels[i] || ''); });
+    });
+    if (t.dataset.msort) return; t.dataset.msort = 1;
+    var sortable = [].filter.call(hr.cells, function(c) { return c.getAttribute('onclick') || c.classList.contains('wx-th'); });
+    if (!sortable.length) return;
+    var sel = document.createElement('select'); sel.className = 'm-sort'; sel.setAttribute('aria-label', 'Sort');
+    sel.innerHTML = '<option value="">Sort by…</option>' + sortable.map(function(c) { var i = [].indexOf.call(hr.cells, c); return labels[i] ? '<option value="' + i + '">' + _esc(labels[i]) + '</option>' : ''; }).join('');
+    sel.onchange = function() { if (this.value !== '') hr.cells[+this.value].click(); };
+    var host = t.closest('.table-wrap') || t; host.parentNode.insertBefore(sel, host);
+  });
+}
+
+// ── one observer catches everything the pages draw
+var _mPend = [], _mRaf = 0;
+function _mFlush() {
+  _mRaf = 0; var list = _mPend; _mPend = [];
+  list.forEach(_fixDates);
+  _cardify(); _pgHeadMore();
+}
+new MutationObserver(function(ms) {
+  ms.forEach(function(m) { if (m.type === 'characterData') _mPend.push(m.target); else m.addedNodes.forEach(function(n) { _mPend.push(n); }); });
+  if (!_mRaf) _mRaf = requestAnimationFrame(_mFlush);
+}).observe(document.body, { childList: true, subtree: true, characterData: true });
+_mPend.push(document.body); _mRaf = requestAnimationFrame(_mFlush);
+
+// ── the Years / Team filters fold into one chip on phones
+(function() {
+  var f = document.querySelector('.filters'); if (!f) return;
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'fl-chip'; b.setAttribute('aria-expanded', 'false');
+  f.insertBefore(b, f.firstChild);
+  function sync() {
+    var y = document.getElementById('mselYearText'), t = document.getElementById('mselTeamText');
+    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>' + _esc((y ? y.textContent : 'All years') + ' · ' + (t ? t.textContent : 'All XIs')) + '</span><svg class="fl-caret" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+  }
+  sync();
+  ['mselYearText', 'mselTeamText'].forEach(function(id) { var e = document.getElementById(id); if (e) new MutationObserver(sync).observe(e, { childList: true, characterData: true, subtree: true }); });
+  b.onclick = function() { var o = f.classList.toggle('fl-open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+})();
+
+// ── page intros show one line on phones; tap to read the rest
+function _pgHeadMore() {
+  if (!window.matchMedia || !matchMedia('(max-width: 640px)').matches) return;
+  document.querySelectorAll('.page.active .pg-head p').forEach(function(p) {
+    if (p.dataset.more || !p.offsetWidth) return;
+    p.dataset.more = 1; p.classList.add('pg-clamp');
+    if (p.scrollHeight <= p.clientHeight + 2) { p.classList.remove('pg-clamp'); return; }
+    p.addEventListener('click', function() { p.classList.toggle('pg-open'); });
+  });
+}
+(function() { var _spM = showPage; showPage = function() { var r = _spM.apply(this, arguments); setTimeout(_pgHeadMore, 30); return r; }; })();
+
+// ── jump links along the top of a player profile
+
+
+
+// ── a one-time nudge to add the site to the home screen (phones only, not once installed)
+var _a2hsEvt = null;
+window.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); _a2hsEvt = e; });
+setTimeout(function() {
+  try { if (localStorage.getItem('hessle-a2hs')) return; } catch (e) { return; }
+  if (!window.matchMedia || !matchMedia('(max-width: 640px)').matches || (typeof _isInstalled === 'function' && _isInstalled())) return;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var how = _a2hsEvt ? 'Install it like an app for one-tap access on match days.' : ios ? 'Tap <b>Share</b> <svg class="a2-share" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg> then <b>Add to Home Screen</b>.' : 'Open your browser menu and choose <b>Add to Home screen</b>.';
+  var el = document.createElement('div'); el.className = 'a2hs';
+  el.innerHTML = '<img src="' + ((document.querySelector('.header img') || {}).src || 'logo.png') + '" alt=""><div class="a2-t"><b>Keep Hessle CC on your phone</b><span>' + how + '</span></div>' + (_a2hsEvt ? '<button class="a2-go">Install</button>' : '') + '<button class="a2-x" aria-label="Dismiss">✕</button>';
+  document.body.appendChild(el);
+  var done = function() { el.remove(); try { localStorage.setItem('hessle-a2hs', '1'); } catch (e) {} };
+  el.querySelector('.a2-x').onclick = done;
+  var go = el.querySelector('.a2-go'); if (go) go.onclick = function() { _a2hsEvt.prompt(); done(); };
+}, 12000);
+
+
