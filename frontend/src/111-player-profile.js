@@ -28,7 +28,7 @@ function sdOpenProfile(name) {   // jump to a player's profile
   sel.value = name; renderProfile(); window.scrollTo(0, 0);
 }
 function sdHasDetail() { return ['partnerships', 'dismissals', 'opp_batting'].some(function(ds) { return (CRICKET_DATA[ds] || []).length; }); }
-var SD_EMPTY = '<div class="sd-empty">This needs the full scorecards from Play-Cricket. They appear here after the automation\u2019s next publish for these seasons (Actions \u2192 Update data \u2192 publish, seasons 2011-2026).</div>';
+var SD_EMPTY = '<div class="sd-empty">Full scorecard detail isn\u2019t available for these games yet.</div>';
 function sdOppKey(id, name, opp) { return id ? 'id:' + id : 'n:' + (name || '?') + '|' + (opp || ''); }
 function sdPair(a, b) { return [a, b].sort().join(' & '); }
 function sdLink(name) { return NOT_PLAYERS.has(name) ? _esc(name) : '<a href="#" onclick="sdOpenProfile(' + _esc(JSON.stringify(name)) + ');return false">' + _esc(name) + '</a>'; }
