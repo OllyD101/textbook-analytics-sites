@@ -2356,6 +2356,45 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
   .ss-hero-b{padding:16px}.ss-hero-b h2{font-size:1.35rem;max-width:62%}.ss-k4{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-strip{flex-wrap:wrap}.ss-t{flex:0 0 calc(10% - 4px);height:28px;font-size:.8rem}
   .ss-chs{grid-template-columns:minmax(0,1fr)!important}.ss-c-top{height:120px}.ss-c-top img{height:120px}.ss-c-top .st-big{font-size:2rem}.ss-bar small{display:none}
 }
+
+/* ── Compare ── */
+#page-compare,#page-form{position:relative;isolation:isolate}
+#page-compare::before,#page-form::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.16),transparent) 0 0/70% 100% no-repeat,radial-gradient(closest-side,rgba(61,127,224,.12),transparent) 100% 0/60% 90% no-repeat}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cx-pickers{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-6px 0 14px;flex-wrap:wrap}
+.cx-pick{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 5px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid}
+.cx-pick.a{border-color:rgba(229,72,77,.45)}.cx-pick.b{border-color:rgba(91,147,232,.45)}
+.cx-pick .st-face{width:32px;height:32px}.cx-pick select{background:transparent;border:0;color:var(--text);font:inherit;font-size:.9rem;font-weight:700;max-width:190px;cursor:pointer}
+.cx-pick select option{background:#161b22}
+.cx-v{font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;color:#8b949e}
+.cx-hero{position:relative;overflow:hidden;border-radius:20px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(90deg,#45101a 0%,#1f141a 45%,#131b2b 55%,#10223f 100%);display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);align-items:end;padding:0 28px;min-height:260px}
+.cx-side{display:flex;align-items:flex-end;gap:18px;min-width:0}.cx-side.b{flex-direction:row-reverse;text-align:right}
+.cx-cut{height:250px;width:auto;display:block;flex-shrink:0}.cx-side .st-face.xl{margin-bottom:60px;flex-shrink:0}
+.cx-info{padding-bottom:22px;min-width:0}.cx-info small{font-size:.75rem;font-weight:700;color:#ff8a8e}.cx-side.b .cx-info small{color:#8fb6f0}
+.cx-name{display:block;margin:4px 0 10px;padding:0;background:none;border:0;color:var(--text);font:inherit;font-size:2rem;line-height:1;font-weight:800;text-align:inherit;cursor:pointer}
+.cx-k{display:flex;gap:8px}.cx-side.b .cx-k{justify-content:flex-end}.cx-k .st-kpi{min-width:110px}
+.cx-mid{align-self:center;text-align:center}.cx-mid .st-big{font-size:3.4rem}.cx-mid .st-big span{color:#8b949e}.cx-mid small{display:block;font-size:.75rem;color:#a8b3bd}
+.cx-mid p{margin:14px 0 10px;font-size:.78rem;color:#a8b3bd}.cx-mid p b{color:var(--text)}
+.cx-swap{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+.cx-groups{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.cx-g{background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px 22px 8px}.cx-g h3{margin:0 0 4px;font-size:.95rem;text-align:center}
+.cx-r{display:grid;grid-template-columns:90px minmax(0,1fr) 150px minmax(0,1fr) 90px;gap:14px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+.cx-r>b{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;color:#a8b3bd}.cx-r>b.on{color:var(--text)}.cx-va{text-align:right}
+.cx-l{text-align:center;font-size:.8rem;color:#a8b3bd}.cx-l small{display:block;font-size:.66rem;color:#6e7681}
+.cx-bar{height:12px;border-radius:6px;background:#1c222b;display:flex}.cx-bar.a{justify-content:flex-end}
+.cx-bar i{display:block;height:12px;border-radius:6px}.cx-bar.a i{background:rgba(229,72,77,.4)}.cx-bar.a i.on{background:#e5484d}.cx-bar.b i{background:rgba(91,147,232,.4)}.cx-bar.b i.on{background:#5b93e8}
+/* ── Form ── */
+.fx-hero{min-height:0}.fx-lists{margin-top:16px}
+.fx-r{gap:12px}.fx-sp{display:inline-flex;align-items:flex-end;gap:3px;height:34px}.fx-sp i{display:block;width:22px;border-radius:3px}
+.fx-d{font-family:'Barlow Condensed',sans-serif;font-size:1.35rem;width:52px;text-align:right}.fx-d.up{color:#6fd394}.fx-d.down{color:#ff8a8e}
+.fx-best{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.cx-hero{grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);padding:0 12px}.cx-cut{height:180px}.cx-info{display:none}.cx-mid .st-big{font-size:2.4rem}.fx-best{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .cx-pickers{justify-content:stretch;margin-top:0}.cx-pick{flex:1;min-width:0}.cx-pick select{max-width:none;width:100%}.cx-v{display:none}
+  .cx-hero{min-height:0}.cx-cut{height:140px}.cx-mid p{font-size:.7rem}.cx-swap{display:none}
+  .cx-g{padding:12px 14px 6px}.cx-r{grid-template-columns:1fr 110px 1fr;gap:8px}.cx-bar{display:none}.cx-r>b{font-size:1.2rem}.cx-r>b.on.cx-va{color:#ff8a8e}.cx-r>b.on.cx-vb{color:#8fb6f0}.cx-vb{text-align:right}
+  .fx-sp{display:none}
+}
 </style>
 </div>
 <div id="data-error-overlay" style="display:none;position:fixed;inset:0;background:#0d1117;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:12px;padding:24px;text-align:center;">
@@ -2855,7 +2894,9 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 
 <!-- COMPARE -->
 <div id="page-compare" class="page">
-  <header class="pg-head"><h1>Compare Players</h1><p>Two players side by side across their whole records.</p></header>
+  <header class="pg-head"><h1>Compare Players</h1><p>Two players side by side across their whole Hessle careers.</p></header>
+  <div id="cx" class="st"></div>
+  <div hidden>
   <!-- Player selectors -->
   <div class="cmp-top">
     <div class="player-select-card cmp-player-card">
@@ -2873,6 +2914,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 
   <div id="compare-content">
     <div style="text-align:center;color:var(--muted);padding:40px;font-size:0.9rem;">Select two players above to compare their stats head-to-head</div>
+  </div>
   </div>
 </div>
 
@@ -2925,6 +2967,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 <!-- FORM GUIDE -->
 <div id="page-form" class="page">
   <header class="pg-head"><h1>Form</h1><p>Who’s playing best right now, from the match ratings out of 10 that each Match Centre gives every player.</p></header>
+  <div id="fx" class="st"></div>
   <div id="form-root"></div>
 </div>
 
@@ -4097,7 +4140,8 @@ var PAGE_RENDERERS = {
   fielding: ['renderStField', 'renderFielding', 'renderBowlerFielderPartnerships'],
   season: ['renderSs'],
   opponents: ['renderOpponents'],
-  form: ['renderForm'],
+  form: ['renderFx', 'renderForm'],
+  compare: ['renderCx'],
   matches: ['renderMatchesPage'],
   bestxi: ['renderTeamPicker', 'renderSquadDepth'],
   methodology: ['renderMethodologyMeta'],
@@ -4140,7 +4184,7 @@ function renderAll() {
 // NAVIGATION
 // ============================================================
 // Pages that don't use the Year/Team filters (they have their own selectors, or none) — the filter bar hides there
-var FILTERLESS_PAGES = ['match', 'watch', 'bestxi', 'dataquality', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','fingerprints','weather','network','streaks'];
+var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'dataquality', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','fingerprints','weather','network','streaks'];
 function showPage(name, btn) {
   if (!document.getElementById('page-' + name)) { name = 'overview'; btn = null; }   // a page that no longer exists (e.g. an old link to a removed game)
   // opened from a link elsewhere (no menu button passed): highlight the page's own menu item
@@ -13971,7 +14015,10 @@ function sqxPaint() {
 var ST = { y: 'season', t: '', awY: '' };
 var _ST_NO = /^(not out|retired not out)$/i;
 function _stSeason() { return _hbSeason(); }
-function _stYr() { return ST.y === 'season' ? _stSeason() : ''; }
+// The front's season / XI switches are the site's Year / Team filters, so the whole page (front and full tables) follows one setting.
+function _stYr() { var y = [...selYears]; return y.length === 1 ? y[0] : y.length ? '*' : ''; }
+function _stT() { var t = [...selTeams]; return t.length === 1 ? t[0] : t.length ? '*' : ''; }
+function _stYL(yr) { return yr === '*' ? yearFilterLabel() : yr; }
 function _stOrd(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 function _stWord(n) { return ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][n] || String(n); }
 function _stNum(n) { return Number(n).toLocaleString('en-GB'); }
@@ -13990,13 +14037,13 @@ function _stRows(cat, yr, team) {
   var src = cat === 'batting' ? CRICKET_DATA.batting : cat === 'bowling' ? CRICKET_DATA.bowling : getSqFieldingRows();
   return src.filter(function(r) {
     return r[nf] && !NOT_PLAYERS.has(r[nf]) && (cat !== 'batting' || r.Dismissal !== 'DNB') &&
-      (!yr || String(r.Date).slice(0, 4) === yr) && (!team || r.Team === team);
+      (!yr || (yr === '*' ? yearInFilter(String(r.Date).slice(0, 4)) : String(r.Date).slice(0, 4) === yr)) && (!team || (team === '*' ? teamInFilter(r.Team) : r.Team === team));
   });
 }
 function _stGames(yr, team) {
   var g = {};
   CRICKET_DATA.batting.concat(CRICKET_DATA.bowling).forEach(function(r) {
-    var n = r.Batter || r.Bowler; if (!n || (yr && String(r.Date).slice(0, 4) !== yr) || (team && r.Team !== team)) return;
+    var n = r.Batter || r.Bowler; if (!n || (yr && (yr === '*' ? !yearInFilter(String(r.Date).slice(0, 4)) : String(r.Date).slice(0, 4) !== yr)) || (team && (team === '*' ? !teamInFilter(r.Team) : r.Team !== team))) return;
     (g[n] = g[n] || {})[r.Date + '|' + r.Team] = 1;
   });
   var o = {}; Object.keys(g).forEach(function(n) { o[n] = Object.keys(g[n]).length; }); return o;
@@ -14051,6 +14098,7 @@ function stLB(cat, key, yr, team, min) {
   return out;
 }
 function stSQ(cat, m, yr, team, min) {
+  if (yr === '*') yr = ''; if (team === '*') team = '';
   showPage('statquery', document.querySelector('.nav-btn[onclick*="\'statquery\'"]'));
   try { askInit(); } catch (e) {}
   SQX.stack = []; sqReset();
@@ -14065,17 +14113,21 @@ function _stCard(title, rows, unit, sq, n, lt) {
   }).join('') || '<div class="st-none">Nobody yet</div>';
   return '<section class="st-card"><h3>' + title + '</h3>' + body + (sq ? '<div class="st-cardf">' + _stLink(lt || 'Full list in Stat Query', sq) + '</div>' : '') + '</section>';
 }
-function _stSQjs(cat, m, min) { return 'stSQ(\'' + cat + '\',\'' + m + '\',\'' + _stYr() + '\',\'' + ST.t + '\',\'' + (min || '') + '\')'; }
+function _stSQjs(cat, m, min) { return 'stSQ(\'' + cat + '\',\'' + m + '\',\'' + _stYr() + '\',\'' + _stT() + '\',\'' + (min || '') + '\')'; }
 function _stSeg(opts, cur, fn) {
   return '<div class="st-seg">' + opts.map(function(o) { return '<button type="button" class="' + (o[0] === cur ? 'on' : '') + '" onclick="' + fn + '(\'' + o[0] + '\')">' + o[1] + '</button>'; }).join('') + '</div>';
 }
 function _stCtrls() {
-  return '<div class="st-ctrls">' + _stSeg([['season', _stSeason()], ['all', 'All time']], ST.y, 'stSetY') + _stSeg([['', 'All XIs'], ['1st', '1st'], ['2nd', '2nd'], ['3rd', '3rd']], ST.t, 'stSetT') + '</div>';
+  var cur = _stSeason(), prev = String(+cur - 1), y = _stYr(), t = _stT();
+  var yo = [[cur, cur], [prev, prev], ['', 'All time']]; if (y === '*') yo.splice(2, 0, [y, _stYL(y)]);
+  var to = [['', 'All XIs'], ['1st', '1st'], ['2nd', '2nd'], ['3rd', '3rd']]; if (t === '*') to.push(['*', teamFilterLabel()]);
+  var ys = Object.keys(CRICKET_DATA.matches.reduce(function(o, m) { o[String(m.Date).slice(0, 4)] = 1; return o; }, {})).sort().reverse().filter(function(v) { return v !== cur && v !== prev; });
+  return '<div class="st-ctrls">' + _stSeg(yo, y, 'stSetY') + '<select class="st-sel" aria-label="Earlier seasons" onchange="stSetY(this.value)"><option value="">Earlier</option>' + ys.map(function(v) { return '<option' + (v === y ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select>' + _stSeg(to, t, 'stSetT') + '</div>';
 }
 function _stRepaint() { var p = document.querySelector('.page.active'); var id = p && p.id.replace('page-', ''); if (id === 'batting') renderStBat(); if (id === 'bowling') renderStBowl(); if (id === 'fielding') renderStField(); }
-function stSetY(v) { ST.y = v; _stRepaint(); }
-function stSetT(v) { ST.t = v; _stRepaint(); }
-function _stScope() { return (ST.t ? ST.t + ' XI' : 'All XIs') + ' · ' + (ST.y === 'season' ? _stSeason() : 'all time'); }
+function stSetY(v) { if (v === '*') return; setFilters(v ? [v] : [], null); }
+function stSetT(v) { if (v === '*') return; setFilters(null, v ? [v] : []); }
+function _stScope() { return (teamFilterLabel() || 'All XIs') + ' · ' + (yearFilterLabel() || 'all time'); }
 function _stHero(eye, title, sub, right, cls) {
   return '<section class="st-hero ' + (cls || '') + '"><div class="st-hero-l"><div class="st-eye">' + eye + '</div><h2>' + title + '</h2><p>' + sub + '</p></div>' + right + '</section>';
 }
@@ -14100,7 +14152,7 @@ function _stPodium(top) {
 // ── Batting
 function renderStBat() {
   var el = document.getElementById('st-bat'); if (!el) return;
-  var yr = _stYr(), t = ST.t, mn = yr ? 6 : 20;
+  var yr = _stYr(), t = _stT(), mn = yr && yr !== '*' ? 6 : 20;
   var runs = stLB('batting', 'runs', yr, t);
   if (!runs.length) return _stEmpty(el, 'batting');
   var a = runs[0], b = runs[1], c = runs[2], title, sub;
@@ -14117,7 +14169,7 @@ function renderStBat() {
     _stCard('Most runs', runs, 'inns', _stSQjs('batting', 'runs'))].join('');
   var inns = _stRows('batting', yr, t).filter(function(r) { return (r.Runs || 0) >= (yr ? 100 : 0); }).sort(function(p, q) { return (q.Runs || 0) - (p.Runs || 0) || (p.Date < q.Date ? -1 : 1); });
   var tons = inns.filter(function(r) { return r.Runs >= 100; });
-  var head = yr ? (tons.length ? 'All ' + tons.length + ' hundred' + (tons.length > 1 ? 's' : '') + ' in ' + yr : '') : 'Highest scores';
+  var head = yr ? (tons.length ? 'All ' + tons.length + ' hundred' + (tons.length > 1 ? 's' : '') + ' in ' + _stYL(yr) : '') : 'Highest scores';
   var list = (yr ? tons : inns.slice(0, 12)).map(function(r) { return _stInn(r, 'bat'); }).join('');
   el.innerHTML = _stCtrls() + _stHero('MOST RUNS · ' + _esc(_stScope()).toUpperCase(), title, sub, right) +
     '<div class="st-sec"><h2>Leaderboards</h2>' + _stLink('Build your own', 'stSQ(\'batting\',\'runs\',\'' + yr + '\',\'' + t + '\')') + '</div><div class="st-grid3">' + cards + '</div>' +
@@ -14133,7 +14185,7 @@ function _stSeasonRank(cat, name, yr, val) {   // where a season total sits on t
 }
 function renderStBowl() {
   var el = document.getElementById('st-bowl'); if (!el) return;
-  var yr = _stYr(), t = ST.t, mn = yr ? 6 : 20;
+  var yr = _stYr(), t = _stT(), mn = yr && yr !== '*' ? 6 : 20;
   var wk = stLB('bowling', 'wickets', yr, t);
   if (!wk.length) return _stEmpty(el, 'bowling');
   var a = wk[0], b = wk[1];
@@ -14142,7 +14194,7 @@ function renderStBowl() {
   var five = mine.filter(function(r) { return (r.Wickets || 0) >= 5; }).length;
   var avg = stLB('bowling', 'avg', yr, t, 1).find(function(r) { return r.name === a.name; });
   var sub = b ? (a.v - b.v ? (a.v - b.v) + ' clear of ' + _esc(b.name) : 'Level with ' + _esc(b.name)) : '';
-  if (yr && !t) { var sr = _stSeasonRank('bowling', a.name, yr, a.v); if (sr.rank <= 10) sub += (sub ? ', and ' : '') + (sr.joint ? 'joint ' : '') + (sr.rank === 1 ? 'the most' : _stOrd(sr.rank) + '-most') + ' wickets in a season in club history'; }
+  if (yr && yr !== '*' && !t) { var sr = _stSeasonRank('bowling', a.name, yr, a.v); if (sr.rank <= 10) sub += (sub ? ', and ' : '') + (sr.joint ? 'joint ' : '') + (sr.rank === 1 ? 'the most' : _stOrd(sr.rank) + '-most') + ' wickets in a season in club history'; }
   var right = '<div class="st-hero-r"><div class="st-kpis">' + _stKpi('Wickets', a.v, 'in ' + a.c + ' games') + _stKpi('Best', best ? best.Wickets + '/' + best.Runs : '–', best ? 'v ' + _esc(_stShort(best.Opponent)) : '') +
     _stKpi('Five-fors', five, '') + _stKpi('Average', avg ? avg.d : '–', '') + '</div>' + _stCut(a.name) + '</div>';
   var lastCard;
@@ -14160,7 +14212,7 @@ function renderStBowl() {
     _stCard('Maidens', stLB('bowling', 'maidens', yr, t), 'games', _stSQjs('bowling', 'maidens')), lastCard].join('');
   var spells = _stRows('bowling', yr, t).sort(function(p, q) { return (q.Wickets || 0) - (p.Wickets || 0) || (p.Runs || 0) - (q.Runs || 0); });
   var fives = spells.filter(function(r) { return (r.Wickets || 0) >= 5; });
-  var head = yr ? (fives.length ? 'All ' + fives.length + ' five-wicket haul' + (fives.length > 1 ? 's' : '') + ' in ' + yr : '') : 'Best figures';
+  var head = yr ? (fives.length ? 'All ' + fives.length + ' five-wicket haul' + (fives.length > 1 ? 's' : '') + ' in ' + _stYL(yr) : '') : 'Best figures';
   el.innerHTML = _stCtrls() + _stHero('MOST WICKETS · ' + _esc(_stScope()).toUpperCase(), _esc(a.name) + ', ' + a.v + ' wickets', sub + (sub ? '.' : ''), right, 'cut') +
     '<div class="st-sec"><h2>Leaderboards</h2>' + _stLink('Build your own', 'stSQ(\'bowling\',\'wickets\',\'' + yr + '\',\'' + t + '\')') + '</div><div class="st-grid3">' + cards + '</div>' +
     (head ? '<div class="st-sec"><h2>' + head + '</h2></div><div class="st-inns">' + (yr ? fives : spells.slice(0, 12)).map(function(r) { return _stInn(r, 'bowl'); }).join('') + '</div>' : '');
@@ -14168,7 +14220,7 @@ function renderStBowl() {
 // ── Fielding
 function renderStField() {
   var el = document.getElementById('st-field'); if (!el) return;
-  var yr = _stYr(), t = ST.t;
+  var yr = _stYr(), t = _stT();
   var dis = stLB('fielding', 'dismissals', yr, t);
   if (!dis.length) return _stEmpty(el, 'fielding');
   var a = dis[0];
@@ -14188,7 +14240,7 @@ function renderStField() {
     _stCard('Stumpings · all time', stLB('fielding', 'stumpings', '', t), 'games', 'stSQ(\'fielding\',\'stumpings\',\'\',\'' + t + '\')'),
     _stCard('Run outs · all time', stLB('fielding', 'runouts', '', t), 'games', 'stSQ(\'fielding\',\'runouts\',\'\',\'' + t + '\')')].join('') : _stCard('All dismissals', dis, 'games', _stSQjs('fielding', 'dismissals'));
   el.innerHTML = _stCtrls() + _stHero('MOST DISMISSALS · ' + _esc(_stScope()).toUpperCase(), _esc(a.name) + ', ' + a.v + ' dismissal' + (a.v > 1 ? 's' : ''), sub, right, 'cut') +
-    '<div class="st-sec"><h2>' + (yr ? 'This season' : 'All time') + '</h2></div><div class="st-grid3">' + row1 + '</div>' +
+    '<div class="st-sec"><h2>' + (yr ? (yr === '*' ? _stYL(yr) : yr) : 'All time') + '</h2></div><div class="st-grid3">' + row1 + '</div>' +
     '<div class="st-sec"><h2>' + (yr ? 'All time' : 'Everything else') + '</h2></div><div class="st-grid3">' + row2 + '</div>';
 }
 
@@ -14601,6 +14653,108 @@ function renderSs() {
     _stCard('Best batting average', stLB('batting', 'avg', y, xi, 5), 'inns', 'stSQ(\'batting\',\'avg\',\'' + y + '\',\'' + xi + '\',\'5\')') + '</div>';
   el.innerHTML = ctl + hero + castH + '<div class="st-sec"><h2>The season in ' + _stWord(chs.length).toLowerCase() + ' stretch' + (chs.length > 1 ? 'es' : '') + '</h2><small class="ss-note">Tap a result to open the match</small></div>' + bar +
     '<div class="ss-chs" style="grid-template-columns:repeat(' + Math.min(chs.length, 5) + ',minmax(0,1fr))">' + cards + '</div><div class="st-sec"><h2>Leaderboards</h2></div>' + lbs;
+}
+
+
+// ════ Compare: two careers head to head ════
+var CX = { a: '', b: '' };
+function _cxPlayers() { var o = {}; CRICKET_DATA.batting.forEach(function(r) { if (r.Batter) o[r.Batter] = 1; }); CRICKET_DATA.bowling.forEach(function(r) { if (r.Bowler) o[r.Bowler] = 1; }); return Object.keys(o).filter(function(n) { return !NOT_PLAYERS.has(n); }).sort(); }
+function _cxCareer(n) {
+  var f = function(cat, k, min) { var r = stLB(cat, k, '', '', min).find(function(x) { return x.name === n; }); return r || null; };
+  var g = {}, ys = {};
+  CRICKET_DATA.batting.concat(CRICKET_DATA.bowling).forEach(function(r) { if ((r.Batter || r.Bowler) === n) { g[r.Date + '|' + r.Team] = 1; ys[String(r.Date).slice(0, 4)] = 1; } });
+  var mm = (CRICKET_DATA.motm || []).filter(function(r) { return r.MOTM === n; }).length, pos = (getPlayerOfSeasonWins()[n] || []).length;
+  var yl = Object.keys(ys).sort();
+  return { n: n, games: g, nGames: Object.keys(g).length, from: yl[0], to: yl[yl.length - 1],
+    runs: f('batting', 'runs'), avg: f('batting', 'avg', 1), hs: f('batting', 'highscore'), h: f('batting', 'hundreds'), f50: f('batting', 'fifties'), six: f('batting', 'sixes'), sr: f('batting', 'sr', 1),
+    w: f('bowling', 'wickets'), ba: f('bowling', 'avg', 1), ec: f('bowling', 'econ', 1), bb: f('bowling', 'bestfigs'), fw: f('bowling', 'fivewkts'), ct: f('fielding', 'catches'),
+    mm: { v: mm, d: String(mm) }, pos: { v: pos, d: String(pos) } };
+}
+var _CX_ROWS = [['Batting', [['Runs', 'runs', 1], ['Average', 'avg', 1], ['High score', 'hs', 1], ['Hundreds', 'h', 1], ['Fifties', 'f50', 1], ['Sixes', 'six', 1], ['Strike rate', 'sr', 1]]],
+  ['Bowling', [['Wickets', 'w', 1], ['Average', 'ba', -1], ['Economy', 'ec', -1], ['Best figures', 'bb', 1], ['Five-fors', 'fw', 1]]],
+  ['Fielding & awards', [['Catches', 'ct', 1], ['Man of the Match', 'mm', 1], ['Player of the Season', 'pos', 1]]]];
+function cxSet(side, v) { CX[side] = v; renderCx(); }
+function cxSwap() { var t = CX.a; CX.a = CX.b; CX.b = t; renderCx(); }
+function renderCx() {
+  var el = document.getElementById('cx'); if (!el) return;
+  var all = _cxPlayers();
+  if (!CX.a || !CX.b) {   // start with the two players with the most Man of the Match awards
+    var mm = {}; (CRICKET_DATA.motm || []).forEach(function(r) { if (r.MOTM && !NOT_PLAYERS.has(r.MOTM)) mm[r.MOTM] = (mm[r.MOTM] || 0) + 1; });
+    var top = Object.keys(mm).sort(function(p, q) { return mm[q] - mm[p]; });
+    CX.a = CX.a || top[0]; CX.b = CX.b || top.filter(function(n) { return n !== CX.a; })[0];
+  }
+  var A = _cxCareer(CX.a), B = _cxCareer(CX.b);
+  var both = Object.keys(A.games).filter(function(k) { return B.games[k]; });
+  var bm = CRICKET_DATA.matches.filter(function(m) { return both.indexOf(m.Date + '|' + m.Team) !== -1; });
+  var tw = bm.filter(function(m) { return m.Result === 'W'; }).length, tl = bm.filter(function(m) { return m.Result === 'L'; }).length;
+  var sel = function(side, cur) { return '<label class="cx-pick ' + side + '"><span class="sr-only">Player ' + (side === 'a' ? 1 : 2) + '</span>' + _stFace(cur) + '<select onchange="cxSet(\'' + side + '\',this.value)">' + all.map(function(n) { return '<option' + (n === cur ? ' selected' : '') + '>' + _esc(n) + '</option>'; }).join('') + '</select></label>'; };
+  var lead = function(k, d) { var a = A[k], b = B[k]; if (!a || !b || a.v === b.v) return a && !b ? 1 : b && !a ? 2 : 0; return (a.v > b.v) === (d > 0) ? 1 : 2; };
+  var tally = [0, 0, 0];
+  var groups = _CX_ROWS.map(function(g) {
+    return '<section class="cx-g"><h3>' + g[0] + '</h3>' + g[1].map(function(r) {
+      var k = r[1], d = r[2], a = A[k], b = B[k], w = lead(k, d); tally[w]++;
+      var av = a ? a.v : 0, bv = b ? b.v : 0, pa, pb;
+      if (k === 'bb') { pa = w === 1 ? 60 : w === 2 ? 40 : a ? 50 : 0; pb = w === 2 ? 60 : w === 1 ? 40 : b ? 50 : 0; }
+      else { var t = (av + bv) || 1; pa = (d < 0 ? (b ? bv : 0) : av) / t * 100; pb = (d < 0 ? (a ? av : 0) : bv) / t * 100; if (d < 0 && (!a || !b)) { pa = a ? 100 : 0; pb = b ? 100 : 0; } }
+      return '<div class="cx-r"><b class="cx-va' + (w === 1 ? ' on' : '') + '">' + (a ? a.d : '–') + '</b><span class="cx-bar a"><i style="width:' + pa.toFixed(0) + '%"' + (w === 1 ? ' class="on"' : '') + '></i></span>' +
+        '<span class="cx-l">' + r[0] + (d < 0 ? '<small>lower is better</small>' : '') + '</span><span class="cx-bar b"><i style="width:' + pb.toFixed(0) + '%"' + (w === 2 ? ' class="on"' : '') + '></i></span><b class="cx-vb' + (w === 2 ? ' on' : '') + '">' + (b ? b.d : '–') + '</b></div>';
+    }).join('') + '</section>';
+  }).join('');
+  var side = function(p, cls) {
+    var ph = photoFor(p.n);
+    return '<div class="cx-side ' + cls + '">' + (ph ? '<img class="cx-cut" src="' + ph + '" alt="">' : _stFace(p.n, 'xl')) + '<div class="cx-info"><small>' + (p.from === p.to ? p.from : p.from + '–' + p.to) + ' · ' + p.nGames + ' GAMES</small>' +
+      '<button type="button" class="cx-name" onclick="' + _stProf(p.n) + '">' + _esc(p.n) + '</button><div class="cx-k">' + _stKpi('Man of the Match', p.mm.v, '') + _stKpi('Player of the Season', p.pos.v, '') + '</div></div></div>';
+  };
+  var hero = '<section class="cx-hero">' + side(A, 'a') + '<div class="cx-mid"><b class="st-big">' + tally[1] + '<span>–</span>' + tally[2] + '</b><small>measures led</small>' +
+    '<p>' + (both.length ? 'Together in ' + both.length + ' game' + (both.length > 1 ? 's' : '') + '<br><b>won ' + tw + ', lost ' + tl + '</b>' : 'Never played in the same game') + '</p><button type="button" class="cx-swap" onclick="cxSwap()">⇄ Swap</button></div>' + side(B, 'b') + '</section>';
+  el.innerHTML = '<div class="cx-pickers">' + sel('a', CX.a) + '<span class="cx-v">v</span>' + sel('b', CX.b) + '</div>' + hero + '<div class="cx-groups">' + groups + '</div>';
+}
+
+// ════ Form: who's rising, who's falling, and the best games of the season ════
+var FX = { n: 5 };
+function fxSetN(n) { FX.n = +n; renderFx(); }
+function _fxCol(r) { return r >= 8.5 ? '#3fb06a' : r >= 7.5 ? '#7fc97f' : r >= 6.5 ? '#c9b458' : r >= 5.5 ? '#d98a4a' : '#e5484d'; }
+function renderFx() {
+  var el = document.getElementById('fx'); if (!el) return;
+  var keep = {}; getFiltered(CRICKET_DATA.matches).forEach(function(m) { keep[m.Date + '|' + m.Team + '|' + m.Opponent] = 1; });
+  var R = allRatings().filter(function(x) { return keep[x.m.Date + '|' + x.m.Team + '|' + x.m.Opponent]; });
+  if (!R.length) { el.innerHTML = ''; return; }
+  var year = R.reduce(function(y, x) { return x.m.Date.slice(0, 4) > y ? x.m.Date.slice(0, 4) : y; }, '');
+  var YR = R.filter(function(x) { return x.m.Date.slice(0, 4) === year; }), N = FX.n, by = {};
+  YR.forEach(function(x) { (by[x.name] = by[x.name] || []).push(x); });
+  var avg = function(l) { return l.reduce(function(s, x) { return s + x.r; }, 0) / l.length; };
+  var P = Object.keys(by).filter(function(n) { return by[n].length >= N + 1 && !NOT_PLAYERS.has(n); }).map(function(n) {
+    var l = by[n].sort(function(a, b) { return a.m.Date < b.m.Date ? -1 : 1; }), last = l.slice(-N);
+    return { n: n, s: avg(l), l: avg(last), d: avg(last) - avg(l), seq: last };
+  });
+  var up = P.slice().sort(function(a, b) { return b.d - a.d; }).filter(function(p) { return p.d > 0; }).slice(0, 6);
+  var dn = P.slice().sort(function(a, b) { return a.d - b.d; }).filter(function(p) { return p.d < 0; }).slice(0, 6);
+  var lastDate = YR.reduce(function(d, x) { return x.m.Date > d ? x.m.Date : d; }, '');
+  var over = (Date.now() - new Date(lastDate + 'T12:00:00').getTime()) > 14 * 86400000;
+  var first = function(n) { return _esc(String(n).split(' ')[0]); };
+  var spark = function(seq) { return '<span class="fx-sp">' + seq.map(function(x) { return '<i title="' + _esc(_stShort(x.m.Opponent) + ' · ' + _shortDate(x.m.Date) + ' · ' + x.r.toFixed(1)) + '" style="height:' + Math.max(3, Math.round(x.r / 10 * 34)) + 'px;background:' + _fxCol(x.r) + '"></i>'; }).join('') + '</span>'; };
+  var list = function(t, sub, arr, cls) {
+    return '<section class="st-card"><h3>' + t + ' <small>' + sub + '</small></h3>' + (arr.length ? arr.map(function(p, i) {
+      return '<button type="button" class="st-row fx-r' + (i ? '' : ' top') + '" onclick="' + _stProf(p.n) + '">' + _stFace(p.n) + '<span class="st-nm"><b>' + _esc(p.n) + '</b><small>' + p.s.toFixed(1) + ' season → ' + p.l.toFixed(1) + ' last ' + N + '</small></span>' + spark(p.seq) + '<b class="fx-d ' + cls + '">' + (p.d > 0 ? '+' : '−') + Math.abs(p.d).toFixed(1) + '</b></button>';
+    }).join('') : '<div class="st-none">Nobody yet</div>') + '</section>';
+  };
+  var hero = '';
+  if (up.length) {
+    var a = up[0], b = up[1], c = dn[0];
+    var head = b ? first(a.n) + ' and ' + first(b.n) + (over ? ' finished the season flying' : ' are flying') : first(a.n) + (over ? ' finished the season flying' : ' is flying');
+    var sub = (b ? 'In their last ' + N + ' games they averaged ' + a.d.toFixed(1) + ' and ' + b.d.toFixed(1) + ' above their season ratings.' : 'In his last ' + N + ' games he averaged ' + a.d.toFixed(1) + ' above his season rating.') +
+      (c ? ' ' + _esc(c.n) + ' has dropped the most, ' + Math.abs(c.d).toFixed(1) + ' below his season average.' : '');
+    hero = '<section class="st-hero fx-hero"><div class="st-hero-l"><div class="st-eye">FORM · ' + (over ? 'END OF ' + year : year + ' SO FAR') + ' · LAST ' + N + ' GAMES</div><h2>' + head + '</h2><p>' + sub + '</p></div><div class="st-hero-r"><div class="st-kpis">' +
+      [a, b].filter(Boolean).map(function(p) { return _stKpi(_esc(p.n), '+' + p.d.toFixed(1), p.l.toFixed(2) + ' last ' + N); }).join('') + '</div></div></section>';
+  }
+  var best = YR.slice().sort(function(p, q) { return q.r - p.r; }).slice(0, 8).map(function(x) {
+    return '<button type="button" class="st-inn" onclick="openMatchCentre(\'' + x.m.Date + '\',\'' + x.m.Team + '\',\'' + _stQ(x.m.Opponent) + '\')"><span class="st-inn-t"><span class="st-xi x' + x.m.Team + '">' + x.m.Team + ' XI</span>' + _stCrest(x.m.Opponent) + '</span>' +
+      '<span class="st-inn-m">' + _stFace(x.name) + '<span><b class="st-big" style="color:' + _fxCol(x.r) + '">' + x.r.toFixed(1) + '</b><small>out of 10</small></span></span><span class="st-inn-b"><b>' + _esc(x.name) + '</b><small>v ' + _esc(_stShort(x.m.Opponent)) + ' · ' + _shortDate(x.m.Date) + '</small></span></button>';
+  }).join('');
+  el.innerHTML = '<div class="st-ctrls">' + _stSeg([['5', 'Last 5'], ['3', 'Last 3']], String(N), 'fxSetN') + '</div>' + hero +
+    '<div class="st-grid2 fx-lists">' + list('Heating up', 'biggest rise on season average', up, 'up') + list('Cooling off', 'biggest drop', dn, 'down') + '</div>' +
+    '<div class="st-sec"><h2>Best single games of ' + year + '</h2><small class="ss-note">Ratings out of 10 from each Match Centre</small></div><div class="st-inns fx-best">' + best + '</div>' +
+    '<div class="st-sec st-sec-more"><h2>Form table and Player of the Month</h2></div>';
 }
 
 </script>
