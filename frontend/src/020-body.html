@@ -639,8 +639,9 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 </style>
 </div>
 <div id="data-error-overlay" style="display:none;position:fixed;inset:0;background:#0d1117;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:12px;padding:24px;text-align:center;">
-  <div style="color:#f85149;font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;letter-spacing:1px;">Couldn't load data.json</div>
-  <div style="color:#8b949e;font-family:'Inter',sans-serif;font-size:0.85rem;max-width:420px;line-height:1.5;">Make sure <code>data.json</code> and <code>logo.png</code> are in the same folder as this page, and that you're viewing it via a web server (e.g. GitHub Pages) rather than opening the file directly.</div>
+  <div style="color:#f85149;font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;letter-spacing:1px;">Couldn't load the stats</div>
+  <div style="color:#8b949e;font-family:'Inter',sans-serif;font-size:0.95rem;max-width:420px;line-height:1.5;">Check your connection and try again.</div>
+  <button type="button" onclick="location.reload()" style="margin-top:8px;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:#d63a46;color:#fff;font:600 0.95rem 'Inter',sans-serif;cursor:pointer;">Try again</button>
 </div>
 
 <div class="header">

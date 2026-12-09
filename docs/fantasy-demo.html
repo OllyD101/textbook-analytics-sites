@@ -634,7 +634,7 @@ const DemoAPI = {
     else {
       if (location.protocol === 'file:') throw new Error('This file can\u2019t load the demo when it\u2019s opened from your computer. Open fantasy_preview.html instead, or use the page on the website.');
       let r; try { r = await fetch('fantasy-demo.json', { cache: 'no-store' }); } catch (e) { throw new Error('Couldn\u2019t load the demo — check your connection and refresh.'); }
-      if (!r.ok) throw new Error('The demo needs fantasy-demo.json. Upload it to the docs folder on GitHub, next to fantasy.html.');
+      if (!r.ok) { console.warn('fantasy-demo.json missing from docs/'); throw new Error('The demo isn\u2019t available right now. Please try again later.'); }
       this.data = await r.json();
     }
     try { localStorage.setItem('hfc-test', '1'); localStorage.removeItem('hfc-test'); this.canSave = true; } catch (e) { this.canSave = false; }
@@ -820,9 +820,9 @@ const LiveAPI = {
 function dbProblem(e) {
   const m = (e && (e.message || e.hint || e.code)) || String(e);
   const all = m + ' ' + ((e && e.code) || '');
-  if (/could not query the database|PGRST00[0-3]|503|connection/i.test(all)) return 'Supabase is starting up or the project is paused. Wait a minute and refresh — if it keeps happening, open the project in Supabase and press “Restore project”.';
-  if (/could not find the table|does not exist|42P01|PGRST205/i.test(all)) return 'The fantasy tables aren\u2019t set up in Supabase yet. Run supabase_setup.sql in the SQL Editor.';
-  if (/JWT|apikey|Invalid API key|401/i.test(m)) return 'Supabase rejected the page\u2019s key. Check the anon key in fantasy.html.';
+  if (/could not query the database|PGRST00[0-3]|503|connection/i.test(all)) { console.warn('Fantasy database:', m, '(Supabase starting up or project paused: open it in Supabase and press Restore project)'); return 'Fantasy is waking up. Wait a minute and refresh.'; }
+  if (/could not find the table|does not exist|42P01|PGRST205/i.test(all)) { console.warn('Fantasy database:', m, '(tables missing: run supabase_setup.sql in the SQL Editor)'); return 'Fantasy isn\u2019t available right now. Please try again later.'; }
+  if (/JWT|apikey|Invalid API key|401/i.test(m)) { console.warn('Fantasy database:', m, '(key rejected: check the anon key in fantasy.html)'); return 'Fantasy isn\u2019t available right now. Please try again later.'; }
   return friendly(m);
 }
 function friendly(m) {
@@ -834,7 +834,8 @@ function friendly(m) {
   if (/unable to validate email|invalid email/i.test(m)) return 'That doesn\u2019t look like a full email address.';
   if (/failed to fetch|network/i.test(m)) return 'Couldn\u2019t reach the sign-in service. Check your connection and try again.';
   if (/duplicate key.*fantasy_managers/i.test(m)) return 'You already have a team.';
-  return m;
+  console.warn('Fantasy error:', m);
+  return 'Something went wrong. Try again in a moment.';
 }
 
 const LIVE = !!(window.FANTASY_CONFIG.supabaseUrl && window.FANTASY_CONFIG.supabaseAnonKey);
@@ -888,7 +889,7 @@ function renameDemo() {
   const n = (prompt('Team name', S.manager.team_name) || '').trim(); if (n.length < 2) return;
   DemoAPI.st.manager.team_name = n.slice(0, 40); DemoAPI.save(); S.manager = DemoAPI.st.manager; render();
 }
-function demoReset() { if (!confirm('Reset the demo to the start?')) return; localStorage.removeItem(DemoAPI.key); DemoAPI.st = null; boot(); }
+function demoReset() { if (!confirm('Reset the demo? Your demo team and points go back to the first Saturday.')) return; localStorage.removeItem(DemoAPI.key); DemoAPI.st = null; boot(); }
 document.getElementById('acct');
 
 // ============================================================ rendering
@@ -1653,7 +1654,7 @@ function rulesView() {
     <div class="card"><h3>Good to know</h3><p class="muted" style="margin:0">Players who don\u2019t play that weekend score nothing, so think about who\u2019s likely to play. A player who plays more than once in a weekend scores for every game. Points come from the scorecards on Play-Cricket and usually appear on Saturday evening, with Sunday\u2019s and bank holiday Monday\u2019s games added that evening. A game on any other day counts in the gameweek before it. New prices appear the day after the weekend\u2019s last game: usually Monday, or Tuesday after a bank holiday.</p></div></div>`;
 }
 
-let _tt; function toast(msg, err) { const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(_tt); _tt = setTimeout(() => t.className = 'toast', 4200); }
+let _tt; function toast(msg, err) { const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(_tt); _tt = setTimeout(() => t.className = 'toast', Math.min(9000, Math.max(4200, 1500 + String(msg).split(/\s+/).length * 280))); }
 // ---------------------------------------------------------------- install as an app
 let _installEvent = null;
 const isApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1722,7 +1723,7 @@ async function toggleFantasyReminders(btn) {
     ls.set('hessle.alertPrefs', JSON.stringify(Object.assign(faStoredPrefs(), { fantasy: true, fantasy_user: S.session.id })));
     ls.set('hessle.fantasyReminders', '1'); S.reminders = true;
     toast('Done. You’ll get a reminder before each deadline and your score after each weekend.');
-  } catch (e) { console.warn('reminders', step, e); toast('Sorry, reminders couldn’t be switched on (stopped at: ' + step + ').', true); }
+  } catch (e) { console.warn('reminders', step, e); toast('Reminders couldn’t be switched on. Try again, or check notifications are allowed for this site.', true); }
   finally { btn.disabled = false; if (S.view === 'home') render(); }
 }
 async function installApp() {
