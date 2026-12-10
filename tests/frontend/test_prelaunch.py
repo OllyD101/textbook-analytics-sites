@@ -6,7 +6,7 @@ from conftest import open_site, ROOT
 
 DOCS = ROOT / "docs"
 PAGES = ("overview match watch trends batting bowling fielding compare season opponents profiles form matches chasing "
-         "bestxi methodology fingerprints weather network streaks dataquality awards records statquery league").split()
+         "bestxi methodology fingerprints weather network streaks awards records statquery league").split()
 
 
 def _local_refs(html):

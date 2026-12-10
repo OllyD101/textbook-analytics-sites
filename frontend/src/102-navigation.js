@@ -2,7 +2,7 @@
 // NAVIGATION
 // ============================================================
 // Pages that don't use the Year/Team filters (they have their own selectors, or none) — the filter bar hides there
-var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'dataquality', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','fingerprints','weather','network','streaks'];
+var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','fingerprints','weather','network','streaks'];
 function showPage(name, btn) {
   if (!document.getElementById('page-' + name)) { name = 'overview'; btn = null; }   // a page that no longer exists (e.g. an old link to a removed game)
   // opened from a link elsewhere (no menu button passed): highlight the page's own menu item
