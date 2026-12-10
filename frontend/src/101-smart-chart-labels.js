@@ -262,7 +262,6 @@ var PAGE_RENDERERS = {
   matches: ['renderMatchesPage'],
   bestxi: ['renderTeamPicker', 'renderSquadDepth'],
   methodology: ['renderMethodologyMeta'],
-  dataquality: ['renderDataQuality'],
   fingerprints: ['renderFingerprints'], weather: ['renderWeather'], network: ['renderNetwork'], streaks: ['renderStreaksPage'],
   chasing: ['renderChasing', 'renderDefending'],
   awards: ['renderStAwards', 'renderAwards'],

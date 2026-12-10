@@ -16,7 +16,6 @@ function _buildGlobalSearchIndex() {
     { label: 'Team Picker', page: 'bestxi' }, { label: 'Season Awards', page: 'seasonawards' },
     { label: 'League Table', page: 'league' },
     { label: 'About & Methodology', page: 'methodology' },
-    { label: 'Data Quality', page: 'dataquality' },
     { label: 'Player Fingerprints', page: 'fingerprints' },
     { label: 'Weather', page: 'weather' },
     { label: 'Club Network', page: 'network' },

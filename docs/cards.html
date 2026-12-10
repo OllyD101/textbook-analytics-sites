@@ -500,7 +500,6 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
   <button type="button" onclick="document.getElementById('betaTools').classList.toggle('open')" aria-label="Beta tools">TOOLS</button>
   <div class="bt">
     <a href="index.html" style="display:block;border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:9px 10px;font-size:13px;font-weight:700;color:var(--text);text-decoration:none">← Back to the Hessle CC site</a>
-    <button type="button" onclick="betaAddPack()">+1 weekly pack</button>
     <button type="button" onclick="betaAddPoints()">+500 points</button>
     <button type="button" onclick="ST.betaSpecials=!ST.betaSpecials;save();render();toast(ST.betaSpecials?'All special editions unlocked':'Special editions back to their dates')">Unlock every special edition</button>
     <button type="button" onclick="betaReset(this)">Reset my collection</button>
@@ -545,7 +544,7 @@ var SPECIALS = [
 var PROMOTIONS = [{ year: '2026', xi: '2nd' }];
 var CARDS_VERSION = '4 Dec 2026 · build 7 (Dressing Room)';
 var STORE_KEY = 'hammers-cards-beta-v1';
-var WEEKLY = 20;   // free packs every Monday; unopened ones carry over, up to two weeks' worth
+var WEEKLY = 20;   // the old weekly allowance: the free pack now never runs out, so this only tops up the stored count
 // packs you can buy with points (the weekly free pack is 'weekly')
 var SHOP_PACKS = [
   { id: 'standard', name: 'Standard pack', n: 5, cost: 100, desc: '5 cards: 3 Common, 1 Rare or better, 1 wildcard. The same as a free pack.', bg: 'linear-gradient(150deg,#e04452,#a3192a 38%,#6e0f1a 72%,#3d0a12)', ink: '#f6d77a' },
@@ -925,7 +924,7 @@ function addToCollection(cards) {
 function setView(v, keepOther) { if (!keepOther) OTHER = null; if (!OTHER && /^#u=/.test(location.hash)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } VIEW = v; LIM = 60; render(); window.scrollTo(0, 0); }
 function renderTabs() {
   var n = ST ? Object.keys(ST.have).length : 0;
-  document.getElementById('tabs').innerHTML = [['pack', 'Open packs', ST ? ST.packs + (ST.starter ? 0 : 1) : 0], ['col', ST ? 'Collection (' + n + ')' : 'Collection'], ['sets', 'Sets'], ['shop', 'Shop'], ['club', 'Club'], ['how', 'How it works']].concat(NET.admin ? [['admin', 'Admin']] : []).map(function(t) {
+  document.getElementById('tabs').innerHTML = [['pack', 'Open packs', ST && !ST.starter ? 1 : 0], ['col', ST ? 'Collection (' + n + ')' : 'Collection'], ['sets', 'Sets'], ['shop', 'Shop'], ['club', 'Club'], ['how', 'How it works']].concat(NET.admin ? [['admin', 'Admin']] : []).map(function(t) {
     return '<button type="button" class="tab' + (VIEW === t[0] && !(t[0] === 'col' && OTHER) ? ' on' : '') + '" onclick="setView(\'' + t[0] + '\')">' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>';
   }).join('');
   document.getElementById('ptsChip').hidden = !ST;
@@ -953,24 +952,21 @@ function packHTML(starter) {
   return '<div class="packstage"><div class="packglow"></div><div class="packshadow"></div><div class="pack' + (starter ? ' starter' : '') + '" id="pack" onpointerdown="packDown(event)" onpointermove="packMove(event)" onpointerup="packUp()" onpointercancel="packUp()" onkeydown="if(event.key===\'Enter\')openPack()" role="button" tabindex="0" aria-label="Swipe across the top to tear the pack open, or press Enter">' +
     '<div class="side"></div><div class="front" style="clip-path:polygon(0 0,5% 2.1%,10% 0,15% 2.1%,20% 0,25% 2.1%,30% 0,35% 2.1%,40% 0,45% 2.1%,50% 0,55% 2.1%,60% 0,65% 2.1%,70% 0,75% 2.1%,80% 0,85% 2.1%,90% 0,95% 2.1%,100% 0,100% 100%,95% 97.9%,90% 100%,85% 97.9%,80% 100%,75% 97.9%,70% 100%,65% 97.9%,60% 100%,55% 97.9%,50% 100%,45% 97.9%,40% 100%,35% 97.9%,30% 100%,25% 97.9%,20% 100%,15% 97.9%,10% 100%,5% 97.9%,0 100%)">' +
     '<div class="toplip"><div class="crimp" style="top:0"></div></div><div class="crimp" style="bottom:0"></div><div class="tearline"></div>' +
-    '<div class="face"><img src="' + logoSrc() + '" alt=""><b class="bc">THE HAMMERS<br><span>COLLECTION</span></b><em>' + (starter ? 'STARTER PACK · 10 CARDS' : 'WEEKLY PACK · 5 CARDS') + '</em><small>' + (starter ? 'YOUR FIRST CARDS' : '1 RARE OR BETTER GUARANTEED') + '</small></div>' +
+    '<div class="face"><img src="' + logoSrc() + '" alt=""><b class="bc">THE HAMMERS<br><span>COLLECTION</span></b><em>' + (starter ? 'STARTER PACK · 10 CARDS' : 'FREE PACK · 5 CARDS') + '</em><small>' + (starter ? 'YOUR FIRST CARDS' : '1 RARE OR BETTER GUARANTEED') + '</small></div>' +
     '<div class="pillow"></div><div class="gloss"></div></div></div><div class="tearhint" id="tearHint"><span class="finger"></span>Swipe across the top to tear it open</div></div>';
 }
 function viewPack() {
   if (!ST.starter) {
     var names = CARDS.filter(function(c) { return c.t === 'P'; }).map(function(c) { return c.name; }).sort();
     return '<div class="welcome"><b class="bc" style="font-size:40px;line-height:.95">WELCOME TO THE COLLECTION</b>' +
-      '<p class="muted">Every card is made from real Hessle scorecards: players, seasons, hundreds, five-fors, milestones and club records. You get ' + WEEKLY + ' free packs every Monday, and duplicates earn points to buy special packs.</p>' +
+      '<p class="muted">Every card is made from real Hessle scorecards: players, seasons, hundreds, five-fors, milestones and club records. Your free pack never runs out: open it as many times as you like, and duplicates earn points to buy special packs.</p>' +
       (NET.ok ? '' : '<label class="muted" for="me" style="font-size:13px;font-weight:700">Play for Hessle? Pick yourself and your own card goes in your starter pack.</label>' +
       '<select id="me"><option value="">I don’t play / skip</option>' + names.map(function(n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>') +
       '<div class="packwrap">' + packHTML(true) + '<button type="button" class="btn ghost" onclick="openPack()">Or tap here to open it</button></div></div>';
   }
-  if (ST.packs < 1) return '<div class="packwrap"><div style="opacity:.35;filter:grayscale(.6)">' + packHTML(false).replace('onpointerdown="packDown(event)"', '').replace('id="tearHint"', 'id="tearHint" hidden') + '</div>' +
-    '<b class="bc" style="font-size:32px">NO FREE PACKS LEFT</b><p class="muted">Your next ' + WEEKLY + ' arrive ' + nextMonday() + ' at 9am. You can still buy packs with points.</p>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn gold" onclick="setView(\'shop\')">Buy a pack (' + fmt(ST.pts) + ' pts)</button><button type="button" class="btn ghost" onclick="setView(\'col\')">Look through your collection</button></div></div>';
-  return '<div class="packwrap"><div style="text-align:center"><div class="muted" style="font-size:12px;font-weight:800;letter-spacing:3px">' + (ST.packs > 1 ? ST.packs + ' PACKS WAITING' : 'YOUR PACK IS READY') + '</div></div>' + packHTML(false) +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn ghost" onclick="openPack()">Tap to open</button><button type="button" class="btn ghost" onclick="openPack(\'weekly\',null,true)">Quick open (skip the flips)</button>' + (ST.packs > 1 ? '<button type="button" class="btn ghost" onclick="quickOpenAll()">Open all ' + ST.packs + '</button>' : '') + '</div>' +
-    '<div class="muted" style="font-size:13px;text-align:center">' + WEEKLY + ' free packs every Monday at 9am (next ' + nextMonday() + ') · ' + Object.keys(ST.have).length + ' / ' + fmt(CARDS.length) + ' collected<br>Got points? <a href="#" style="color:#f6d77a" onclick="setView(\'shop\');return false">Buy other packs</a></div></div>';
+  return '<div class="packwrap"><div style="text-align:center"><div class="muted" style="font-size:12px;font-weight:800;letter-spacing:3px">' + 'YOUR PACK IS READY' + '</div></div>' + packHTML(false) +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn ghost" onclick="openPack()">Tap to open</button><button type="button" class="btn ghost" onclick="openPack(\'weekly\',null,true)">Quick open (skip the flips)</button></div>' +
+    '<div class="muted" style="font-size:13px;text-align:center">Open it as often as you like · ' + Object.keys(ST.have).length + ' / ' + fmt(CARDS.length) + ' collected<br>Got points? <a href="#" style="color:#f6d77a" onclick="setView(\'shop\');return false">Buy other packs</a></div></div>';
 }
 // opening: shake, burst, then flip the cards one at a time
 var RV = null;
@@ -978,7 +974,6 @@ async function openPack(kind, opt, quick) {
   if (RV || !ST || OTHER) return;
   var starter = !ST.starter, sp = null;
   kind = starter ? 'starter' : (kind || 'weekly');
-  if (kind === 'weekly' && ST.packs < 1) return;
   if (kind !== 'weekly' && kind !== 'starter') { sp = SHOP_PACKS.concat(SPECIAL_PACK).find(function(x) { return x.id === kind; }); if (!sp || ST.pts < sp.cost) return; if (kind === 'special' && !activeEds().length) return; }
   if (starter && !NET.ok) { var sel = document.getElementById('me'); ST.me = sel && sel.value ? sel.value : null; }
   RV = { pending: true };
@@ -988,7 +983,7 @@ async function openPack(kind, opt, quick) {
   cards.sort(function(a, b) { return RAR.indexOf(a.r) - RAR.indexOf(b.r); });
   if (starter && ST.me) { var mi = cards.findIndex(function(c) { return c.id === 'P:' + ST.me; }); if (mi > 0) cards.unshift(cards.splice(mi, 1)[0]); }
   var res = addToCollection(cards);
-  if (starter) ST.starter = true; else if (kind === 'weekly') ST.packs--;
+  if (starter) ST.starter = true;   // the free pack is never used up: it can be opened again straight away
   ST.opened = (ST.opened || 0) + 1;
   ST.log.unshift({ at: Date.now(), ids: cards.map(function(c) { return c.id; }) }); ST.log = ST.log.slice(0, 30);
   save(); saveNow();
@@ -1002,17 +997,6 @@ function rvScale() { return Math.min(1.3, (window.innerHeight - 300) / 350, (win
 function showReveal() {
   var ov = document.createElement('div'); ov.className = 'reveal'; ov.id = 'reveal'; document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   nextCard();
-}
-async function quickOpenAll() {
-  // opens every waiting free pack at once and shows what came out
-  if (RV || !ST || ST.packs < 1) return;
-  RV = { pending: true };
-  var all = [], n = ST.packs;
-  for (var i = 0; i < n; i++) { var pk = await claimOnes(makePack('weekly')); all = all.concat(addToCollection(pk.sort(function(a, b) { return RAR.indexOf(a.r) - RAR.indexOf(b.r); }))); }
-  ST.packs = 0; ST.opened = (ST.opened || 0) + n; save(); saveNow();
-  all.sort(function(a, b) { return RAR.indexOf(b.c.r) - RAR.indexOf(a.c.r) || (b.isNew - a.isNew); });
-  RV = { res: all, i: -1, kind: 'all', n: n };
-  showReveal(); summary();
 }
 function nextCard() {
   var ov = document.getElementById('reveal'); RV.i++; ov.classList.remove('dim', 'quake', 'godrays', 'blackout', 'hush'); ov.style.removeProperty('--glow');
@@ -1068,7 +1052,7 @@ function summary() {
     '<p class="muted" style="margin-top:6px;position:relative">' + nNew + ' new card' + (nNew === 1 ? '' : 's') + (pts ? ' · duplicates gave you ' + pts + ' points' : '') + ' · ' + Object.keys(ST.have).length + ' / ' + fmt(CARDS.length) + ' collected</p>' +
     (many && shown.length < RV.res.length ? '<p class="muted" style="position:relative;font-size:13px;margin-top:2px">Showing your new cards and anything Rare or better (' + (RV.res.length - shown.length) + ' Common duplicates hidden)</p>' : '') +
     '<div class="sumgrid" style="max-width:' + (many ? 900 : 640) + 'px">' + shown.map(function(r) { return '<button type="button" class="it gi" onclick="showCard(\'' + esc(r.c.id).replace(/'/g, '&#39;') + '\')">' + cardHTML(r.c, s) + '<span style="color:' + (r.isNew ? '#3fb06a' : '#f6d77a') + '">' + (r.isNew ? 'NEW' : 'DUPLICATE +' + r.pts) + ' · ' + RLABEL[r.c.r] + '</span></button>'; }).join('') + '</div>' +
-    '<div class="rv-act"><button type="button" class="btn ghost" onclick="closeReveal(\'col\')">View collection</button><button type="button" class="btn red" onclick="closeReveal(\'' + (RV.kind === 'weekly' || RV.kind === 'starter' || RV.kind === 'all' ? 'pack' : 'shop') + '\')">' + (RV.kind === 'weekly' && ST.packs > 0 ? 'Next pack (' + ST.packs + ' left)' : RV.kind !== 'weekly' && RV.kind !== 'starter' && RV.kind !== 'all' ? 'Back to the shop' : 'Done') + '</button></div>';
+    '<div class="rv-act"><button type="button" class="btn ghost" onclick="closeReveal(\'col\')">View collection</button><button type="button" class="btn red" onclick="closeReveal(\'' + (RV.kind === 'weekly' || RV.kind === 'starter' || RV.kind === 'all' ? 'pack' : 'shop') + '\')">' + (RV.kind === 'weekly' ? 'Open another' : RV.kind !== 'weekly' && RV.kind !== 'starter' && RV.kind !== 'all' ? 'Back to the shop' : 'Done') + '</button></div>';
 }
 function closeReveal(v) { var ov = document.getElementById('reveal'); if (ov) ov.remove(); document.body.style.overflow = ''; RV = null; setView(v); }
 
@@ -1172,7 +1156,7 @@ function viewHow() {
   return '<div class="panel" style="max-width:720px;display:flex;flex-direction:column;gap:12px;line-height:1.55">' +
     '<b class="bc" style="font-size:30px">HOW IT WORKS</b>' +
     '<p>Every card is built from Hessle’s own scorecards since 2011, so the set grows every weekend.</p>' +
-    '<p><b>Free packs.</b> ' + WEEKLY + ' free packs every Monday at 9am, each with 5 cards: 3 Common, 1 Rare or better, and 1 wildcard that could be anything. Unopened packs carry over, up to ' + WEEKLY * 2 + '. In season, one card in each pack is from last weekend’s games.</p>' +
+    '<p><b>Your free pack.</b> It never runs out: open it as many times as you like. Each opening gives 5 cards: 3 Common, 1 Rare or better, and 1 wildcard that could be anything. In season, one card in each pack is from last weekend’s games.</p>' +
     '<p><b>Shop packs.</b> ' + SHOP_PACKS.map(function(s) { return s.name + ' (' + fmt(s.cost) + ' pts)'; }).join(', ') + '. The XI and Season packs let you choose which XI or year.</p>' +
     '<p><b>Rarity.</b> ' + RAR.map(function(r) { return '<span style="color:' + RCOL[r] + ';font-weight:700">' + RLABEL[r].charAt(0) + RLABEL[r].slice(1).toLowerCase() + '</span> (' + fmt(cnt[r] || 0) + ')'; }).join(' · ') + '</p>' +
     '<p><b>Card types.</b> Player and Season cards are Common. Hundreds, five-fors and milestones are Rare (150+, seven-fors and the biggest milestones are Epic). Everyone with 100 games for the club has a 100 Club card (Epic). Player of the Month cards are Gold Epics. Legends have ' + LEGEND_GAMES + '+ games. Special editions are limited cards that only drop for a week or two, in free packs and in their own shop pack, and never again. Record Breakers hold a club record.</p>' +
@@ -1194,7 +1178,6 @@ function fitText(root) {
 new MutationObserver(function(ms) { ms.forEach(function(m) { m.addedNodes.forEach(function(nd) { if (nd.nodeType === 1 && nd.querySelector && (nd.classList.contains('card') || nd.querySelector('.card'))) fitText(nd); }); }); }).observe(document.body, { childList: true, subtree: true });
 if (document.fonts) document.fonts.ready.then(function() { fitText(); });
 function toast(t) { var x = document.createElement('div'); x.className = 'toast'; x.textContent = t; document.body.appendChild(x); setTimeout(function() { x.remove(); }, 2600); }
-function betaAddPack() { ST.packs++; save(); setView('pack'); toast('Added a weekly pack'); }
 function betaAddPoints() { ST.pts += 500; save(); render(); toast('+500 points'); }
 function betaReset(btn) {
   if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Tap again to wipe everything'; btn.style.borderColor = '#e5484d'; setTimeout(function() { delete btn.dataset.sure; btn.textContent = 'Reset my collection'; btn.style.borderColor = ''; }, 3000); return; }
@@ -1473,7 +1456,7 @@ async function doAuth(mode) {
 async function signOut() { try { await NET.sb.auth.signOut(); } catch (e) {} NET.user = null; NET.name = null; NET.admin = false; ST = null; OTHER = null; closeMenus(); setView('pack'); }
 function viewAuth(why) {
   return '<div class="welcome"><b class="bc" style="font-size:38px;line-height:.95">THE HAMMERS COLLECTION</b>' +
-    '<p class="muted">' + (why || 'Collect every Hessle player, season, hundred and five-for, all made from the club’s own scorecards. 20 free packs every Monday.') + '</p>' +
+    '<p class="muted">' + (why || 'Collect every Hessle player, season, hundred and five-for, all made from the club’s own scorecards. One free pack you can open as often as you like.') + '</p>' +
     '<form class="authf" onsubmit="event.preventDefault();doAuth(\'in\')"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required>' +
     '<label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" required>' +
     '<button type="submit" class="btn gold">Sign in</button><button type="button" class="btn ghost" onclick="doAuth(\'up\')">New here? Create an account</button>' +
