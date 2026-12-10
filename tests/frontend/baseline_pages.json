@@ -4,8 +4,8 @@
   "buttons": 365,
   "canvases": 2,
   "chars": 959,
-  "elements": 10007,
-  "sha1": "dd8ae48fc9c8"
+  "elements": 9999,
+  "sha1": "7a5ac3b53a60"
  },
  "batting": {
   "active": true,
@@ -45,7 +45,7 @@
   "canvases": 0,
   "chars": 6622,
   "elements": 1081,
-  "sha1": "665c04ab6f84"
+  "sha1": "255a8976ccfb"
  },
  "dataquality": {
   "active": true,
@@ -91,9 +91,9 @@
   "active": true,
   "buttons": 18,
   "canvases": 0,
-  "chars": 3092,
-  "elements": 609,
-  "sha1": "1ab4cdf04347"
+  "chars": 3090,
+  "elements": 612,
+  "sha1": "8c52d92327e8"
  },
  "methodology": {
   "active": true,
@@ -137,7 +137,7 @@
  },
  "records": {
   "active": true,
-  "buttons": 405,
+  "buttons": 408,
   "canvases": 0,
   "chars": 34496,
   "elements": 4248,
@@ -187,8 +187,8 @@
   "active": true,
   "buttons": 13,
   "canvases": 0,
-  "chars": 1618,
-  "elements": 197,
-  "sha1": "de2b5b14e5a2"
+  "chars": 1554,
+  "elements": 196,
+  "sha1": "b36dc187b425"
  }
 }

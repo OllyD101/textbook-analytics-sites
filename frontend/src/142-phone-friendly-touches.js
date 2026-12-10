@@ -108,3 +108,18 @@ setTimeout(function() {
 }, 12000);
 
 
+
+// Tables that scroll sideways or down need to be reachable by keyboard (Tab, then the arrow keys), and named for
+// screen readers: give each scrolling table area a tab stop and the name of its card's heading.
+function _focusableScrollers() {
+  document.querySelectorAll('.page.active *').forEach(function(w) {
+    if (w.hasAttribute('tabindex') || w.tagName === 'svg' || w.closest('svg')) return;
+    var cs = getComputedStyle(w);
+    if (!/auto|scroll/.test(cs.overflowX + cs.overflowY)) return;
+    if (w.scrollWidth <= w.clientWidth + 1 && w.scrollHeight <= w.clientHeight + 1) return;
+    var card = w.closest('.table-card, section, .card'), h = card && card.querySelector('.table-title, h2, h3');
+    w.setAttribute('tabindex', '0'); w.setAttribute('role', 'region');
+    w.setAttribute('aria-label', h ? h.textContent.trim().slice(0, 80) : 'Table');
+  });
+}
+(function() { var _spF = showPage; showPage = function() { var r = _spF.apply(this, arguments); setTimeout(_focusableScrollers, 60); setTimeout(_focusableScrollers, 600); return r; }; })();

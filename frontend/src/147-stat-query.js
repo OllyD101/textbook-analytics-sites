@@ -90,10 +90,10 @@ function _sqxPodium(rows, m, count) {
 }
 function _sqxTable(rows, m, count, drill) {
   var rate = m && (m.agg === 'sum' || m.agg === 'threshold' || m.agg === 'dismissal' || m.agg === 'duck') && !/games/i.test(count);
-  return '<div class="sqx-tbl" role="table"><div class="sqx-tr sqx-th' + (rate ? ' r4' : '') + '" role="row"><span>#</span><span>' + (drill ? 'Player' : '') + '</span><span>' + _esc(m ? _sqxNice(m.label) : '') + '</span><span>' + _esc(count) + '</span>' + (rate ? '<span>' + (/innings/i.test(count) ? 'Per inns' : /spell/i.test(count) ? 'Per spell' : 'Per game') + '</span>' : '') + '</div>' +
+  return '<div class="sqx-tbl"><div class="sqx-tr sqx-th' + (rate ? ' r4' : '') + '" aria-hidden="true"><span>#</span><span>' + (drill ? 'Player' : '') + '</span><span>' + _esc(m ? _sqxNice(m.label) : '') + '</span><span>' + _esc(count) + '</span>' + (rate ? '<span>' + (/innings/i.test(count) ? 'Per inns' : /spell/i.test(count) ? 'Per spell' : 'Per game') + '</span>' : '') + '</div>' +
     rows.map(function(r, i) {
       var n = String(r.name), c = parseFloat(r.count), v = _sqxNum(r.value);
-      return '<button type="button" class="sqx-tr' + (rate ? ' r4' : '') + '" role="row"' + (drill ? ' data-drill="' + _esc(n.split(' \u2014')[0]) + '"' : '') + '><span class="sqx-rk">' + (i + 1) + '</span><span class="sqx-nm">' + (drill ? _sqxFace(n) : '') + '<span>' + _esc(n) + '</span></span><b>' + _esc(r.value) + '</b><span>' + _esc(r.count) + '</span>' + (rate ? '<span>' + (c ? (v / c).toFixed(2) : '–') + '</span>' : '') + '</button>';
+      return '<button type="button" class="sqx-tr' + (rate ? ' r4' : '') + '"' + (drill ? ' data-drill="' + _esc(n.split(' \u2014')[0]) + '"' : '') + '><span class="sqx-rk">' + (i + 1) + '</span><span class="sqx-nm">' + (drill ? _sqxFace(n) : '') + '<span>' + _esc(n) + '</span></span><b>' + _esc(r.value) + '</b><span>' + _esc(r.count) + '</span>' + (rate ? '<span>' + (c ? (v / c).toFixed(2) : '–') + '</span>' : '') + '</button>';
     }).join('') + '</div>';
 }
 function _sqxSeasons(rows, m, w) {

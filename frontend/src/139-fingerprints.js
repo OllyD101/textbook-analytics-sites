@@ -174,8 +174,8 @@ function renderWeather() {
   if (f && !f.dataset.built) {
     f.dataset.built = 1;
     f.innerHTML = '<div class="fx-seg" id="wx-venue">' + [['all', 'Home & away'], ['Home', 'Home'], ['Away', 'Away']].map(function(v) { return '<button data-v="' + v[0] + '"' + (WX.venue === v[0] ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('') + '</div>' +
-      '<select id="wx-xi">' + _fxOpts(_fxXIs().map(function(x) { return { v: x, l: x + ' XI' }; }), WX.xi, 'All XIs') + '</select>' +
-      '<select id="wx-from">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), WX.from, 'Since 2011') + '</select>';
+      '<select id="wx-xi" aria-label="Team">' + _fxOpts(_fxXIs().map(function(x) { return { v: x, l: x + ' XI' }; }), WX.xi, 'All XIs') + '</select>' +
+      '<select id="wx-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), WX.from, 'Since 2011') + '</select>';
     f.querySelectorAll('#wx-venue button').forEach(function(b) { b.onclick = function() { WX.venue = b.dataset.v; f.querySelectorAll('#wx-venue button').forEach(function(x) { x.classList.toggle('on', x === b); }); renderWeather(); }; });
     document.getElementById('wx-xi').onchange = function() { WX.xi = this.value; renderWeather(); };
     document.getElementById('wx-from').onchange = function() { WX.from = this.value; renderWeather(); };
@@ -425,9 +425,9 @@ function renderNetwork() {
   var f = document.getElementById('nw-filters'); if (!f) return;
   if (!f.dataset.built) {
     f.dataset.built = 1;
-    f.innerHTML = '<select id="nw-from">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), NW.from, 'Since 2011') + '</select>' +
-      '<select id="nw-min">' + _fxOpts([10, 15, 25, 40, 60, 100].map(function(v) { return { v: v, l: v + '+ games' }; }), NW.min) + '</select>' +
-      '<select id="nw-pair">' + _fxOpts([3, 5, 10, 20, 40].map(function(v) { return { v: v, l: 'Lines: ' + v + '+ together' }; }), NW.pair) + '</select>' +
+    f.innerHTML = '<select id="nw-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), NW.from, 'Since 2011') + '</select>' +
+      '<select id="nw-min" aria-label="Minimum games">' + _fxOpts([10, 15, 25, 40, 60, 100].map(function(v) { return { v: v, l: v + '+ games' }; }), NW.min) + '</select>' +
+      '<select id="nw-pair" aria-label="Lines between players">' + _fxOpts([3, 5, 10, 20, 40].map(function(v) { return { v: v, l: 'Lines: ' + v + '+ together' }; }), NW.pair) + '</select>' +
       '<input id="nw-find" type="search" placeholder="Find a player" list="nw-names" autocomplete="off"><datalist id="nw-names"></datalist>';
     ['from', 'min', 'pair'].forEach(function(k) { document.getElementById('nw-' + k).onchange = function() { NW[k] = k === 'from' ? this.value : +this.value; NW.sel = null; renderNetwork(); }; });
     document.getElementById('nw-find').onchange = function() { var v = this.value; if (NW.G && NW.G.nodes.some(function(x) { return x.p === v; })) { NW.sel = v; nwDraw(); } };
