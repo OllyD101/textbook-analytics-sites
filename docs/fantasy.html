@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Hessle CC Fantasy Cricket</title>
+<meta name="description" content="Pick 11 Hessle CC players, score points from real matches and top the club league.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hessle CC">
+<meta property="og:title" content="Hessle CC Fantasy Cricket">
+<meta property="og:description" content="Pick 11 Hessle CC players, score points from real matches and top the club league.">
+<meta property="og:url" content="https://textbookanalytics.co.uk/fantasy.html">
+<meta property="og:image" content="https://textbookanalytics.co.uk/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hessle CC crest beside the words Every number.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.png">
 <!-- installable app: icon, name and colours on the home screen -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -164,7 +175,7 @@ table.league tbody tr{cursor:pointer;} table.league tbody tr:hover td{background
   .mrow,.mhead{gap:6px;}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
-.linkish{background:none;border:none;padding:0;color:var(--text);text-decoration:underline;text-decoration-color:var(--hessle);text-underline-offset:3px;cursor:pointer;font-size:inherit;}.linkish:hover{color:#fff;text-decoration-thickness:2px;}
+.linkish{position:relative;background:none;border:none;padding:0;color:var(--text);text-decoration:underline;text-decoration-color:var(--hessle);text-underline-offset:3px;cursor:pointer;font-size:inherit;}.linkish:hover{color:#fff;text-decoration-thickness:2px;}
 
 .gwnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px;text-align:center;}
 .gwnav .btn{width:42px;height:42px;font-size:1.3rem;padding:0;}
@@ -483,6 +494,7 @@ table.league th.num,table.league td.num{width:110px;}
   .mlist{max-height:62vh;overflow-y:auto;overscroll-behavior:contain;}
   .demo-bar .wrap{font-size:.78rem;}
 }
+.linkish::after{content:'';position:absolute;inset:-12px -6px;}
 </style>
 </head>
 <body>

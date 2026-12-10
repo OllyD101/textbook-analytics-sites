@@ -372,11 +372,13 @@ function renderRecentRecords() {
     var ago = daysAgo(c.date);
     var agoLabel = ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : ago + ' days ago';
     var det = shownDetail(c.detail);
-    return '<div class="rb-row lb-clickable" role="button" tabindex="0" title="View top 10" onclick="openRecentRecordBoard(' + idx + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openRecentRecordBoard(' + idx + ');}"><div class="rb-main"><div class="rb-label">' + c.label + '</div>' +
+    // the row opens the top 10 on a click anywhere; for keyboards and screen readers the record itself is the button
+    // (the row can't be a button too: it holds the Share button)
+    return '<div class="rb-row lb-clickable" title="View top 10" onclick="openRecentRecordBoard(' + idx + ')"><button type="button" class="rb-main" aria-label="' + _esc(String(c.label).replace(/<[^>]*>/g, '')) + ': view the top 10" onclick="event.stopPropagation();openRecentRecordBoard(' + idx + ')"><div class="rb-label">' + c.label + '</div>' +
       '<div class="rb-who"><strong>' + c.who + '</strong><span class="rb-val">' + c.value + '</span></div>' +
-      (det ? '<div class="rb-detail">' + det + '</div>' : '') + '</div>' +
+      (det ? '<div class="rb-detail">' + det + '</div>' : '') + '</button>' +
       '<div class="rb-when">' + agoLabel + '</div>' +
-      '<button onclick="event.stopPropagation();shareMilestoneCard(\'record\',' + idx + ')" title="Share as image">Share</button></div>';
+      '<button type="button" class="rb-share" onclick="event.stopPropagation();shareMilestoneCard(\'record\',' + idx + ')" title="Share as image">Share</button></div>';
   }
   // Headline records first; home/away, innings and XI splits are real but niche, so tuck them away
   var isSplit = function(c) { return c.label.indexOf(' \u2014 ') !== -1; };

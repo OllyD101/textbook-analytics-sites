@@ -260,7 +260,8 @@ function renderMatchCentre() {
   var root = document.getElementById('mc-root'); if (!root) return;
   var m = _MC;
   if (!m) { var dd = getURLParam('d'), tt = getURLParam('t'), oo = getURLParam('o'); m = _MC = CRICKET_DATA.matches.find(function(x) { return x.Date === dd && x.Team === tt && (!oo || x.Opponent === oo); }); }
-  if (!m) { root.innerHTML = '<p class="ov-empty">Pick a game from the Matches page to see it here.</p>'; return; }
+  if (!m) { root.innerHTML = '<div class="ov-empty"><p>No game picked yet. Choose one from the Matches page to see its scorecard, ratings and report.</p>' +
+    '<button type="button" class="wt-morebtn" onclick="showPage(\'matches\')">Go to matches</button></div>'; return; }
   if (!MC_TABS.some(function(t) { return t[0] === _MC_TAB; })) _MC_TAB = 'summary';
   var d = _mcData(m), v = (typeof streamFor === 'function') ? streamFor(m.Date, m.Team) : null, body;
   try {

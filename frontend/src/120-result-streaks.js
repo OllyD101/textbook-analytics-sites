@@ -199,7 +199,7 @@ function renderSquadDepth() {
         nameEl.style.cssText = 'font-size:0.88rem;font-weight:600;color:var(--text)';
         nameEl.textContent = p.name;
         const badge = document.createElement('span');
-        badge.style.cssText = 'font-size:0.62rem;font-weight:700;color:'+p.roleColour+';background:'+p.roleColour+'22;padding:2px 6px;border-radius:3px;flex-shrink:0;margin-left:6px';
+        badge.style.cssText = 'font-size:0.62rem;font-weight:700;color:'+(p.roleColour==='#e5484d'?'#ff8a8e':p.roleColour)+';background:'+p.roleColour+'22;padding:2px 6px;border-radius:3px;flex-shrink:0;margin-left:6px';
         badge.textContent = p.roleBadge;
         nameRow.appendChild(nameEl);
         nameRow.appendChild(badge);
