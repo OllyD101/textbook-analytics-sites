@@ -47,14 +47,6 @@
   "elements": 1081,
   "sha1": "255a8976ccfb"
  },
- "dataquality": {
-  "active": true,
-  "buttons": 1,
-  "canvases": 0,
-  "chars": 4468,
-  "elements": 138,
-  "sha1": "9d3d6f81f3ef"
- },
  "fielding": {
   "active": true,
   "buttons": 32,

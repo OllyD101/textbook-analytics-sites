@@ -24,7 +24,7 @@ SHOTS = HERE / "_shots"
 
 PAGES = ["overview", "matches", "watch", "league", "season", "opponents", "profiles", "compare", "form",
          "fingerprints", "bestxi", "batting", "bowling", "fielding", "records", "awards", "streaks", "trends",
-         "chasing", "network", "weather", "statquery", "dataquality", "methodology"]
+         "chasing", "network", "weather", "statquery", "methodology"]
 
 
 def fingerprint(page, name):

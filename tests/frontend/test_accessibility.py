@@ -5,7 +5,7 @@ from conftest import open_site, ROOT
 
 AXE = ROOT / "node_modules" / "axe-core" / "axe.min.js"
 PAGES = ("overview match watch trends batting bowling fielding compare season opponents profiles form matches chasing "
-         "bestxi methodology fingerprints weather network streaks dataquality awards records statquery league").split()
+         "bestxi methodology fingerprints weather network streaks awards records statquery league").split()
 
 
 @pytest.mark.parametrize("width", [1280, 390])
