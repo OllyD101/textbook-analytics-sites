@@ -126,6 +126,14 @@ function _mcSummary(m, d) {
 }
 function _mcScorecard(m, d) {
   var opp = _esc(m.Opponent), batFirst = m['Bat/Field First'] === 'Bat';
+  // an old game with a team sheet but no individual scores: the totals and who played
+  if (d.sheet && d.sheet.length && !d.bat.length && !d.bowl.length) {
+    return '<section class="mc2-card mc2-pad"><h2 class="mc2-h2">Scorecard not recorded on Play-Cricket</h2>' +
+      '<p class="mc2-mut">Hessle ' + _mcScore(m['Runs Scored'], m['Wickets Lost']) + (m['Overs Batted'] ? ' (' + m['Overs Batted'] + ' overs)' : '') +
+      ' · ' + opp + ' ' + _mcScore(m['Runs Conceded'], m['Wickets Taken']) + (m['Overs Bowled'] ? ' (' + m['Overs Bowled'] + ' overs)' : '') + '</p>' +
+      '<p class="mc2-mut">Only the result and the team sheet were entered for this game, so it counts as an appearance for everyone below but adds nothing to their figures.</p>' +
+      '<h3 class="mc2-th">Hessle team</h3><div class="mc2-dnb">' + d.sheet.map(function(n) { return sdLink(n); }).join(', ') + '</div></section>';
+  }
   var cum = 0, fowUs = []; d.pts.forEach(function(p) { cum += p.Runs; if (!p.Unbroken) fowUs.push('<span>' + cum + '-' + p.Wicket + '</span>'); });
   var inn = function(ours) {
     var bat = ours ? d.bat : d.oBat, bowl = ours ? d.oBowl : d.bowl;

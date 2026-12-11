@@ -1982,7 +1982,7 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 .mt-row-r{display:flex;align-items:center;gap:8px;font-size:.75rem;color:#c9d1d9}
 .mt-res{width:22px;height:22px;border-radius:6px;font-size:.72rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .mt-res.sm{width:16px;height:16px;font-size:.55rem;border-radius:4px}
-.mt-res-W{background:#183524;color:#6fd394}.mt-res-L{background:#3a1d22;color:#ff8a8e}.mt-res-D{background:#262c36;color:#c9d1d9}
+.mt-res-W{background:#183524;color:#6fd394}.mt-res-L{background:#3a1d22;color:#ff8a8e}.mt-res-D{background:#262c36;color:#c9d1d9}.mt-res-A{background:transparent;color:#a8b3bd;border:1px dashed #4a5361}
 .mt-row-p{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:.75rem;color:#c9d1d9}.mt-row-p>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt-row-p span{color:var(--muted)}
 .mt-motm{color:#e3b341}
 .mt-chev{color:#6e7681}
@@ -3848,6 +3848,7 @@ async function _loadCricketData() {
     raw.bowling = raw.bowling.filter(function(r) { return !notPlayer(r.Bowler); });
     raw.fielding = raw.fielding.filter(function(r) { return !notPlayer(r.Fielder); });
     raw.keeping = raw.keeping.filter(function(r) { return !notPlayer(r.Keeper); });
+    if (raw.appearances) raw.appearances = raw.appearances.filter(function(r) { return !notPlayer(r.Player); });
     if (raw.motm) raw.motm = raw.motm.filter(function(r) { return !notPlayer(r.MOTM); });
     if (raw.potm) raw.potm = raw.potm.filter(function(r) { return !notPlayer(r.player); });
     CRICKET_DATA = raw;
@@ -9232,7 +9233,7 @@ function sqApplyFilters(rows, cat, keepDNB) {   // keepDNB: a did-not-bat still 
   if (innings) rows = rows.filter(r => String(r.Innings) === innings);
   if (cat === 'batting' && position) rows = rows.filter(r => position === 'open' ? (r.Pos >= 1 && r.Pos <= 2) : String(Math.round(r.Pos)) === position);
   const player = (document.getElementById('sq-player') || {}).value || '';
-  if (player.trim()) { const nf = {batting:'Batter', bowling:'Bowler', fielding:'Fielder'}[cat]; rows = rows.filter(r => r[nf] === player.trim()); }
+  if (player.trim()) { const nf = {batting:'Batter', bowling:'Bowler', fielding:'Fielder', appearances:'Player'}[cat]; rows = rows.filter(r => r[nf] === player.trim()); }
   if (yearFrom) rows = rows.filter(r => r.Date.slice(0, 4) >= yearFrom);
   if (yearTo) rows = rows.filter(r => r.Date.slice(0, 4) <= yearTo);
   return rows;
@@ -9271,10 +9272,10 @@ function getSqFieldingRows() {
 }
 
 // Matches played: one game per date and XI for every player on the scorecard (batted, did not bat,
-// bowled, fielded or kept), the same count as the player pages. The filters apply to each part of the scorecard.
+// bowled, fielded or kept, or on an old team sheet / abandoned game's team sheet), the same count as the player pages. The filters apply to each part of the scorecard.
 function renderStatQueryGames(measure, groupBy) {
   const parts = [['batting', getFiltered(CRICKET_DATA.batting), 'Batter'], ['bowling', getFiltered(CRICKET_DATA.bowling), 'Bowler'],
-                 ['fielding', getFiltered(getSqFieldingRows()), 'Fielder']];
+                 ['fielding', getFiltered(getSqFieldingRows()), 'Fielder'], ['appearances', getFiltered(CRICKET_DATA.appearances || []), 'Player']];
   const agg = {};
   parts.forEach(([cat, rows, nameField]) => {
     sqApplyFilters(rows, cat, true).forEach(r => {
@@ -11345,7 +11346,8 @@ function _mcData(m) {
   var oBat = (D.opp_batting || []).filter(k).sort(pos);
   oBat.forEach(function(r) { r._how = _mcHow(r.Dismissal, r.Bowler, r.Fielder); });
   return { bat: bat, bowl: D.bowling.filter(k), fld: D.fielding.filter(k), keep: (D.keeping || []).filter(k), pts: (D.partnerships || []).filter(k).sort(function(a, b) { return a.Wicket - b.Wicket; }),
-           oBat: oBat, oBowl: (D.opp_bowling || []).filter(k), motm: ((D.motm || []).find(k) || {}).MOTM || '' };
+           oBat: oBat, oBowl: (D.opp_bowling || []).filter(k), motm: ((D.motm || []).find(k) || {}).MOTM || '',
+           sheet: (D.appearances || []).filter(k).map(function(r) { return r.Player; }) };
 }
 var _did = function(r) { return r.Dismissal && ['DNB', 'Absent', '-'].indexOf(r.Dismissal) < 0 && typeof r.Runs === 'number'; };
 function _mcPerformers(m, d) {
@@ -11743,6 +11745,14 @@ function _mcSummary(m, d) {
 }
 function _mcScorecard(m, d) {
   var opp = _esc(m.Opponent), batFirst = m['Bat/Field First'] === 'Bat';
+  // an old game with a team sheet but no individual scores: the totals and who played
+  if (d.sheet && d.sheet.length && !d.bat.length && !d.bowl.length) {
+    return '<section class="mc2-card mc2-pad"><h2 class="mc2-h2">Scorecard not recorded on Play-Cricket</h2>' +
+      '<p class="mc2-mut">Hessle ' + _mcScore(m['Runs Scored'], m['Wickets Lost']) + (m['Overs Batted'] ? ' (' + m['Overs Batted'] + ' overs)' : '') +
+      ' · ' + opp + ' ' + _mcScore(m['Runs Conceded'], m['Wickets Taken']) + (m['Overs Bowled'] ? ' (' + m['Overs Bowled'] + ' overs)' : '') + '</p>' +
+      '<p class="mc2-mut">Only the result and the team sheet were entered for this game, so it counts as an appearance for everyone below but adds nothing to their figures.</p>' +
+      '<h3 class="mc2-th">Hessle team</h3><div class="mc2-dnb">' + d.sheet.map(function(n) { return sdLink(n); }).join(', ') + '</div></section>';
+  }
   var cum = 0, fowUs = []; d.pts.forEach(function(p) { cum += p.Runs; if (!p.Unbroken) fowUs.push('<span>' + cum + '-' + p.Wicket + '</span>'); });
   var inn = function(ours) {
     var bat = ours ? d.bat : d.oBat, bowl = ours ? d.oBowl : d.bowl;
@@ -12041,6 +12051,8 @@ function fxGames() {
   (CRICKET_DATA.bowling || []).forEach(function(r) { add(r, r.Bowler); });
   (CRICKET_DATA.fielding || []).forEach(function(r) { add(r, r.Fielder); });
   (CRICKET_DATA.keeping || []).forEach(function(r) { add(r, r.Keeper); });
+  // old team sheets with no scores, and abandoned games: an appearance, with no figures
+  (CRICKET_DATA.appearances || []).forEach(function(r) { add(r, r.Player); });
   _FX.games = g;
   return g;
 }
@@ -13264,8 +13276,17 @@ function _mtRow(m) {
     '<div class="mt-row-p">' + perf + '</div>' +
     '<svg class="mt-chev" width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M2 2l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>';
 }
+// an abandoned game: listed in the feed, never a result (it isn't in the matches that records read)
+function _mtAbRow(m) {
+  return '<div class="mt-row mt-row-ab">' +
+    '<div class="mt-row-xi">' + _mtXI(m.Team) + '<small>' + _esc(m['Home/Away']) + '</small></div>' +
+    '<div class="mt-row-t"><div class="mt-tl">' + _mtLogo('crest-xs') + '<span class="mt-tn">Hessle ' + _esc(m.Team) + ' XI</span></div>' +
+    '<div class="mt-tl">' + (crestHTML(m.Opponent, 'crest-xs') || '<span class="mt-nocrest"></span>') + '<span class="mt-tn">' + _esc(_mtShortOpp(m.Opponent)) + '</span></div></div>' +
+    '<div class="mt-row-r"><span class="mt-res mt-res-A">A</span><span>Abandoned</span></div><div class="mt-row-p"></div></div>';
+}
 function _mtWeekHead(ms) {
-  var r = _mtRec(ms), bits = ['W', 'L', 'D'].filter(function(k) { return r[k]; }).map(function(k) { return r[k] + ' ' + k; }).join(' · ');
+  var r = _mtRec(ms), bits = ['W', 'L', 'D'].filter(function(k) { return r[k]; }).map(function(k) { return r[k] + ' ' + k; })
+    .concat(ms.filter(function(m) { return m._ab; }).length ? [ms.filter(function(m) { return m._ab; }).length + ' abandoned'] : []).join(' · ');
   return '<div class="mt-wk-h"><b>' + _mtWeekLabel(ms) + '</b><span>' + bits + '</span></div>';
 }
 
@@ -13329,10 +13350,15 @@ function renderMatchesPage() {
 
   // the feed skips the weekend shown in the header unless a filter is on
   var filtering = MT.xi !== 'all' || MT.res !== 'all' || MT.ha !== 'all' || MT.q;
-  var keep = function(m) { return (MT.xi === 'all' || m.Team === MT.xi) && (MT.res === 'all' || m.Result === MT.res) && (MT.ha === 'all' || m['Home/Away'] === MT.ha) && (!MT.q || m.Opponent.toLowerCase().indexOf(MT.q.toLowerCase()) !== -1); };
-  var fw = weeks.slice().reverse().filter(function(w) { return filtering || w !== hw; }).map(function(w) { return { k: w.k, ms: w.ms.filter(keep) }; }).filter(function(w) { return w.ms.length; });
+  var keep = function(m) { return (MT.xi === 'all' || m.Team === MT.xi) && (MT.res === 'all' || (!m._ab && m.Result === MT.res)) && (MT.ha === 'all' || m['Home/Away'] === MT.ha) && (!MT.q || m.Opponent.toLowerCase().indexOf(MT.q.toLowerCase()) !== -1); };
+  // the feed also lists abandoned games (the header and side panel are results only)
+  var ab = getFiltered(CRICKET_DATA.abandoned || []).map(function(a) { return Object.assign({ _ab: true }, a); });
+  var fweeks = [];
+  all.concat(ab).sort(function(a, b) { return a.Date < b.Date ? -1 : a.Date > b.Date ? 1 : (a.Team < b.Team ? -1 : 1); })
+    .forEach(function(m) { var k = _mtWeekKey(m.Date); if (!fweeks.length || fweeks[fweeks.length - 1].k !== k) fweeks.push({ k: k, ms: [] }); fweeks[fweeks.length - 1].ms.push(m); });
+  var fw = fweeks.reverse().map(function(w) { return { k: w.k, ms: w.ms.filter(function(m) { return keep(m) && (filtering || w.k !== hw.k || m._ab); }) }; }).filter(function(w) { return w.ms.length; });
   var feed = '<h3 class="mt-feed-h">' + (filtering ? 'Results' : 'Earlier results') + '</h3>' +
-    (fw.length ? fw.slice(0, MT.shown).map(function(w) { return '<section class="mt-wk">' + _mtWeekHead(w.ms) + w.ms.map(_mtRow).join('') + '</section>'; }).join('') : '<p class="mt-empty">No games match.</p>') +
+    (fw.length ? fw.slice(0, MT.shown).map(function(w) { return '<section class="mt-wk">' + _mtWeekHead(w.ms) + w.ms.map(function(m) { return m._ab ? _mtAbRow(m) : _mtRow(m); }).join('') + '</section>'; }).join('') : '<p class="mt-empty">No games match.</p>') +
     (fw.length > MT.shown ? '<div class="mt-more"><button type="button" data-more="1">Show earlier weekends (' + (fw.length - MT.shown) + ' more)</button></div>' : '');
 
   // the side panel covers the season of the weekend in the header
@@ -13611,7 +13637,7 @@ function _hbPStats(p, sp) {
   getFiltered(CRICKET_DATA.motm || []).forEach(function(r) { if (r.MOTM === p && ok(r)) s.motm++; });
   // games: every game they appear in (batting, bowling, fielding or keeping), as the profile counts them
   var G = fxGames(), mk = {}; CRICKET_DATA.matches.forEach(function(m) { mk[m.Date + '|' + m.Team] = m; });
-  var keep = new Set(getFiltered(CRICKET_DATA.matches).map(function(m) { return m.Date + '|' + m.Team; }));
+  var keep = new Set(getFiltered(CRICKET_DATA.matches.concat(CRICKET_DATA.abandoned || [])).map(function(m) { return m.Date + '|' + m.Team; }));
   Object.keys(G).forEach(function(k) { if (!G[k].players.has(p) || !keep.has(k)) return; var m = mk[k]; if (m ? ok(m) : ok({ Date: G[k].date, Team: G[k].team })) s.games.add(k); });
   s.g = s.games.size; s.avg = s.outs ? s.runs / s.outs : null; s.bavg = s.wk ? s.rc / s.wk : null;
   s.hsTxt = s.hs ? s.hs.Runs + (/not out/i.test(s.hs.Dismissal || '') ? '*' : '') : '–';

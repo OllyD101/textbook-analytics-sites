@@ -75,8 +75,17 @@ function _mtRow(m) {
     '<div class="mt-row-p">' + perf + '</div>' +
     '<svg class="mt-chev" width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M2 2l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>';
 }
+// an abandoned game: listed in the feed, never a result (it isn't in the matches that records read)
+function _mtAbRow(m) {
+  return '<div class="mt-row mt-row-ab">' +
+    '<div class="mt-row-xi">' + _mtXI(m.Team) + '<small>' + _esc(m['Home/Away']) + '</small></div>' +
+    '<div class="mt-row-t"><div class="mt-tl">' + _mtLogo('crest-xs') + '<span class="mt-tn">Hessle ' + _esc(m.Team) + ' XI</span></div>' +
+    '<div class="mt-tl">' + (crestHTML(m.Opponent, 'crest-xs') || '<span class="mt-nocrest"></span>') + '<span class="mt-tn">' + _esc(_mtShortOpp(m.Opponent)) + '</span></div></div>' +
+    '<div class="mt-row-r"><span class="mt-res mt-res-A">A</span><span>Abandoned</span></div><div class="mt-row-p"></div></div>';
+}
 function _mtWeekHead(ms) {
-  var r = _mtRec(ms), bits = ['W', 'L', 'D'].filter(function(k) { return r[k]; }).map(function(k) { return r[k] + ' ' + k; }).join(' · ');
+  var r = _mtRec(ms), bits = ['W', 'L', 'D'].filter(function(k) { return r[k]; }).map(function(k) { return r[k] + ' ' + k; })
+    .concat(ms.filter(function(m) { return m._ab; }).length ? [ms.filter(function(m) { return m._ab; }).length + ' abandoned'] : []).join(' · ');
   return '<div class="mt-wk-h"><b>' + _mtWeekLabel(ms) + '</b><span>' + bits + '</span></div>';
 }
 
@@ -140,10 +149,15 @@ function renderMatchesPage() {
 
   // the feed skips the weekend shown in the header unless a filter is on
   var filtering = MT.xi !== 'all' || MT.res !== 'all' || MT.ha !== 'all' || MT.q;
-  var keep = function(m) { return (MT.xi === 'all' || m.Team === MT.xi) && (MT.res === 'all' || m.Result === MT.res) && (MT.ha === 'all' || m['Home/Away'] === MT.ha) && (!MT.q || m.Opponent.toLowerCase().indexOf(MT.q.toLowerCase()) !== -1); };
-  var fw = weeks.slice().reverse().filter(function(w) { return filtering || w !== hw; }).map(function(w) { return { k: w.k, ms: w.ms.filter(keep) }; }).filter(function(w) { return w.ms.length; });
+  var keep = function(m) { return (MT.xi === 'all' || m.Team === MT.xi) && (MT.res === 'all' || (!m._ab && m.Result === MT.res)) && (MT.ha === 'all' || m['Home/Away'] === MT.ha) && (!MT.q || m.Opponent.toLowerCase().indexOf(MT.q.toLowerCase()) !== -1); };
+  // the feed also lists abandoned games (the header and side panel are results only)
+  var ab = getFiltered(CRICKET_DATA.abandoned || []).map(function(a) { return Object.assign({ _ab: true }, a); });
+  var fweeks = [];
+  all.concat(ab).sort(function(a, b) { return a.Date < b.Date ? -1 : a.Date > b.Date ? 1 : (a.Team < b.Team ? -1 : 1); })
+    .forEach(function(m) { var k = _mtWeekKey(m.Date); if (!fweeks.length || fweeks[fweeks.length - 1].k !== k) fweeks.push({ k: k, ms: [] }); fweeks[fweeks.length - 1].ms.push(m); });
+  var fw = fweeks.reverse().map(function(w) { return { k: w.k, ms: w.ms.filter(function(m) { return keep(m) && (filtering || w.k !== hw.k || m._ab); }) }; }).filter(function(w) { return w.ms.length; });
   var feed = '<h3 class="mt-feed-h">' + (filtering ? 'Results' : 'Earlier results') + '</h3>' +
-    (fw.length ? fw.slice(0, MT.shown).map(function(w) { return '<section class="mt-wk">' + _mtWeekHead(w.ms) + w.ms.map(_mtRow).join('') + '</section>'; }).join('') : '<p class="mt-empty">No games match.</p>') +
+    (fw.length ? fw.slice(0, MT.shown).map(function(w) { return '<section class="mt-wk">' + _mtWeekHead(w.ms) + w.ms.map(function(m) { return m._ab ? _mtAbRow(m) : _mtRow(m); }).join('') + '</section>'; }).join('') : '<p class="mt-empty">No games match.</p>') +
     (fw.length > MT.shown ? '<div class="mt-more"><button type="button" data-more="1">Show earlier weekends (' + (fw.length - MT.shown) + ' more)</button></div>' : '');
 
   // the side panel covers the season of the weekend in the header

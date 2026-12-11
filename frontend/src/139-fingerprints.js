@@ -15,6 +15,8 @@ function fxGames() {
   (CRICKET_DATA.bowling || []).forEach(function(r) { add(r, r.Bowler); });
   (CRICKET_DATA.fielding || []).forEach(function(r) { add(r, r.Fielder); });
   (CRICKET_DATA.keeping || []).forEach(function(r) { add(r, r.Keeper); });
+  // old team sheets with no scores, and abandoned games: an appearance, with no figures
+  (CRICKET_DATA.appearances || []).forEach(function(r) { add(r, r.Player); });
   _FX.games = g;
   return g;
 }

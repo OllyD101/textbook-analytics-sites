@@ -70,7 +70,7 @@ function _hbPStats(p, sp) {
   getFiltered(CRICKET_DATA.motm || []).forEach(function(r) { if (r.MOTM === p && ok(r)) s.motm++; });
   // games: every game they appear in (batting, bowling, fielding or keeping), as the profile counts them
   var G = fxGames(), mk = {}; CRICKET_DATA.matches.forEach(function(m) { mk[m.Date + '|' + m.Team] = m; });
-  var keep = new Set(getFiltered(CRICKET_DATA.matches).map(function(m) { return m.Date + '|' + m.Team; }));
+  var keep = new Set(getFiltered(CRICKET_DATA.matches.concat(CRICKET_DATA.abandoned || [])).map(function(m) { return m.Date + '|' + m.Team; }));
   Object.keys(G).forEach(function(k) { if (!G[k].players.has(p) || !keep.has(k)) return; var m = mk[k]; if (m ? ok(m) : ok({ Date: G[k].date, Team: G[k].team })) s.games.add(k); });
   s.g = s.games.size; s.avg = s.outs ? s.runs / s.outs : null; s.bavg = s.wk ? s.rc / s.wk : null;
   s.hsTxt = s.hs ? s.hs.Runs + (/not out/i.test(s.hs.Dismissal || '') ? '*' : '') : '–';

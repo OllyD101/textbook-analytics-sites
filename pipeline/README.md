@@ -99,6 +99,10 @@ The club has no award records before 2018, so older games get a Match Value Man 
 
 To add older seasons: Actions → Update data → Run workflow, seasons e.g. `2010-2017`, XIs blank. Do a dry run first and read the report: it shows exactly what Hessle has on Play-Cricket for those years. Then run again in publish mode. The current league tables are kept (a run whose latest games are from an older season never replaces them), and the dashboard's start year moves back by itself.
 
+**Team sheets with no scores** (common before 2009): Play-Cricket has the result, the totals and who played, but no runs or wickets. These are added as results, and everyone on the team sheet gets an appearance (in `appearances` in data.json), but nobody gets batting, bowling or fielding figures, a rating or a Man of the Match. The game's scorecard says "Scorecard not recorded on Play-Cricket" and lists the team.
+
+**Abandoned games** (any season) are listed in the results feed as "Abandoned" (in `abandoned` in data.json), with an appearance for everyone on the team sheet if there is one. They're never a result: they don't count as a win, loss or draw, in records or win percentages, and any runs or wickets from a part-played game are left out. Cancelled and conceded games are still skipped.
+
 ## Fixtures
 
 When the fixtures come out (usually around January), put them in `docs/fixtures.csv` and upload it to GitHub. It opens in Excel; keep it saved as CSV. One row per game:

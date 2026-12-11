@@ -32,6 +32,7 @@ async function _loadCricketData() {
     raw.bowling = raw.bowling.filter(function(r) { return !notPlayer(r.Bowler); });
     raw.fielding = raw.fielding.filter(function(r) { return !notPlayer(r.Fielder); });
     raw.keeping = raw.keeping.filter(function(r) { return !notPlayer(r.Keeper); });
+    if (raw.appearances) raw.appearances = raw.appearances.filter(function(r) { return !notPlayer(r.Player); });
     if (raw.motm) raw.motm = raw.motm.filter(function(r) { return !notPlayer(r.MOTM); });
     if (raw.potm) raw.potm = raw.potm.filter(function(r) { return !notPlayer(r.player); });
     CRICKET_DATA = raw;

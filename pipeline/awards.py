@@ -22,6 +22,14 @@ from datetime import date, datetime, timedelta
 num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def _no_award_warning(data, m, report):
+    """A game with no scorecard rows can't have an award worked out. Say so, unless it's an old team sheet with no
+    individual scores (there's nothing to award it on, and nothing to chase)."""
+    if any((r["Date"], r["Team"]) == (m["Date"], m["Team"]) for r in data.get("appearances", [])):
+        return
+    report["warnings"].append(f"{m['Date']} {m['Team']} XI v {m['Opponent']}: no scorecard rows, so no Man of the Match yet")
+
+
 def _b6(o):
     o = o or 0
     w = int(o)
@@ -122,7 +130,7 @@ def award_match_of_the_match(data, cfg, report, today=None):
             continue  # earlier seasons keep their existing award
         vals = match_value(data, m, cfg)
         if not vals:
-            report["warnings"].append(f"{m['Date']} {m['Team']} XI v {m['Opponent']}: no scorecard rows, so no Man of the Match yet")
+            _no_award_warning(data, m, report)
             continue
         order = ranked(vals)
         win = order[0]
@@ -249,7 +257,7 @@ def award_by_ratings(data, cfg, report, today=None):
             if k in before_motm and before_motm[k].get("Source") != "Captain":
                 motm.append(before_motm[k]); kept += 1   # no scorecard to rate: the existing award stays
             else:
-                report["warnings"].append(f"{m['Date']} {m['Team']} XI v {m['Opponent']}: no scorecard rows, so no Man of the Match yet")
+                _no_award_warning(data, m, report)
             continue
         order = best_rated(rt)
         win = order[0]

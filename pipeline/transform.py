@@ -34,6 +34,10 @@ HOW_OUT = {
     "hw": "Hit Wicket", "hitwicket": "Hit Wicket",
     "rtd": "Retired", "retired": "Retired", "retiredout": "Retired", "ro_retired": "Retired",
     "rh": "Retired Not Out", "retiredhurt": "Retired Not Out", "retirednotout": "Retired Not Out", "rtno": "Retired Not Out",
+    # rare ones, seen on older scorecards
+    "handledball": "Handled Ball", "handledtheball": "Handled Ball", "hb": "Handled Ball",
+    "obstructingthefield": "Obstructing The Field", "obstructing": "Obstructing The Field", "otf": "Obstructing The Field",
+    "timedout": "Timed Out", "to": "Timed Out",
 }
 
 
@@ -55,6 +59,10 @@ def num(v):
     except ValueError:
         return None
     return int(f) if f.is_integer() and "." not in s else f
+
+
+def balls_to_overs(b):
+    return b // 6 + (b % 6) / 10 if b % 6 else b // 6
 
 
 def overs_value(v):
@@ -145,10 +153,22 @@ def convert(md, names, club_match, team_map):
 
     other = "away" if side == "home" else "home"
     date = _date(md["match_date"])
-    opponent = names.opponent(md.get(f"{other}_club_name"))
+    if (md.get(f"{other}_club_name") or "").strip():
+        opponent = names.opponent(md.get(f"{other}_club_name"))
+    else:
+        opponent = "Unknown opponent"
+        issues.append(f"{date} {team} XI: Play-Cricket has no opponent name for this game - shown as 'Unknown opponent'")
     tag = f"{date} {team} XI v {opponent}"
-
+    base = {"Date": date, "Team": team, "Opponent": opponent, "Home/Away": "Home" if side == "home" else "Away"}
+    res = (md.get("result") or "").upper()
     innings = md.get("innings") or []
+
+    # Abandoned: listed as a fixture, never a result. Whoever is on the team sheet gets an appearance; any runs or
+    # wickets from a part-played game are left out.
+    if res == "A":
+        return {"match": None, "abandoned": dict(base), "appearances": _lineup(md, side, innings, hid, base, names),
+                "batting": [], "bowling": [], "fielding": [], "keeping": [], "points": {}}, issues
+
     if len(innings) == 0:
         return None, [f"{tag}: no scorecard yet ({md.get('result_description') or 'no result'}) - skipped"]
     if len(innings) > 2:
@@ -158,7 +178,6 @@ def convert(md, names, club_match, team_map):
     if h_inn is None or o_inn is None:
         return None, [f"{tag}: scorecard is incomplete (only one innings entered) - skipped for now"]
 
-    res = (md.get("result") or "").upper()
     applied = str(md.get("result_applied_to") or "")
     if res in ("W", "L"):
         won = (applied == hid) if res == "W" else (applied != hid)
@@ -178,7 +197,6 @@ def convert(md, names, club_match, team_map):
         hessle_bat_first = innings.index(h_inn) == 0
         issues.append(f"{tag}: batted_first missing - inferred from innings order")
 
-    base = {"Date": date, "Team": team, "Opponent": opponent, "Home/Away": "Home" if side == "home" else "Away"}
     h_runs, o_runs = num(h_inn.get("runs")) or 0, num(o_inn.get("runs")) or 0
     match = dict(base, **{
         "Toss Won/Lost": "W" if str(md.get("toss_won_by_team_id") or "") == hid else "L",
@@ -188,6 +206,14 @@ def convert(md, names, club_match, team_map):
         "Runs Conceded": o_runs, "Wickets Taken": num(o_inn.get("wickets")) or 0,
         "Overs Batted": overs_value(h_inn.get("overs")), "Overs Bowled": overs_value(o_inn.get("overs")),
     })
+    # older scorecards often have every bowler's overs but no innings length: take it from the bowlers
+    filled = []
+    for k, bowlers in (("Overs Batted", h_inn.get("bowl")), ("Overs Bowled", o_inn.get("bowl"))):
+        if not match[k]:
+            balls = sum(overs_to_balls(overs_value(w.get("overs")) or 0) for w in bowlers or [])
+            if balls:
+                match[k] = balls_to_overs(balls)
+                filled.append(k)
     for k in ("Overs Batted", "Overs Bowled"):
         if not valid_overs(match[k]):
             issues.append(f"{tag}: invalid overs value {match[k]} for {k}")
@@ -227,6 +253,15 @@ def convert(md, names, club_match, team_map):
         row.update({"Team Runs": h_runs, "W/L": result})
         batting.append(row)
 
+    # A team sheet with no individual scores (common before 2009): the result and totals stand, and everyone on the
+    # sheet gets an appearance, but nobody gets batting, bowling or fielding figures (they'd all read "did not bat").
+    has_figures = any(r["Dismissal"] != "DNB" for r in batting) or any(overs_value(w.get("overs")) for w in o_inn.get("bowl") or [])
+    if not has_figures:
+        issues.append(f"{tag}: team sheet only - no individual scores on Play-Cricket (appearances and the result are kept)")
+        return dict({"match": match, "batting": [], "bowling": [], "fielding": [], "keeping": [], "points": {},
+                     "appearances": _lineup(md, side, innings, hid, base, names), "filled": filled},
+                    **{k: [] for k in DETAIL_SETS}), issues
+
     extras = num(h_inn.get("total_extras"))
     if extras is None:
         extras = sum(num(h_inn.get(k)) or 0 for k in ("extra_byes", "extra_leg_byes", "extra_wides", "extra_no_balls", "extra_penalty_runs"))
@@ -237,7 +272,7 @@ def convert(md, names, club_match, team_map):
     # ---- Hessle bowling (in the opposition's innings)
     bowling = []
     bowl_inn_no = 2 if hessle_bat_first else 1
-    o_overs = overs_value(o_inn.get("overs"))
+    o_overs = match["Overs Bowled"]
     for w in o_inn.get("bowl") or []:
         ov = overs_value(w.get("overs")) or 0
         balls = overs_to_balls(ov)
@@ -251,7 +286,7 @@ def convert(md, names, club_match, team_map):
                             "Strike Rate": r2(balls / wk) if wk else 0, "Balls": balls,
                             "W/L": result, "Opp Runs": o_runs, "Opp Overs": o_overs}))
     bowled_balls = sum(r["Balls"] for r in bowling)
-    if o_overs is not None and bowled_balls != overs_to_balls(o_overs):
+    if o_overs is not None and "Overs Bowled" not in filled and bowled_balls != overs_to_balls(o_overs):
         issues.append(f"{tag}: bowlers' overs add up to {bowled_balls} balls, but the innings lasted {overs_to_balls(o_overs)}")
 
     # ---- Hessle fielding / keeping (from how the opposition batters were out)
@@ -303,7 +338,30 @@ def convert(md, names, club_match, team_map):
 
     detail = scorecard_detail(h_inn, o_inn, base, names, bat_inn_no, bowl_inn_no, h_runs, tag, issues)
     return dict({"match": match, "batting": batting, "bowling": bowling, "fielding": fielding,
-                 "keeping": keeping, "points": points}, **detail), issues
+                 "keeping": keeping, "points": points, "appearances": [], "filled": filled}, **detail), issues
+
+
+def _lineup(md, side, innings, hid, base, names):
+    """Everyone Hessle named for a game: the team sheet, plus anyone on the batting card or bowling for us.
+    One appearance row each (Date, Team, Opponent, Home/Away, Player)."""
+    seen, out = set(), []
+
+    def add(name, pid):
+        who = names.player(name, pid) if (name or "").strip() else None
+        if who and who not in seen:
+            seen.add(who)
+            out.append(dict(base, Player=who))
+    for block in md.get("players") or []:
+        for p in (block.get(f"{side}_team", []) if isinstance(block, dict) else []):
+            add(p.get("player_name"), p.get("player_id"))
+    for inn in innings:
+        if str(inn.get("team_batting_id")) == hid:
+            for b in inn.get("bat") or []:
+                add(b.get("batsman_name"), b.get("batsman_id"))
+        else:
+            for w in inn.get("bowl") or []:
+                add(w.get("bowler_name"), w.get("bowler_id"))
+    return out
 
 
 
@@ -333,7 +391,8 @@ def _fow_entries(inn, tag, issues):
         name = next((f.get(k) for k in ("batsman_out_name", "batsman_name", "player_name", "out_batsman_name", "batsman") if f.get(k)), None)
         pid = next((f.get(k) for k in ("batsman_out_id", "batsman_id", "player_id", "out_batsman_id") if f.get(k)), None)
         if runs is None:
-            odd.add(", ".join(sorted(f.keys())))
+            if "runs" not in f and "score" not in f:   # a format we don't know; a blank score is just "not recorded"
+                odd.add(", ".join(sorted(f.keys())))
             continue
         out.append((int(wkt or i + 1), runs, (name or "").strip() or None, _pid(pid)))
     for k in odd:

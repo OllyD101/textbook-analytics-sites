@@ -492,7 +492,7 @@ function sqApplyFilters(rows, cat, keepDNB) {   // keepDNB: a did-not-bat still 
   if (innings) rows = rows.filter(r => String(r.Innings) === innings);
   if (cat === 'batting' && position) rows = rows.filter(r => position === 'open' ? (r.Pos >= 1 && r.Pos <= 2) : String(Math.round(r.Pos)) === position);
   const player = (document.getElementById('sq-player') || {}).value || '';
-  if (player.trim()) { const nf = {batting:'Batter', bowling:'Bowler', fielding:'Fielder'}[cat]; rows = rows.filter(r => r[nf] === player.trim()); }
+  if (player.trim()) { const nf = {batting:'Batter', bowling:'Bowler', fielding:'Fielder', appearances:'Player'}[cat]; rows = rows.filter(r => r[nf] === player.trim()); }
   if (yearFrom) rows = rows.filter(r => r.Date.slice(0, 4) >= yearFrom);
   if (yearTo) rows = rows.filter(r => r.Date.slice(0, 4) <= yearTo);
   return rows;
@@ -531,10 +531,10 @@ function getSqFieldingRows() {
 }
 
 // Matches played: one game per date and XI for every player on the scorecard (batted, did not bat,
-// bowled, fielded or kept), the same count as the player pages. The filters apply to each part of the scorecard.
+// bowled, fielded or kept, or on an old team sheet / abandoned game's team sheet), the same count as the player pages. The filters apply to each part of the scorecard.
 function renderStatQueryGames(measure, groupBy) {
   const parts = [['batting', getFiltered(CRICKET_DATA.batting), 'Batter'], ['bowling', getFiltered(CRICKET_DATA.bowling), 'Bowler'],
-                 ['fielding', getFiltered(getSqFieldingRows()), 'Fielder']];
+                 ['fielding', getFiltered(getSqFieldingRows()), 'Fielder'], ['appearances', getFiltered(CRICKET_DATA.appearances || []), 'Player']];
   const agg = {};
   parts.forEach(([cat, rows, nameField]) => {
     sqApplyFilters(rows, cat, true).forEach(r => {
