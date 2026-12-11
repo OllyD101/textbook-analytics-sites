@@ -25,7 +25,9 @@ from pc_api import FixtureClient, PlayCricketClient, PlayCricketError  # noqa: E
 from transform import Names, convert, overs_to_balls, valid_overs, r2, norm_name, DETAIL_SETS, partnership_problems  # noqa: E402
 from awards import award_match_of_the_match, award_player_of_the_month, recheck_potm_for_teams, drop_placeholder_awards, award_by_ratings  # noqa: E402
 
-DATASETS = ("matches", "batting", "bowling", "fielding", "keeping") + DETAIL_SETS
+# appearances: who played in a game with no individual scores (old team sheets) or an abandoned game.
+# abandoned: abandoned games, listed as fixtures and never as results (records and win percentages read "matches" only).
+DATASETS = ("matches", "batting", "bowling", "fielding", "keeping", "appearances", "abandoned") + DETAIL_SETS
 # Bumped when the automation starts keeping more of each scorecard: every match is fetched once more to fill it in
 DETAIL_VERSION = 2
 
@@ -165,6 +167,12 @@ def blocking_checks(data):
     for ds in ("batting", "bowling", "fielding", "keeping"):
         orphans = {mkey(r) for r in data[ds]} - match_keys
         errs += [f"{ds} rows with no matching match: {k}" for k in sorted(orphans)]
+    ab_keys = Counter((r["Date"], r["Team"]) for r in data.get("abandoned", []))
+    errs += [f"abandoned game listed twice {k}" for k, n in ab_keys.items() if n > 1]
+    errs += [f"game both played and abandoned {k}" for k in sorted(set(ab_keys) & {k[:2] for k in match_keys})]
+    games = match_keys | {mkey(r) for r in data.get("abandoned", [])}
+    orphans = {mkey(r) for r in data.get("appearances", [])} - games
+    errs += [f"appearances with no matching game: {k}" for k in sorted(orphans)]
     for m in data["matches"]:
         for k in ("Overs Batted", "Overs Bowled"):
             v = m.get(k)
@@ -370,8 +378,8 @@ def compare_match(new, data):
         if f in ("Opponent",):
             continue
         ov = om.get(f)
-        if f in OVERS and v in (None, 0, 0.0) and isinstance(ov, (int, float)):
-            continue  # Play-Cricket has no overs recorded: the site's stand
+        if f in OVERS and (v in (None, 0, 0.0) or f in new.get("filled", ())) and isinstance(ov, (int, float)):
+            continue  # Play-Cricket has no innings length recorded (or we worked it out from the bowlers): the site's stands
         if isinstance(v, (int, float)) and isinstance(ov, (int, float)):
             if abs(v - ov) > 0.01:
                 diffs.append(f"{f}: site {ov} vs PC {v}")
@@ -417,6 +425,9 @@ def compare_match(new, data):
         for f in ("Overs", "Maidens", "Runs", "Wickets", "Wides", "No Balls"):
             if a.get(f) != b.get(f) and not (isinstance(a.get(f), (int, float)) and isinstance(b.get(f), (int, float)) and abs(a.get(f) - b.get(f)) < 0.01):
                 diffs.append(f"bowling {n}: {f} site {a.get(f)!r} vs PC {b.get(f)!r}")
+    site_apps = sorted(r["Player"] for r in rows("appearances", data.get("appearances", []), okey[2]))
+    if site_apps != sorted(r["Player"] for r in new.get("appearances", [])):
+        diffs.append("team sheet: appearances differ")
     for ds, who in (("fielding", "Fielder"), ("keeping", "Keeper")):
         oc = Counter((r[who], r["Dismissal"]) for r in rows(ds, data[ds], okey[2]))
         nc = Counter((r[who], r["Dismissal"]) for r in new[ds])
@@ -435,13 +446,27 @@ def merge_match(new, data):
     for ds in DATASETS:
         data[ds] = [r for r in data[ds] if mkey(r) not in old_keys]
     data["matches"].append(new["match"])
-    for ds in ("batting", "bowling", "fielding", "keeping") + DETAIL_SETS:
+    for ds in ("batting", "bowling", "fielding", "keeping", "appearances") + DETAIL_SETS:
         data.setdefault(ds, []).extend(new.get(ds, []))
     # keep MoTM pointing at the (possibly renamed) opponent
     for r in data.get("motm", []):
         if (r["Date"], r["Team"]) == k[:2]:
             r["Opponent"] = k[2]
     return "amended" if old else "added"
+
+
+def merge_abandoned(new, data, dry=False):
+    """An abandoned game and its team sheet. Returns "added", "amended" or None (already on the site as it is)."""
+    a = new["abandoned"]
+    same = lambda r: (r["Date"], r["Team"]) == (a["Date"], a["Team"])
+    old_a = [r for r in data.get("abandoned", []) if same(r)]
+    old_p = sorted(json.dumps(r, sort_keys=True) for r in data.get("appearances", []) if same(r))
+    if old_a == [a] and old_p == sorted(json.dumps(r, sort_keys=True) for r in new["appearances"]):
+        return None
+    if not dry:
+        data["abandoned"] = [r for r in data.get("abandoned", []) if not same(r)] + [a]
+        data["appearances"] = [r for r in data.get("appearances", []) if not same(r)] + new["appearances"]
+    return "amended" if old_a else "added"
 
 
 def enrich_detail(new, data):
@@ -513,7 +538,8 @@ def apply_manual(data, report):
                             months[other].remove(m)
                     months[p].append(m)
         data["potm"] = sorted([{"player": p, "wins": len(ms), "months": ms} for p, ms in months.items() if ms], key=lambda r: (-len(r["months"]), r["player"]))
-    missing = [mkey(m) for m in data["matches"] if (m["Date"], m["Team"]) not in {(r["Date"], r["Team"]) for r in data["motm"]}]
+    sheet_only = {(r["Date"], r["Team"]) for r in data.get("appearances", [])}   # old team sheets: no scores to award on
+    missing = [mkey(m) for m in data["matches"] if (m["Date"], m["Team"]) not in {(r["Date"], r["Team"]) for r in data["motm"]} | sheet_only]
     for k in missing:
         report["warnings"].append(f"no Man of the Match yet for {k[0]} {k[1]} XI v {k[2]} - add a line to pipeline/manual/motm.csv")
 
@@ -583,14 +609,14 @@ def main():
     aliases = load_json(os.path.join(HERE, "aliases.json"), {"opponents": {}, "players": {}})
 
     existing_players = {r.get("Batter") for r in data["batting"]} | {r.get("Bowler") for r in data["bowling"]} | \
-        {r.get("Fielder") for r in data["fielding"]} | {r.get("Keeper") for r in data["keeping"]}
+        {r.get("Fielder") for r in data["fielding"]} | {r.get("Keeper") for r in data["keeping"]} | {r.get("Player") for r in data["appearances"]}
     names = Names({m["Opponent"] for m in data["matches"]}, existing_players, aliases, state.setdefault("players", {}))
     report = {"mode": mode, "added": [], "amended": [], "unchanged": [], "identical": [], "compared_ok": [], "compared_diff": {},
               "skipped": [], "filtered": [], "removed": [], "would_remove": [], "kept": [], "league_history": [], "enriched": [], "warnings": [], "errors": [], "league": {}, "bonus": []}
     divisions = {}
     keep_site = load_keep_site()
 
-    site_keys = {(x["Date"], x["Team"]) for x in data["matches"]}
+    site_keys = {(x["Date"], x["Team"]) for x in data["matches"] + data["abandoned"]}
     hist_candidates, hist_divs = {}, {}
     for season in seasons:
         try:
@@ -647,6 +673,17 @@ def main():
                 report["skipped"] += issues
                 continue
             report["warnings"] += issues
+            if rows["match"] is None:   # abandoned: a fixture with its team sheet, never a result
+                k = mkey(rows["abandoned"])
+                label = f"{k[0]} {k[1]} XI v {k[2]} (abandoned)"
+                status = merge_abandoned(rows, data, dry=(mode == "dry_run"))
+                if mode == "dry_run":
+                    (report["added"].append(label + " (new - not on the site yet)") if status == "added" else
+                     report["compared_ok"].append(label) if status is None else report["compared_diff"].__setitem__(label, ["team sheet changed"]))
+                else:
+                    report[status or "identical"].append(label)
+                    state["matches"][mid] = {"key": list(k), "last_updated": m.get("last_updated"), "published": True, "dv": DETAIL_VERSION}
+                continue
             k = mkey(rows["match"])
             label = f"{k[0]} {k[1]} XI v {k[2]}"
             if (k[0], k[1]) in keep_site:

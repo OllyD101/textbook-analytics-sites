@@ -46,7 +46,8 @@ function _mcData(m) {
   var oBat = (D.opp_batting || []).filter(k).sort(pos);
   oBat.forEach(function(r) { r._how = _mcHow(r.Dismissal, r.Bowler, r.Fielder); });
   return { bat: bat, bowl: D.bowling.filter(k), fld: D.fielding.filter(k), keep: (D.keeping || []).filter(k), pts: (D.partnerships || []).filter(k).sort(function(a, b) { return a.Wicket - b.Wicket; }),
-           oBat: oBat, oBowl: (D.opp_bowling || []).filter(k), motm: ((D.motm || []).find(k) || {}).MOTM || '' };
+           oBat: oBat, oBowl: (D.opp_bowling || []).filter(k), motm: ((D.motm || []).find(k) || {}).MOTM || '',
+           sheet: (D.appearances || []).filter(k).map(function(r) { return r.Player; }) };
 }
 var _did = function(r) { return r.Dismissal && ['DNB', 'Absent', '-'].indexOf(r.Dismissal) < 0 && typeof r.Runs === 'number'; };
 function _mcPerformers(m, d) {
