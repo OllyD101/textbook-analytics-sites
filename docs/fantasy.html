@@ -496,6 +496,16 @@ table.league th.num,table.league td.num{width:110px;}
 }
 .linkish::after{content:'';position:absolute;inset:-12px -6px;}
 </style>
+<script>
+// Visitor counts (GoatCounter, free, no cookies), the same account as the stats site. Only the real address counts:
+// not Netlify previews, local copies or testing.
+(function() {
+  if (!/(^|\.)textbookanalytics\.co\.uk$/.test(location.hostname)) return;
+  var sc = document.createElement('script'); sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
+  sc.setAttribute('data-goatcounter', 'https://textbookanalytics.goatcounter.com/count');
+  document.head.appendChild(sc);
+})();
+</script>
 </head>
 <body>
 <header class="top">
