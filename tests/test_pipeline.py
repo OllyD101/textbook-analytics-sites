@@ -295,3 +295,15 @@ if __name__ == "__main__":
             failed += 1
             print(f"FAIL {name}: {str(e)[:1500]}")
     sys.exit(1 if failed else 0)
+
+
+def test_publish_writes_pc_players_only_when_changed():
+    tmp = sandbox(); run(tmp)
+    p = os.path.join(tmp, "docs", "pc-players.json")
+    assert os.path.exists(p)
+    pl = json.load(open(p))
+    st = json.load(open(os.path.join(tmp, "pipeline", "state.json")))["players"]
+    assert pl and all(k in st for k in pl) and "Unsure" not in pl.values()
+    before = os.stat(p).st_mtime_ns
+    run(tmp)
+    assert os.stat(p).st_mtime_ns == before, "pc-players.json rewritten with identical content"

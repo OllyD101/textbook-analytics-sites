@@ -70,3 +70,10 @@ def test_opposition_rows_never_get_a_site_name():
     assert g["innings"][1]["card"][0]["site"] is None and g["innings"][1]["card"][0]["pid"] == "1"
     assert g["innings"][0]["bowling"][0]["site"] is None and g["innings"][0]["bowling"][0]["pid"] == "2"
     assert g["innings"][1]["bowling"][0]["site"]            # Hessle bowler still resolves
+
+
+def test_pc_players_follows_aliases_and_skips_placeholders():
+    import run
+    state = {"players": {"1": "Steve Cooper", "2": "T.B.C"}}
+    aliases = {"players": {"Steve Cooper": "Steven Cooper", "T.B.C": "Unsure"}}
+    assert run.pc_players(state, aliases) == {"1": "Steven Cooper"}
