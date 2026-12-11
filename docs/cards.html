@@ -486,6 +486,16 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 .t-J .ft{color:#1a1033;opacity:1}
 .t-J .gem{background:rgba(255,255,255,.7)}
 </style>
+<script>
+// Visitor counts (GoatCounter, free, no cookies), the same account as the stats site. Only the real address counts:
+// not Netlify previews, local copies or testing.
+(function() {
+  if (!/(^|\.)textbookanalytics\.co\.uk$/.test(location.hostname)) return;
+  var sc = document.createElement('script'); sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
+  sc.setAttribute('data-goatcounter', 'https://textbookanalytics.goatcounter.com/count');
+  document.head.appendChild(sc);
+})();
+</script>
 </head>
 <body>
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">The Hammers Collection: Hessle CC player cards</h1>
@@ -520,7 +530,7 @@ var NOT_PLAYERS = { 'Unsure': 1 };
 var RAR = ['common', 'rare', 'epic', 'legendary', 'one'];
 var RLABEL = { common: 'COMMON', rare: 'RARE', epic: 'EPIC', legendary: 'LEGENDARY', one: '1 OF 1' };
 var RCOL = { common: '#9aa4b2', rare: '#6fb3ff', epic: '#b48cff', legendary: '#ffb347', one: '#ff8ad8' };
-var DUPE_PTS = { common: 5, rare: 20, epic: 60, legendary: 200, one: 500 };
+var DUPE_PTS = { common: 5, rare: 20, epic: 60, legendary: 200, one: 500 };   // points for each NEW card (the free pack never runs out, so duplicates earn nothing)
 var BUY_PTS = { common: 50, rare: 200, epic: 600, legendary: 2000 };
 var WILD = { common: 55, rare: 30, epic: 11, legendary: 3.5, one: 0.5 };
 var RAREPLUS = { rare: 75, epic: 20, legendary: 4.5, one: 0.5 };
@@ -915,7 +925,7 @@ function makePack(kind, opt) {
 function addToCollection(cards) {
   return cards.map(function(c) {
     var had = owned(c.id); ST.have[c.id] = had + 1;
-    var pts = had ? DUPE_PTS[c.r] : 0; ST.pts += pts;
+    var pts = had ? 0 : DUPE_PTS[c.r]; ST.pts += pts;
     return { c: c, isNew: !had, pts: pts };
   });
 }
@@ -959,7 +969,7 @@ function viewPack() {
   if (!ST.starter) {
     var names = CARDS.filter(function(c) { return c.t === 'P'; }).map(function(c) { return c.name; }).sort();
     return '<div class="welcome"><b class="bc" style="font-size:40px;line-height:.95">WELCOME TO THE COLLECTION</b>' +
-      '<p class="muted">Every card is made from real Hessle scorecards: players, seasons, hundreds, five-fors, milestones and club records. Your free pack never runs out: open it as many times as you like, and duplicates earn points to buy special packs.</p>' +
+      '<p class="muted">Every card is made from real Hessle scorecards: players, seasons, hundreds, five-fors, milestones and club records. Your free pack never runs out: open it as many times as you like, and every new card earns points to buy special packs.</p>' +
       (NET.ok ? '' : '<label class="muted" for="me" style="font-size:13px;font-weight:700">Play for Hessle? Pick yourself and your own card goes in your starter pack.</label>' +
       '<select id="me"><option value="">I don’t play / skip</option>' + names.map(function(n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>') +
       '<div class="packwrap">' + packHTML(true) + '<button type="button" class="btn ghost" onclick="openPack()">Or tap here to open it</button></div></div>';
@@ -1006,7 +1016,7 @@ function nextCard() {
   ov.innerHTML = '<div class="rays"></div><div class="rv-top"><span>Card <b style="color:#fff">' + (RV.i + 1) + '</b> of ' + RV.res.length + '</span><button type="button" onclick="summary()">Skip to the end</button></div>' +
     '<div class="rv-badge" id="rvb"></div>' +
     '<div class="flip" id="flip" style="--s:' + s + '" onclick="flipIt()" role="button" tabindex="0" aria-label="Flip the card"><div class="fi"><div class="fa">' + cardHTML(x.c, s, { back: 1 }) + '</div><div class="fb">' + tiltHTML(cardHTML(x.c, s)) +
-    '<span class="newtag' + (x.isNew ? '' : ' dup') + '">' + (x.isNew ? 'NEW' : 'DUPLICATE +' + x.pts) + '</span></div></div></div>' +
+    '<span class="newtag' + (x.isNew ? '' : ' dup') + '">' + (x.isNew ? 'NEW' + (x.pts ? ' +' + x.pts : '') : 'DUPLICATE') + '</span></div></div></div>' +
     '<div class="rv-why" id="rvw">' + (big ? 'Something special in here…' : 'Tap the card to flip it') + '</div>' +
     '<div class="rv-strip">' + RV.res.map(function(r, i) { return i < RV.i ? cardHTML(r.c, 0.176) : '<div class="slot' + (i === RV.i ? ' now' : '') + '"></div>'; }).join('') + '</div>' +
     '<div class="rv-act"><button type="button" class="btn ghost" id="rvNext" onclick="nextCard()" disabled>' + (RV.i + 1 < RV.res.length ? 'Next card' : 'See all') + '</button></div>';
@@ -1049,9 +1059,9 @@ function summary() {
   if (many) s = window.innerWidth < 560 ? 0.3 : 0.4;
   var shown = many ? RV.res.filter(function(r) { return r.isNew || RAR.indexOf(r.c.r) >= 1; }) : RV.res;
   ov.innerHTML = '<div class="rv-top"><b class="bc" style="font-size:30px;color:#fff">' + (RV.kind === 'all' ? RV.n + ' PACKS OPENED' : 'PACK OPENED') + '</b><span class="chip"><i></i>' + fmt(ST.pts) + ' pts</span></div>' +
-    '<p class="muted" style="margin-top:6px;position:relative">' + nNew + ' new card' + (nNew === 1 ? '' : 's') + (pts ? ' · duplicates gave you ' + pts + ' points' : '') + ' · ' + Object.keys(ST.have).length + ' / ' + fmt(CARDS.length) + ' collected</p>' +
+    '<p class="muted" style="margin-top:6px;position:relative">' + nNew + ' new card' + (nNew === 1 ? '' : 's') + (pts ? ' · ' + pts + ' points for new cards' : '') + ' · ' + Object.keys(ST.have).length + ' / ' + fmt(CARDS.length) + ' collected</p>' +
     (many && shown.length < RV.res.length ? '<p class="muted" style="position:relative;font-size:13px;margin-top:2px">Showing your new cards and anything Rare or better (' + (RV.res.length - shown.length) + ' Common duplicates hidden)</p>' : '') +
-    '<div class="sumgrid" style="max-width:' + (many ? 900 : 640) + 'px">' + shown.map(function(r) { return '<button type="button" class="it gi" onclick="showCard(\'' + esc(r.c.id).replace(/'/g, '&#39;') + '\')">' + cardHTML(r.c, s) + '<span style="color:' + (r.isNew ? '#3fb06a' : '#f6d77a') + '">' + (r.isNew ? 'NEW' : 'DUPLICATE +' + r.pts) + ' · ' + RLABEL[r.c.r] + '</span></button>'; }).join('') + '</div>' +
+    '<div class="sumgrid" style="max-width:' + (many ? 900 : 640) + 'px">' + shown.map(function(r) { return '<button type="button" class="it gi" onclick="showCard(\'' + esc(r.c.id).replace(/'/g, '&#39;') + '\')">' + cardHTML(r.c, s) + '<span style="color:' + (r.isNew ? '#3fb06a' : '#f6d77a') + '">' + (r.isNew ? 'NEW' + (r.pts ? ' +' + r.pts : '') : 'DUPLICATE') + ' · ' + RLABEL[r.c.r] + '</span></button>'; }).join('') + '</div>' +
     '<div class="rv-act"><button type="button" class="btn ghost" onclick="closeReveal(\'col\')">View collection</button><button type="button" class="btn red" onclick="closeReveal(\'' + (RV.kind === 'weekly' || RV.kind === 'starter' || RV.kind === 'all' ? 'pack' : 'shop') + '\')">' + (RV.kind === 'weekly' ? 'Open another' : RV.kind !== 'weekly' && RV.kind !== 'starter' && RV.kind !== 'all' ? 'Back to the shop' : 'Done') + '</button></div>';
 }
 function closeReveal(v) { var ov = document.getElementById('reveal'); if (ov) ov.remove(); document.body.style.overflow = ''; RV = null; setView(v); }
@@ -1160,7 +1170,7 @@ function viewHow() {
     '<p><b>Shop packs.</b> ' + SHOP_PACKS.map(function(s) { return s.name + ' (' + fmt(s.cost) + ' pts)'; }).join(', ') + '. The XI and Season packs let you choose which XI or year.</p>' +
     '<p><b>Rarity.</b> ' + RAR.map(function(r) { return '<span style="color:' + RCOL[r] + ';font-weight:700">' + RLABEL[r].charAt(0) + RLABEL[r].slice(1).toLowerCase() + '</span> (' + fmt(cnt[r] || 0) + ')'; }).join(' · ') + '</p>' +
     '<p><b>Card types.</b> Player and Season cards are Common. Hundreds, five-fors and milestones are Rare (150+, seven-fors and the biggest milestones are Epic). Everyone with 100 games for the club has a 100 Club card (Epic). Player of the Month cards are Gold Epics. Legends have ' + LEGEND_GAMES + '+ games. Special editions are limited cards that only drop for a week or two, in free packs and in their own shop pack, and never again. Record Breakers hold a club record.</p>' +
-    '<p><b>Duplicates and points.</b> A duplicate turns into points: Common 5, Rare 20, Epic 60, Legendary 200, 1 of 1 500. Spend them on shop packs, or on any single card you’re missing (except 1 of 1s).</p>' +
+    '<p><b>Points.</b> Every new card earns points: Common 5, Rare 20, Epic 60, Legendary 200, 1 of 1 500. Duplicates earn nothing, so points can’t be farmed by opening the free pack over and over. Spend them on shop packs, or on any single card you’re missing (except 1 of 1s).</p>' +
     '<p><b>Sets.</b> Finish a set (a season’s XI, every hundred, the Legends) to complete it.</p>' +
     '<p><b>Your collection.</b> Sign in with your Fantasy Cricket login and your cards are saved to your account, so they follow you to any phone or computer. Everyone can look through everyone’s collection from the Club tab, and you can share a link to yours.</p>' +
     '<p class="muted" style="font-size:12px">Version: ' + CARDS_VERSION + ' · ' + fmt(CARDS.length) + ' cards</p>' +

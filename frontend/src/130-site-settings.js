@@ -13,8 +13,8 @@ var SITE_CONFIG = {
 // ── Visitor counts: one count per page (and tab) viewed
 (function() {
   var code = (SITE_CONFIG.goatcounter || '').trim(); if (!code) return;
-  // only the live site counts: not previews, local copies or testing
-  if (location.protocol === 'file:' || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) || /claude|anthropic/i.test(location.hostname)) return;
+  // only the real address counts: not Netlify previews, local copies or testing
+  if (!/(^|\.)textbookanalytics\.co\.uk$/.test(location.hostname)) return;
   window.goatcounter = { no_onload: true };
   var sc = document.createElement('script'); sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
   sc.setAttribute('data-goatcounter', 'https://' + code + '.goatcounter.com/count');
