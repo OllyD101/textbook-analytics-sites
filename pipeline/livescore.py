@@ -63,8 +63,35 @@ def how_text(b):
     return h
 
 
-def summarise(md, listing, cfg, now=None):
-    """One game's live state from its match_detail (and listing row), or None if it isn't a Hessle game."""
+def _site_name(names, name, pid):
+    """The dashboard's name for a player, or None when they aren't a player the site already knows.
+    Leaves names.new_players / names.by_id untouched (a live card must not add players)."""
+    if names is None or not (name or "").strip():
+        return None
+    pid = str(pid) if pid not in (None, "") else None
+    seen = pid in names.by_id if pid else False
+    keep_new, keep_ids = set(names.new_players), dict(names.by_id)
+    try:
+        res = names.player(name, pid)
+    finally:
+        names.new_players.clear(); names.new_players.update(keep_new)
+        names.by_id.clear(); names.by_id.update(keep_ids)
+    return res if res and (seen or res in names.known_players) else None
+
+
+def _sheet(md, home, names):
+    """Hessle's team sheet in batting position order: [{n, pid, site, wk}], [] if not entered."""
+    rows = []
+    for blk in md.get("players") or []:
+        rows += blk.get("home_team" if home else "away_team") or []
+    rows = sorted((r for r in rows if r.get("player_name")), key=lambda r: _n(r.get("position")) or 99)
+    return [{"n": r["player_name"], "pid": str(r.get("player_id") or "") or None, "site": _site_name(names, r["player_name"], r.get("player_id")),
+             "wk": bool(r.get("wicket_keeper"))} for r in rows]
+
+
+def summarise(md, listing, cfg, now=None, names=None):
+    """One game's live state from its match_detail (and listing row), or None if it isn't a Hessle game.
+    names (a transform.Names) adds each player's dashboard name as "site"; without it "site" is left out."""
     from run import hessle_xi
     team = hessle_xi(listing or md, cfg) or hessle_xi(md, cfg)
     if not team:
@@ -87,8 +114,14 @@ def summarise(md, listing, cfg, now=None):
         inns.append({"side": "Hessle" if us else opp, "us": us, "runs": runs or 0, "wkts": wk or 0, "overs": i.get("overs") or "0",
                      "declared": bool(i.get("declared")),
                      "card": [{"n": b.get("batsman_name"), "r": _n(b.get("runs")) or 0, "b": _n(b.get("balls")),
-                               "out": (b.get("how_out") or "").strip().lower() not in AT_CREASE, "how": how_text(b)} for b in played],
-                     "bowling": [{"n": b.get("bowler_name"), "w": _n(b.get("wickets")) or 0, "r": _n(b.get("runs")) or 0} for b in (i.get("bowl") or [])],
+                               "out": (b.get("how_out") or "").strip().lower() not in AT_CREASE, "how": how_text(b),
+                               "pid": str(b.get("batsman_id") or "") or None, "f4": _n(b.get("fours")), "s6": _n(b.get("sixes")),
+                               "bowler": b.get("bowler_name") or None, "fielder": b.get("fielder_name") or None,
+                               "ho": (b.get("how_out") or "").strip().lower(),
+                               **({"site": _site_name(names, b.get("batsman_name"), b.get("batsman_id"))} if names is not None else {})} for b in played],
+                     "bowling": [{"n": b.get("bowler_name"), "w": _n(b.get("wickets")) or 0, "r": _n(b.get("runs")) or 0,
+                                  "pid": str(b.get("bowler_id") or "") or None, "o": str(b.get("overs") or "0"), "m": _n(b.get("maidens")) or 0,
+                                  **({"site": _site_name(names, b.get("bowler_name"), b.get("bowler_id"))} if names is not None else {})} for b in (i.get("bowl") or [])],
                      "batters": [{"name": b.get("batsman_name"), "runs": _n(b.get("runs")) or 0, "balls": _n(b.get("balls"))} for b in batters[:2]],
                      "best_bowler": ({"name": bowl[0].get("bowler_name"), "w": _n(bowl[0].get("wickets")) or 0, "r": _n(bowl[0].get("runs")) or 0} if bowl else None)})
     result = (md.get("result_description") or "").strip()
@@ -108,6 +141,7 @@ def summarise(md, listing, cfg, now=None):
         chase = {"target": target, "need": max(0, need), "balls_left": left, "batting": inns[1]["side"]}
     return {"key": f"{md.get('match_date') or (listing or {}).get('match_date')}|{team}", "team": team, "opponent": opp, "home": home,
             "status": status, "result": result, "max_overs": max_overs, "innings": inns, "chase": chase, "match_id": md.get("id"),
+            "sheet": _sheet(md, home, names),
             "updated": (now or datetime.now(timezone.utc)).replace(microsecond=0).isoformat().replace("+00:00", "Z")}
 
 
@@ -205,6 +239,21 @@ def save(rows):
         return f"couldn't save ({e}). Has alerts/live_scores_setup.sql been run?"
 
 
+def _names(cfg):
+    """transform.Names built the way run.py does: site players from docs/data.json, aliases.json, state.json players."""
+    from run import load_json, load_site_data
+    from transform import Names
+    root = os.path.dirname(HERE)
+    rev = {v: k for k, v in load_json(os.path.join(HERE, "key_map.json")).items()}
+    data = load_site_data(os.path.join(root, cfg["data_path"]), rev) or {}
+    rows = lambda k: data.get(k) or []
+    players = {r.get("Batter") for r in rows("batting")} | {r.get("Bowler") for r in rows("bowling")} | {r.get("Fielder") for r in rows("fielding")} | \
+        {r.get("Keeper") for r in rows("keeping")} | {r.get("Player") for r in rows("appearances")}
+    aliases = load_json(os.path.join(HERE, "aliases.json"), {"opponents": {}, "players": {}})
+    state = load_json(os.path.join(HERE, "state.json"), {}) or {}
+    return Names({m["Opponent"] for m in rows("matches")}, players, aliases, dict(state.get("players") or {}))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date"); ap.add_argument("--fixtures"); ap.add_argument("--dry", action="store_true")
@@ -221,6 +270,7 @@ def main():
     except PlayCricketError as e:
         print(f"Live scores: couldn't reach Play-Cricket ({e})."); return
     from run import hessle_xi
+    names = _names(cfg)
     rows = []
     for m in listing:
         if not hessle_xi(m, cfg):
@@ -229,7 +279,7 @@ def main():
             md = client.match_detail(m["id"])
         except PlayCricketError as e:
             print(f"Live scores: game {m.get('id')}: {e}"); continue
-        r = summarise(md or {}, m, cfg) if md else None
+        r = summarise(md or {}, m, cfg, names=names) if md else None
         if r:
             rows.append(r)
     if not rows:
