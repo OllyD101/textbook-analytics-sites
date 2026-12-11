@@ -25,7 +25,7 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-h
 .tp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start;}
 .tp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;}
 .tp-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
-.tp-card-head h3{font-size:1rem;font-weight:700;}
+.tp-card-head h2,.tp-card-head h3{font-size:1rem;font-weight:700;margin:.83em 0;}
 .tp-inline{display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted);}
 .tp-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
 .tp-tools input{flex:1;min-width:140px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:6px 10px;font:inherit;font-size:0.85rem;}
@@ -1783,3 +1783,7 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 @media (pointer:coarse){
   .page input[type=text],.page input[type=search],.page input[type=number],.page input:not([type]){min-height:40px;}
 }
+
+/* player names in the long Streaks and Club Network lists: a taller invisible tap area (layout unchanged) */
+#page-streaks a,#page-network a{position:relative;}
+#page-streaks a::after,#page-network a::after{content:'';position:absolute;inset:-13px -4px;}

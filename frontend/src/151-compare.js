@@ -33,7 +33,7 @@ function renderCx() {
   var lead = function(k, d) { var a = A[k], b = B[k]; if (!a || !b || a.v === b.v) return a && !b ? 1 : b && !a ? 2 : 0; return (a.v > b.v) === (d > 0) ? 1 : 2; };
   var tally = [0, 0, 0];
   var groups = _CX_ROWS.map(function(g) {
-    return '<section class="cx-g"><h3>' + g[0] + '</h3>' + g[1].map(function(r) {
+    return '<section class="cx-g"><h2>' + g[0] + '</h2>' + g[1].map(function(r) {
       var k = r[1], d = r[2], a = A[k], b = B[k], w = lead(k, d); tally[w]++;
       var av = a ? a.v : 0, bv = b ? b.v : 0, pa, pb;
       if (k === 'bb') { pa = w === 1 ? 60 : w === 2 ? 40 : a ? 50 : 0; pb = w === 2 ? 60 : w === 1 ? 40 : b ? 50 : 0; }

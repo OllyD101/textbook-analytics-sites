@@ -53,7 +53,7 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-h
 .tp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start;}
 .tp-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;}
 .tp-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
-.tp-card-head h3{font-size:1rem;font-weight:700;}
+.tp-card-head h2,.tp-card-head h3{font-size:1rem;font-weight:700;margin:.83em 0;}
 .tp-inline{display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted);}
 .tp-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
 .tp-tools input{flex:1;min-width:140px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:6px 10px;font:inherit;font-size:0.85rem;}
@@ -1811,6 +1811,10 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 @media (pointer:coarse){
   .page input[type=text],.page input[type=search],.page input[type=number],.page input:not([type]){min-height:40px;}
 }
+
+/* player names in the long Streaks and Club Network lists: a taller invisible tap area (layout unchanged) */
+#page-streaks a,#page-network a{position:relative;}
+#page-streaks a::after,#page-network a::after{content:'';position:absolute;inset:-13px -4px;}
 </style>
 </head>
 <body>
@@ -2431,7 +2435,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 .cx-mid p{margin:14px 0 10px;font-size:.78rem;color:#a8b3bd}.cx-mid p b{color:var(--text)}
 .cx-swap{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--text);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
 .cx-groups{display:flex;flex-direction:column;gap:14px;margin-top:16px}
-.cx-g{background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px 22px 8px}.cx-g h3{margin:0 0 4px;font-size:.95rem;text-align:center}
+.cx-g{background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px 22px 8px}.cx-g h2{margin:0 0 4px;font-size:.95rem;text-align:center}
 .cx-r{display:grid;grid-template-columns:90px minmax(0,1fr) 150px minmax(0,1fr) 90px;gap:14px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
 .cx-r>b{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;color:#a8b3bd}.cx-r>b.on{color:var(--text)}.cx-va{text-align:right}
 .cx-l{text-align:center;font-size:.8rem;color:#a8b3bd}.cx-l small{display:block;font-size:.66rem;color:#6e7681}
@@ -3213,7 +3217,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
   <div class="tp-grid">
     <section class="tp-card" aria-labelledby="tpAvailTitle">
       <div class="tp-card-head">
-        <h3 id="tpAvailTitle">Who's available?</h3>
+        <h2 id="tpAvailTitle">Who's available?</h2>
         <label class="tp-inline">Picking for
           <select id="tpXI" onchange="tpChangeXI()"><option value="1st">1st XI</option><option value="2nd">2nd XI</option></select>
         </label>
@@ -3228,7 +3232,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
     </section>
     <section class="tp-card tp-sheet" aria-labelledby="tpSheetTitle">
       <div class="tp-card-head">
-        <h3 id="tpSheetTitle">Suggested XI</h3>
+        <h2 id="tpSheetTitle">Suggested XI</h2>
         <span id="tpBasis" class="tp-basis"></span>
       </div>
       <div id="tpWarnings"></div>
@@ -8344,7 +8348,6 @@ function renderRecentRecords() {
   addCumulative('Most Spells Bowled', bowl, function() { return 1; }, function(r) { return r.Bowler; });
   addCumulative('Most Fielding Dismissals (career)', CRICKET_DATA.fielding, function(r) { return (r.Dismissal === 'Caught' || r.Dismissal === 'Run Out') ? 1 : 0; }, function(r) { return r.Fielder; });
   addCumulative('Most Overs Bowled (career)', bowl, function(r) { return oversToBalls(r.Overs); }, function(r) { return r.Bowler; }, false, ballsToOvers);
-  addCumulative('Most Runs Conceded (career)', bowl, function(r) { return r.Runs || 0; }, function(r) { return r.Bowler; });
   addCumulative('Most Ducks', bat, function(r) { return (r.Runs === 0 && r.Dismissal !== 'Not Out') ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Times Out LBW', bat, function(r) { return r.Dismissal === 'LBW' ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Times Bowled (dismissal)', bat, function(r) { return r.Dismissal === 'Bowled' ? 1 : 0; }, function(r) { return r.Batter; });
@@ -12797,18 +12800,24 @@ function _pgHeadMore() {
 
 
 
-// ── a one-time nudge to add the site to the home screen (phones only, not once installed)
-var _a2hsEvt = null;
+// ── a nudge to add the site to the home screen: phones only, not once installed, from the second visit,
+// gone by itself after 20 seconds, and at most three times (or never again once closed or installed)
+var _a2hsEvt = null, _a2hsVisits = 0;
+try { _a2hsVisits = (parseInt(localStorage.getItem('hessle-visits'), 10) || 0) + 1; localStorage.setItem('hessle-visits', String(_a2hsVisits)); } catch (e) {}
 window.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); _a2hsEvt = e; });
 setTimeout(function() {
-  try { if (localStorage.getItem('hessle-a2hs')) return; } catch (e) { return; }
+  var shown = 0;
+  try { if (localStorage.getItem('hessle-a2hs')) return; shown = parseInt(localStorage.getItem('hessle-a2hs-shown'), 10) || 0; } catch (e) { return; }
+  if (_a2hsVisits < 2 || shown >= 3) return;
   if (!window.matchMedia || !matchMedia('(max-width: 640px)').matches || (typeof _isInstalled === 'function' && _isInstalled())) return;
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   var how = _a2hsEvt ? 'Install it like an app for one-tap access on match days.' : ios ? 'Tap <b>Share</b> <svg class="a2-share" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg> then <b>Add to Home Screen</b>.' : 'Open your browser menu and choose <b>Add to Home screen</b>.';
   var el = document.createElement('div'); el.className = 'a2hs';
   el.innerHTML = '<img src="' + ((document.querySelector('.header img') || {}).src || 'logo.png') + '" alt=""><div class="a2-t"><b>Keep Hessle CC on your phone</b><span>' + how + '</span></div>' + (_a2hsEvt ? '<button class="a2-go">Install</button>' : '') + '<button class="a2-x" aria-label="Dismiss">✕</button>';
   document.body.appendChild(el);
+  try { localStorage.setItem('hessle-a2hs-shown', String(shown + 1)); } catch (e) {}
   var done = function() { el.remove(); try { localStorage.setItem('hessle-a2hs', '1'); } catch (e) {} };
+  setTimeout(function() { if (el.isConnected) el.remove(); }, 20000);
   el.querySelector('.a2-x').onclick = done;
   var go = el.querySelector('.a2-go'); if (go) go.onclick = function() { _a2hsEvt.prompt(); done(); };
 }, 12000);
@@ -14591,7 +14600,7 @@ function renderCx() {
   var lead = function(k, d) { var a = A[k], b = B[k]; if (!a || !b || a.v === b.v) return a && !b ? 1 : b && !a ? 2 : 0; return (a.v > b.v) === (d > 0) ? 1 : 2; };
   var tally = [0, 0, 0];
   var groups = _CX_ROWS.map(function(g) {
-    return '<section class="cx-g"><h3>' + g[0] + '</h3>' + g[1].map(function(r) {
+    return '<section class="cx-g"><h2>' + g[0] + '</h2>' + g[1].map(function(r) {
       var k = r[1], d = r[2], a = A[k], b = B[k], w = lead(k, d); tally[w]++;
       var av = a ? a.v : 0, bv = b ? b.v : 0, pa, pb;
       if (k === 'bb') { pa = w === 1 ? 60 : w === 2 ? 40 : a ? 50 : 0; pb = w === 2 ? 60 : w === 1 ? 40 : b ? 50 : 0; }

@@ -230,7 +230,6 @@ function renderRecentRecords() {
   addCumulative('Most Spells Bowled', bowl, function() { return 1; }, function(r) { return r.Bowler; });
   addCumulative('Most Fielding Dismissals (career)', CRICKET_DATA.fielding, function(r) { return (r.Dismissal === 'Caught' || r.Dismissal === 'Run Out') ? 1 : 0; }, function(r) { return r.Fielder; });
   addCumulative('Most Overs Bowled (career)', bowl, function(r) { return oversToBalls(r.Overs); }, function(r) { return r.Bowler; }, false, ballsToOvers);
-  addCumulative('Most Runs Conceded (career)', bowl, function(r) { return r.Runs || 0; }, function(r) { return r.Bowler; });
   addCumulative('Most Ducks', bat, function(r) { return (r.Runs === 0 && r.Dismissal !== 'Not Out') ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Times Out LBW', bat, function(r) { return r.Dismissal === 'LBW' ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Times Bowled (dismissal)', bat, function(r) { return r.Dismissal === 'Bowled' ? 1 : 0; }, function(r) { return r.Batter; });
