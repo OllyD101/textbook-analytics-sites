@@ -118,10 +118,10 @@ def summarise(md, listing, cfg, now=None, names=None):
                                "pid": str(b.get("batsman_id") or "") or None, "f4": _n(b.get("fours")), "s6": _n(b.get("sixes")),
                                "bowler": b.get("bowler_name") or None, "fielder": b.get("fielder_name") or None,
                                "ho": (b.get("how_out") or "").strip().lower(),
-                               **({"site": _site_name(names, b.get("batsman_name"), b.get("batsman_id"))} if names is not None else {})} for b in played],
+                               **({"site": _site_name(names, b.get("batsman_name"), b.get("batsman_id")) if us else None} if names is not None else {})} for b in played],
                      "bowling": [{"n": b.get("bowler_name"), "w": _n(b.get("wickets")) or 0, "r": _n(b.get("runs")) or 0,
                                   "pid": str(b.get("bowler_id") or "") or None, "o": str(b.get("overs") or "0"), "m": _n(b.get("maidens")) or 0,
-                                  **({"site": _site_name(names, b.get("bowler_name"), b.get("bowler_id"))} if names is not None else {})} for b in (i.get("bowl") or [])],
+                                  **({"site": None if us else _site_name(names, b.get("bowler_name"), b.get("bowler_id"))} if names is not None else {})} for b in (i.get("bowl") or [])],
                      "batters": [{"name": b.get("batsman_name"), "runs": _n(b.get("runs")) or 0, "balls": _n(b.get("balls"))} for b in batters[:2]],
                      "best_bowler": ({"name": bowl[0].get("bowler_name"), "w": _n(bowl[0].get("wickets")) or 0, "r": _n(bowl[0].get("runs")) or 0} if bowl else None)})
     result = (md.get("result_description") or "").strip()
@@ -240,18 +240,14 @@ def save(rows):
 
 
 def _names(cfg):
-    """transform.Names built the way run.py does: site players from docs/data.json, aliases.json, state.json players."""
-    from run import load_json, load_site_data
-    from transform import Names
+    """The site's Names, built by run.site_names from docs/data.json, aliases.json and a copy of state.json players."""
+    from run import load_json, load_site_data, site_names
     root = os.path.dirname(HERE)
     rev = {v: k for k, v in load_json(os.path.join(HERE, "key_map.json")).items()}
     data = load_site_data(os.path.join(root, cfg["data_path"]), rev) or {}
-    rows = lambda k: data.get(k) or []
-    players = {r.get("Batter") for r in rows("batting")} | {r.get("Bowler") for r in rows("bowling")} | {r.get("Fielder") for r in rows("fielding")} | \
-        {r.get("Keeper") for r in rows("keeping")} | {r.get("Player") for r in rows("appearances")}
     aliases = load_json(os.path.join(HERE, "aliases.json"), {"opponents": {}, "players": {}})
     state = load_json(os.path.join(HERE, "state.json"), {}) or {}
-    return Names({m["Opponent"] for m in rows("matches")}, players, aliases, dict(state.get("players") or {}))
+    return site_names(data, aliases, dict(state.get("players") or {}))
 
 
 def main():

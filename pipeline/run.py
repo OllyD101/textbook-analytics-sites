@@ -302,6 +302,14 @@ def hessle_xi(m, cfg):
     return cfg["teams"].get((m.get(f"{sides[0]}_team_name") or "").strip()) if len(sides) == 1 else None
 
 
+def site_names(data, aliases, state_players):
+    """transform.Names for the players and opponents already on the site (shared by the pipeline and live scores)."""
+    g = lambda k: data.get(k) or []
+    players = {r.get("Batter") for r in g("batting")} | {r.get("Bowler") for r in g("bowling")} | \
+        {r.get("Fielder") for r in g("fielding")} | {r.get("Keeper") for r in g("keeping")} | {r.get("Player") for r in g("appearances")}
+    return Names({m["Opponent"] for m in g("matches")}, players, aliases, state_players)
+
+
 def league_history(client, league, seasons, candidates, known_divs, report, current_year):
     """Final league tables for past seasons, fetched once each and kept in league.json under "history"
     (season -> XI -> table). The division comes from a league match's details when this run didn't already see one."""
@@ -608,9 +616,7 @@ def main():
     state = load_json(state_path, {"last_run": None, "matches": {}, "players": {}})
     aliases = load_json(os.path.join(HERE, "aliases.json"), {"opponents": {}, "players": {}})
 
-    existing_players = {r.get("Batter") for r in data["batting"]} | {r.get("Bowler") for r in data["bowling"]} | \
-        {r.get("Fielder") for r in data["fielding"]} | {r.get("Keeper") for r in data["keeping"]} | {r.get("Player") for r in data["appearances"]}
-    names = Names({m["Opponent"] for m in data["matches"]}, existing_players, aliases, state.setdefault("players", {}))
+    names = site_names(data, aliases, state.setdefault("players", {}))
     report = {"mode": mode, "added": [], "amended": [], "unchanged": [], "identical": [], "compared_ok": [], "compared_diff": {},
               "skipped": [], "filtered": [], "removed": [], "would_remove": [], "kept": [], "league_history": [], "enriched": [], "warnings": [], "errors": [], "league": {}, "bonus": []}
     divisions = {}

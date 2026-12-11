@@ -60,3 +60,13 @@ def test_known_player_resolves_and_values():
 def test_empty_sheet():
     md = copy.deepcopy(MD_FULL); md["players"] = []
     assert ls.summarise(md, ROW, CFG)["sheet"] == []
+
+
+def test_opposition_rows_never_get_a_site_name():
+    md = copy.deepcopy(MD_FULL)
+    md["innings"][1]["bat"][0].update({"batsman_name": "Joe Hudson", "batsman_id": "1"})        # opposition namesake
+    md["innings"][0]["bowl"] = [{"bowler_name": "Joe Hudson", "bowler_id": "2", "overs": "3", "maidens": "0", "runs": "9", "wickets": "1"}]
+    g = ls.summarise(md, ROW, CFG, names=_names())
+    assert g["innings"][1]["card"][0]["site"] is None and g["innings"][1]["card"][0]["pid"] == "1"
+    assert g["innings"][0]["bowling"][0]["site"] is None and g["innings"][0]["bowling"][0]["pid"] == "2"
+    assert g["innings"][1]["bowling"][0]["site"]            # Hessle bowler still resolves
