@@ -132,3 +132,39 @@ def test_save_never_writes_alerted_and_save_alerted_patches_only_alerted(monkeyp
     req = calls[0]
     assert req.method == "PATCH" and json.loads(req.data) == {"alerted": row}
     assert "game_key=eq." in req.full_url
+
+
+def test_delivered_classification():
+    assert ls.delivered("sent to 3 of 3 subscriber(s). Message: x")
+    assert ls.delivered("sent to 2 of 3 subscriber(s), 1 failed (500: x). Message: x")
+    assert ls.delivered("sent to 0 of 0 subscriber(s). Message: x")
+    assert ls.delivered("not set up yet - nothing sent.")
+    assert ls.delivered("pywebpush isn't installed - nothing sent.")
+    assert not ls.delivered("couldn't read the sign-up list (boom). Has alerts/push_setup.sql been run?")
+    assert not ls.delivered("sent to 0 of 2 subscriber(s), 2 failed (500: x). Message: x")
+
+
+def test_save_alerted_prints_one_failure_line_per_run(monkeypatch, capsys):
+    import urllib.error
+    _env(monkeypatch)
+    def boom(req, timeout=0): raise urllib.error.HTTPError(req.full_url, 400, "column does not exist", {}, None)
+    monkeypatch.setattr(ls.urllib.request, "urlopen", boom)
+    ls.save_alerted([{"key": "a"}, {"key": "b"}])
+    assert capsys.readouterr().out.count("live_alert_snapshot.sql") == 1
+
+
+def test_main_advances_alerted_only_when_delivered(monkeypatch):
+    fixtures = os.path.join(HERE, "fixtures")
+    stale = {"status": "live", "innings": [], "chase": None}     # 1st XI: now a result, so there is an event; 2nd XI: first sight, none
+    outcome = {}
+    def run(ok):
+        advanced = []
+        monkeypatch.setattr(ls, "previous", lambda keys: {k: stale for k in keys if k.endswith("|1st")})
+        monkeypatch.setattr(ls, "save", lambda rows: "saved")
+        monkeypatch.setattr(ls, "notify", lambda g, evs: (ok, "msg"))
+        monkeypatch.setattr(ls, "save_alerted", lambda rows: advanced.extend(r["team"] for r in rows))
+        monkeypatch.setattr(sys, "argv", ["livescore", "--fixtures", fixtures, "--date", "2026-04-25"])
+        ls.main()
+        return sorted(advanced)
+    assert run(False) == ["2nd"]            # delivery failed: the game with events is held, the quiet one advances
+    assert run(True) == ["1st", "2nd"]      # delivered: both advance

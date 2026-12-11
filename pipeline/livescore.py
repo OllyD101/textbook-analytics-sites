@@ -10,6 +10,7 @@ minute, so the score moves without the site having to be rebuilt.
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -195,7 +196,7 @@ def events(prev, cur):
 def notify(game, evs):
     """One notification per game per check, with only the moments each person chose; the title is the live score."""
     if not evs:
-        return "nothing new"
+        return True, "nothing new"
     sys.path.insert(0, HERE)
     from notify import push_all
     title = f"{game['team']} XI v {game['opponent']} \u00b7 " + (score_line(game) if game.get("status") != "result" else "Result")
@@ -205,7 +206,18 @@ def notify(game, evs):
         lines = [t for k, t in evs if p.get(k)]
         return (title, "\n".join(lines)) if lines else None
     site = (os.environ.get("SITE_URL") or "./").strip()
-    return push_all(title, "", site, tag=f"hessle-live-{game['team']}-{game['key'].split('|')[0].replace('/', '')}", build=build)
+    msg = push_all(title, "", site, tag=f"hessle-live-{game['team']}-{game['key'].split('|')[0].replace('/', '')}", build=build)
+    return delivered(msg), msg
+
+
+def delivered(msg):
+    """Was that send worth moving on from? False only when it genuinely failed (sign-up list unreadable, or every send failed),
+    so the next check retries. Push not being set up at all counts as done: nothing could ever send, and holding would flood later."""
+    msg = str(msg or "")
+    if msg.startswith("couldn't read the sign-up list"):
+        return False
+    m = re.match(r"sent to (\d+) of \d+ subscriber", msg)
+    return not (m and m.group(1) == "0" and re.search(r", [1-9]\d* failed \(", msg))
 
 
 def alert_baseline(row):
@@ -236,10 +248,12 @@ def previous(keys):
 
 
 def save_alerted(rows):
-    """Remember what we've alerted on, one game at a time. Quietly does nothing if the column isn't there yet."""
+    """Remember what we've alerted on, one game at a time (only the games to advance). At most one failure line per run,
+    which is what you'll see until alerts/live_alert_snapshot.sql has been run."""
     url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
     if not url or not key:
         return
+    failed = None
     for r in rows:
         q = urllib.parse.urlencode({"game_key": "eq." + r["key"]})
         req = _rest(url + "/rest/v1/live_scores?" + q, key)
@@ -249,7 +263,9 @@ def save_alerted(rows):
             with urllib.request.urlopen(req, timeout=20):
                 pass
         except Exception as e:
-            print(f"  couldn't save alert snapshot for {r['key']} ({e}). Has alerts/live_alert_snapshot.sql been run?")
+            failed = failed or e
+    if failed:
+        print(f"  couldn't save alert snapshot ({failed}). Has alerts/live_alert_snapshot.sql been run?")
 
 
 def save(rows):
@@ -316,12 +332,19 @@ def main():
         print("Live scores: dry run, nothing saved."); return
     before = previous([r["key"] for r in rows])
     print("Live scores: " + save(rows))
+    advance = []
     for r in rows:
         evs = events(before.get(r["key"]), r)
+        ok = True
         if evs:
             print(f"  {r['team']} XI updates: " + " | ".join(t for _, t in evs))
-            print("  Live alert: " + notify(r, evs))
-    save_alerted(rows)
+            ok, msg = notify(r, evs)
+            print("  Live alert: " + msg)
+            if not ok:
+                print(f"  {r['team']} XI: alert not delivered, will retry at the next check.")
+        if ok:
+            advance.append(r)
+    save_alerted(advance)
 
 
 if __name__ == "__main__":
