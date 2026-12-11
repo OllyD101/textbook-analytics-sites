@@ -14716,13 +14716,14 @@ function hlNameMap(g) {
   (g.innings || []).forEach(function(i) { if (i.us) (i.card || []).forEach(put); else (i.bowling || []).forEach(put); });
   return map;
 }
-// did Hessle win? The result text names the winners ("Hessle won by 5 wickets", "Walkington won by 8 wickets")
+// how-out codes that never give a duck: pipeline/transform.py HOW_OUT's Retired, Retired Not Out and Not Out (same normalising as its _code)
+var HL_NO_DUCK = { rtd: 1, retired: 1, retiredout: 1, ro_retired: 1, rh: 1, retiredhurt: 1, retirednotout: 1, rtno: 1, no: 1, notout: 1 };
+function hlHowCode(s) { return String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z_]/g, ''); }
+// did Hessle win? Only when the result text names Hessle as the winner ("Hessle won by 5 wickets", "Walkington won by 8 wickets")
 function hlWon(g) {
   var m = /^(.*?)\s+won\b/i.exec(String(g.result || '').trim());
   if (!m) return false;
-  var who = hlNameKey(m[1]), opp = hlNameKey(g.opponent);
-  if (who.indexOf('hessle') >= 0) return true;
-  return !!opp && opp.indexOf(who) < 0 && who.indexOf(opp) < 0;
+  return hlNameKey(m[1]).indexOf('hessle') >= 0;
 }
 function hlFantasyPoints(g) {
   var P = FANTASY_POINTS, map = hlNameMap(g || {}), out = {}, played = {}, result = !!g && g.status === 'result';
@@ -14745,7 +14746,7 @@ function hlFantasyPoints(g) {
         add(p, 'runs', r * P.run);
         if (s6) add(p, 'sixes', s6 * P.six);
         if (r >= 100) add(p, 'hundred', P.hundred); else if (r >= 50) add(p, 'fifty', P.fifty);
-        if (r === 0 && b.out && !/retired/i.test(String(b.ho || '') + ' ' + String(b.how || ''))) add(p, 'duck', P.duck);
+        if (r === 0 && b.out && !HL_NO_DUCK[hlHowCode(b.ho)] && !HL_NO_DUCK[hlHowCode(b.how)] && !/retired/i.test(String(b.how || ''))) add(p, 'duck', P.duck);
       });
     } else {
       (i.bowling || []).forEach(function(w) {

@@ -524,7 +524,10 @@ FANT_INNS = """[{side: 'Hessle', us: true, runs: 200, wkts: 4, overs: '40', card
     {n: 'Bob B', site: 'B Bob', r: 52, b: 50, f4: 4, s6: 0, out: true, how: 'b X', ho: 'b'},
     {n: 'Cy C', site: 'C Cy', r: 0, b: 3, f4: 0, s6: 0, out: true, how: 'b X', ho: 'b'},
     {n: 'Di D', site: 'D Di', r: 0, b: 3, f4: 0, s6: 0, out: true, how: 'retired', ho: 'retired'},
-    {n: 'Ed E', site: 'E Ed', r: 0, b: 3, f4: 0, s6: 0, out: false, how: 'not out', ho: 'no'}], bowling: []},
+    {n: 'Ed E', site: 'E Ed', r: 0, b: 3, f4: 0, s6: 0, out: false, how: 'not out', ho: 'no'},
+    {n: 'Jo J', site: 'J Jo', r: 0, b: 3, f4: 0, s6: 0, out: true, how: 'out', ho: 'rtd'},
+    {n: 'Ky K', site: 'K Ky', r: 0, b: 3, f4: 0, s6: 0, out: true, how: 'out', ho: 'rh'},
+    {n: 'Lu L', site: 'L Lu', r: 0, b: 3, f4: 0, s6: 0, out: true, how: 'out', ho: 'rtno'}], bowling: []},
   {side: 'Test CC', us: false, runs: 90, wkts: 10, overs: '30', card: [
     {n: 'o1', r: 1, out: true, ho: 'ct', fielder: 'Fay F', bowler: 'Gus G'},
     {n: 'o2', r: 1, out: true, ho: 'ct', fielder: 'Fay F', bowler: 'Gus G'},
@@ -553,6 +556,7 @@ def test_fantasy_rules_on_a_synthetic_card(browser, site_url):
     assert r["B Bob"]["parts"] == {"runs": 52, "fifty": 10, "win": 3}
     assert r["C Cy"]["parts"] == {"duck": -8, "win": 3} and r["C Cy"]["pts"] == -5   # out for nought
     assert "duck" not in r["D Di"]["parts"] and "duck" not in r["E Ed"]["parts"]      # retired, and not out
+    assert all("duck" not in r[n]["parts"] for n in ("J Jo", "K Ky", "L Lu"))         # Play-Cricket codes rtd, rh, rtno
     # Gus: 5 wickets 60 + 2 maidens 8 + five-for 16 (replaces four) + run out 10 + win
     assert r["G Gus"]["parts"] == {"wickets": 60, "maidens": 8, "five_wkts": 16, "run_outs": 10, "win": 3}
     assert r["I Ivy"]["parts"] == {"wickets": 48, "four_wkts": 8, "win": 3} and "Ivy I" not in r
@@ -568,6 +572,9 @@ def test_fantasy_no_win_for_a_loss_and_provisional_before_the_result(browser, si
     assert all("win" not in p["parts"] for p in fant_game(page, result="Test CC won by 8 wickets").values())
     assert all("win" not in p["parts"] for p in fant_game(page, status="live", result="").values())
     assert all("win" not in p["parts"] for p in fant_game(page, result="Match tied").values())
+    # the opponent spelt differently in the result text is still not a Hessle win
+    assert all("win" not in p["parts"] for p in fant_game(page, result="Driffield Town CC won by 5 wickets").values())
+    assert all("win" in p["parts"] for p in fant_game(page, result="Hessle Cricket Club won by 5 runs").values())
     page.evaluate("() => { renderWatch(); }")
     assert not errors
 
