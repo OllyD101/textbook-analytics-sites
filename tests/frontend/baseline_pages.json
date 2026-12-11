@@ -129,11 +129,11 @@
  },
  "records": {
   "active": true,
-  "buttons": 408,
+  "buttons": 405,
   "canvases": 0,
-  "chars": 34496,
-  "elements": 4248,
-  "sha1": "a8fb71cfbefb"
+  "chars": 34517,
+  "elements": 4238,
+  "sha1": "08d9778c9cc8"
  },
  "season": {
   "active": true,

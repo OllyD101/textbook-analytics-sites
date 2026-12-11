@@ -39,10 +39,14 @@ def browser():
         b.close()
 
 
-def open_site(browser, url, width=1280, height=900):
+def open_site(browser, url, width=1280, height=900, storage=None):
     """Returns (page, errors). errors collects uncaught exceptions and console errors from our own code."""
+    # storage: a dict put in localStorage before the page loads (a returning visitor, saved settings)
     assert CHART_JS.exists(), "Run `npm install` first (Chart.js is needed so the page works offline)."
     ctx = browser.new_context(viewport={"width": width, "height": height}, service_workers="block")
+    if storage:
+        import json
+        ctx.add_init_script("(function(s){ for (var k in s) localStorage.setItem(k, s[k]); })(" + json.dumps(storage) + ");")
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
