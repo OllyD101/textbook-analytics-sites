@@ -1815,6 +1815,24 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 /* player names in the long Streaks and Club Network lists: a taller invisible tap area (layout unchanged) */
 #page-streaks a,#page-network a{position:relative;}
 #page-streaks a::after,#page-network a::after{content:'';position:absolute;inset:-13px -4px;}
+
+/* ── Hessle Live (Watch page) ── */
+.hl{margin-bottom:20px;} .hl .tabs{margin-bottom:12px;}
+.hl-head{margin:0 0 12px;} .hl-who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;} .hl-v{font-weight:600;}
+.hl-st{margin-left:auto;font-size:.72rem;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);} .hl-st.on{color:#ff6b70;}
+.hl-score{margin-top:6px;font-size:.95rem;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;} .hl-score b{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-variant-numeric:tabular-nums;} .hl-score small,.hl-t{color:var(--muted);} .hl-t.us{color:var(--text);}
+.hl-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
+.hl-stream:empty{display:none;} .hl-stream .live-card{border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+.hl-line{margin:0 0 12px;font-size:1rem;}
+.hl-xi h3{margin:0 0 8px;font-size:.78rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);}
+.hl-xi ol{list-style:none;margin:0;padding:0;} .hl-xi li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.hl-pos{width:1.4em;color:var(--muted);font-variant-numeric:tabular-nums;} .hl-nm{flex:1;min-width:0;} .hl-nm small{color:var(--muted);}
+.hl-app{display:flex;align-items:baseline;gap:8px;color:var(--muted);font-variant-numeric:tabular-nums;} .hl-app em{font-style:normal;font-size:.68rem;font-weight:800;letter-spacing:1px;}
+.hl-app.gold,.hl-app.gold b{color:#e0b341;}
+.hl-note{margin:8px 0 0;font-size:.78rem;color:var(--muted);}
+.hl-mc{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-weight:600;cursor:pointer;}
+.hl-body{min-width:0;}
+@media(min-width:1000px){.hl-cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start;} .hl-cols.hl-nostream{grid-template-columns:minmax(0,1fr);}}
 </style>
 </head>
 <body>
@@ -2614,6 +2632,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 <!-- WATCH -->
 <div id="page-watch" class="page">
   <header class="pg-head"><h1>Watch</h1><p>Home games are streamed live on YouTube. Watch them here as they happen, or catch up on any game since streaming began.</p></header>
+  <div id="hl"></div>
   <div id="watch-live"></div>
   <div id="watch-scores"></div>
   <div class="wt-bar"><div class="tabs wt-xis" role="group" aria-label="Show streams for"></div><a class="ov-more" id="wt-channel" href="https://www.youtube.com/@HessleCricketClub" target="_blank" rel="noopener">The club's YouTube channel &rarr;</a></div>
@@ -11065,9 +11084,12 @@ function renderWatch() {
   var lv = STREAMS.live, live = document.getElementById('watch-live'), grid = document.getElementById('watch-grid');
   if (!grid) return;
   if (STREAMS.channel) document.getElementById('wt-channel').href = 'https://www.youtube.com/channel/' + encodeURIComponent(STREAMS.channel);
-  live.innerHTML = lv && lv.live && lv.id
+  var hl = typeof hlRender === 'function' && hlRender();   // Hessle Live owns the top of the page on a game day (its stream is in there)
+  if (hl && !(lv && lv.live && lv.id && !hlGames().some(hlStreamFor))) live.innerHTML = '';
+  else live.innerHTML = lv && lv.live && lv.id
     ? '<section class="table-card live-card"><div class="table-header"><span class="table-title"><span class="live-dot" aria-hidden="true"></span>LIVE <span class="live-what">' + _esc(lv.team && lv.opponent ? lv.team + ' XI v ' + lv.opponent : (lv.title || '')) + '</span></span></div>' + _ytFrame(lv.id, lv.title, false) + '</section>'
     : '<div class="wt-off"><b>Nothing live right now.</b> When a home game is being streamed it plays here, and anyone with result alerts on gets a "Live now" notification.</div>';
+  if (hl) { var ws = document.getElementById('watch-scores'); if (ws) ws.innerHTML = ''; }
   var vids = STREAMS.videos.slice();
   var xis = XI_ORDER.filter(function(x) { return vids.some(function(v) { return v.team === x; }); });
   document.querySelector('.wt-xis').innerHTML = ['all'].concat(xis).map(function(x) {
@@ -11191,6 +11213,8 @@ function _lsCard(g) {
 function renderLiveScores() {
   var html = LIVE_SCORES.length ? '<section class="ov-block ls-wrap" aria-label="Today’s scores"><div class="lr-head"><span class="lr-title">Today’s scores</span><span class="lr-record">From the scorers’ app, refreshed every minute</span></div><div class="lr-grid">' + LIVE_SCORES.map(_lsCard).join('') + '</div></section>' : '';
   ['ov-scores', 'watch-scores'].forEach(function(id) { var el = document.getElementById(id); if (el) el.innerHTML = html; });
+  var wp = document.getElementById('page-watch');
+  if (wp && wp.classList.contains('active') && typeof hlRender === 'function' && hlRender()) document.getElementById('watch-scores').innerHTML = '';   // Hessle Live replaces the score cards on Watch
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(loadLiveScores, 1500); }); else setTimeout(loadLiveScores, 1500);
 
@@ -14355,6 +14379,102 @@ function renderStPotmCal() {
 }
 
 
+// ════ Hessle Live: today's games on the Watch page (stream, team sheet, scorecard, head-to-head, fantasy) ════
+// Rows come from LIVE_SCORES (132-off-season.js). Old rows lack newer fields (innings card, sheet, ...): every render tolerates that.
+// The tab bodies are hlLive / hlScorecard / hlH2H / hlFantasy, defined in the files that follow; until they exist a tab is empty.
+var HL = { team: null, tab: 'live' };
+var HL_TABS = [['live', 'Live'], ['scorecard', 'Scorecard'], ['h2h', 'Head-to-head'], ['fantasy', 'Fantasy']];
+function hlGames() {
+  return (typeof LIVE_SCORES !== 'undefined' && LIVE_SCORES ? LIVE_SCORES : []).filter(function(g) { return g && g.team; })
+    .sort(function(a, b) { return XI_ORDER.indexOf(a.team) - XI_ORDER.indexOf(b.team); });
+}
+function hlStreamFor(g) {
+  var s = typeof STREAMS !== 'undefined' ? STREAMS.live : null;
+  return s && s.live && s.id && g && s.team === g.team ? s : null;
+}
+// the game's date as YYYY-MM-DD: the live key is "dd/mm/yyyy|team"
+function hlDate(g) {
+  var d = String((g && g.key) || '').split('|')[0], m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+}
+function hlOrd(n) { var t = n % 100, s = (t >= 11 && t <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'); return n + s; }
+// a player's appearance number in this game: the games on the site strictly before its date, plus one
+function hlAppearance(site, iso) {
+  var n = 0, G = fxGames();
+  Object.keys(G).forEach(function(k) { if (G[k].date < iso && G[k].players.has(site)) n++; });
+  return n + 1;
+}
+function hlChosen(games) {
+  if (!games.some(function(g) { return g.team === HL.team; })) {
+    var s = games.filter(hlStreamFor)[0];
+    HL.team = (s || games[0]).team;
+  }
+  return games.filter(function(g) { return g.team === HL.team; })[0];
+}
+function hlScoreLine(g) {
+  return (g.innings || []).map(function(i) {
+    return '<span class="hl-t' + (i.us ? ' us' : '') + '">' + _esc(i.side) + '</span> <b>' + i.runs + (i.wkts >= 10 ? '' : '/' + i.wkts) + '</b> <small>(' + _esc(i.overs) + (g.max_overs ? '/' + g.max_overs : '') + ' ov)</small>';
+  }).join('<span class="hl-sep">&middot;</span>');
+}
+function hlHead(g) {
+  var st = { live: 'LIVE', 'innings break': 'Innings break', result: 'Result', 'not started': 'Starts soon' }[g.status] || g.status || '';
+  return '<div class="hl-head"><div class="hl-who"><span class="badge badge-' + xiClass(g.team) + '">' + _esc(g.team) + '</span><span class="hl-v">v ' + _esc(g.opponent || '') + ' &middot; ' + (g.home === false ? 'Away' : 'Home') + '</span>' +
+    '<span class="hl-st' + (g.status === 'live' ? ' on' : '') + '">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + _esc(st) + '</span></div>' +
+    ((g.innings || []).length ? '<div class="hl-score">' + hlScoreLine(g) + '</div>' : '') + '</div>';
+}
+function hlXI(g) {
+  var sheet = g.sheet || [], iso = hlDate(g);
+  var rows = sheet.map(function(p, i) {
+    var site = p.site, n = site && iso ? hlAppearance(site, iso) : null, gold = n === 1 || (n && n % 50 === 0);
+    var tag = n == null ? '' : '<span class="hl-app' + (gold ? ' gold' : '') + '"><b>' + n + '</b>' + (gold ? '<em>' + (n === 1 ? 'DEBUT' : hlOrd(n).toUpperCase() + ' APPEARANCE') + '</em>' : '') + '</span>';
+    return '<li><span class="hl-pos">' + (i + 1) + '</span><span class="hl-nm">' + _esc(site || p.n) + (p.wk ? ' <small>(wk)</small>' : '') + '</span>' + tag + '</li>';
+  }).join('');
+  return '<section class="hl-xi"><h3>Hessle XI</h3>' + (rows ? '<ol>' + rows + '</ol><p class="hl-note">The number is the player’s appearance for Hessle.</p>' : '<p class="hl-note">The team sheet isn’t in yet.</p>') + '</section>';
+}
+function hlTabBody(name, g) {
+  var f = { live: 'hlLive', scorecard: 'hlScorecard', h2h: 'hlH2H', fantasy: 'hlFantasy' }[name];
+  return typeof window[f] === 'function' ? (window[f](g) || '') : '';
+}
+function hlPanel(g) {
+  var iso = hlDate(g), out = '';
+  if (g.status === 'not started') return hlXI(g) + '<section class="hl-body">' + hlTabBody('h2h', g) + '</section>';
+  var tabs = HL_TABS, m = null;
+  if (g.status === 'innings break' && g.innings && g.innings[0]) out += '<p class="hl-line"><b>' + _esc(g.innings[0].us ? (g.opponent || 'They') : 'Hessle') + ' need ' + (g.innings[0].runs + 1) + ' to win</b></p>';
+  if (g.status === 'result') {
+    out += '<p class="hl-line"><b>' + _esc(g.result || 'Result') + '</b></p>';
+    m = iso ? _mcFind(iso, g.team) : null;
+    if (m) return out + '<button type="button" class="hl-mc" onclick="openMatchCentre(' + _esc(JSON.stringify(m.Date)) + ',' + _esc(JSON.stringify(m.Team)) + ',' + _esc(JSON.stringify(m.Opponent)) + ')">Full match centre &rarr;</button>';
+    tabs = HL_TABS.slice(1);
+  }
+  var cur = tabs.some(function(t) { return t[0] === HL.tab; }) ? HL.tab : tabs[0][0];
+  return out + '<div class="tabs hl-tabs" role="tablist" aria-label="Game views">' + tabs.map(function(t) {
+    return '<button type="button" role="tab" class="tab' + (t[0] === cur ? ' active' : '') + '" aria-selected="' + (t[0] === cur) + '" onclick="hlTab(\'' + t[0] + '\')">' + t[1] + '</button>';
+  }).join('') + '</div><section class="hl-body" role="tabpanel">' + hlTabBody(cur, g) + '</section>';
+}
+// Returns false (and empties #hl) when there is no game today. The stream iframe is only rebuilt when the stream changes, so the
+// minute-by-minute refresh never restarts the video.
+function hlRender() {
+  var el = document.getElementById('hl'); if (!el) return false;
+  var games = hlGames();
+  if (!games.length) { el.innerHTML = ''; return false; }
+  var g = hlChosen(games), s = hlStreamFor(g);
+  if (!el.querySelector('.hl-cols')) el.innerHTML = '<section class="hl" aria-label="Hessle Live"><div id="hl-chips"></div><div id="hl-head"></div><div class="hl-cols"><div id="hl-stream" class="hl-stream"></div><div id="hl-panel" class="hl-panel"></div></div></section>';
+  document.getElementById('hl-chips').innerHTML = games.length > 1 ? '<div class="tabs hl-chips" role="group" aria-label="Game">' + games.map(function(x) {
+    return '<button type="button" class="tab' + (x.team === g.team ? ' active' : '') + '" aria-pressed="' + (x.team === g.team) + '" onclick="hlTeam(' + _esc(JSON.stringify(x.team)) + ')">' + _esc(x.team) + ' XI</button>';
+  }).join('') + '</div>' : '';
+  document.getElementById('hl-head').innerHTML = hlHead(g);
+  var box = document.getElementById('hl-stream'), sig = s ? s.id : '';
+  if (box.getAttribute('data-sig') !== sig) {
+    box.setAttribute('data-sig', sig);
+    box.innerHTML = s ? '<div class="live-card">' + _ytFrame(s.id, g.team + ' XI v ' + (g.opponent || ''), false) + '</div>' : '';
+  }
+  el.querySelector('.hl-cols').classList.toggle('hl-nostream', !s);
+  document.getElementById('hl-panel').innerHTML = hlPanel(g);
+  return true;
+}
+function hlTab(name) { HL.tab = name; hlRender(); }
+function hlTeam(team) { HL.team = team; hlRender(); }
 // ════ League tables: all three XIs side by side; open one for results against each side and its finishes over the years ════
 var LG = { y: '', xi: '', m: '1st' };
 function _lgXIs() { return ['1st', '2nd'].concat(Object.keys(LEAGUE_TABLES).sort(function(a, b) { return ((XI_ORDER.indexOf(a) + 1) || 99) - ((XI_ORDER.indexOf(b) + 1) || 99); })); }
