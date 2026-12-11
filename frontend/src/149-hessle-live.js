@@ -232,3 +232,79 @@ function hlScorecard(g) {
   var inns = (g && g.innings) || [];
   return inns.length ? inns.map(function(i, k) { return hlInnings(g, i, k); }).join('') : '<p class="hl-note">The scorecard isn’t in yet.</p>';
 }
+
+// ── Head-to-head tab: Hessle's record against today's opponent, from the games before today ──
+// The live row has the Play-Cricket club name ("Driffield Town CC"); the site's matches use alias-resolved names ("Driffield Town").
+// Match on askOppKey, then on "starts with" either way ("sutton on hull" v "sutton"); the busiest site opponent wins a tie.
+function hlOppName(opponent) {
+  var k = askOppKey(String(opponent || '')), cnt = {}, best = null;
+  if (!k) return null;
+  CRICKET_DATA.matches.forEach(function(m) { cnt[m.Opponent] = (cnt[m.Opponent] || 0) + 1; });
+  var names = Object.keys(cnt);
+  var exact = names.filter(function(n) { return askOppKey(n) === k; });
+  var loose = names.filter(function(n) { var a = askOppKey(n); return a && (k.indexOf(a + ' ') === 0 || a.indexOf(k + ' ') === 0); });
+  (exact.length ? exact : loose).forEach(function(n) { if (!best || cnt[n] > cnt[best]) best = n; });
+  return best;
+}
+function hlWLD(ms) {
+  var r = { W: 0, L: 0, D: 0, n: ms.length };
+  ms.forEach(function(m) { if (m.Result === 'W' || m.Result === 'L' || m.Result === 'D') r[m.Result]++; });
+  return r;
+}
+// iso (optional): only games strictly before it count
+function hlH2HData(opponent, team, iso) {
+  var name = hlOppName(opponent), before = function(r) { return !iso || r.Date < iso; };
+  var out = { thisXI: hlWLD([]), allXIs: hlWLD([]), last: null, topRuns: [], topWk: [], hiScore: null, bestBowl: null, theirBest: [] };
+  if (!name) return out;
+  var mine = function(r) { return r.Opponent === name && before(r); };
+  var ms = CRICKET_DATA.matches.filter(mine).sort(function(a, b) { return a.Date < b.Date ? -1 : a.Date > b.Date ? 1 : 0; });
+  out.allXIs = hlWLD(ms);
+  out.thisXI = hlWLD(ms.filter(function(m) { return m.Team === team; }));
+  out.last = ms.length ? ms[ms.length - 1] : null;
+  var top = function(rows, nk, vk, ok) {
+    var t = {};
+    rows.forEach(function(r) { if (ok(r) && r[nk] && !NOT_PLAYERS.has(r[nk]) && hlNum(r[vk])) t[r[nk]] = (t[r[nk]] || 0) + r[vk]; });
+    return Object.keys(t).filter(function(n) { return t[n] > 0; }).map(function(n) { return { name: n, v: t[n] }; }).sort(function(a, b) { return b.v - a.v; }).slice(0, 3);
+  };
+  out.topRuns = top(CRICKET_DATA.batting || [], 'Batter', 'Runs', mine).map(function(x) { return { name: x.name, runs: x.v }; });
+  out.topWk = top(CRICKET_DATA.bowling || [], 'Bowler', 'Wickets', mine).map(function(x) { return { name: x.name, wk: x.v }; });
+  (CRICKET_DATA.batting || []).forEach(function(r) {
+    if (mine(r) && hlNum(r.Runs) != null && (!out.hiScore || r.Runs > out.hiScore.runs)) out.hiScore = { name: r.Batter, runs: r.Runs, date: r.Date };
+  });
+  (CRICKET_DATA.bowling || []).forEach(function(r) {
+    if (!mine(r) || hlNum(r.Wickets) == null || hlNum(r.Runs) == null) return;
+    var b = out.bestBowl;
+    if (!b || r.Wickets > b.wk || (r.Wickets === b.wk && r.Runs < b.runs)) out.bestBowl = { name: r.Bowler, wk: r.Wickets, runs: r.Runs, date: r.Date };
+  });
+  // the opposition's players come with the detail file, which loads after the page: leave them out until it has
+  if (typeof DETAIL_READY !== 'undefined' && DETAIL_READY) {
+    var tb = top(CRICKET_DATA.opp_batting || [], 'Batter', 'Runs', function(r) { return mine(r) && _did(r); });
+    var tw = top(CRICKET_DATA.opp_bowling || [], 'Bowler', 'Wickets', mine);
+    out.theirBest = tb.map(function(x) { return { name: x.name, what: x.v + (x.v === 1 ? ' run' : ' runs') }; })
+      .concat(tw.map(function(x) { return { name: x.name, what: x.v + (x.v === 1 ? ' wicket' : ' wickets') }; }));
+  }
+  return out;
+}
+function hlRecLine(label, r) {
+  return '<li><div class="hl-pl"><span class="hl-nm">' + _esc(label) + '</span><span class="hl-today"><b>' + r.W + '</b> won &middot; <b>' + r.L + '</b> lost' + (r.D ? ' &middot; <b>' + r.D + '</b> drawn' : '') + '</span></div></li>';
+}
+function hlPlayerList(title, rows, fmt) {
+  return rows.length ? '<section class="hl-blk"><h3>' + _esc(title) + '</h3><ul class="hl-rows">' + rows.map(function(x) {
+    return '<li><div class="hl-pl"><span class="hl-nm">' + _esc(x.name) + '</span><span class="hl-today">' + fmt(x) + '</span></div></li>';
+  }).join('') + '</ul></section>' : '';
+}
+function hlH2H(g) {
+  var opp = (g && g.opponent) || 'them', team = g && g.team, d = hlH2HData(g && g.opponent, team, hlDate(g || {}));
+  if (!d.allXIs.n) return '<section class="hl-blk"><h3>Head-to-head</h3><p class="hl-note">First meeting: Hessle haven’t played ' + _esc(opp) + ' before, as far as the site’s records go.</p></section>';
+  var last = d.last, out = '<section class="hl-blk"><h3>Head-to-head v ' + _esc(opp) + '</h3><ul class="hl-rows">' +
+    (team && d.thisXI.n ? hlRecLine(team + ' XI (' + d.thisXI.n + ')', d.thisXI) : '') + hlRecLine('All XIs (' + d.allXIs.n + ')', d.allXIs) + '</ul>';
+  if (last) out += '<p class="hl-note">Last met ' + _esc(_shortDate(last.Date)) + ' (' + _esc(last.Team) + ' XI): ' + ({ W: 'Hessle won', L: 'Hessle lost', D: 'drawn' }[last.Result] || 'no result') +
+    (hlNum(last['Runs Scored']) != null && hlNum(last['Runs Conceded']) != null ? ', ' + last['Runs Scored'] + ' v ' + last['Runs Conceded'] : '') + '.</p>';
+  out += '</section>' + hlPlayerList('Hessle run-scorers', d.topRuns, function(x) { return '<b>' + hlNum(x.runs) + '</b> runs'; }) +
+    hlPlayerList('Hessle wicket-takers', d.topWk, function(x) { return '<b>' + hlNum(x.wk) + '</b> wkts'; });
+  var best = [];
+  if (d.hiScore) best.push('Highest score <b>' + hlNum(d.hiScore.runs) + '</b> (' + _esc(d.hiScore.name) + ')');
+  if (d.bestBowl && d.bestBowl.wk > 0) best.push('Best bowling <b>' + hlNum(d.bestBowl.wk) + '/' + hlNum(d.bestBowl.runs) + '</b> (' + _esc(d.bestBowl.name) + ')');
+  if (best.length) out += '<p class="hl-line hl-sum">' + best.join('<span class="hl-sep">&middot;</span>') + '</p>';
+  return out + hlPlayerList('Their best v Hessle', d.theirBest, function(x) { return _esc(x.what); });
+}

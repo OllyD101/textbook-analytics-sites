@@ -154,6 +154,7 @@ def test_scores_arriving_after_streams_leave_one_player(browser, site_url):
 
 # ── Live tab ──
 FUTURE = "01/01/2099"          # a date after every game on the site, so "before today" is all of the data
+FUTURE_ISO = "2099-01-01"
 
 
 def live_game(page, innings_js, stream=True, key=FUTURE):
@@ -342,4 +343,74 @@ def test_scorecard_old_rows_and_empty(browser, site_url):
     txt = page.inner_text("#hl .hl-body")
     assert "The scorecard isn’t in yet." in txt
     assert "undefined" not in txt and "NaN" not in txt
+    assert not errors
+
+
+# ── Head-to-head tab ──
+H2H_OPP = """() => { const c = {}; CRICKET_DATA.matches.forEach(m => { c[m.Opponent] = (c[m.Opponent] || 0) + 1; });
+  const o = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return o; }"""
+
+
+def h2h_data(page, opp, team="1st", iso=""):
+    return page.evaluate("([o, t, i]) => hlH2HData(o, t, i)", [opp, team, iso])
+
+
+def test_h2h_counts_match_matches_page(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    opp = page.evaluate(H2H_OPP)
+    # the live row carries the Play-Cricket name ("X CC"); the site's alias-resolved name has no "CC"
+    d = h2h_data(page, opp + " CC", "1st", FUTURE_ISO)
+    want = page.evaluate("""([o]) => { const f = ms => { const r = {W: 0, L: 0, D: 0, n: ms.length}; ms.forEach(m => { if (r[m.Result] != null) r[m.Result]++; }); return r; };
+      const ms = CRICKET_DATA.matches.filter(m => m.Opponent === o); return {all: f(ms), xi: f(ms.filter(m => m.Team === '1st')), last: ms.map(m => m.Date).sort().pop()}; }""", [opp])
+    assert d["allXIs"] == want["all"] and d["thisXI"] == want["xi"] and d["allXIs"]["n"] > 0
+    assert d["last"]["Date"] == want["last"]
+    # the tab renders the same numbers
+    page.evaluate("""([o]) => { LIVE_SCORES = [{key: '01/01/2099|1st', team: '1st', opponent: o + ' CC', home: true, status: 'live', updated: new Date().toISOString(), innings: [], sheet: []}];
+      STREAMS.live = {live: false}; HL.tab = 'h2h'; showPage('watch'); renderWatch(); }""", [opp])
+    txt = page.inner_text("#hl-panel")
+    assert "Head-to-head" in txt and str(want["all"]["n"]) in txt
+    assert not errors
+
+
+def test_h2h_name_fallback_and_games_before_today(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    opp = page.evaluate(H2H_OPP)
+    full = h2h_data(page, opp, "1st", FUTURE_ISO)
+    assert h2h_data(page, opp + " Cricket Club", "1st", FUTURE_ISO)["allXIs"] == full["allXIs"]
+    # a longer Play-Cricket name that starts with the site's name still finds the games
+    assert h2h_data(page, opp + " Village", "1st", FUTURE_ISO)["allXIs"] == full["allXIs"]
+    # the game's own date and later are left out
+    last = full["last"]["Date"]
+    before = h2h_data(page, opp, "1st", last)
+    assert before["allXIs"]["n"] < full["allXIs"]["n"]
+    assert not errors
+
+
+def test_first_meeting(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    d = h2h_data(page, "Zzyzx Wanderers CC", "1st", FUTURE_ISO)
+    assert d["allXIs"]["n"] == 0 and d["last"] is None and d["topRuns"] == [] and d["theirBest"] == []
+    page.evaluate("""() => { LIVE_SCORES = [{key: '01/01/2099|1st', team: '1st', opponent: 'Zzyzx Wanderers CC', home: true, status: 'not started', updated: new Date().toISOString(), innings: [], sheet: []}];
+      STREAMS.live = {live: false}; showPage('watch'); renderWatch(); }""")
+    assert "First meeting" in page.inner_text("#hl-panel")
+    page.evaluate("() => { LIVE_SCORES[0].opponent = ''; hlRender(); }")      # no opponent at all: still no error
+    assert not errors
+
+
+def test_h2h_leaders_their_best_and_escaping(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    opp = page.evaluate(H2H_OPP)
+    page.evaluate("""() => { DETAIL_READY = true; CRICKET_DATA.opp_batting = []; CRICKET_DATA.opp_bowling = []; }""")
+    page.evaluate("""([o]) => { CRICKET_DATA.opp_batting = [{Date: '2001-05-01', Team: '1st', Opponent: o, Batter: '<b>Evil</b>', Runs: 77, Dismissal: 'Bowled'}, {Date: '2099-02-02', Team: '1st', Opponent: o, Batter: 'Future Man', Runs: 99, Dismissal: 'Bowled'}];
+      CRICKET_DATA.opp_bowling = [{Date: '2001-05-01', Team: '1st', Opponent: o, Bowler: 'Quick Q', Wickets: 5, Runs: 20}]; }""", [opp])
+    d = h2h_data(page, opp, "1st", FUTURE_ISO)
+    names = [x["name"] for x in d["theirBest"]]
+    assert "<b>Evil</b>" in names and "Quick Q" in names and "Future Man" not in names
+    page.evaluate("""([o]) => { LIVE_SCORES = [{key: '01/01/2099|1st', team: '1st', opponent: o, home: true, status: 'live', updated: new Date().toISOString(), innings: [], sheet: []}];
+      STREAMS.live = {live: false}; HL.tab = 'h2h'; showPage('watch'); renderWatch(); }""", [opp])
+    assert page.locator("#hl-panel b:text-is('Evil')").count() == 0 and "<b>Evil</b>" in page.inner_text("#hl-panel")
+    # detail not loaded: their best is simply left out
+    page.evaluate("() => { DETAIL_READY = false; delete CRICKET_DATA.opp_batting; delete CRICKET_DATA.opp_bowling; hlRender(); }")
+    assert h2h_data(page, opp, "1st", FUTURE_ISO)["theirBest"] == []
+    assert page.inner_text("#hl-panel")
     assert not errors
