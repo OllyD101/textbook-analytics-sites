@@ -414,3 +414,186 @@ def test_h2h_leaders_their_best_and_escaping(browser, site_url):
     assert h2h_data(page, opp, "1st", FUTURE_ISO)["theirBest"] == []
     assert page.inner_text("#hl-panel")
     assert not errors
+
+
+# ── Fantasy tab ──
+import json
+import os
+import sys
+
+REPO = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "pipeline"))
+
+
+def _site_data():
+    from run import expand
+    km = json.load(open(REPO / "pipeline" / "key_map.json"))
+    return expand(json.load(open(REPO / "docs" / "data.json")), {v: k for k, v in km.items()})
+
+
+def _live_row(d, date, team):
+    """A finished game's data.json rows rebuilt in the shape of a Play-Cricket live row. Full names carry a 'PC ' prefix and are resolved to site names."""
+    k = lambda r: (r["Date"], r["Team"]) == (date, team)
+    pc = lambda n: "PC " + n
+    bat = [r for r in d["batting"] if k(r) and r.get("Batter")]
+    card, sheet = [], []
+    for r in bat:
+        sheet.append({"n": pc(r["Batter"]), "site": r["Batter"], "pid": None, "wk": False})
+        if r.get("Dismissal") == "DNB" or not isinstance(r.get("Runs"), (int, float)):
+            continue
+        dis = r.get("Dismissal") or ""
+        card.append({"n": pc(r["Batter"]), "site": r["Batter"], "r": r["Runs"], "b": r.get("Balls"), "f4": r.get("4s"), "s6": r.get("6s"),
+                     "out": dis not in ("Not Out", "Retired Not Out"), "how": dis, "ho": "retired" if dis == "Retired" else ""})
+    bowling = [{"n": pc(r["Bowler"]), "site": r["Bowler"], "w": r.get("Wickets") or 0, "r": r.get("Runs") or 0, "o": str(r.get("Overs") or 0), "m": r.get("Maidens") or 0}
+               for r in d["bowling"] if k(r) and r.get("Bowler")]
+    opp = []
+    for ds, who in (("fielding", "Fielder"), ("keeping", "Keeper")):
+        for r in d[ds]:
+            if not k(r) or not r.get(who):
+                continue
+            dis = (r.get("Dismissal") or "").lower()
+            ho = "st" if "stump" in dis else "run out" if dis == "run out" else "ct"
+            opp.append({"n": "Opp", "r": 10, "out": True, "ho": ho, "how": ho, "fielder": pc(r[who]), "bowler": pc(r["Bowler"]) if r.get("Bowler") else None})
+    m = next(x for x in d["matches"] if (x["Date"], x["Team"]) == (date, team))
+    y, mo, dd = date.split("-")
+    return {"key": f"{dd}/{mo}/{y}|{team}", "team": team, "opponent": m["Opponent"], "home": True, "status": "result", "result": "Hessle won by 10 runs",
+            "max_overs": 40, "chase": None, "match_id": 1, "updated": "2026-01-01T00:00:00Z", "sheet": sheet,
+            "innings": [{"side": "Hessle", "us": True, "runs": 100, "wkts": 5, "overs": "40", "card": card, "bowling": []},
+                        {"side": m["Opponent"], "us": False, "runs": 90, "wkts": 10, "overs": "40", "card": opp, "bowling": bowling}]}
+
+
+def _parity_game(d):
+    """The 2026 Hessle win with the most fielding rows whose bowlers and fielders all batted (so every full name is on the sheet)."""
+    best = None
+    for m in d["matches"]:
+        if m["Date"][:4] != "2026" or m.get("Result") != "W":
+            continue
+        k = (m["Date"], m["Team"])
+        batters = {r["Batter"] for r in d["batting"] if (r["Date"], r["Team"]) == k}
+        others = {r["Bowler"] for r in d["bowling"] if (r["Date"], r["Team"]) == k} | \
+                 {r.get("Fielder") or r.get("Keeper") for ds in ("fielding", "keeping") for r in d[ds] if (r["Date"], r["Team"]) == k}
+        n = sum(1 for ds in ("fielding", "keeping") for r in d[ds] if (r["Date"], r["Team"]) == k)
+        if not (others - {None}) <= batters:
+            continue
+        if best is None or n > best[0]:
+            best = (n, k)
+    return best[1]
+
+
+def fantasy_pts(page, row):
+    return page.evaluate("""(row) => { LIVE_SCORES = [row]; STREAMS.live = {live: false};
+      return hlFantasyPoints(row).map(p => ({name: p.name, pts: p.pts, parts: p.parts})); }""", row)
+
+
+def test_fantasy_matches_pipeline(browser, site_url):
+    from fantasy import match_points
+    d = _site_data()
+    date, team = _parity_game(d)
+    row = _live_row(d, date, team)
+    expect = match_points(d, date, team)
+    page, errors = open_site(browser, site_url)
+    got = {p["name"]: p for p in fantasy_pts(page, row)}
+    strip = lambda parts: {k: v for k, v in parts.items() if k not in ("bonus", "motm")}
+    want = {p: {"pts": v["total"] - v["parts"].get("bonus", 0) - v["parts"].get("motm", 0), "parts": strip(v["parts"])} for p, v in expect.items()}
+    # the page's part names follow the pipeline's, so a mismatch names the rule that differs; Man of the Match has its own test
+    have = {p: {"pts": v["pts"] - v["parts"].get("motm", 0), "parts": strip(v["parts"])} for p, v in got.items()}
+    assert have == want
+    assert sum(1 for v in want.values() if v["parts"].get("catches") or v["parts"].get("run_outs") or v["parts"].get("stumpings")) >= 2   # the game really exercises fielding
+    assert not errors
+
+
+def test_fantasy_motm_only_at_the_result_and_from_site_data(browser, site_url):
+    d = _site_data()
+    date, team = _parity_game(d)
+    row = _live_row(d, date, team)
+    mo = next((x["MOTM"] for x in d["motm"] if (x["Date"], x["Team"]) == (date, team)), None)
+    assert mo, "the chosen game has an award on the site"
+    page, errors = open_site(browser, site_url)
+    site_mo = page.evaluate("([a, b]) => (CRICKET_DATA.motm.find(r => r.Date === a && r.Team === b) || {}).MOTM", [date, team])
+    got = {p["name"]: p for p in fantasy_pts(page, row)}
+    assert (got[site_mo]["parts"].get("motm") == 10) == (site_mo in got)
+    live = dict(row, status="live", result="")
+    assert all("motm" not in p["parts"] and "win" not in p["parts"] for p in fantasy_pts(page, live))
+    page.evaluate("() => { CRICKET_DATA.motm = []; }")
+    assert all("motm" not in p["parts"] for p in fantasy_pts(page, row))
+    assert not errors
+
+
+FANT_INNS = """[{side: 'Hessle', us: true, runs: 200, wkts: 4, overs: '40', card: [
+    {n: 'Ann A', site: 'A Ann', r: 100, b: 80, f4: 9, s6: 3, out: false, how: 'not out', ho: 'no'},
+    {n: 'Bob B', site: 'B Bob', r: 52, b: 50, f4: 4, s6: 0, out: true, how: 'b X', ho: 'b'},
+    {n: 'Cy C', site: 'C Cy', r: 0, b: 3, f4: 0, s6: 0, out: true, how: 'b X', ho: 'b'},
+    {n: 'Di D', site: 'D Di', r: 0, b: 3, f4: 0, s6: 0, out: true, how: 'retired', ho: 'retired'},
+    {n: 'Ed E', site: 'E Ed', r: 0, b: 3, f4: 0, s6: 0, out: false, how: 'not out', ho: 'no'}], bowling: []},
+  {side: 'Test CC', us: false, runs: 90, wkts: 10, overs: '30', card: [
+    {n: 'o1', r: 1, out: true, ho: 'ct', fielder: 'Fay F', bowler: 'Gus G'},
+    {n: 'o2', r: 1, out: true, ho: 'ct', fielder: 'Fay F', bowler: 'Gus G'},
+    {n: 'o3', r: 1, out: true, ho: 'ctb', fielder: null, bowler: 'Fay F'},
+    {n: 'o4', r: 1, out: true, ho: 'st', fielder: 'Hal H', bowler: 'Gus G'},
+    {n: 'o5', r: 1, out: true, ho: 'runout', fielder: 'Gus G', bowler: null},
+    {n: 'o6', r: 1, out: true, ho: 'b', fielder: null, bowler: 'Gus G'},
+    {n: 'o7', r: 1, out: false, ho: 'no', fielder: null, bowler: null}],
+   bowling: [{n: 'Gus G', site: 'G Gus', w: 5, r: 20, o: '8', m: 2}, {n: 'Ivy I', site: 'I Ivy', w: 4, r: 30, o: '8', m: 0}]}]"""
+FANT_SHEET = """[{n: 'Ann A', site: 'A Ann'}, {n: 'Fay F', site: 'F Fay'}, {n: 'Gus G', site: 'G Gus'}, {n: 'Hal H', site: 'H Hal', wk: true}, {n: 'Zed Z', site: 'Z Zed'}]"""
+
+
+def fant_game(page, status="result", result="Hessle won by 5 wickets", extra=""):
+    return page.evaluate("""([status, result, inns, sheet]) => {
+      const g = {key: '01/01/2099|1st', team: '1st', opponent: 'Test CC', home: true, status, result, max_overs: 40, chase: null, match_id: 1,
+        updated: new Date().toISOString(), sheet: new Function('return ' + sheet)(), innings: new Function('return ' + inns)()};
+      LIVE_SCORES = [g]; STREAMS.live = {live: false};
+      return hlFantasyPoints(g).reduce((o, p) => { o[p.name] = p; return o; }, {}); }""", [status, result, FANT_INNS, FANT_SHEET])
+
+
+def test_fantasy_rules_on_a_synthetic_card(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    r = fant_game(page)
+    # Ann: 100 runs + 3 sixes (6) + hundred 20 (replaces fifty) + win 3
+    assert r["A Ann"]["parts"] == {"runs": 100, "sixes": 6, "hundred": 20, "win": 3} and r["A Ann"]["pts"] == 129
+    assert r["B Bob"]["parts"] == {"runs": 52, "fifty": 10, "win": 3}
+    assert r["C Cy"]["parts"] == {"duck": -8, "win": 3} and r["C Cy"]["pts"] == -5   # out for nought
+    assert "duck" not in r["D Di"]["parts"] and "duck" not in r["E Ed"]["parts"]      # retired, and not out
+    # Gus: 5 wickets 60 + 2 maidens 8 + five-for 16 (replaces four) + run out 10 + win
+    assert r["G Gus"]["parts"] == {"wickets": 60, "maidens": 8, "five_wkts": 16, "run_outs": 10, "win": 3}
+    assert r["I Ivy"]["parts"] == {"wickets": 48, "four_wkts": 8, "win": 3} and "Ivy I" not in r
+    # Fay: two catches plus a caught-and-bowled = three catches and the bonus
+    assert r["F Fay"]["parts"] == {"catches": 15, "three_catches": 4, "win": 3}
+    assert r["H Hal"]["parts"] == {"stumpings": 8, "win": 3}
+    assert r["Z Zed"]["parts"] == {"win": 3} and r["Z Zed"]["pts"] == 3                # on the sheet, did not bat: played
+    assert not errors
+
+
+def test_fantasy_no_win_for_a_loss_and_provisional_before_the_result(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    assert all("win" not in p["parts"] for p in fant_game(page, result="Test CC won by 8 wickets").values())
+    assert all("win" not in p["parts"] for p in fant_game(page, status="live", result="").values())
+    assert all("win" not in p["parts"] for p in fant_game(page, result="Match tied").values())
+    page.evaluate("() => { renderWatch(); }")
+    assert not errors
+
+
+def test_fantasy_tab_html(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    fant_game(page, status="live", result="")
+    html = page.evaluate("() => hlFantasy(LIVE_SCORES[0])")
+    assert "Provisional until the result" in html
+    assert html.index("A Ann") < html.index("G Gus")   # 129 before 97
+    pts = [int(x) for x in page.evaluate("() => [...new DOMParser().parseFromString(hlFantasy(LIVE_SCORES[0]), 'text/html').querySelectorAll('.hl-today b')].map(b => b.textContent)")]
+    assert pts == sorted(pts, reverse=True)
+    # names are escaped
+    page.evaluate("() => { LIVE_SCORES[0].sheet.push({n: 'X <img src=x onerror=alert(1)>', site: null}); }")
+    out = page.evaluate("() => hlFantasy(LIVE_SCORES[0])")
+    assert "<img" not in out and "&lt;img" in out
+    assert "undefined" not in out and "NaN" not in out
+    # old rows without a card or a sheet still render
+    assert "No points yet" in page.evaluate("() => hlFantasy({status: 'live', team: '1st', innings: [], sheet: []})")
+    assert "No points yet" in page.evaluate("() => hlFantasy({status: 'live', team: '1st'})")
+    assert not errors
+
+
+def test_fantasy_tab_shows_in_the_panel(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    fant_game(page, status="live", result="")
+    page.evaluate("() => { HL.tab = 'fantasy'; showPage('watch'); renderWatch(); }")
+    assert "Provisional until the result" in page.inner_text("#hl .hl-body")
+    assert not errors
