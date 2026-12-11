@@ -100,7 +100,7 @@ function renderLiveScores() {
   var html = LIVE_SCORES.length ? '<section class="ov-block ls-wrap" aria-label="Today’s scores"><div class="lr-head"><span class="lr-title">Today’s scores</span><span class="lr-record">From the scorers’ app, refreshed every minute</span></div><div class="lr-grid">' + LIVE_SCORES.map(_lsCard).join('') + '</div></section>' : '';
   ['ov-scores', 'watch-scores'].forEach(function(id) { var el = document.getElementById(id); if (el) el.innerHTML = html; });
   var wp = document.getElementById('page-watch');
-  if (wp && wp.classList.contains('active') && typeof hlRender === 'function' && hlRender()) document.getElementById('watch-scores').innerHTML = '';   // Hessle Live replaces the score cards on Watch
+  if (wp && wp.classList.contains('active') && typeof renderWatch === 'function') renderWatch();   // Watch decides between Hessle Live and the old live card / score cards
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(loadLiveScores, 1500); }); else setTimeout(loadLiveScores, 1500);
 

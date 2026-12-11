@@ -134,3 +134,19 @@ def test_screenshots(browser, site_url):
         page.evaluate("() => hlTeam('2nd')")
         page.screenshot(path=str(SHOTS / f"hessle-live-{name}-xi.png"))
         assert not errors
+
+
+def test_scores_arriving_after_streams_leave_one_player(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("""() => { LIVE_SCORES = []; STREAMS.live = {live: true, id: 'abc123', team: '1st', opponent: 'Test CC'}; showPage('watch'); renderWatch(); }""")
+    assert page.locator("#watch-live iframe").count() == 1 and page.locator("iframe").count() == 1
+    a = page.evaluate(FIND)
+    page.evaluate("""(a) => { LIVE_SCORES = [{key: a.key + '|1st', team: '1st', opponent: 'Test CC', home: true, status: 'live', updated: new Date().toISOString(), innings: []}]; renderLiveScores(); }""", a)
+    assert page.locator("iframe").count() == 1 and page.locator("#hl iframe").count() == 1
+    assert page.locator("#watch-live iframe").count() == 0
+    page.evaluate("() => { LIVE_SCORES = []; renderLiveScores(); }")
+    assert page.locator("iframe").count() == 1 and page.locator("#watch-live iframe").count() == 1
+    assert page.inner_html("#hl") == ""
+    page.evaluate("() => { STREAMS.live = {live: false}; renderWatch(); }")
+    assert "Nothing live" in page.inner_text("#watch-live")
+    assert not errors
