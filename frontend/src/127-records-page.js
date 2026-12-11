@@ -575,6 +575,8 @@ const RQ_MEASURES = {
   batting: [
     {key:'runs', label:'Total Runs', agg:'sum', field:'Runs'},
     {key:'innings', label:'Innings Played', agg:'count'},
+    // Games he's on the scorecard for (batted, did not bat, bowled, fielded or kept), as on the player pages.
+    {key:'matches', label:'Matches Played', agg:'games', leaderboardOnly:true},
     {key:'avg', label:'Batting Average', agg:'battingavg', needsMin:true},
     {key:'sr', label:'Strike Rate', agg:'strikerate', needsMin:true},
     {key:'fifties', label:'Fifties (50+)', agg:'threshold', field:'Runs', min:50},

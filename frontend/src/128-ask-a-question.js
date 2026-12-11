@@ -48,7 +48,8 @@ var ASK_MEASURES = [
   [/\bstumpings?\b|\bstumped\b/, 'fielding', 'stumpings'],
   [/\b(?:keeping |wicketkeeping |fielding )?dismissals\b/, 'fielding', 'dismissals'],
   [/\b(?:averages?|avg)\b/, '?', 'avg'],
-  [/\binnings played\b|\bappearances\b|\bgames played\b|\bmatches played\b|\bmost innings\b/, 'batting', 'innings'],
+  [/\bappearances?\b|\bapps\b|\b(?:games|matches) played\b|\bcaps\b|\bmost (?:games|matches)\b/, 'batting', 'matches'],
+  [/\binnings played\b|\bmost innings\b/, 'batting', 'innings'],
   [/\brun[- ]?scorers?\b|\btop scorers?\b|\bruns\b|\bscored\b/, 'batting', 'runs']
 ];
 var ASK_STOP = new Set(('most top best highest lowest fewest least who whos who\'s whose has have had the a an in for of by at on with and to me show ' +
@@ -61,7 +62,7 @@ var ASK_EXAMPLES = ['most runs for the 1st XI in 2025', 'best batting average si
   'most wickets v Cottingham', 'best economy at home', 'most sixes in a season', 'every hundred in 2026', 'openers strike rate for the 2nd XI',
   'five-wicket hauls by season', 'most catches in wins', 'highest score batting at number 3', 'WAR last 3 seasons', 'every score of 80+ in 2025'];
 var ASK_VOCAB = [
-  ['What to count', 'runs, average, strike rate, fifties, hundreds, ducks, fours, sixes, highest score, not outs, innings, times bowled / caught / lbw / run out / stumped · wickets, bowling average, economy, maidens, overs, runs conceded, five-fors, best figures · catches, run outs, stumpings, dismissals · WAR (or batting / bowling / fielding WAR)'],
+  ['What to count', 'runs, average, strike rate, fifties, hundreds, ducks, fours, sixes, highest score, not outs, innings, matches played (or appearances), times bowled / caught / lbw / run out / stumped · wickets, bowling average, economy, maidens, overs, runs conceded, five-fors, best figures · catches, run outs, stumpings, dismissals · WAR (or batting / bowling / fielding WAR)'],
   ['Who', 'a player’s name or surname (Callis, J Callis), “openers”, “at number 3”'],
   ['Which team', '1st XI, 2nd XI, 3rd XI (or 1sts, 2nds, 3rds)'],
   ['When', 'in 2025 · 2019 to 2022 · since 2020 · before 2018 · last season · last 3 seasons'],
@@ -172,7 +173,7 @@ function askParse(text) {
   // view: individual innings/spells
   var meas = q.measure && RQ_MEASURES[q.category] ? RQ_MEASURES[q.category].find(function(x) { return x.key === q.measure; }) : null;
   if (meas && (wantsList || (q.threshold !== undefined && ['sum', 'max'].indexOf(meas.agg) >= 0))) {
-    if (meas.needsMin || meas.agg === 'war') q.notes.push('There’s no list of individual innings for ' + meas.label.toLowerCase() + ', so here’s the leaderboard.');
+    if (meas.needsMin || meas.leaderboardOnly || meas.agg === 'war') q.notes.push('There’s no list of individual innings for ' + meas.label.toLowerCase() + ', so here’s the leaderboard.');
     else { q.view = 'list'; q.groupby = null; }
   }
   if (meas && q.threshold !== undefined && q.view === 'list' && meas.field === 'Runs' && q.measure === 'highscore') q.measure = 'runs';
@@ -257,7 +258,7 @@ function askRun() {
   var r = rows(), scopeNote = (yearFilterLabel() || teamFilterLabel()) ? '<p class="ask-note">The Years and Team filters at the top also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + '). <button type="button" class="ask-pill" onclick="setFilters([],[]);askRun()">Clear them</button></p>' : '';
   if (!r.length) { ans.innerHTML = '<p class="ask-none">No results for that question. Try fewer conditions or a wider range of seasons.</p>' + scopeNote; return; }
   var cell = function(row, i) { return row.cells[i] ? row.cells[i].textContent.trim() : ''; };
-  var NICE = { sixes: 'sixes', fours: 'fours', ducks: 'ducks', fifties: 'fifties', hundreds: 'hundreds', bestfigs: 'best figures', fivewkts: 'five-wicket hauls', lbw: 'times out lbw', notout: 'not outs', innings: 'innings', runsconceded: 'runs conceded', econ: 'economy rate' };
+  var NICE = { sixes: 'sixes', fours: 'fours', ducks: 'ducks', fifties: 'fifties', hundreds: 'hundreds', bestfigs: 'best figures', fivewkts: 'five-wicket hauls', lbw: 'times out lbw', notout: 'not outs', innings: 'innings', matches: 'matches played', runsconceded: 'runs conceded', econ: 'economy rate' };
   var label = NICE[q.measure] || (q.category === 'war' ? q.meas.label.replace(/^Total /, '') : q.meas.label.replace(/^Total /, '').toLowerCase()), html;
   if (q.view === 'list') html = '<b>' + r.length + (r.length === 100 ? '+' : '') + '</b> ' + (q.category === 'bowling' ? 'spells' : q.category === 'fielding' ? 'records' : 'innings') + ' found. The full list is below.';
   else if (q.player && q.groupby !== 'season' && q.groupby !== 'opponent') html = '<b>' + _esc(q.player) + '</b>: <b>' + _esc(cell(r[0], 2)) + '</b> ' + _esc(label) + (cell(r[0], 3) ? ' <span class="ask-dim">(' + _esc(cell(r[0], 3)) + ' ' + _esc((document.querySelector('#sq-thead th:nth-child(4)') || {}).textContent || '').toLowerCase() + ')</span>' : '');
@@ -305,7 +306,7 @@ function sqUpdateOptions() {
   // Rate-based career measures (batting/bowling average, strike rate, economy)
   // need a minimum-sample floor to mean anything, which doesn't translate to
   // a single innings/spell — so they're leaderboard-only.
-  const measures = RQ_MEASURES[cat].filter(m => view === 'leaderboard' || !m.needsMin);
+  const measures = RQ_MEASURES[cat].filter(m => view === 'leaderboard' || !(m.needsMin || m.leaderboardOnly));
   sel.innerHTML = measures.map(m => `<option value="${m.key}">${m.label}</option>`).join('');
   sel.onchange = sqToggleMinField;
 
@@ -458,7 +459,7 @@ function renderStatQueryWar(cat, measure) {
   `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">No results for this selection</td></tr>');
 }
 
-function sqApplyFilters(rows, cat) {
+function sqApplyFilters(rows, cat, keepDNB) {   // keepDNB: a did-not-bat still played the game (matches played)
   const team = document.getElementById('sq-team').value;
   const opponent = document.getElementById('sq-opponent').value;
   const homeAway = document.getElementById('sq-homeaway').value;
@@ -468,7 +469,7 @@ function sqApplyFilters(rows, cat) {
   const yearFrom = document.getElementById('sq-yearfrom').value;
   const yearTo = document.getElementById('sq-yearto').value;
 
-  if (cat === 'batting') rows = rows.filter(r => r.Dismissal !== 'DNB');
+  if (cat === 'batting' && !keepDNB) rows = rows.filter(r => r.Dismissal !== 'DNB');
   if (team) rows = rows.filter(r => r.Team === team);
   if (opponent) rows = rows.filter(r => r.Opponent === opponent);
   if (homeAway) rows = rows.filter(r => r['Home/Away'] === homeAway);
@@ -529,6 +530,36 @@ function getSqFieldingRows() {
   return _sqFieldingRowsCache;
 }
 
+// Matches played: one game per date and XI for every player on the scorecard (batted, did not bat,
+// bowled, fielded or kept), the same count as the player pages. The filters apply to each part of the scorecard.
+function renderStatQueryGames(measure, groupBy) {
+  const parts = [['batting', getFiltered(CRICKET_DATA.batting), 'Batter'], ['bowling', getFiltered(CRICKET_DATA.bowling), 'Bowler'],
+                 ['fielding', getFiltered(getSqFieldingRows()), 'Fielder']];
+  const agg = {};
+  parts.forEach(([cat, rows, nameField]) => {
+    sqApplyFilters(rows, cat, true).forEach(r => {
+      const name = r[nameField];
+      if (!name || NOT_PLAYERS.has(name) || !r.Date || !r.Team) return;
+      const key = groupBy === 'opponent' ? name + ' \u2014 vs ' + r.Opponent : groupBy === 'season' ? name + ' \u2014 ' + r.Date.slice(0, 4) : name;
+      const a = agg[key] || (agg[key] = { games: new Set(), seasons: new Set() });
+      a.games.add(r.Date + '|' + r.Team); a.seasons.add(r.Date.slice(0, 4));
+    });
+  });
+  const results = Object.entries(agg).map(([name, a]) => ({ name, value: a.games.size, count: a.seasons.size }))
+    .sort((x, y) => y.value - x.value || x.name.localeCompare(y.name)).slice(0, 25);
+  window._SQ_LB = results;
+  const groupLabel = groupBy === 'opponent' ? 'Player \u2014 Opponent' : groupBy === 'season' ? 'Player \u2014 Season' : 'Player';
+  document.getElementById('sq-thead').innerHTML = `<th>Rank</th><th>${groupLabel}</th><th>${measure.label}</th><th>Seasons</th>`;
+  document.querySelector('#tblStatQuery tbody').innerHTML = results.map((r, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.name.split(' \u2014')[0]}')">${r.name}</td>
+      <td><strong>${r.value}</strong></td>
+      <td>${r.count}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">No results for this combination</td></tr>';
+}
+
 function runStatQueryLeaderboard(cat) {
   const measureKey = document.getElementById('sq-measure').value;
   const groupBy = document.getElementById('sq-groupby').value || 'player';
@@ -545,6 +576,10 @@ function runStatQueryLeaderboard(cat) {
   // once per season.
   if (measure.agg === 'war') {
     renderStatQueryWar(cat, measure);
+    return;
+  }
+  if (measure.agg === 'games') {
+    renderStatQueryGames(measure, groupBy);
     return;
   }
 
