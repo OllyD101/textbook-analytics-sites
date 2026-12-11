@@ -335,7 +335,11 @@ def test_scorecard_old_rows_and_empty(browser, site_url):
     page.evaluate("() => { HL_PC = {}; }")
     sc_game(page, "[{side: 'Hessle', us: true, runs: 50, wkts: 1, overs: '10.0', batters: [{name: 'A B', runs: 20, balls: 15}], best_bowler: null}]", status="live")
     txt = page.inner_text("#hl .hl-body")
-    assert "50/1" in txt and "undefined" not in txt and page.locator("#hl .mc2-dnb").count() == 0
+    assert "Hessle 50/1 (10.0 overs)" in txt and "The batting card isn’t in yet." in txt
+    assert page.locator("#hl .mc2-dnb").count() == 0
+    assert "undefined" not in txt and "NaN" not in txt
     sc_game(page, "[]", status="live")
-    assert page.inner_text("#hl .hl-body") == "" or "undefined" not in page.inner_text("#hl .hl-body")
+    txt = page.inner_text("#hl .hl-body")
+    assert "The scorecard isn’t in yet." in txt
+    assert "undefined" not in txt and "NaN" not in txt
     assert not errors
