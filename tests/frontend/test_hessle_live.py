@@ -150,3 +150,114 @@ def test_scores_arriving_after_streams_leave_one_player(browser, site_url):
     page.evaluate("() => { STREAMS.live = {live: false}; renderWatch(); }")
     assert "Nothing live" in page.inner_text("#watch-live")
     assert not errors
+
+
+# ── Live tab ──
+FUTURE = "01/01/2099"          # a date after every game on the site, so "before today" is all of the data
+
+
+def live_game(page, innings_js, stream=True, key=FUTURE):
+    """One live 1st XI game on a date after all data; innings_js builds the innings array."""
+    page.evaluate("""([key, innings]) => {
+      LIVE_SCORES = [{key: key + '|1st', team: '1st', opponent: 'Test CC', home: true, status: 'live', result: '', max_overs: 40, chase: null, match_id: 1,
+        updated: new Date().toISOString(), sheet: [], innings: new Function('return ' + innings)()}];
+      STREAMS.live = {live: false}; HL.tab = 'live'; showPage('watch'); renderWatch();
+    }""", [key, innings_js])
+
+
+def busiest_batter(page):
+    return page.evaluate("""() => { const a = _pf2Cache().all; return Object.keys(a).sort((x, y) => a[y].runs - a[x].runs)[0]; }""")
+
+
+def test_career_matches_profile(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    name = busiest_batter(page)
+    page.evaluate("(n) => { HL_PC = {}; }", name)
+    live_game(page, "[{side: 'Hessle', us: true, runs: 40, wkts: 1, overs: '10.0', bowling: [], card: [{n: 'X', r: 0, b: 3, out: false, pid: '1', site: %s}]}]" % repr(name).replace("'", '"'))
+    want = page.evaluate("(n) => _pf2Cache().all[n].runs", name)
+    txt = page.inner_text("#hl .hl-rows li")
+    assert f"Career {want:,}" in txt.replace("\n", " ")
+    assert page.evaluate("(n) => hlCareer(n, '2099-01-01').runs", name) == want
+    assert not errors
+
+
+def milestone_page(browser, site_url, today, before):
+    """A batter whose career before today is `before` (a fake player with exactly that many runs), on `today` runs."""
+    page, errors = open_site(browser, site_url)
+    page.evaluate("""(before) => { CRICKET_DATA.batting.push({Date: '2001-05-05', Team: '1st', Opponent: 'Old CC', Batter: 'Milestone Man', Runs: before, Balls: 100, Dismissal: 'Bowled', Pos: 3, '4s': 0, '6s': 0});
+      _FX.games = null; _PF2C = null; HL_CAREER = {src: null, by: {}}; HL_PC = {}; }""", before)
+    return page, errors
+
+
+def test_milestone_in_reach_and_passed(browser, site_url):
+    row = "[{side: 'Hessle', us: true, runs: 40, wkts: 1, overs: '10.0', bowling: [], card: [{n: 'M Man', r: %d, b: 20, out: false, pid: '9', site: 'Milestone Man'}]}]"
+    page, errors = milestone_page(browser, site_url, 0, 3980)
+    live_game(page, row % 0)
+    txt = page.inner_text("#hl .hl-rows li").replace("\n", " ")
+    assert "20 more for 4,000" in txt and page.locator("#hl .hl-gold").count() == 0
+    live_game(page, row % 25)
+    assert "passes 4,000 career runs" in page.inner_text("#hl .hl-gold")
+    assert "Career 4,005" in page.inner_text("#hl .hl-rows li").replace("\n", " ")
+    page2, errors2 = milestone_page(browser, site_url, 0, 3800)
+    live_game(page2, row % 0)
+    assert page2.locator("#hl .hl-ms").count() == 0
+    assert not errors and not errors2
+
+
+def test_career_excludes_the_game_date(browser, site_url):
+    page, errors = milestone_page(browser, site_url, 0, 500)
+    assert page.evaluate("() => [hlCareer('Milestone Man', '2001-05-05').runs, hlCareer('Milestone Man', '2001-05-06').runs]") == [0, 500]
+    assert not errors
+
+
+def test_unknown_batter_has_no_career_line(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; }")
+    live_game(page, "[{side: 'Hessle', us: true, runs: 40, wkts: 1, overs: '10.0', bowling: [], card: [{n: 'Mystery Man', r: 17, b: 12, out: false, pid: '424242', site: null}]}]")
+    txt = page.inner_text("#hl .hl-rows li")
+    assert "Mystery Man" in txt and "17" in txt and "(12)" in txt
+    assert "areer" not in txt
+    assert not errors
+
+
+def test_pid_lookup_and_missing_file(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    name = busiest_batter(page)
+    page.evaluate("(n) => { HL_PC = {'777': n}; }", name)
+    live_game(page, "[{side: 'Hessle', us: true, runs: 40, wkts: 1, overs: '10.0', bowling: [], card: [{n: 'Someone', r: 5, b: 5, out: false, pid: '777'}]}]")
+    assert "Career" in page.inner_text("#hl .hl-rows li") and name in page.inner_text("#hl .hl-rows li")
+    page.evaluate("() => { HL_PC = null; HL_PC_REQ = false; }")           # nothing published yet: the fetch 404s and nothing breaks
+    live_game(page, "[{side: 'Hessle', us: true, runs: 40, wkts: 1, overs: '10.0', bowling: [], card: [{n: 'Someone', r: 5, b: 5, out: false, pid: '777'}]}]")
+    page.wait_for_timeout(500)
+    assert "areer" not in page.inner_text("#hl .hl-rows li") and page.evaluate("() => HL_PC") == {}
+    assert not errors
+
+
+def test_hessle_bowlers_and_opposition_record(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("""() => { HL_PC = {}; DETAIL_READY = true;
+      CRICKET_DATA.opp_batting = [{Date: '2020-06-06', Team: '1st', Opponent: 'Test CC', Batter: 'Big Hitter', BatterId: '555', Runs: 60}, {Date: '2021-06-06', Team: '1st', Opponent: 'Test CC', Batter: 'Big Hitter', BatterId: '555', Runs: 15}];
+      CRICKET_DATA.bowling.push({Date: '2001-05-05', Team: '1st', Opponent: 'Old CC', Bowler: 'Wicket Man', Overs: 10, Maidens: 0, Runs: 40, Wickets: 98}); _FX.games = null; _PF2C = null; HL_CAREER = {src: null, by: {}}; }""")
+    live_game(page, "[{side: 'Test CC', us: false, runs: 90, wkts: 2, overs: '20.0', card: [{n: 'B Hitter', r: 33, b: 25, out: false, pid: '555', site: null}], bowling: [{n: 'W Man', w: 3, r: 20, o: '6.0', m: 1, pid: '8', site: 'Wicket Man'}]}]")
+    txt = page.inner_text("#hl").replace("\n", " ")
+    assert "Career 101 wkts" in txt and "passes 100 career wickets" in txt
+    assert page.locator("#hl .hl-gold").count() == 1
+    assert "v Hessle: 2 games, 75 runs" in txt
+    page.evaluate("() => { DETAIL_READY = false; delete CRICKET_DATA.opp_batting; hlRender(); }")   # detail not loaded yet: no opposition line, no error
+    assert "v Hessle" not in page.inner_text("#hl")
+    assert not errors
+
+
+def test_run_rate_and_chase_line(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; }")
+    live_game(page, "[{side: 'Test CC', us: false, runs: 180, wkts: 6, overs: '40.0', card: [], bowling: []}, {side: 'Hessle', us: true, runs: 100, wkts: 2, overs: '20.0', card: [], bowling: []}]")
+    page.evaluate("() => { LIVE_SCORES[0].chase = {target: 181, need: 81, balls_left: 120, batting: 'Hessle'}; hlRender(); }")
+    txt = page.inner_text("#hl .hl-sum")
+    assert "Run rate 5.00" in txt and "Target 181" in txt and "need 81 from 120 balls" in txt and "4.05 an over" in txt
+    assert not errors
+
+
+def test_profile_uses_shared_step(browser, site_url):
+    page, _ = open_site(browser, site_url)
+    assert page.evaluate("() => [pf2NextMilestone('runs', 999), pf2NextMilestone('runs', 1000), pf2NextMilestone('wickets', 99), pf2NextMilestone('wickets', 100), pf2NextMilestone('catches', 24), pf2NextMilestone('runs', 0)]") == [1000, 1500, 100, 150, 25, 250]

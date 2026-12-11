@@ -7,6 +7,12 @@ function _pf2RCol(r) { return r >= 8.5 ? ['#1f9d55', '#fff'] : r >= 7 ? ['#7cc24
 function _pf2Pill(r, cls) { if (!_pf2N(r)) return '<span class="pf2-pill pf2-pill-na">–</span>'; var c = _pf2RCol(r); return '<span class="pf2-pill ' + (cls || '') + '" style="background:' + c[0] + ';color:' + c[1] + '">' + r.toFixed(1) + '</span>'; }
 function _pf2Res(r) { return '<span class="pf2-res pf2-res-' + (r || 'D') + '">' + (r || '–') + '</span>'; }
 
+// the next round number above v: runs every 250 (every 500 from 1,000), wickets every 25 (every 50 from 100), catches every 25
+function pf2NextMilestone(kind, v) {
+  var st = kind === 'runs' ? (v >= 1000 ? 500 : 250) : kind === 'wickets' ? (v >= 100 ? 50 : 25) : 25;
+  return (Math.floor(v / st) + 1) * st;
+}
+
 // everyone's career numbers, worked out once, for ranks and percentiles
 function _pf2Cache() {
   if (_PF2C && _PF2C.src === CRICKET_DATA.matches) return _PF2C;
@@ -176,7 +182,7 @@ function _pf2Profile(p) {
     return '<div class="pf2-mrow" data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '"><span class="pf2-d">' + _shortDate(m.Date) + '</span><span class="pf2-mid"><b>' + _esc(m.Opponent) + '</b><small>' + _esc(_pf2Line(x)) + '</small></span>' + _pf2Res(m.Result) + _pf2Pill(x.r) + '</div>'; }).join('');
   // next milestones: the next round number for each
   var step = function(v, st) { return (Math.floor(v / st) + 1) * st; };
-  var ms = [['Runs', a.runs, step(a.runs, a.runs >= 1000 ? 500 : 250)], ['Wickets', a.wk, step(a.wk, a.wk >= 100 ? 50 : 25)], ['Games', a.games, step(a.games, 50)], ['Catches', a.ct, step(a.ct, 25)], ['Man of the Match', a.motm, step(a.motm, a.motm >= 10 ? 10 : 5)]]
+  var ms = [['Runs', a.runs, pf2NextMilestone('runs', a.runs)], ['Wickets', a.wk, pf2NextMilestone('wickets', a.wk)], ['Games', a.games, step(a.games, 50)], ['Catches', a.ct, pf2NextMilestone('catches', a.ct)], ['Man of the Match', a.motm, step(a.motm, a.motm >= 10 ? 10 : 5)]]
     .filter(function(m) { return m[1] > 0; }).sort(function(x, z) { return (x[2] - x[1]) / x[2] - (z[2] - z[1]) / z[2]; }).slice(0, 5);
   var miles = ms.map(function(m) { return '<div class="pf2-ms"><div><span><b>' + m[0] + '</b> <small>' + _pf2Fmt(m[1]) + ' of ' + _pf2Fmt(m[2]) + '</small></span><em>' + _pf2Fmt(m[2] - m[1]) + ' to go</em></div><i><u style="width:' + Math.round(100 * m[1] / m[2]) + '%"></u></i></div>'; }).join('');
   var pots = (getPlayerOfSeasonWins()[p] || []).length, potm = ((CRICKET_DATA.potm || []).find(function(r) { return r.player === p; }) || { months: [] }).months.length;
