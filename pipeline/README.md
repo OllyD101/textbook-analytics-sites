@@ -40,6 +40,17 @@ The report lists any match still missing a Man of the Match, so nothing gets for
   `python pipeline/import_awards.py path/to/Hessle2025.xlsx` to see what would be added, then add `--apply`.
   It takes awards from the workbook's Impact formula **only for matches and months that have none yet**. The Impact formula uses all-time averages, so new old seasons can shift its answer for later matches; the report lists any such disagreements but never changes an existing award.
 
+## Measuring live freshness (April)
+
+Run this once on a real matchday, to find out how often Play-Cricket's match detail actually changes during play. The answer decides whether a faster live feed is worth building.
+
+- **When:** a real Hessle game with live scoring switched on in the Play-Cricket Scorer app, once play has started. Not an old game and not a game scored after the fact: nothing changes in those.
+- **Command** (needs `PLAY_CRICKET_API_TOKEN` set; get the match ID from the scorecard URL):
+  `python pipeline/measure_live.py --match-id 1234567 --minutes 30 --every 15`
+- **What it does:** every 15 seconds it asks Play-Cricket for the match and adds a line to `pipeline/manual/live_freshness.csv` (`time, overs, runs, wickets`, time in UTC) each time the balls bowled, runs or wickets change. At the end it prints the median and 90th percentile gap between changes. Gaps are only accurate to the `--every` value.
+- **What the result means:** a median gap of **60 seconds or less** means Play-Cricket updates fast enough that the faster feed is worth building. Over 60 seconds means it isn't: don't build it, and let the page poll every 60 seconds. Under 3 logged changes it says there isn't enough to decide: run it for longer, or on a faster-scoring innings.
+- **Try it offline:** `python pipeline/measure_live.py --match-id 500001 --fixtures tests/fixtures --minutes 1 --every 15` (saved responses never change, so it logs nothing).
+
 ## When a run fails
 
 GitHub emails the repository owner. Open the run in the **Actions** tab; the report at the bottom explains what stopped it. Common fixes:

@@ -5,6 +5,7 @@
 import copy
 import json
 import os
+import pytest
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -168,3 +169,87 @@ def test_main_advances_alerted_only_when_delivered(monkeypatch):
         return sorted(advanced)
     assert run(False) == ["2nd"]            # delivery failed: the game with events is held, the quiet one advances
     assert run(True) == ["1st", "2nd"]      # delivered: both advance
+
+
+# ---- pipeline/measure_live.py: Play-Cricket freshness measurement ----
+import measure_live as ml   # noqa: E402
+from datetime import datetime, timedelta, timezone   # noqa: E402
+
+
+def _rows(*secs):
+    t0 = datetime(2027, 4, 24, 13, 0, 0, tzinfo=timezone.utc)
+    return [{"time": ml._iso(t0 + timedelta(seconds=s)), "overs": "1.0", "runs": 1, "wickets": 0} for s in secs]
+
+
+def test_summary_gaps():
+    s = ml.summary(_rows(0, 30, 90))   # gaps 30 and 60
+    assert s["median_gap_s"] == 45
+    assert s["p90_gap_s"] == pytest.approx(57)   # linear interpolation: 30 + 0.9 * 30
+    assert ml.summary(_rows(0)) == {"median_gap_s": None, "p90_gap_s": None}
+
+
+def test_decision_rule():
+    assert "worth building" in ml.decision({"median_gap_s": 60, "p90_gap_s": 90})
+    assert "poll every 60 s" in ml.decision({"median_gap_s": 61, "p90_gap_s": 90})
+    assert "Not enough" in ml.decision({"median_gap_s": None, "p90_gap_s": None})
+
+
+class _Seq:
+    """match_detail returns the saved detail with the latest innings changed step by step."""
+    def __init__(self, steps):
+        self.steps, self.n = steps, 0
+
+    def match_detail(self, _id):
+        overs, runs, wkts = self.steps[min(self.n, len(self.steps) - 1)]
+        self.n += 1
+        md = copy.deepcopy(MD_FULL)
+        md["innings"] = md["innings"][:1]
+        md["innings"][0].update({"overs": overs, "runs": str(runs), "wickets": str(wkts)})
+        return md
+
+
+def _clock():
+    t = {"now": datetime(2027, 4, 24, 13, 0, 0, tzinfo=timezone.utc), "slept": 0}
+
+    def sleep(s):
+        t["now"] += timedelta(seconds=s); t["slept"] += s
+    return (lambda: t["now"]), sleep, t
+
+
+def test_poll_logs_only_changes_without_sleeping():
+    now, sleep, t = _clock()
+    # polls at 0,15,30,45,60 s: baseline, same, new ball, same, new run+wicket
+    client = _Seq([("10.0", 40, 1), ("10.0", 40, 1), ("10.1", 41, 1), ("10.1", 41, 1), ("10.2", 41, 2)])
+    seen = []
+    rows = ml.poll(client, 1, minutes=1, every=15, now=now, sleep=sleep, on_row=seen.append)
+    assert rows == seen
+    assert [(r["overs"], r["runs"], r["wickets"]) for r in rows] == [("10.1", 41, 1), ("10.2", 41, 2)]
+    assert [r["time"] for r in rows] == ["2027-04-24T13:00:30Z", "2027-04-24T13:01:00Z"]
+    assert t["slept"] == 60 and ml.summary(rows)["median_gap_s"] == 30
+
+
+def test_poll_survives_a_failed_request_and_no_innings():
+    now, sleep, _ = _clock()
+
+    class Flaky:
+        n = 0
+        def match_detail(self, _id):
+            Flaky.n += 1
+            if Flaky.n == 1:
+                raise ml.PlayCricketError("boom")
+            return {"innings": []} if Flaky.n == 2 else _Seq([("1.0", 2, 0)]).match_detail(_id)
+    assert ml.poll(Flaky(), 1, minutes=1, every=15, now=now, sleep=sleep) == []
+
+
+def test_append_rows_writes_header_once(tmp_path):
+    p = str(tmp_path / "sub" / "f.csv")
+    ml.append_rows(_rows(0), p); ml.append_rows(_rows(30), p)
+    lines = open(p).read().splitlines()
+    assert lines[0] == "time,overs,runs,wickets" and len(lines) == 3
+
+
+def test_cli_offline_with_fixtures(tmp_path, capsys):
+    out = str(tmp_path / "f.csv")
+    ml.main(["--match-id", "500001", "--fixtures", os.path.join(HERE, "fixtures"), "--minutes", "0.01", "--every", "0.2", "--out", out])
+    txt = capsys.readouterr().out
+    assert "0 changes logged" in txt and "Not enough changes" in txt and not os.path.exists(out)
