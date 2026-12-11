@@ -7,7 +7,7 @@ worth building (see "Measuring live freshness (April)" in pipeline/README.md).
     python pipeline/measure_live.py --match-id 1234567 --minutes 30 --every 15
     python pipeline/measure_live.py --match-id 500001 --fixtures tests/fixtures --minutes 1 --every 1   # offline
 
-Rows are appended to pipeline/manual/live_freshness.csv: time (UTC), overs, runs, wickets.
+Rows are appended to pipeline/manual/live_freshness.csv: time (UTC), overs, runs, wickets, innings.
 """
 import argparse
 import csv
@@ -23,7 +23,7 @@ from livescore import _balls          # noqa: E402
 from pc_api import FixtureClient, PlayCricketClient, PlayCricketError   # noqa: E402
 
 CSV_PATH = os.path.join(HERE, "manual", "live_freshness.csv")
-FIELDS = ["time", "overs", "runs", "wickets"]
+FIELDS = ["time", "overs", "runs", "wickets", "innings"]
 FAST_ENOUGH_S = 60
 
 
@@ -47,13 +47,13 @@ def _int(v):
 
 
 def state(detail):
-    """(balls, overs, runs, wickets) of the latest innings, or None before play starts."""
+    """(balls, overs, runs, wickets, innings number) of the latest innings, or None before play starts."""
     inns = (detail or {}).get("innings") or []
     if not inns:
         return None
     i = inns[-1]
     overs = str(i.get("overs") or "0")
-    return _balls(overs), overs, _int(i.get("runs")), _int(i.get("wickets"))
+    return _balls(overs), overs, _int(i.get("runs")), _int(i.get("wickets")), len(inns)
 
 
 def poll(client, match_id, minutes, every, now=_utc_now, sleep=None, on_row=None):
@@ -70,9 +70,10 @@ def poll(client, match_id, minutes, every, now=_utc_now, sleep=None, on_row=None
             print(f"{_iso(t)} poll failed: {e}", file=sys.stderr)
             cur = None
         if cur is not None:
-            # The first look is only the starting point, not a change, so it can't skew the first gap.
-            if last is not None and (cur[0], cur[2], cur[3]) != (last[0], last[2], last[3]):
-                row = {"time": _iso(t), "overs": cur[1], "runs": cur[2], "wickets": cur[3]}
+            # The first look, and the first look at a new innings, is only a starting point, not a change:
+            # balls drop back to 0 and the innings break would otherwise skew the gaps.
+            if last is not None and cur[4] == last[4] and (cur[0], cur[2], cur[3]) != (last[0], last[2], last[3]):
+                row = {"time": _iso(t), "overs": cur[1], "runs": cur[2], "wickets": cur[3], "innings": cur[4]}
                 rows.append(row)
                 if on_row:
                     on_row(row)
@@ -102,10 +103,13 @@ def _pct(xs, p):
 
 
 def summary(rows):
-    """Median and 90th percentile (seconds) of the gaps between consecutive logged changes; None if under 2 rows."""
-    ts = sorted(_parse(r["time"]) for r in rows)
-    gaps = [(b - a).total_seconds() for a, b in zip(ts, ts[1:])]
-    if not gaps:
+    """Median and 90th percentile (seconds) of the gaps between consecutive logged changes within an innings
+    (never across the innings break); None unless there are at least 2 gaps (3 changes)."""
+    gaps = []
+    for n in sorted({r.get("innings") or 0 for r in rows}):
+        ts = sorted(_parse(r["time"]) for r in rows if (r.get("innings") or 0) == n)
+        gaps += [(b - a).total_seconds() for a, b in zip(ts, ts[1:])]
+    if len(gaps) < 2:
         return {"median_gap_s": None, "p90_gap_s": None}
     return {"median_gap_s": _pct(gaps, 0.5), "p90_gap_s": _pct(gaps, 0.9)}
 
@@ -113,10 +117,10 @@ def summary(rows):
 def decision(s):
     m = s["median_gap_s"]
     if m is None:
-        return "Not enough changes to decide (need at least 3 logged rows). Run again during play."
+        return "Not enough changes to decide (need at least 3 logged changes in one innings). Run again during play."
     if m <= FAST_ENOUGH_S:
-        return f"Median gap {m:.0f}s is {FAST_ENOUGH_S}s or less: the faster feed (Task 10) is worth building."
-    return (f"Median gap {m:.0f}s is over {FAST_ENOUGH_S}s: don't build the faster feed; "
+        return f"Median gap {m:.0f}s is {FAST_ENOUGH_S}s or less: the faster live feed is worth building."
+    return (f"Median gap {m:.0f}s is over {FAST_ENOUGH_S}s: don't build the faster live feed; "
             f"the page should poll every {FAST_ENOUGH_S} s.")
 
 

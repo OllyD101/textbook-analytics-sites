@@ -185,11 +185,15 @@ def test_summary_gaps():
     s = ml.summary(_rows(0, 30, 90))   # gaps 30 and 60
     assert s["median_gap_s"] == 45
     assert s["p90_gap_s"] == pytest.approx(57)   # linear interpolation: 30 + 0.9 * 30
-    assert ml.summary(_rows(0)) == {"median_gap_s": None, "p90_gap_s": None}
+    none = {"median_gap_s": None, "p90_gap_s": None}
+    assert ml.summary(_rows(0)) == none
+    assert ml.summary(_rows(0, 30)) == none   # one gap is not enough to decide on
+    assert "Not enough" in ml.decision(ml.summary(_rows(0, 30)))
 
 
 def test_decision_rule():
     assert "worth building" in ml.decision({"median_gap_s": 60, "p90_gap_s": 90})
+    assert "faster live feed" in ml.decision({"median_gap_s": 60, "p90_gap_s": 90}) and "Task" not in ml.decision({"median_gap_s": 60, "p90_gap_s": 90})
     assert "poll every 60 s" in ml.decision({"median_gap_s": 61, "p90_gap_s": 90})
     assert "Not enough" in ml.decision({"median_gap_s": None, "p90_gap_s": None})
 
@@ -223,9 +227,27 @@ def test_poll_logs_only_changes_without_sleeping():
     seen = []
     rows = ml.poll(client, 1, minutes=1, every=15, now=now, sleep=sleep, on_row=seen.append)
     assert rows == seen
-    assert [(r["overs"], r["runs"], r["wickets"]) for r in rows] == [("10.1", 41, 1), ("10.2", 41, 2)]
+    assert [(r["overs"], r["runs"], r["wickets"], r["innings"]) for r in rows] == [("10.1", 41, 1, 1), ("10.2", 41, 2, 1)]
     assert [r["time"] for r in rows] == ["2027-04-24T13:00:30Z", "2027-04-24T13:01:00Z"]
-    assert t["slept"] == 60 and ml.summary(rows)["median_gap_s"] == 30
+    assert t["slept"] == 60 and ml.summary(rows)["median_gap_s"] is None   # one gap only
+
+
+def test_new_innings_is_rebaselined_and_break_gap_excluded():
+    now, sleep, _ = _clock()
+
+    class TwoInns:
+        steps = [(1, "10.0", 40, 1), (1, "10.1", 41, 1), (1, "10.2", 42, 1), (2, "0.0", 0, 0), (2, "0.1", 1, 0), (2, "0.2", 2, 0)]
+        n = 0
+        def match_detail(self, _id):
+            k, overs, runs, wkts = self.steps[min(self.n, 5)]; self.n += 1
+            md = copy.deepcopy(MD_FULL)
+            md["innings"] = [copy.deepcopy(md["innings"][0]) for _ in range(k)]
+            md["innings"][-1].update({"overs": overs, "runs": str(runs), "wickets": str(wkts)})
+            return md
+    rows = ml.poll(TwoInns(), 1, minutes=1.25, every=15, now=now, sleep=sleep)
+    # the drop to 0.0 at the start of innings 2 is not a change; 2 changes in each innings
+    assert [(r["innings"], r["overs"]) for r in rows] == [(1, "10.1"), (1, "10.2"), (2, "0.1"), (2, "0.2")]
+    assert ml.summary(rows) == {"median_gap_s": 15, "p90_gap_s": 15}   # no gap across the break
 
 
 def test_poll_survives_a_failed_request_and_no_innings():
@@ -245,7 +267,7 @@ def test_append_rows_writes_header_once(tmp_path):
     p = str(tmp_path / "sub" / "f.csv")
     ml.append_rows(_rows(0), p); ml.append_rows(_rows(30), p)
     lines = open(p).read().splitlines()
-    assert lines[0] == "time,overs,runs,wickets" and len(lines) == 3
+    assert lines[0] == "time,overs,runs,wickets,innings" and len(lines) == 3
 
 
 def test_cli_offline_with_fixtures(tmp_path, capsys):
