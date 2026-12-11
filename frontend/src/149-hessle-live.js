@@ -195,3 +195,40 @@ function hlLive(g) {
   }
   return hlSummary(g) + blocks;
 }
+
+// ── Scorecard tab: every innings so far, in the match centre's table style ──
+// live rows hold numbers or null (older rows lack fours, sixes, overs bowled and maidens): a missing figure shows as a blank cell
+function hlNum(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
+function hlCell(v) { var n = hlNum(v); return n == null ? '' : String(n); }
+function hlScore(i) { var w = hlNum(i.wkts); return (hlNum(i.runs) == null ? 0 : i.runs) + (w == null || w >= 10 ? '' : '/' + w); }
+// Hessle's team-sheet names who have not come in: the card only lists batters who have batted
+function hlNotBatted(g, i) {
+  var card = i.card || [], sheet = g.sheet || [];
+  if (!i.us || !card.length || !sheet.length) return [];
+  var pids = {}, names = {};
+  card.forEach(function(b) { if (b.pid) pids[b.pid] = 1; names[String(b.n || '').toLowerCase()] = 1; });
+  return sheet.filter(function(p) { return !(p.pid && pids[p.pid]) && !names[String(p.n || '').toLowerCase()]; }).map(function(p) { return p.site || p.n; });
+}
+function hlInnings(g, i, k) {
+  var card = i.card || [], bowling = i.bowling || [], runs = hlNum(i.runs) == null ? 0 : i.runs, sum = 0, ov = i.overs == null ? '' : _esc(i.overs) + ' overs';
+  var rows = card.map(function(b) {
+    var r = hlNum(b.r) == null ? 0 : b.r, how = b.out ? _esc(b.how || 'out') : 'not out';
+    sum += r;
+    return '<tr><td><b>' + _esc(b.site || b.n) + '</b><small class="mc2-sm">' + how + '</small></td><td class="mc2-how mc2-hm">' + how + '</td><td class="n"><b>' + r + '</b></td><td class="n">' + hlCell(b.b) + '</td><td class="n">' + hlCell(b.f4) + '</td><td class="n">' + hlCell(b.s6) + '</td></tr>';
+  }).join('');
+  var dnb = hlNotBatted(g, i), done = g.status === 'result' || g.status === 'innings break' || k < (g.innings || []).length - 1 || hlNum(i.wkts) >= 10 || i.declared;
+  var bat = card.length ? '<div class="mc2-card mc2-tw"><div class="mc2-th">' + _esc(i.side) + ' batting</div><table class="mc2-t"><thead><tr><th scope="col">Batter</th><th scope="col" class="mc2-hm"></th><th scope="col">R</th><th scope="col">B</th><th scope="col">4s</th><th scope="col">6s</th></tr></thead><tbody>' + rows +
+    '<tr class="mc2-ex"><td>Extras</td><td class="mc2-hm"></td><td class="n">' + Math.max(0, runs - sum) + '</td><td colspan="3"></td></tr>' +
+    '<tr class="mc2-tot"><td>Total</td><td class="mc2-hm mc2-mut">' + ov + '</td><td class="n">' + hlScore(i) + '</td><td colspan="3"></td></tr></tbody></table>' +
+    (dnb.length ? '<div class="mc2-dnb">' + (done ? 'Did not bat' : 'Yet to bat') + ': ' + dnb.map(_esc).join(', ') + '</div>' : '') + '</div>'
+    : '<div class="mc2-card mc2-empty">' + _esc(i.side) + ' ' + hlScore(i) + (ov ? ' (' + ov + ')' : '') + '. The batting card isn’t in yet.</div>';
+  var bowl = bowling.length ? '<div class="mc2-card mc2-tw"><div class="mc2-th">' + _esc(i.us ? (g.opponent || 'Opposition') : 'Hessle') + ' bowling</div><table class="mc2-t"><thead><tr><th scope="col">Bowler</th><th scope="col">O</th><th scope="col">M</th><th scope="col">R</th><th scope="col">W</th></tr></thead><tbody>' +
+    bowling.map(function(w) {
+      return '<tr><td><b>' + _esc(w.site || w.n) + '</b></td><td class="n">' + (w.o == null ? '' : _esc(w.o)) + '</td><td class="n">' + hlCell(w.m) + '</td><td class="n">' + hlCell(w.r) + '</td><td class="n"><b>' + hlCell(w.w) + '</b></td></tr>';
+    }).join('') + '</tbody></table></div>' : '';
+  return '<section class="hl-inn" data-inn="' + (i.us ? 'us' : 'them') + '">' + bat + bowl + '</section>';
+}
+function hlScorecard(g) {
+  var inns = (g && g.innings) || [];
+  return inns.length ? inns.map(function(i, k) { return hlInnings(g, i, k); }).join('') : '<p class="hl-note">The scorecard isn’t in yet.</p>';
+}

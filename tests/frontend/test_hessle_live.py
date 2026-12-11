@@ -261,3 +261,81 @@ def test_run_rate_and_chase_line(browser, site_url):
 def test_profile_uses_shared_step(browser, site_url):
     page, _ = open_site(browser, site_url)
     assert page.evaluate("() => [pf2NextMilestone('runs', 999), pf2NextMilestone('runs', 1000), pf2NextMilestone('wickets', 99), pf2NextMilestone('wickets', 100), pf2NextMilestone('catches', 24), pf2NextMilestone('runs', 0)]") == [1000, 1500, 100, 150, 25, 250]
+
+
+# ── Scorecard tab ──
+SC_US = ("{side: 'Hessle', us: true, runs: 150, wkts: 4, overs: '30.0', card: ["
+         "{n: 'A One', r: 52, b: 40, out: true, how: 'c Fielder b Bowler', f4: 6, s6: 1, pid: '1', site: 'Joel Connell'},"
+         "{n: 'B Two', r: 31, b: 33, out: true, how: 'lbw b Bowler', f4: 3, s6: 0, pid: '2'},"
+         "{n: 'C Three', r: 40, b: 28, out: false, how: 'not out', f4: 4, s6: 2, pid: '3'},"
+         "{n: 'D Four', r: 9, b: 11, out: false, how: 'not out', f4: 1, s6: 0, pid: '4'}],"
+         " bowling: [{n: 'X Opp', w: 2, r: 30, o: '8.0', m: 1, pid: '90'}, {n: 'Y Opp', w: 1, r: 41, o: '7.0', m: 0, pid: '91'}, {n: 'Z Opp', w: 0, r: 20, o: '5.0', m: 0, pid: '92'}]}")
+
+
+def sc_game(page, innings_js, status="result", sheet="[]", key=FUTURE):
+    page.evaluate("""([key, innings, status, sheet]) => {
+      LIVE_SCORES = [{key: key + '|1st', team: '1st', opponent: 'Test CC', home: true, status, result: status === 'result' ? 'Hessle won' : '', max_overs: 40, chase: null, match_id: 1,
+        updated: new Date().toISOString(), sheet: new Function('return ' + sheet)(), innings: new Function('return ' + innings)()}];
+      STREAMS.live = {live: false}; HL.tab = 'scorecard'; showPage('watch'); renderWatch();
+    }""", [key, innings_js, status, sheet])
+
+
+def test_scorecard_totals_add_up(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; }")
+    sc_game(page, "[" + SC_US + "]")
+    got = page.evaluate("""() => { const t = document.querySelectorAll('#hl .mc2-t'), bat = t[0];
+      const rows = [...bat.querySelectorAll('tbody tr')].filter(r => !r.classList.contains('mc2-ex') && !r.classList.contains('mc2-tot'));
+      const num = s => parseInt(s, 10);
+      return {sum: rows.reduce((a, r) => a + num(r.querySelectorAll('td.n')[0].innerText), 0), rows: rows.length,
+        extras: num(bat.querySelector('.mc2-ex td.n').innerText), total: bat.querySelector('.mc2-tot td.n').innerText, totov: bat.querySelector('.mc2-tot').innerText,
+        bowl: t[1].querySelectorAll('tbody tr').length, fours: rows[0].querySelectorAll('td.n')[2].innerText, sixes: rows[0].querySelectorAll('td.n')[3].innerText}; }""")
+    assert got["rows"] == 4 and got["sum"] == 132 and got["extras"] == 18 and got["sum"] + got["extras"] == 150
+    assert got["total"] == "150/4" and "30.0 overs" in got["totov"]
+    assert got["bowl"] == 3 and got["fours"] == "6" and got["sixes"] == "1"
+    assert not errors
+
+
+def test_scorecard_both_innings_in_order_and_old_fields_blank(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; }")
+    old = "{side: 'Test CC', us: false, runs: 100, wkts: 10, overs: '35.2', card: [{n: 'P Q', r: 60, b: null, out: true, how: 'b Z'}], bowling: [{n: 'H Bowler', w: 3, r: 22}]}"
+    sc_game(page, "[" + old + ", " + SC_US + "]")
+    assert page.locator("#hl .hl-inn").count() == 2
+    assert "Test CC" in page.locator("#hl .hl-inn").nth(0).inner_text() and "Hessle" in page.locator("#hl .hl-inn").nth(1).inner_text()
+    first = page.locator("#hl .hl-inn").nth(0)
+    assert first.locator(".mc2-tot td.n").inner_text() == "100"                 # all out: no /10
+    cells = first.locator("tbody tr").nth(0).locator("td.n").all_inner_texts()
+    assert cells == ["60", "", "", ""]                                         # balls, fours, sixes missing: blanks
+    bowl = first.locator(".mc2-t").nth(1).locator("tbody tr").nth(0).locator("td.n").all_inner_texts()
+    assert bowl[0] == "" and bowl[1] == "" and bowl[2] == "22" and bowl[3] == "3"   # O, M blank; R, W
+    assert "undefined" not in page.inner_text("#hl") and "NaN" not in page.inner_text("#hl")
+    assert not errors
+
+
+def test_scorecard_yet_to_bat_and_escaping(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; window.__x = 0; }")
+    evil = "<img src=x onerror=window.__x=1>"
+    inn = ("{side: 'Hessle', us: true, runs: 20, wkts: 1, overs: '5.0', card: [{n: '%s', r: 12, b: 10, out: true, how: '%s', f4: 1, s6: 0, pid: '1'},"
+           "{n: 'C Three', r: 8, b: 6, out: false, how: 'not out', pid: '3'}], bowling: [{n: '%s', w: '<b>', r: 'x', o: '3.0', m: 0}]}") % (evil, evil, evil)
+    sheet = "[{n: '%s', pid: '1', site: null}, {n: 'C Three', pid: '3', site: null}, {n: 'E Five', pid: '5', site: null}, {n: 'F Six', pid: '6', site: null}]" % evil
+    sc_game(page, "[" + inn + "]", status="live", sheet=sheet)
+    txt = page.inner_text("#hl .mc2-dnb")
+    assert txt.startswith("Yet to bat") and "E Five" in txt and "F Six" in txt and "C Three" not in txt
+    assert page.locator("#hl img").count() == 0 and page.evaluate("() => window.__x") == 0
+    assert evil in page.inner_text("#hl")
+    page.evaluate("() => { LIVE_SCORES[0].status = 'result'; hlRender(); }")
+    assert page.inner_text("#hl .mc2-dnb").startswith("Did not bat")
+    assert not errors
+
+
+def test_scorecard_old_rows_and_empty(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; }")
+    sc_game(page, "[{side: 'Hessle', us: true, runs: 50, wkts: 1, overs: '10.0', batters: [{name: 'A B', runs: 20, balls: 15}], best_bowler: null}]", status="live")
+    txt = page.inner_text("#hl .hl-body")
+    assert "50/1" in txt and "undefined" not in txt and page.locator("#hl .mc2-dnb").count() == 0
+    sc_game(page, "[]", status="live")
+    assert page.inner_text("#hl .hl-body") == "" or "undefined" not in page.inner_text("#hl .hl-body")
+    assert not errors
