@@ -184,6 +184,7 @@ Play-Cricket with `pipeline/livescore.py` and saves each game's score to Supabas
 "Today's scores" and refresh every minute: the score, the batters in, the chase, the innings break and the result.
 It works when the scorers use the Play-Cricket Scorer app with live scoring on (the scorecard fills in as they score).
 Set up once: Supabase > SQL Editor > paste `alerts/live_scores_setup.sql` > Run.
+Also run `alerts/live_alert_snapshot.sql` there once, so alerts keep their own snapshot of what they last sent.
 
 ## Fixtures calendar
 

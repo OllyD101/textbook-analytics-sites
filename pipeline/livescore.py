@@ -208,19 +208,48 @@ def notify(game, evs):
     return push_all(title, "", site, tag=f"hessle-live-{game['team']}-{game['key'].split('|')[0].replace('/', '')}", build=build)
 
 
+def alert_baseline(row):
+    """What alerts compare against: the state we last alerted on, else the saved score (a faster writer may keep `data` fresh)."""
+    return row.get("alerted") or row.get("data")
+
+
+def _rest(path, key):
+    req = urllib.request.Request(path)
+    req.add_header("apikey", key); req.add_header("Authorization", "Bearer " + key)
+    return req
+
+
 def previous(keys):
-    """The last saved state of these games (to see what's changed since)."""
+    """The state each game was last alerted on (to see what's changed since); falls back to the saved score."""
     url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
     if not url or not key or not keys:
         return {}
-    q = urllib.parse.urlencode({"select": "game_key,data", "game_key": "in.(" + ",".join('"' + k.replace('"', "") + '"' for k in keys) + ")"})
-    req = urllib.request.Request(url + "/rest/v1/live_scores?" + q)
-    req.add_header("apikey", key); req.add_header("Authorization", "Bearer " + key)
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return {x["game_key"]: x["data"] for x in json.loads(r.read() or b"[]")}
-    except Exception:
-        return {}
+    flt = "in.(" + ",".join('"' + k.replace('"', "") + '"' for k in keys) + ")"
+    for cols in ("game_key,data,alerted", "game_key,data"):    # the second works before alerts/live_alert_snapshot.sql is run
+        q = urllib.parse.urlencode({"select": cols, "game_key": flt})
+        try:
+            with urllib.request.urlopen(_rest(url + "/rest/v1/live_scores?" + q, key), timeout=20) as r:
+                return {x["game_key"]: alert_baseline(x) for x in json.loads(r.read() or b"[]")}
+        except Exception:
+            continue
+    return {}
+
+
+def save_alerted(rows):
+    """Remember what we've alerted on, one game at a time. Quietly does nothing if the column isn't there yet."""
+    url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
+    if not url or not key:
+        return
+    for r in rows:
+        q = urllib.parse.urlencode({"game_key": "eq." + r["key"]})
+        req = _rest(url + "/rest/v1/live_scores?" + q, key)
+        req.data, req.method = json.dumps({"alerted": r}).encode(), "PATCH"
+        req.add_header("Content-Type", "application/json"); req.add_header("Prefer", "return=minimal")
+        try:
+            with urllib.request.urlopen(req, timeout=20):
+                pass
+        except Exception as e:
+            print(f"  couldn't save alert snapshot for {r['key']} ({e}). Has alerts/live_alert_snapshot.sql been run?")
 
 
 def save(rows):
@@ -292,6 +321,7 @@ def main():
         if evs:
             print(f"  {r['team']} XI updates: " + " | ".join(t for _, t in evs))
             print("  Live alert: " + notify(r, evs))
+    save_alerted(rows)
 
 
 if __name__ == "__main__":

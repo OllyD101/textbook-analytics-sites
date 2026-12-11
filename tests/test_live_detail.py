@@ -77,3 +77,58 @@ def test_pc_players_follows_aliases_and_skips_placeholders():
     state = {"players": {"1": "Steve Cooper", "2": "T.B.C"}}
     aliases = {"players": {"Steve Cooper": "Steven Cooper", "T.B.C": "Unsure"}}
     assert run.pc_players(state, aliases) == {"1": "Steven Cooper"}
+
+
+def test_alert_baseline_prefers_alerted():
+    a, b = {"v": "data"}, {"v": "alerted"}
+    assert ls.alert_baseline({"data": a, "alerted": b}) is b
+    assert ls.alert_baseline({"data": a, "alerted": None}) is a
+    assert ls.alert_baseline({"data": a}) is a
+
+
+class _Resp:
+    def __init__(self, body=b"[]"): self.body = body
+    def read(self): return self.body
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+
+
+def _env(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://x.supabase.co"); monkeypatch.setenv("SUPABASE_SERVICE_KEY", "k")
+
+
+def test_previous_reads_alerted_and_falls_back_to_data(monkeypatch):
+    import urllib.error
+    _env(monkeypatch)
+    seen = []
+    def ok(req, timeout=0):
+        seen.append(req.full_url)
+        return _Resp(json.dumps([{"game_key": "g1", "data": {"n": 1}, "alerted": {"n": 0}},
+                                 {"game_key": "g2", "data": {"n": 2}, "alerted": None}]).encode())
+    monkeypatch.setattr(ls.urllib.request, "urlopen", ok)
+    assert ls.previous(["g1", "g2"]) == {"g1": {"n": 0}, "g2": {"n": 2}}
+    assert "alerted" in seen[0]
+
+    seen.clear()
+    def old_schema(req, timeout=0):          # alerted column not created yet
+        seen.append(req.full_url)
+        if "alerted" in req.full_url:
+            raise urllib.error.HTTPError(req.full_url, 400, "column does not exist", {}, None)
+        return _Resp(json.dumps([{"game_key": "g1", "data": {"n": 1}}]).encode())
+    monkeypatch.setattr(ls.urllib.request, "urlopen", old_schema)
+    assert ls.previous(["g1"]) == {"g1": {"n": 1}}
+    assert len(seen) == 2 and "alerted" not in seen[1]
+
+
+def test_save_never_writes_alerted_and_save_alerted_patches_only_alerted(monkeypatch):
+    _env(monkeypatch)
+    calls = []
+    monkeypatch.setattr(ls.urllib.request, "urlopen", lambda req, timeout=0: calls.append(req) or _Resp())
+    row = {"key": "01/01/2027|1", "updated": "2027-01-01T12:00:00Z", "team": 1}
+    ls.save([row])
+    assert set(json.loads(calls[-1].data)[0]) == {"game_key", "data", "updated_at"}
+    calls.clear()
+    ls.save_alerted([row])
+    req = calls[0]
+    assert req.method == "PATCH" and json.loads(req.data) == {"alerted": row}
+    assert "game_key=eq." in req.full_url
