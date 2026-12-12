@@ -171,6 +171,23 @@ def test_main_advances_alerted_only_when_delivered(monkeypatch):
     assert run(True) == ["1st", "2nd"]      # delivered: both advance
 
 
+def test_main_survives_names_failing(monkeypatch, capsys):
+    """Building the site's names can fail (a broken data.json, state.json): the live job still saves, just without site names."""
+    saved, seen = [], []
+    def boom(cfg):
+        raise ValueError("bad data.json")
+    real = ls.summarise
+    monkeypatch.setattr(ls, "_names", boom)
+    monkeypatch.setattr(ls, "summarise", lambda md, m, cfg, names=None: seen.append(names) or real(md, m, cfg, names=names))
+    monkeypatch.setattr(ls, "previous", lambda keys: {})
+    monkeypatch.setattr(ls, "save", lambda rows: saved.extend(rows) or "saved")
+    monkeypatch.setattr(ls, "save_alerted", lambda rows: None)
+    monkeypatch.setattr(sys, "argv", ["livescore", "--fixtures", os.path.join(HERE, "fixtures"), "--date", "2026-04-25"])
+    ls.main()
+    assert saved and seen and all(n is None for n in seen)
+    assert "bad data.json" in capsys.readouterr().out
+
+
 # ---- pipeline/measure_live.py: Play-Cricket freshness measurement ----
 import measure_live as ml   # noqa: E402
 from datetime import datetime, timedelta, timezone   # noqa: E402

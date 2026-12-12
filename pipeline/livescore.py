@@ -311,7 +311,11 @@ def main():
     except PlayCricketError as e:
         print(f"Live scores: couldn't reach Play-Cricket ({e})."); return
     from run import hessle_xi
-    names = _names(cfg)
+    try:
+        names = _names(cfg)
+    except Exception as e:   # the site's names are a nice-to-have: without them rows still save, with Play-Cricket names only
+        print(f"Live scores: warning, couldn't build site names ({e}); carrying on without them.")
+        names = None
     rows = []
     for m in listing:
         if not hessle_xi(m, cfg):
