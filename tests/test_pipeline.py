@@ -286,6 +286,19 @@ def test_potm_waits_for_month_end():
     assert early == [] and late == ["Owen Waterson"], (early, late)
     return "May 2027 PotM not awarded on 20 May; awarded on 5 June (after 3 days' grace): Owen Waterson"
 
+def test_publish_writes_pc_players_only_when_changed():
+    tmp = sandbox(); run(tmp)
+    p = os.path.join(tmp, "docs", "pc-players.json")
+    assert os.path.exists(p)
+    pl = json.load(open(p))
+    st = json.load(open(os.path.join(tmp, "pipeline", "state.json")))["players"]
+    assert pl and all(k in st for k in pl) and "Unsure" not in pl.values()
+    before = os.stat(p).st_mtime_ns
+    run(tmp)
+    assert os.stat(p).st_mtime_ns == before, "pc-players.json rewritten with identical content"
+    return f"pc-players.json written ({len(pl)} players, no placeholders); a second run leaves it untouched"
+
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in [(k, v) for k, v in globals().items() if k.startswith("test_")]:

@@ -3,7 +3,7 @@ from conftest import open_site
 
 # Games per player as the player pages count them: every game he's on the scorecard for
 # (batted, did not bat, bowled, fielded or kept), one per date and XI.
-PROFILE_GAMES = """(name) => { const g = fxGames(); return Object.keys(g).filter(k => g[k].players.has(name)).length; }"""
+PROFILE_GAMES = """(name, team) => { const g = fxGames(); return Object.keys(g).filter(k => g[k].players.has(name) && (!team || g[k].team === team)).length; }"""
 
 
 def test_ask_matches_played_means_matches_not_innings(browser, site_url):
@@ -32,12 +32,12 @@ def test_matches_leaderboard_agrees_with_player_pages(browser, site_url):
       set('sq-view', 'list'); sqUpdateOptions();
       const inList = [...document.getElementById('sq-measure').options].map(o => o.value).includes('matches');
       return {offered: offered.includes('matches'), joel: joel && +joel.value, joel1st: joel1st && +joel1st.value,
-              want: games('Joel Connell'), top: lb.slice(0, 5).map(x => [+x.value, games(x.name)]), inList,
+              want: games('Joel Connell'), want1st: games('Joel Connell', '1st'), top: lb.slice(0, 5).map(x => [+x.value, games(x.name)]), inList,
               head: document.getElementById('sq-thead').textContent};
     }""", PROFILE_GAMES)
     assert r["offered"]
-    assert r["joel"] == r["want"] == 158
-    assert r["joel1st"] == 156
+    assert r["joel"] == r["want"] >= 158        # floor only: the total grows as old seasons are published
+    assert r["joel1st"] == r["want1st"]         # the 1st XI figure is his player-page games restricted to the 1st XI
     assert all(v == g for v, g in r["top"])     # every leader matches his player page
     assert "Matches Played" in r["head"]
     assert not r["inList"]                      # there's no "every match" list, so leaderboard only

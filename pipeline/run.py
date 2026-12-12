@@ -23,7 +23,29 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from pc_api import FixtureClient, PlayCricketClient, PlayCricketError  # noqa: E402
 from transform import Names, convert, overs_to_balls, valid_overs, r2, norm_name, DETAIL_SETS, partnership_problems  # noqa: E402
-from awards import award_match_of_the_match, award_player_of_the_month, recheck_potm_for_teams, drop_placeholder_awards, award_by_ratings  # noqa: E402
+from awards import NOT_PLAYERS, award_match_of_the_match, award_player_of_the_month, recheck_potm_for_teams, drop_placeholder_awards, award_by_ratings  # noqa: E402
+
+def pc_players(state, aliases):
+    """{Play-Cricket player id: site name} for the live page, names following aliases.json; placeholders left out."""
+    alias = {k.strip().lower(): v for k, v in aliases.get("players", {}).items()}
+    out = {}
+    for pid, name in (state.get("players") or {}).items():
+        name = alias.get(name.strip().lower(), name)
+        if name and name not in NOT_PLAYERS:
+            out[str(pid)] = name
+    return out
+
+
+def write_if_changed(path, obj):
+    """write_json, but leave the file alone when the content is the same (keeps data commits quiet)."""
+    try:
+        if load_json(path) == obj:
+            return False
+    except (OSError, ValueError):
+        pass
+    write_json(path, obj)
+    return True
+
 
 # appearances: who played in a game with no individual scores (old team sheets) or an abandoned game.
 # abandoned: abandoned games, listed as fixtures and never as results (records and win percentages read "matches" only).
@@ -300,6 +322,14 @@ def hessle_xi(m, cfg):
     club = cfg["club_name_match"].lower()
     sides = [sd for sd in ("home", "away") if club in (m.get(f"{sd}_club_name") or "").lower()]
     return cfg["teams"].get((m.get(f"{sides[0]}_team_name") or "").strip()) if len(sides) == 1 else None
+
+
+def site_names(data, aliases, state_players):
+    """transform.Names for the players and opponents already on the site (shared by the pipeline and live scores)."""
+    g = lambda k: data.get(k) or []
+    players = {r.get("Batter") for r in g("batting")} | {r.get("Bowler") for r in g("bowling")} | \
+        {r.get("Fielder") for r in g("fielding")} | {r.get("Keeper") for r in g("keeping")} | {r.get("Player") for r in g("appearances")}
+    return Names({m["Opponent"] for m in g("matches")}, players, aliases, state_players)
 
 
 def league_history(client, league, seasons, candidates, known_divs, report, current_year):
@@ -608,9 +638,7 @@ def main():
     state = load_json(state_path, {"last_run": None, "matches": {}, "players": {}})
     aliases = load_json(os.path.join(HERE, "aliases.json"), {"opponents": {}, "players": {}})
 
-    existing_players = {r.get("Batter") for r in data["batting"]} | {r.get("Bowler") for r in data["bowling"]} | \
-        {r.get("Fielder") for r in data["fielding"]} | {r.get("Keeper") for r in data["keeping"]} | {r.get("Player") for r in data["appearances"]}
-    names = Names({m["Opponent"] for m in data["matches"]}, existing_players, aliases, state.setdefault("players", {}))
+    names = site_names(data, aliases, state.setdefault("players", {}))
     report = {"mode": mode, "added": [], "amended": [], "unchanged": [], "identical": [], "compared_ok": [], "compared_diff": {},
               "skipped": [], "filtered": [], "removed": [], "would_remove": [], "kept": [], "league_history": [], "enriched": [], "warnings": [], "errors": [], "league": {}, "bonus": []}
     divisions = {}
@@ -774,6 +802,7 @@ def main():
             write_json(league_path, league, compact=False)
         state["last_run"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         write_json(state_path, state, compact=False)
+        write_if_changed(os.path.join(os.path.dirname(data_path), "pc-players.json"), pc_players(state, aliases))
     # Fantasy cricket: players, prices and points to Supabase (never blocks the dashboard update)
     try:
         from fantasy_sync import sync as fantasy_sync

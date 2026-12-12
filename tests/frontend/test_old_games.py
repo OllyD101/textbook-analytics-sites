@@ -4,11 +4,19 @@ from conftest import open_site
 # A game already on the site with a result but no scorecard rows (2016 has many), given a team sheet; and an abandoned game.
 SETUP = """() => {
   const D = CRICKET_DATA, has = new Set(D.batting.concat(D.bowling, D.fielding, D.keeping).map(r => r.Date + '|' + r.Team));
-  const g = D.matches.find(m => !has.has(m.Date + '|' + m.Team));
+  const fx = fxGames(), pair = ['Joel Connell', 'Steven Cooper'];
+  const on = (k) => pair.some(p => fx[k] && fx[k].players.has(p));
+  // a result with no scorecard rows that neither player is already on, so each appearance adds exactly one game
+  const g = D.matches.find(m => !has.has(m.Date + '|' + m.Team) && !on(m.Date + '|' + m.Team));
   const key = {Date: g.Date, Team: g.Team, Opponent: g.Opponent, 'Home/Away': g['Home/Away']};
-  D.appearances = ['Joel Connell', 'Steven Cooper'].map(p => Object.assign({Player: p}, key));
-  D.abandoned = [{Date: '2026-09-30', Team: '1st', Opponent: 'Washout CC', 'Home/Away': 'Home'}];
-  D.appearances.push({Date: '2026-09-30', Team: '1st', Opponent: 'Washout CC', 'Home/Away': 'Home', Player: 'Joel Connell'});
+  D.appearances = (D.appearances || []).concat(pair.map(p => Object.assign({Player: p}, key)));
+  // an abandoned date with no real 1st XI game (no result, no scorecard, no appearance)
+  const real = new Set(D.matches.map(m => m.Date + '|' + m.Team));
+  const d = new Date('2026-09-30T12:00:00Z');
+  while (real.has(d.toISOString().slice(0, 10) + '|1st') || fx[d.toISOString().slice(0, 10) + '|1st']) d.setUTCDate(d.getUTCDate() + 1);
+  const day = d.toISOString().slice(0, 10);
+  D.abandoned = (D.abandoned || []).concat([{Date: day, Team: '1st', Opponent: 'Washout CC', 'Home/Away': 'Home'}]);
+  D.appearances.push({Date: day, Team: '1st', Opponent: 'Washout CC', 'Home/Away': 'Home', Player: 'Joel Connell'});
   _FX.games = null; _PF2C = null;
   return g;
 }"""

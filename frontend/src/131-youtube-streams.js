@@ -84,9 +84,17 @@ function renderWatch() {
   var lv = STREAMS.live, live = document.getElementById('watch-live'), grid = document.getElementById('watch-grid');
   if (!grid) return;
   if (STREAMS.channel) document.getElementById('wt-channel').href = 'https://www.youtube.com/channel/' + encodeURIComponent(STREAMS.channel);
-  live.innerHTML = lv && lv.live && lv.id
-    ? '<section class="table-card live-card"><div class="table-header"><span class="table-title"><span class="live-dot" aria-hidden="true"></span>LIVE <span class="live-what">' + _esc(lv.team && lv.opponent ? lv.team + ' XI v ' + lv.opponent : (lv.title || '')) + '</span></span></div>' + _ytFrame(lv.id, lv.title, false) + '</section>'
-    : '<div class="wt-off"><b>Nothing live right now.</b> When a home game is being streamed it plays here, and anyone with result alerts on gets a "Live now" notification.</div>';
+  var hl = typeof hlRender === 'function' && hlRender();   // Hessle Live owns the top of the page on a game day (its stream is in there)
+  var on = lv && lv.live && lv.id, what = on ? (lv.team && lv.opponent ? lv.team + ' XI v ' + lv.opponent : (lv.title || '')) : '';
+  // like #hl-stream: only rebuilt when what it shows changes, so the minute-by-minute refresh never restarts the video
+  var sig = hl && !(on && !hlGames().some(hlStreamFor)) ? 'hl' : on ? 'live|' + lv.id + '|' + what + '|' + (lv.title || '') : 'off';
+  if (live.getAttribute('data-sig') !== sig) {
+    live.setAttribute('data-sig', sig);
+    live.innerHTML = sig === 'hl' ? '' : on
+      ? '<section class="table-card live-card"><div class="table-header"><span class="table-title"><span class="live-dot" aria-hidden="true"></span>LIVE <span class="live-what">' + _esc(what) + '</span></span></div>' + _ytFrame(lv.id, lv.title, false) + '</section>'
+      : '<div class="wt-off"><b>Nothing live right now.</b> When a home game is being streamed it plays here, and anyone with result alerts on gets a "Live now" notification.</div>';
+  }
+  if (hl) { var ws = document.getElementById('watch-scores'); if (ws) ws.innerHTML = ''; }
   var vids = STREAMS.videos.slice();
   var xis = XI_ORDER.filter(function(x) { return vids.some(function(v) { return v.team === x; }); });
   document.querySelector('.wt-xis').innerHTML = ['all'].concat(xis).map(function(x) {

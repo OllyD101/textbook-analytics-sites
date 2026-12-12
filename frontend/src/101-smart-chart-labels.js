@@ -276,14 +276,17 @@ var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpell
    'tblExtras','tblBestChases','tblFailedChases','tblBestDef','tblDefLost',
    'tblSeason','tblFormBat','tblFormBowl'];
 var _pageStale = {};
+// deferred renders still to run: the front-end tests wait for 0 before reading a page
+var _pageDeferredPending = 0;
+function _pageLater(fn, ms) { _pageDeferredPending++; setTimeout(function() { try { fn(); } finally { _pageDeferredPending--; } }, ms); }
 function _safeRun(fn, name) { try { fn(); } catch (e) { console.error(name + ' failed:', e); } }
 function renderPage(name) {
   var list = PAGE_RENDERERS[name]; if (!list) return;
   _pageStale[name] = false;
   list.forEach(function(fnName) { if (typeof window[fnName] === 'function') _safeRun(window[fnName], fnName); });
-  if (name === 'overview') setTimeout(function() { _safeRun(renderOverviewSparklines, 'sparklines'); }, 50);
+  if (name === 'overview') _pageLater(function() { _safeRun(renderOverviewSparklines, 'sparklines'); }, 50);
   (PAGE_DEFERRED[name] || []).forEach(function(fnName, i) {
-    setTimeout(function() { if (typeof window[fnName] === 'function') _safeRun(window[fnName], fnName); }, 80 + i * 40);
+    _pageLater(function() { if (typeof window[fnName] === 'function') _safeRun(window[fnName], fnName); }, 80 + i * 40);
   });
   var page = document.getElementById('page-' + name);
   LIMITED_TABLES.forEach(function(t) { var el = document.getElementById(t); if (el && page && page.contains(el)) _safeRun(function() { initTableLimit(t); }, 'limit:' + t); });

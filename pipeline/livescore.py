@@ -10,6 +10,7 @@ minute, so the score moves without the site having to be rebuilt.
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -63,8 +64,35 @@ def how_text(b):
     return h
 
 
-def summarise(md, listing, cfg, now=None):
-    """One game's live state from its match_detail (and listing row), or None if it isn't a Hessle game."""
+def _site_name(names, name, pid):
+    """The dashboard's name for a player, or None when they aren't a player the site already knows.
+    Leaves names.new_players / names.by_id untouched (a live card must not add players)."""
+    if names is None or not (name or "").strip():
+        return None
+    pid = str(pid) if pid not in (None, "") else None
+    seen = pid in names.by_id if pid else False
+    keep_new, keep_ids = set(names.new_players), dict(names.by_id)
+    try:
+        res = names.player(name, pid)
+    finally:
+        names.new_players.clear(); names.new_players.update(keep_new)
+        names.by_id.clear(); names.by_id.update(keep_ids)
+    return res if res and (seen or res in names.known_players) else None
+
+
+def _sheet(md, home, names):
+    """Hessle's team sheet in batting position order: [{n, pid, site, wk}], [] if not entered."""
+    rows = []
+    for blk in md.get("players") or []:
+        rows += blk.get("home_team" if home else "away_team") or []
+    rows = sorted((r for r in rows if r.get("player_name")), key=lambda r: _n(r.get("position")) or 99)
+    return [{"n": r["player_name"], "pid": str(r.get("player_id") or "") or None, "site": _site_name(names, r["player_name"], r.get("player_id")),
+             "wk": bool(r.get("wicket_keeper"))} for r in rows]
+
+
+def summarise(md, listing, cfg, now=None, names=None):
+    """One game's live state from its match_detail (and listing row), or None if it isn't a Hessle game.
+    names (a transform.Names) adds each player's dashboard name as "site"; without it "site" is left out."""
     from run import hessle_xi
     team = hessle_xi(listing or md, cfg) or hessle_xi(md, cfg)
     if not team:
@@ -87,8 +115,14 @@ def summarise(md, listing, cfg, now=None):
         inns.append({"side": "Hessle" if us else opp, "us": us, "runs": runs or 0, "wkts": wk or 0, "overs": i.get("overs") or "0",
                      "declared": bool(i.get("declared")),
                      "card": [{"n": b.get("batsman_name"), "r": _n(b.get("runs")) or 0, "b": _n(b.get("balls")),
-                               "out": (b.get("how_out") or "").strip().lower() not in AT_CREASE, "how": how_text(b)} for b in played],
-                     "bowling": [{"n": b.get("bowler_name"), "w": _n(b.get("wickets")) or 0, "r": _n(b.get("runs")) or 0} for b in (i.get("bowl") or [])],
+                               "out": (b.get("how_out") or "").strip().lower() not in AT_CREASE, "how": how_text(b),
+                               "pid": str(b.get("batsman_id") or "") or None, "f4": _n(b.get("fours")), "s6": _n(b.get("sixes")),
+                               "bowler": b.get("bowler_name") or None, "fielder": b.get("fielder_name") or None,
+                               "ho": (b.get("how_out") or "").strip().lower(),
+                               **({"site": _site_name(names, b.get("batsman_name"), b.get("batsman_id")) if us else None} if names is not None else {})} for b in played],
+                     "bowling": [{"n": b.get("bowler_name"), "w": _n(b.get("wickets")) or 0, "r": _n(b.get("runs")) or 0,
+                                  "pid": str(b.get("bowler_id") or "") or None, "o": str(b.get("overs") or "0"), "m": _n(b.get("maidens")) or 0,
+                                  **({"site": None if us else _site_name(names, b.get("bowler_name"), b.get("bowler_id"))} if names is not None else {})} for b in (i.get("bowl") or [])],
                      "batters": [{"name": b.get("batsman_name"), "runs": _n(b.get("runs")) or 0, "balls": _n(b.get("balls"))} for b in batters[:2]],
                      "best_bowler": ({"name": bowl[0].get("bowler_name"), "w": _n(bowl[0].get("wickets")) or 0, "r": _n(bowl[0].get("runs")) or 0} if bowl else None)})
     result = (md.get("result_description") or "").strip()
@@ -108,6 +142,7 @@ def summarise(md, listing, cfg, now=None):
         chase = {"target": target, "need": max(0, need), "balls_left": left, "batting": inns[1]["side"]}
     return {"key": f"{md.get('match_date') or (listing or {}).get('match_date')}|{team}", "team": team, "opponent": opp, "home": home,
             "status": status, "result": result, "max_overs": max_overs, "innings": inns, "chase": chase, "match_id": md.get("id"),
+            "sheet": _sheet(md, home, names),
             "updated": (now or datetime.now(timezone.utc)).replace(microsecond=0).isoformat().replace("+00:00", "Z")}
 
 
@@ -161,7 +196,7 @@ def events(prev, cur):
 def notify(game, evs):
     """One notification per game per check, with only the moments each person chose; the title is the live score."""
     if not evs:
-        return "nothing new"
+        return True, "nothing new"
     sys.path.insert(0, HERE)
     from notify import push_all
     title = f"{game['team']} XI v {game['opponent']} \u00b7 " + (score_line(game) if game.get("status") != "result" else "Result")
@@ -171,22 +206,66 @@ def notify(game, evs):
         lines = [t for k, t in evs if p.get(k)]
         return (title, "\n".join(lines)) if lines else None
     site = (os.environ.get("SITE_URL") or "./").strip()
-    return push_all(title, "", site, tag=f"hessle-live-{game['team']}-{game['key'].split('|')[0].replace('/', '')}", build=build)
+    msg = push_all(title, "", site, tag=f"hessle-live-{game['team']}-{game['key'].split('|')[0].replace('/', '')}", build=build)
+    return delivered(msg), msg
+
+
+def delivered(msg):
+    """Was that send worth moving on from? False only when it genuinely failed (sign-up list unreadable, or every send failed),
+    so the next check retries. Push not being set up at all counts as done: nothing could ever send, and holding would flood later."""
+    msg = str(msg or "")
+    if msg.startswith("couldn't read the sign-up list"):
+        return False
+    m = re.match(r"sent to (\d+) of \d+ subscriber", msg)
+    return not (m and m.group(1) == "0" and re.search(r", [1-9]\d* failed \(", msg))
+
+
+def alert_baseline(row):
+    """What alerts compare against: the state we last alerted on, else the saved score (a faster writer may keep `data` fresh)."""
+    return row.get("alerted") or row.get("data")
+
+
+def _rest(path, key):
+    req = urllib.request.Request(path)
+    req.add_header("apikey", key); req.add_header("Authorization", "Bearer " + key)
+    return req
 
 
 def previous(keys):
-    """The last saved state of these games (to see what's changed since)."""
+    """The state each game was last alerted on (to see what's changed since); falls back to the saved score."""
     url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
     if not url or not key or not keys:
         return {}
-    q = urllib.parse.urlencode({"select": "game_key,data", "game_key": "in.(" + ",".join('"' + k.replace('"', "") + '"' for k in keys) + ")"})
-    req = urllib.request.Request(url + "/rest/v1/live_scores?" + q)
-    req.add_header("apikey", key); req.add_header("Authorization", "Bearer " + key)
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return {x["game_key"]: x["data"] for x in json.loads(r.read() or b"[]")}
-    except Exception:
-        return {}
+    flt = "in.(" + ",".join('"' + k.replace('"', "") + '"' for k in keys) + ")"
+    for cols in ("game_key,data,alerted", "game_key,data"):    # the second works before alerts/live_alert_snapshot.sql is run
+        q = urllib.parse.urlencode({"select": cols, "game_key": flt})
+        try:
+            with urllib.request.urlopen(_rest(url + "/rest/v1/live_scores?" + q, key), timeout=20) as r:
+                return {x["game_key"]: alert_baseline(x) for x in json.loads(r.read() or b"[]")}
+        except Exception:
+            continue
+    return {}
+
+
+def save_alerted(rows):
+    """Remember what we've alerted on, one game at a time (only the games to advance). At most one failure line per run,
+    which is what you'll see until alerts/live_alert_snapshot.sql has been run."""
+    url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
+    if not url or not key:
+        return
+    failed = None
+    for r in rows:
+        q = urllib.parse.urlencode({"game_key": "eq." + r["key"]})
+        req = _rest(url + "/rest/v1/live_scores?" + q, key)
+        req.data, req.method = json.dumps({"alerted": r}).encode(), "PATCH"
+        req.add_header("Content-Type", "application/json"); req.add_header("Prefer", "return=minimal")
+        try:
+            with urllib.request.urlopen(req, timeout=20):
+                pass
+        except Exception as e:
+            failed = failed or e
+    if failed:
+        print(f"  couldn't save alert snapshot ({failed}). Has alerts/live_alert_snapshot.sql been run?")
 
 
 def save(rows):
@@ -205,6 +284,17 @@ def save(rows):
         return f"couldn't save ({e}). Has alerts/live_scores_setup.sql been run?"
 
 
+def _names(cfg):
+    """The site's Names, built by run.site_names from docs/data.json, aliases.json and a copy of state.json players."""
+    from run import load_json, load_site_data, site_names
+    root = os.path.dirname(HERE)
+    rev = {v: k for k, v in load_json(os.path.join(HERE, "key_map.json")).items()}
+    data = load_site_data(os.path.join(root, cfg["data_path"]), rev) or {}
+    aliases = load_json(os.path.join(HERE, "aliases.json"), {"opponents": {}, "players": {}})
+    state = load_json(os.path.join(HERE, "state.json"), {}) or {}
+    return site_names(data, aliases, dict(state.get("players") or {}))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date"); ap.add_argument("--fixtures"); ap.add_argument("--dry", action="store_true")
@@ -221,6 +311,11 @@ def main():
     except PlayCricketError as e:
         print(f"Live scores: couldn't reach Play-Cricket ({e})."); return
     from run import hessle_xi
+    try:
+        names = _names(cfg)
+    except Exception as e:   # the site's names are a nice-to-have: without them rows still save, with Play-Cricket names only
+        print(f"Live scores: warning, couldn't build site names ({e}); carrying on without them.")
+        names = None
     rows = []
     for m in listing:
         if not hessle_xi(m, cfg):
@@ -229,7 +324,7 @@ def main():
             md = client.match_detail(m["id"])
         except PlayCricketError as e:
             print(f"Live scores: game {m.get('id')}: {e}"); continue
-        r = summarise(md or {}, m, cfg) if md else None
+        r = summarise(md or {}, m, cfg, names=names) if md else None
         if r:
             rows.append(r)
     if not rows:
@@ -241,11 +336,19 @@ def main():
         print("Live scores: dry run, nothing saved."); return
     before = previous([r["key"] for r in rows])
     print("Live scores: " + save(rows))
+    advance = []
     for r in rows:
         evs = events(before.get(r["key"]), r)
+        ok = True
         if evs:
             print(f"  {r['team']} XI updates: " + " | ".join(t for _, t in evs))
-            print("  Live alert: " + notify(r, evs))
+            ok, msg = notify(r, evs)
+            print("  Live alert: " + msg)
+            if not ok:
+                print(f"  {r['team']} XI: alert not delivered, will retry at the next check.")
+        if ok:
+            advance.append(r)
+    save_alerted(advance)
 
 
 if __name__ == "__main__":
