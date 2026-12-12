@@ -10,7 +10,6 @@ FIND = """() => { const m = CRICKET_DATA.matches.filter(x => x.Team === '1st').s
   const [y, mo, d] = m.Date.split('-'); return {iso: m.Date, key: d + '/' + mo + '/' + y, opp: m.Opponent}; }"""
 
 
-
 def setup(page, rows_js, stream=None):
     """Inject LIVE_SCORES (rows_js builds them from helpers g / inn), STREAMS.live, then open Watch."""
     a = page.evaluate(FIND)
@@ -604,3 +603,89 @@ def test_fantasy_tab_shows_in_the_panel(browser, site_url):
     page.evaluate("() => { HL.tab = 'fantasy'; showPage('watch'); renderWatch(); }")
     assert "Provisional until the result" in page.inner_text("#hl .hl-body")
     assert not errors
+
+
+# ---- final review fixes ----
+
+def test_orphan_stream_survives_the_minute_refresh(browser, site_url):
+    """A live stream that matches no listed game plays in #watch-live: the every-minute refresh must not rebuild its iframe."""
+    page, errors = open_site(browser, site_url)
+    game = "[g('1st', {status: 'live', innings: [inn('Hessle', true, 120, 3, '25.0')]})]"
+    for stream in ({"live": True, "id": "abc123", "team": None, "title": "Hessle CC live"},
+                   {"live": True, "id": "xyz789", "team": "2nd", "opponent": "Other CC"}):
+        setup(page, game, stream)
+        assert page.locator("#watch-live iframe").count() == 1 and page.locator("#hl iframe").count() == 0
+        assert stream["id"] in page.get_attribute("#watch-live iframe", "src")
+        page.evaluate("() => { document.querySelector('#watch-live iframe').dataset.mark = 'x'; LIVE_SCORES[0].innings[0].runs = 130; renderLiveScores(); }")
+        assert page.evaluate("() => document.querySelector('#watch-live iframe').dataset.mark") == "x"
+        assert "130" in page.inner_text(".hl-score")
+    # the stream ends: the card goes; a stream for the listed game moves into Hessle Live
+    page.evaluate("() => { STREAMS.live = {live: false}; renderLiveScores(); }")
+    assert page.locator("#watch-live iframe").count() == 0
+    page.evaluate("() => { STREAMS.live = {live: true, id: 'abc123', team: '1st'}; renderLiveScores(); }")
+    assert page.locator("#watch-live iframe").count() == 0 and page.locator("#hl iframe").count() == 1
+    assert not errors
+
+
+def test_timed_game_chase_has_no_null_balls(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; }")
+    live_game(page, "[{side: 'Test CC', us: false, runs: 180, wkts: 6, overs: '40.0', card: [], bowling: []}, {side: 'Hessle', us: true, runs: 100, wkts: 2, overs: '20.0', card: [], bowling: []}]")
+    page.evaluate("() => { LIVE_SCORES[0].max_overs = null; LIVE_SCORES[0].chase = {target: 181, need: 81, balls_left: null, batting: 'Hessle'}; hlRender(); }")
+    txt = page.inner_text("#hl .hl-sum")
+    assert "Target 181" in txt and "need 81" in txt
+    assert "null" not in txt and "balls" not in txt and "an over" not in txt
+    assert "/null" not in page.inner_text(".hl-score") and "ov)" in page.inner_text(".hl-score")
+    assert not errors
+
+
+def test_live_numbers_are_coerced_before_html(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    bad = "'<img src=x onerror=alert(1)>'"
+    page.evaluate("() => { HL_PC = {}; }")
+    # strings and HTML where numbers belong: score line, chase line, a Hessle bowler's figures
+    live_game(page, "[{side: 'Test CC', us: false, runs: %s, wkts: %s, overs: %s, card: [], bowling: []},"
+                    " {side: 'Hessle', us: true, runs: 100, wkts: 2, overs: '20.0', card: [], bowling: []}]" % (bad, bad, bad))
+    page.evaluate("(bad) => { LIVE_SCORES[0].max_overs = bad; LIVE_SCORES[0].chase = {target: bad, need: bad, balls_left: bad, batting: 'Hessle'}; hlRender(); }", bad.strip("'"))
+    html = page.inner_html("#hl")
+    assert "<img" not in html and "onerror" not in html
+    assert "undefined" not in page.inner_text("#hl") and "NaN" not in page.inner_text("#hl")
+    # bowling figures and overs bowled (Hessle bowling and their bowlers)
+    live_game(page, "[{side: 'Test CC', us: false, runs: 50, wkts: 1, overs: '10.0', card: [], bowling: [{n: 'W Man', w: %s, r: %s, o: %s, m: 0, pid: '8', site: null}]}]" % (bad, bad, bad))
+    assert "<img" not in page.inner_html("#hl") and "onerror" not in page.inner_html("#hl")
+    assert page.evaluate("(b) => hlBowlerRow({n: 'X', w: b, r: b, o: b}, null, '2099-01-01')", bad.strip("'")).count("<img") == 0
+    assert page.evaluate("(b) => hlBatterRow({n: 'X', r: b, b: b, out: false}, null, '2099-01-01')", bad.strip("'")).count("<img") == 0
+    # an old row with no overs shows no "( ov)"
+    page.evaluate("() => { LIVE_SCORES[0].innings[0].overs = undefined; hlRender(); }")
+    assert "( ov)" not in page.inner_text(".hl-score") and "(/" not in page.inner_text(".hl-score")
+    # an innings break with a string total: no "1801" from "180" + 1
+    page.evaluate("() => { LIVE_SCORES[0].status = 'innings break'; LIVE_SCORES[0].innings[0].runs = '180'; hlRender(); }")
+    assert "1801" not in page.inner_text("#hl-panel")
+    assert not errors
+
+
+def test_string_runs_add_not_concatenate(browser, site_url):
+    """Season and career totals add today's runs and wickets: a string from the feed must not glue onto the total."""
+    page, errors = milestone_page(browser, site_url, 0, 3980)
+    live_game(page, "[{side: 'Hessle', us: true, runs: 40, wkts: 1, overs: '10.0', bowling: [], card: [{n: 'M Man', r: '25', b: 20, out: false, pid: '9', site: 'Milestone Man'}]}]")
+    txt = page.inner_text("#hl .hl-rows li").replace("\n", " ")
+    assert "Career 3,980" in txt and "398025" not in txt.replace(",", "")      # not a number: counts as nothing, not "3980" + "25"
+    page.evaluate("""() => { CRICKET_DATA.bowling.push({Date: '2001-05-05', Team: '1st', Opponent: 'Old CC', Bowler: 'Wicket Man', Overs: 10, Maidens: 0, Runs: 40, Wickets: 98});
+      _FX.games = null; _PF2C = null; HL_CAREER = {src: null, by: {}}; }""")
+    live_game(page, "[{side: 'Test CC', us: false, runs: 90, wkts: 2, overs: '20.0', card: [], bowling: [{n: 'W Man', w: '3', r: 20, o: '6.0', m: 1, pid: '8', site: 'Wicket Man'}]}]")
+    txt = page.inner_text("#hl").replace("\n", " ")
+    assert "Career 98 wkts" in txt and "983" not in txt
+    assert not errors
+
+
+def test_fantasy_result_note_names_rating_and_motm(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    fant_game(page)
+    html = page.evaluate("() => hlFantasy(LIVE_SCORES[0])")
+    assert "before the match rating bonus and Man of the Match" in html
+    assert not errors
+
+
+def test_contexts_do_not_pile_up(browser):
+    """Runs last in this file: conftest's fixture has closed every earlier test's browser contexts."""
+    assert len(browser.contexts) == 0, f"{len(browser.contexts)} browser contexts left open"

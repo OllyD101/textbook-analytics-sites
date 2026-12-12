@@ -39,6 +39,19 @@ def browser():
         b.close()
 
 
+@pytest.fixture(autouse=True)
+def _close_contexts(browser):
+    """Tests open contexts with open_site and often don't close them: close each test's afterwards, so dozens of open pages
+    don't pile up over the run and slow the later tests (the page baseline among them)."""
+    before = set(browser.contexts)
+    try:
+        yield
+    finally:
+        for ctx in browser.contexts:
+            if ctx not in before:
+                ctx.close()
+
+
 def open_site(browser, url, width=1280, height=900, storage=None):
     """Returns (page, errors). errors collects uncaught exceptions and console errors from our own code."""
     # storage: a dict put in localStorage before the page loads (a returning visitor, saved settings)

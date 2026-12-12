@@ -27,9 +27,29 @@ PAGES = ["overview", "matches", "watch", "league", "season", "opponents", "profi
          "chasing", "network", "weather", "statquery", "methodology"]
 
 
+# A page is finished when the scorecard detail is in (it loads after the first page other than the overview, then re-renders the
+# page on screen), its deferred hidden-tab renders have run, the weather page has its data, and then nothing on the page changes
+# for QUIET ms (table polish, row links and similar run on short timers after each change). No fixed sleep: a busy machine waits longer.
+READY = """(name) => (name === 'overview' || DETAIL_READY) && _pageDeferredPending === 0 && !(name === 'weather' && (!WX.data || WX.loading))"""
+QUIET = """(ms) => new Promise((done) => {
+    let t; const stop = () => { obs.disconnect(); clearTimeout(cap); done(); };
+    const obs = new MutationObserver(() => { clearTimeout(t); t = setTimeout(stop, ms); });
+    obs.observe(document.body, {childList: true, subtree: true, characterData: true});
+    t = setTimeout(stop, ms); const cap = setTimeout(stop, 15000);
+})"""
+
+
+def settle(page, name, quiet_ms=300):
+    for _ in range(5):
+        page.wait_for_function(READY, arg=name, timeout=30000)
+        page.evaluate(QUIET, quiet_ms)
+        if page.evaluate(READY, name):
+            return
+
+
 def fingerprint(page, name):
     page.evaluate(f"showPage('{name}')")
-    page.wait_for_timeout(400)
+    settle(page, name)
     info = page.evaluate("""(name) => {
         const el = document.getElementById('page-' + name);
         if (!el) return null;
@@ -48,6 +68,15 @@ def collect(browser, url):
     out = {name: fingerprint(page, name) for name in PAGES}
     page.context.close()
     return out, errors
+
+
+def test_deferred_renders_are_counted(browser, site_url):
+    """A page's hidden-tab charts render on timers after it appears: the page counts them, so the baseline can wait for them."""
+    page, errors = open_site(browser, site_url)
+    assert page.evaluate("() => { showPage('awards'); return _pageDeferredPending; }") > 0
+    page.wait_for_function("() => _pageDeferredPending === 0", timeout=10000)
+    page.context.close()
+    assert not errors
 
 
 def test_pages_match_baseline(browser, site_url):
