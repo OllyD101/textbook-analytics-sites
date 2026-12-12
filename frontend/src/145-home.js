@@ -78,7 +78,10 @@ function renderHub() {
       '<div id="hbAns" class="hb-ans" aria-live="polite"></div></div>' +
       '<div class="hb-nums">' + [['Games', f.games], ['Players', f.players], [f.season, f.rec], ['Seasons', f.seasons]].map(function(n) { return '<div><small>' + n[0] + '</small><b>' + n[1] + '</b></div>'; }).join('') + '</div></section>' +
     '<div class="hb-groups">' + groups.map(function(g, gi) { return '<div class="hb-group"><h2>' + g[0] + '</h2><div class="hb-row">' + g[1].map(function(t) { return tile(t, gi === 0); }).join('') + '</div></div>'; }).join('') + '</div>' +
-    (f.last.length ? '<div class="hb-latest-h"><h2>Latest results</h2><a href="#" onclick="event.preventDefault();showPage(\'matches\')">All matches</a></div><div class="hb-scores">' + f.last.map(mini).join('') + '</div>' : '');
+    // notifications and the fixtures calendar sit with the latest results, as they did before the home page was redesigned
+    '<div class="hb-latest-h"><h2>Latest results</h2><span class="hb-acts"><button type="button" class="lr-alerts" onclick="openAlertSettings()">&#128276; Alert me</button><button type="button" class="lr-cal" onclick="openCalendar()">&#128197; Fixtures calendar</button>' +
+      (f.last.length ? '<a href="#" onclick="event.preventDefault();showPage(\'matches\')">All matches</a>' : '') + '</span></div>' +
+    (f.last.length ? '<div class="hb-scores">' + f.last.map(mini).join('') + '</div>' : '');
   var q = document.getElementById('hbQ');
   q.addEventListener('input', function() { clearTimeout(HB.t); HB.t = setTimeout(hbAnswer, 220); });
   q.addEventListener('keydown', function(e) { if (e.key === 'Escape') { q.value = ''; hbAnswer(); } });
@@ -86,6 +89,7 @@ function renderHub() {
   el.querySelectorAll('.hb-score[data-mc]').forEach(function(b) { b.onclick = function() { var a = b.dataset.mc.split('|'); openMatchCentre(a[0], a[1], a.slice(2).join('|')); }; });
   if (val) hbAnswer();
   if (keep) q.focus();
+  if (typeof updateAlertButton === 'function') updateAlertButton();   // shows "Alerts on" once they are
 }
 
 // Enter: open the full answer (Stat Query) or the top search match
