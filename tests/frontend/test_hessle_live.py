@@ -253,8 +253,9 @@ def test_run_rate_and_chase_line(browser, site_url):
     page.evaluate("() => { HL_PC = {}; }")
     live_game(page, "[{side: 'Test CC', us: false, runs: 180, wkts: 6, overs: '40.0', card: [], bowling: []}, {side: 'Hessle', us: true, runs: 100, wkts: 2, overs: '20.0', card: [], bowling: []}]")
     page.evaluate("() => { LIVE_SCORES[0].chase = {target: 181, need: 81, balls_left: 120, batting: 'Hessle'}; hlRender(); }")
-    txt = page.inner_text("#hl .hl-sum")
-    assert "Run rate 5.00" in txt and "/ 181" in txt and "need 81 from 120 balls" in txt and "Required 4.05" in txt
+    txt = page.inner_text("#hl .hl-sum").replace("\n", " ")
+    assert "Hessle need" in txt and "81 runs needed" in txt and "off 120 balls left" in txt
+    assert "Scoring at 5.00" in txt and "Needed 4.05" in txt and "0.95 an over ahead of the rate" in txt
     assert not errors
 
 
@@ -633,7 +634,7 @@ def test_timed_game_chase_has_no_null_balls(browser, site_url):
     live_game(page, "[{side: 'Test CC', us: false, runs: 180, wkts: 6, overs: '40.0', card: [], bowling: []}, {side: 'Hessle', us: true, runs: 100, wkts: 2, overs: '20.0', card: [], bowling: []}]")
     page.evaluate("() => { LIVE_SCORES[0].max_overs = null; LIVE_SCORES[0].chase = {target: 181, need: 81, balls_left: null, batting: 'Hessle'}; hlRender(); }")
     txt = page.inner_text("#hl .hl-sum")
-    assert "/ 181" in txt and "need 81" in txt
+    assert "Target 181" in txt and "81" in txt and "Run rate 5.00" in txt
     assert "null" not in txt and "balls" not in txt and "an over" not in txt
     assert "/null" not in page.inner_text(".hl-score") and "ov)" in page.inner_text(".hl-score")
     assert not errors
@@ -693,11 +694,13 @@ def test_chase_meter_bars_and_pace(browser, site_url):
     live_game(page, "[{side: 'Test CC', us: false, runs: 180, wkts: 6, overs: '40.0', card: [], bowling: []}, {side: 'Hessle', us: true, runs: 100, wkts: 2, overs: '20.0', card: [], bowling: []}]")
     page.evaluate("() => { LIVE_SCORES[0].chase = {target: 181, need: 81, balls_left: 120, batting: 'Hessle'}; hlRender(); }")
     bars = page.evaluate("() => [...document.querySelectorAll('#hl .hl-sum .hl-bar')].map(b => [b.querySelector('.hl-bl').textContent, b.querySelector('.hl-track span').style.width, b.querySelector('.hl-bv').textContent])")
-    assert bars == [["Runs", "55.2%", "100 / 181"], ["Balls", "50%", "120 / 240"]]
-    assert page.inner_text("#hl .hl-pace") == "Ahead of the rate" and page.locator("#hl .hl-pace.good").count() == 1
+    # both rates on one scale: the larger (5.00) at 1/1.3 of the track, so the gap between them is visible
+    assert bars == [["Scoring at", "76.9%", "5.00"], ["Needed", "62.3%", "4.05"]]
+    assert page.inner_text("#hl .hl-pace") == "0.95 an over ahead of the rate" and page.locator("#hl .hl-pace.good").count() == 1
     # the opposition chasing and ahead of the rate is bad news for Hessle
     page.evaluate("() => { const g = LIVE_SCORES[0]; g.innings = [{side: 'Hessle', us: true, runs: 180, wkts: 6, overs: '40.0'}, {side: 'Test CC', us: false, runs: 100, wkts: 2, overs: '20.0'}]; g.chase = {target: 181, need: 81, balls_left: 120, batting: 'Test CC'}; hlRender(); }")
-    assert page.inner_text("#hl .hl-pace") == "Ahead of the rate" and page.locator("#hl .hl-pace.bad").count() == 1
+    assert page.inner_text("#hl .hl-pace") == "0.95 an over ahead of the rate" and page.locator("#hl .hl-pace.bad").count() == 1
+    assert "Test CC need" in page.inner_text("#hl .hl-sum")
     assert not errors
 
 
@@ -706,7 +709,7 @@ def test_batting_first_shows_overs_and_projection(browser, site_url):
     page.evaluate("() => { HL_PC = {}; }")
     live_game(page, "[{side: 'Hessle', us: true, runs: 100, wkts: 2, overs: '20.0', card: [], bowling: []}]")
     txt = page.inner_text("#hl .hl-sum").replace("\n", " ")
-    assert "Overs" in txt and "20.0 / 40" in txt and "On course for 200" in txt and "Run rate 5.00" in txt
+    assert "5.00 run rate" in txt and "200 on course for" in txt and "Overs 20.0 / 40" in txt
     assert page.locator("#hl .hl-pace").count() == 0
     assert not errors
 
@@ -751,6 +754,33 @@ def test_averages_count_today_and_dash_with_no_dismissals(browser, site_url):
     live_game(page, "[{side: 'Test CC', us: false, runs: 30, wkts: 0, overs: '5.0', card: [], bowling: [{n: 'N Bowler', w: 0, r: 30, o: '5.0', m: 0, pid: '7', site: 'Brand New Bowler'}]}]")
     txt = page.inner_text("#hl .hl-avg").replace("\n", " ")
     assert "Season avg –" in txt and "Career avg –" in txt
+    assert not errors
+
+
+def test_scorebug_pair_and_bowling_table(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; }")
+    live_game(page, "[{side: 'Test CC', us: false, runs: 186, wkts: 8, overs: '40.0', card: [], bowling: []}, {side: 'Hessle', us: true, runs: 110, wkts: 3, overs: '27.2', bowling: [{n: 'A Ward', o: '7', m: 1, r: 30, w: 2}, {n: 'P Green', o: '7', m: 0, r: 34, w: 1}, {n: 'S Hall', o: '6.2', m: 0, r: 31, w: 2}], card: [{n: 'A One', r: 26, b: 30, out: false}, {n: 'B Two', r: 12, b: 17, out: false}, {n: 'C Three', r: 22, b: 25, out: true}]}]")
+    bug = page.inner_text("#hl .hl-bug").replace("\n", " ")
+    assert "110/3" in bug and "27.2" in bug and "Test CC" in bug and "186/8" in bug and page.locator("#hl .hl-bug-main.us").count() == 1
+    assert page.inner_text("#hl .hl-pair p").replace("\n", " ") == "A 26 Between them 38 B 12"
+    rows = page.evaluate("() => [...document.querySelectorAll('#hl .hl-btab tbody tr')].map(r => [r.className, [...r.children].map(c => c.textContent)])")
+    # best figures: most wickets, then fewest runs (Ward 2/30 beats Hall 2/31)
+    assert rows[0] == ["best", ["A Ward", "7", "1", "30", "2"]] and rows[2][0] == "" and len(rows) == 3
+    # one innings so far: the other side is yet to bat
+    live_game(page, "[{side: 'Hessle', us: true, runs: 40, wkts: 1, overs: '8.0', card: [], bowling: []}]")
+    assert "Yet to bat" in page.inner_text("#hl .hl-bug")
+    assert not errors
+
+
+def test_opposition_batters_are_tiles_with_their_record(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("""() => { HL_PC = {}; DETAIL_READY = true;
+      CRICKET_DATA.opp_batting = [{Date: '2020-06-06', Team: '1st', Opponent: 'Test CC', Batter: 'Big Hitter', BatterId: '555', Runs: 60}]; }""")
+    live_game(page, "[{side: 'Test CC', us: false, runs: 90, wkts: 2, overs: '20.0', card: [{n: 'B Hitter', r: 33, b: 25, f4: 4, out: false, pid: '555'}, {n: 'N Other', r: 5, b: 9, out: false}], bowling: []}]")
+    tiles = page.locator("#hl .hl-tiles li.hl-card.them")
+    assert tiles.count() == 2
+    assert "SR 132" in tiles.nth(0).inner_text() and "v Hessle: 1 game, 60 runs" in tiles.nth(0).inner_text() and "v Hessle" not in tiles.nth(1).inner_text()
     assert not errors
 
 

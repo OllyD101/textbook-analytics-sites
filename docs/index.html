@@ -1820,7 +1820,7 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 .hl{margin-bottom:20px;} .hl .tabs{margin-bottom:12px;}
 .hl-head{margin:0 0 12px;} .hl-who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;} .hl-v{font-weight:600;}
 .hl-st{margin-left:auto;font-size:.72rem;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);} .hl-st.on{color:#ff6b70;}
-.hl-score{margin-top:6px;font-size:.95rem;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;} .hl-score b{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-variant-numeric:tabular-nums;} .hl-score small,.hl-t{color:var(--muted);} .hl-t.us{color:var(--text);}
+
 .hl-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
 .hl-stream:empty{display:none;} .hl-stream .live-card{border-radius:12px;overflow:hidden;border:1px solid var(--border);}
 .hl-line{margin:0 0 12px;font-size:1rem;}
@@ -1837,25 +1837,47 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 .hl-note{margin:8px 0 0;font-size:.78rem;color:var(--muted);}
 .hl-mc{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-weight:600;cursor:pointer;}
 .hl-body{min-width:0;}
-/* Live tab: a compact chase box, then one short block per player (today's figures big, everything else small) */
-div.hl-sum{margin:0 0 10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);}
-.hl-ch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 6px;font-size:.95rem;} .hl-ch .hl-need{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
-.hl-bar{display:grid;grid-template-columns:2.8em minmax(0,1fr) auto;align-items:center;gap:8px;margin:4px 0;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;}
-.hl-bv{min-width:5em;text-align:right;} .hl-bv b{color:var(--text);font-size:.88rem;}
-.hl-track{display:block;height:6px;border-radius:3px;background:var(--surface2);overflow:hidden;}
-.hl-track>span{display:block;height:100%;border-radius:3px;background:var(--muted);}
-.hl-bar.us .hl-track>span{background:var(--accent);} .hl-bar.them .hl-track>span{background:var(--accent2);}
-.hl-rates{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;} .hl-rates b{color:var(--text);}
-.hl-pace{margin-left:auto;font-size:.8rem;font-weight:700;} .hl-pace.good{color:var(--green);} .hl-pace.bad{color:var(--red);}
-.hl-rows li.hl-card{padding:9px 0;} .hl-card .hl-pl{align-items:baseline;} .hl-card .hl-nm{font-weight:600;}
-.hl-big{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:1.55rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.hl-big small{font-family:'Inter',sans-serif;font-size:.78rem;font-weight:400;color:var(--muted);margin-left:4px;}
-.hl-meta,.hl-avg{margin:2px 0 0;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;} .hl-meta b,.hl-avg b{color:var(--text);} .hl-meta .hl-sep,.hl-avg .hl-sep{margin:0 5px;}
-.hl-msb{display:flex;align-items:center;gap:8px;margin:5px 0 0;font-size:.8rem;} .hl-msb .hl-track{flex:0 0 56px;height:5px;} .hl-msb .hl-ms{color:#e0b341;}
-.hl-msb .hl-track>span{background:#a8862f;} .hl-msb.done .hl-track>span{background:#e0b341;}
+/* Live tab, broadcast style: a scorebug, the chase as one big sum with two rate bars, players as tiles, bowlers as a table */
+.hl-bug{display:flex;align-items:stretch;margin-top:10px;border:1px solid var(--border);border-radius:8px;overflow:hidden;font-variant-numeric:tabular-nums;}
+.hl-bug>div{display:flex;flex-direction:column;justify-content:center;padding:7px 11px;min-width:0;}
+.hl-bug span{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .hl-bug b{font-size:.9rem;white-space:nowrap;} .hl-bug small{color:var(--muted);font-weight:400;}
+.hl-bug-main{flex-direction:row !important;align-items:baseline;gap:8px;background:#2a3445;}
+.hl-bug-main.us{background:var(--accent);} .hl-bug-main .hl-t{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.05rem;color:#fff;text-transform:uppercase;}
+.hl-bug-main b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.6rem;line-height:1;color:#fff;} .hl-bug-main .hl-t{max-width:9em;}
+.hl-bug-ov{background:var(--surface);} .hl-bug-oth{flex:1;align-items:flex-end;background:var(--surface);border-left:1px solid var(--border);}
+.hl-bug .hl-ytb{color:var(--muted);font-weight:500;}
+div.hl-sum{margin:0 0 14px;padding:14px 14px 12px;border:1px solid var(--border);border-radius:12px;background:linear-gradient(180deg,#1a0d10 0%,var(--surface) 70%);}
+.hl-who2{margin:0;text-align:center;font-size:.8rem;color:var(--muted);}
+.hl-eq{display:flex;align-items:flex-end;justify-content:center;gap:14px;font-variant-numeric:tabular-nums;}
+.hl-eq>div{text-align:center;} .hl-eq b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:4rem;line-height:.95;}
+.hl-eq span{display:block;margin-top:3px;font-size:.75rem;color:var(--muted);} .hl-eq em{font-style:normal;font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;color:var(--muted);padding-bottom:22px;}
+.hl-rr{margin-top:14px;display:flex;flex-direction:column;gap:7px;}
+.hl-bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;align-items:center;gap:10px;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+.hl-bv{min-width:3em;text-align:right;} .hl-bv b{color:var(--text);font-size:.9rem;}
+.hl-track{display:block;height:9px;border-radius:5px;background:var(--surface2);overflow:hidden;}
+.hl-track>span{display:block;height:100%;border-radius:5px;background:var(--muted);}
+.hl-bar.us .hl-track>span{background:var(--accent);} .hl-bar.them .hl-track>span{background:var(--accent2);} .hl-bar.need .hl-track>span{background:var(--text);}
+.hl-pace{margin:12px 0 0;text-align:center;font-size:.85rem;font-weight:600;} .hl-pace.good{color:var(--green);} .hl-pace.bad{color:#ff6b70;}
+.hl-rates{margin:10px 0 0;text-align:center;font-size:.85rem;color:var(--muted);} .hl-rates b{color:var(--text);} .hl-rates .hl-sep{margin:0 6px;}
+ul.hl-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+ul.hl-tiles li.hl-card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:11px 12px;border:1px solid var(--border);border-top:3px solid var(--muted);border-radius:10px;background:var(--surface);}
+ul.hl-tiles li.hl-card.us{border-top-color:var(--accent);} ul.hl-tiles li.hl-card.them{border-top-color:var(--accent2);}
+.hl-card .hl-nm{flex:none;font-weight:600;font-size:.9rem;overflow-wrap:anywhere;}
+.hl-big{font-family:'Barlow Condensed',sans-serif;font-size:2.6rem;font-weight:700;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.hl-big small{font-family:'Inter',sans-serif;font-size:.8rem;font-weight:400;color:var(--muted);margin-left:4px;}
+.hl-meta,.hl-tot{margin:0;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+.hl-avg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;font-variant-numeric:tabular-nums;} .hl-avg dt{font-size:.68rem;color:var(--muted);} .hl-avg dd{margin:1px 0 0;font-size:.95rem;font-weight:700;}
+.hl-msb{display:flex;flex-direction:column-reverse;gap:6px;margin:2px 0 0;padding:8px;border-radius:7px;background:rgba(224,179,65,.12);font-size:.76rem;font-weight:600;} .hl-msb .hl-ms{color:#e0b341;}
+.hl-msb .hl-track{height:4px;background:rgba(224,179,65,.2);} .hl-msb .hl-track>span{background:#e0b341;}
+.hl-pair{margin-top:10px;} .hl-pair p{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+.hl-pairbar{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden;} .hl-pairbar span:first-child{background:var(--accent);} .hl-pairbar span:last-child{background:var(--accent2);}
+.hl-pairbar.them span:first-child{background:var(--accent2);} .hl-pairbar.them span:last-child{background:var(--muted);}
+.hl-btab{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:.85rem;font-variant-numeric:tabular-nums;}
+.hl-btab th,.hl-btab td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--surface2);} .hl-btab tbody tr:last-child>*{border-bottom:0;}
+.hl-btab th:first-child{text-align:left;font-weight:500;width:58%;} .hl-btab thead th{font-size:.7rem;font-weight:500;color:var(--muted);border-bottom-color:var(--border);}
+.hl-btab tr.best>*{font-weight:700;} .hl-btab th small{display:block;font-size:.7rem;font-weight:400;color:var(--muted);}
 .hl-demo{font-size:.7rem;font-weight:600;color:var(--muted);border:1px dashed var(--border);border-radius:999px;padding:2px 9px;}
 .hl-demo-stream{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--muted);font-size:.9rem;text-align:center;padding:16px;} .hl-demo-stream p{margin:0;}
-@media(max-width:700px){.hl-score{flex-direction:column;align-items:flex-start;gap:2px;} .hl-score>.hl-sep{display:none;}}
 
 @media(min-width:1000px){.hl-cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start;} .hl-cols.hl-nostream{grid-template-columns:minmax(0,1fr);}}
 </style>
@@ -14492,17 +14514,21 @@ function hlChosen(games) {
   }
   return games.filter(function(g) { return g.team === HL.team; })[0];
 }
+// The scorebug: the batting side's score in a block (red for Hessle), its overs, and the other side's score on the right
 function hlScoreLine(g) {
-  return (g.innings || []).map(function(i) {
-    var ov = hlOv(i.overs), mx = hlNum(g.max_overs);
-    return '<span class="hl-sline"><span class="hl-t' + (i.us ? ' us' : '') + '">' + _esc(i.side) + '</span> <b>' + hlScore(i) + '</b>' + (ov ? ' <small>(' + ov + (mx ? '/' + mx : '') + ' ov)</small>' : '') + '</span>';
-  }).join('<span class="hl-sep">&middot;</span>');
+  var inns = g.innings || [], cur = inns[inns.length - 1], prev = inns.length > 1 ? inns[inns.length - 2] : null;
+  var ov = hlOv(cur.overs), mx = hlNum(g.max_overs), pov = prev ? hlOv(prev.overs) : '';
+  var other = prev ? '<span>' + _esc(prev.side) + '</span><b>' + hlScore(prev) + (pov ? ' <small>(' + pov + ' ov)</small>' : '') + '</b>'
+    : '<span>' + _esc(cur.us ? (g.opponent || '') : 'Hessle') + '</span><b class="hl-ytb">Yet to bat</b>';
+  return '<div class="hl-bug-main' + (cur.us ? ' us' : '') + '"><span class="hl-t">' + _esc(cur.side) + '</span><b>' + hlScore(cur) + '</b></div>' +
+    (ov ? '<div class="hl-bug-ov"><span>Overs</span><b>' + ov + (mx ? '<small>/' + mx + '</small>' : '') + '</b></div>' : '') +
+    '<div class="hl-bug-oth">' + other + '</div>';
 }
 function hlHead(g) {
   var st = { live: 'LIVE', 'innings break': 'Innings break', result: 'Result', 'not started': 'Starts soon' }[g.status] || g.status || '';
   return '<div class="hl-head"><div class="hl-who"><span class="badge badge-' + xiClass(g.team) + '">' + _esc(g.team) + '</span><span class="hl-v">v ' + _esc(g.opponent || '') + ' &middot; ' + (g.home === false ? 'Away' : 'Home') + '</span>' +
     (g.demo ? '<span class="hl-demo">Demo: made-up scores</span>' : '') + '<span class="hl-st' + (g.status === 'live' ? ' on' : '') + '">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + _esc(st) + '</span></div>' +
-    ((g.innings || []).length ? '<div class="hl-score">' + hlScoreLine(g) + '</div>' : '') + '</div>';
+    ((g.innings || []).length ? '<div class="hl-score hl-bug">' + hlScoreLine(g) + '</div>' : '') + '</div>';
 }
 function hlXI(g) {
   var sheet = g.sheet || [], iso = hlDate(g);
@@ -14619,31 +14645,26 @@ function hlSummary(g) {
   if (!i) return '';
   var rr = hlRunRate(i), c = g.chase, runs = hlNum(i.runs) || 0, mx = hlNum(g.max_overs), used = oversToBalls(Number(hlOv(i.overs)) || 0);
   var target = c ? hlNum(c.target) : null, need = c ? hlNum(c.need) : null, left = c ? hlNum(c.balls_left) : null;
-  var out = '', rates = [];
+  var big = function(n, label) { return '<div><b>' + n + '</b><span>' + label + '</span></div>'; };
+  var out = '';
   if (target != null) {
     var side = c.batting || i.side || '';
-    // a timed game has no overs limit, so no balls left: just the runs needed (as the score cards do)
-    var pace = '';
-    if (need != null && left > 0) {
-      var req = need / left * 6, on = Number(rr) >= req, good = i.us ? on : !on;
-      rates.push('<span>Required <b>' + req.toFixed(2) + '</b></span>');
-      pace = '<span class="hl-pace ' + (good ? 'good' : 'bad') + '">' + (on ? 'Ahead of the rate' : 'Behind the rate') + '</span>';
+    if (need != null) out += '<p class="hl-who2">' + _esc(side) + ' need</p><div class="hl-eq">' + big(need, 'runs needed') + (left != null ? '<em>off</em>' + big(left, 'balls left') : '') + '</div>';
+    if (need != null && left > 0 && rr) {
+      var req = need / left * 6, cur = Number(rr), on = cur >= req, good = i.us ? on : !on, top = Math.max(cur, req) * 1.3;
+      out += '<div class="hl-rr">' + hlBar('Scoring at', cur, top, '<b>' + rr + '</b>', i.us ? 'us' : 'them') + hlBar('Needed', req, top, '<b>' + req.toFixed(2) + '</b>', 'need') + '</div>' +
+        '<p class="hl-pace ' + (good ? 'good' : 'bad') + '">' + Math.abs(req - cur).toFixed(2) + ' an over ' + (on ? 'ahead of' : 'behind') + ' the rate</p>';
+    } else {
+      // a timed game has no balls left to count: the target and the run rate say the rest
+      out += '<p class="hl-rates">Target <b>' + target + '</b>' + (rr ? '<span class="hl-sep">&middot;</span>Run rate <b>' + rr + '</b>' : '') + '</p>';
     }
-    if (rr) rates.unshift('<span>Run rate <b>' + rr + '</b></span>');
-    if (need != null) out += '<p class="hl-ch"><span><b>' + _esc(side) + '</b> need <b class="hl-need">' + need + '</b>' + (left != null ? ' from ' + left + ' balls' : '') + '</span>' + pace + '</p>';
-    out += hlBar('Runs', runs, target, '<b>' + runs + '</b> / ' + target, i.us ? 'us' : 'them');
-    if (mx && left != null) out += hlBar('Balls', mx * 6 - left, mx * 6, '<b>' + (mx * 6 - left) + '</b> / ' + mx * 6, 'balls');
-  } else {
-    if (rr) rates.push('<span>Run rate <b>' + rr + '</b></span>');
-    if (mx && used && g.status === 'live') {
-      out += hlBar('Overs', used, mx * 6, '<b>' + _esc(hlOv(i.overs)) + '</b> / ' + mx, i.us ? 'us' : 'them');
-      if (rr) rates.push('<span>On course for <b>' + Math.round(runs + Number(rr) * (mx * 6 - used) / 6) + '</b></span>');
-    }
+  } else if (rr) {
+    var proj = mx && used && g.status === 'live' ? Math.round(runs + Number(rr) * (mx * 6 - used) / 6) : null;
+    out += '<div class="hl-eq">' + big(rr, 'run rate') + (proj != null ? '<em>&rarr;</em>' + big(proj, 'on course for') : '') + '</div>';
+    if (proj != null) out += '<div class="hl-rr">' + hlBar('Overs', used, mx * 6, '<b>' + _esc(hlOv(i.overs)) + '</b> / ' + mx, i.us ? 'us' : 'them') + '</div>';
   }
-  if (rates.length) out += '<p class="hl-rates">' + rates.join('') + '</p>';
   return out ? '<div class="hl-sum">' + out + '</div>' : '';
 }
-// how far into the "within reach" window a player is, as a bar under the milestone text (full and gold once passed)
 function hlMsBar(kind, before, today, reach) {
   var ms = hlMilestone(kind, before, today, reach);
   if (!ms) return '';
@@ -14653,34 +14674,59 @@ function hlMsBar(kind, before, today, reach) {
 }
 // an average to one decimal, as the profile shows it; a dash when there is nothing to divide by
 function hlAvg(n, d) { return d > 0 ? (n / d).toFixed(1) : '–'; }
-function hlAvgs(season, career) { return '<p class="hl-avg">Season avg <b>' + season + '</b><span class="hl-sep">&middot;</span>Career avg <b>' + career + '</b></p>'; }
-function hlMeta(bits) { bits = bits.filter(Boolean); return bits.length ? '<p class="hl-meta">' + bits.join('<span class="hl-sep">&middot;</span>') + '</p>' : ''; }
+function hlAvgs(season, career) { return '<dl class="hl-avg"><div><dt>Season avg</dt><dd>' + season + '</dd></div><div><dt>Career avg</dt><dd>' + career + '</dd></div></dl>'; }
+function hlMeta(bits) { bits = bits.filter(Boolean); return bits.length ? '<p class="hl-meta">' + bits.join(', ') + '</p>' : ''; }
 function hlPlural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+function hlBatMeta(b) {
+  var r = hlNum(b.r) || 0, balls = hlNum(b.b), f4 = hlNum(b.f4), s6 = hlNum(b.s6);
+  return hlMeta([balls ? 'SR ' + Math.round(r / balls * 100) : '', f4 ? hlPlural(f4, 'four', 'fours') : '', s6 ? hlPlural(s6, 'six', 'sixes') : '']);
+}
+function hlTileTop(name, big, cls) { return '<li class="hl-card ' + cls + '"><span class="hl-nm">' + _esc(name) + '</span><span class="hl-big">' + big + '</span>'; }
 // Season and career averages count today: today's runs, and today's innings as a dismissal only if the batter is out
 function hlBatterRow(b, site, iso) {
-  var r = hlNum(b.r) || 0, balls = hlNum(b.b), f4 = hlNum(b.f4), s6 = hlNum(b.s6), out = b.out ? 1 : 0;
-  var html = '<li class="hl-card"><div class="hl-pl"><span class="hl-nm">' + _esc(site || b.n) + '</span><span class="hl-big">' + r + (balls != null ? '<small>(' + balls + ')</small>' : '') + '</span></div>' +
-    hlMeta([balls ? 'SR <b>' + Math.round(r / balls * 100) + '</b>' : '', f4 ? hlPlural(f4, 'four', 'fours') : '', s6 ? hlPlural(s6, 'six', 'sixes') : '']);
+  var r = hlNum(b.r) || 0, balls = hlNum(b.b), out = b.out ? 1 : 0;
+  var html = hlTileTop(site || b.n, r + (balls != null ? '<small>(' + balls + ')</small>' : ''), 'us') + hlBatMeta(b);
   if (site) {
     var c = hlCareer(site, iso);
     // a batter who is out can't add more: only a milestone already passed is worth saying
-    html += hlAvgs(hlAvg(c.seasonRuns + r, c.seasonOut + out), hlAvg(c.runs + r, c.out + out)) + hlMsBar('runs', c.runs, r, b.out ? 0 : 50);
+    html += hlAvgs(hlAvg(c.seasonRuns + r, c.seasonOut + out), hlAvg(c.runs + r, c.out + out)) +
+      (hlMsBar('runs', c.runs, r, b.out ? 0 : 50) || '<p class="hl-tot">' + _pf2Fmt(c.runs + r) + ' career runs</p>');
   }
   return html + '</li>';
 }
 function hlBowlerRow(w, site, iso) {
   var wk = hlNum(w.w) || 0, ov = hlOv(w.o), m = hlNum(w.m), runs = hlNum(w.r), balls = ov ? oversToBalls(Number(ov)) : 0;
-  var html = '<li class="hl-card"><div class="hl-pl"><span class="hl-nm">' + _esc(site || w.n) + '</span><span class="hl-big">' + wk + '/' + (runs == null ? '' : runs) + '</span></div>' +
-    hlMeta([ov ? '<b>' + _esc(ov) + '</b> ov' : '', m ? hlPlural(m, 'maiden', 'maidens') : '', balls && runs != null ? 'Econ <b>' + (runs / balls * 6).toFixed(2) + '</b>' : '']);
+  var html = hlTileTop(site || w.n, wk + '/' + (runs == null ? '' : runs), 'us') +
+    hlMeta([ov ? _esc(ov) + ' ov' : '', m ? hlPlural(m, 'maiden', 'maidens') : '', balls && runs != null ? 'Econ ' + (runs / balls * 6).toFixed(2) : '']);
   if (site) {
     var c = hlCareer(site, iso), rc = runs || 0;
-    html += hlAvgs(hlAvg(c.seasonRc + rc, c.seasonWk + wk), hlAvg(c.rc + rc, c.wk + wk)) + hlMsBar('wickets', c.wk, wk, 3);
+    html += hlAvgs(hlAvg(c.seasonRc + rc, c.seasonWk + wk), hlAvg(c.rc + rc, c.wk + wk)) +
+      (hlMsBar('wickets', c.wk, wk, 3) || '<p class="hl-tot">' + _pf2Fmt(c.wk + wk) + ' career wickets</p>');
   }
   return html + '</li>';
 }
-function hlOppRow(name, today, rec, unit) {
-  return '<li class="hl-card hl-opp"><div class="hl-pl"><span class="hl-nm">' + _esc(name) + '</span><span class="hl-today">' + today + '</span></div>' +
-    (rec ? '<p class="hl-meta">v Hessle: <b>' + rec.games + '</b> ' + (rec.games === 1 ? 'game' : 'games') + ', <b>' + _pf2Fmt(rec.n) + '</b> ' + unit + '</p>' : '') + '</li>';
+function hlOppBatter(b, rec) {
+  var r = hlNum(b.r) || 0, balls = hlNum(b.b);
+  return hlTileTop(b.n, r + (balls != null ? '<small>(' + balls + ')</small>' : ''), 'them') + hlBatMeta(b) +
+    (rec ? '<p class="hl-tot">v Hessle: ' + rec.games + ' ' + (rec.games === 1 ? 'game' : 'games') + ', ' + _pf2Fmt(rec.n) + ' runs</p>' : '') + '</li>';
+}
+// the two batters in: how their runs split, as one bar
+function hlPair(bats, site, cls) {
+  if (bats.length !== 2) return '';
+  var a = hlNum(bats[0].r) || 0, b = hlNum(bats[1].r) || 0, nm = function(x) { var n = String(site(x) || x.n || ''); return _esc(n.split(' ')[0]); };
+  return '<div class="hl-pair"><p><span>' + nm(bats[0]) + ' ' + a + '</span><span>Between them ' + (a + b) + '</span><span>' + nm(bats[1]) + ' ' + b + '</span></p>' +
+    '<div class="hl-pairbar ' + cls + '" aria-hidden="true"><span style="flex:' + (a || 0.5) + '"></span><span style="flex:' + (b || 0.5) + '"></span></div></div>';
+}
+// the side's bowlers today, as a table; the best figures in bold; a line on each one's record against Hessle where it is known
+function hlBowlTable(bowling, recs) {
+  if (!bowling.length) return '';
+  var best = bowling.slice().sort(function(x, y) { return (hlNum(y.w) || 0) - (hlNum(x.w) || 0) || (hlNum(x.r) || 0) - (hlNum(y.r) || 0); })[0];
+  return '<table class="hl-btab"><thead><tr><th scope="col">Bowler</th><th scope="col">O</th><th scope="col">M</th><th scope="col">R</th><th scope="col">W</th></tr></thead><tbody>' +
+    bowling.map(function(w, k) {
+      var rec = recs[k];
+      return '<tr' + (w === best && (hlNum(w.w) || 0) > 0 ? ' class="best"' : '') + '><th scope="row">' + _esc(w.n) + (rec ? '<small>v Hessle: ' + _pf2Fmt(rec.n) + ' ' + (rec.n === 1 ? 'wicket' : 'wickets') + ' in ' + rec.games + '</small>' : '') + '</th><td>' +
+        (_esc(hlOv(w.o)) || '') + '</td><td>' + hlCell(w.m) + '</td><td>' + hlCell(w.r) + '</td><td>' + hlCell(w.w) + '</td></tr>';
+    }).join('') + '</tbody></table>';
 }
 function hlLive(g) {
   var inns = g.innings || [], i = inns[inns.length - 1], iso = hlDate(g), blocks = '';
@@ -14689,13 +14735,12 @@ function hlLive(g) {
   var card = i.card || [], bowling = i.bowling || [];
   if (i.us) {
     var bats = card.filter(function(b) { return !b.out; }).slice(0, 2);
-    if (bats.length) blocks += '<section class="hl-blk"><h3>At the crease</h3><ul class="hl-rows">' + bats.map(function(b) { return hlBatterRow(b, hlSite(b), iso); }).join('') + '</ul></section>';
-    var ob = bowling.filter(function(w) { return w.pid; }).map(function(w) { return { w: w, rec: detail ? hlOppRecord('bowl', w.pid, iso) : null }; }).filter(function(x) { return x.rec; }).slice(0, 3);
-    if (ob.length) blocks += '<section class="hl-blk"><h3>Their bowlers</h3><ul class="hl-rows">' + ob.map(function(x) { return hlOppRow(x.w.n, hlBowlFig(x.w), x.rec, x.rec.n === 1 ? 'wicket' : 'wickets'); }).join('') + '</ul></section>';
+    if (bats.length) blocks += '<section class="hl-blk"><h3>At the crease</h3><ul class="hl-rows hl-tiles">' + bats.map(function(b) { return hlBatterRow(b, hlSite(b), iso); }).join('') + '</ul>' + hlPair(bats, hlSite, 'us') + '</section>';
+    if (bowling.length) blocks += '<section class="hl-blk"><h3>Their bowlers</h3>' + hlBowlTable(bowling, bowling.map(function(w) { return w.pid && detail ? hlOppRecord('bowl', w.pid, iso) : null; })) + '</section>';
   } else {
-    if (bowling.length) blocks += '<section class="hl-blk"><h3>Hessle bowling</h3><ul class="hl-rows">' + bowling.map(function(w) { return hlBowlerRow(w, hlSite(w), iso); }).join('') + '</ul></section>';
-    var ib = card.filter(function(b) { return !b.out && b.pid; }).slice(0, 2).map(function(b) { return { b: b, rec: detail ? hlOppRecord('bat', b.pid, iso) : null }; });
-    if (ib.length) blocks += '<section class="hl-blk"><h3>Their batters</h3><ul class="hl-rows">' + ib.map(function(x) { return hlOppRow(x.b.n, hlFig(x.b.r, x.b.b), x.rec, 'runs'); }).join('') + '</ul></section>';
+    var ib = card.filter(function(b) { return !b.out; }).slice(0, 2);
+    if (ib.length) blocks += '<section class="hl-blk"><h3>Their batters</h3><ul class="hl-rows hl-tiles">' + ib.map(function(b) { return hlOppBatter(b, b.pid && detail ? hlOppRecord('bat', b.pid, iso) : null); }).join('') + '</ul>' + hlPair(ib, function() { return null; }, 'them') + '</section>';
+    if (bowling.length) blocks += '<section class="hl-blk"><h3>Hessle bowling</h3><ul class="hl-rows hl-tiles">' + bowling.map(function(w) { return hlBowlerRow(w, hlSite(w), iso); }).join('') + '</ul></section>';
   }
   return hlSummary(g) + blocks;
 }
