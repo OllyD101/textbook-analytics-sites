@@ -9,7 +9,7 @@ function _hbFace(n, cls) {
 }
 function _hbIco(d) { return '<svg aria-hidden="true" viewBox="0 0 24 24">' + d + '</svg>'; }
 var HB_I = {
-  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>', flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   fire: '<path d="M12 3s5 4.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 1.5-4s.5 2.5 2.5 2.5c0-4 1-6.5 1-8.5z"/>', users: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/>',
   ball: '<circle cx="12" cy="12" r="9"/><path d="M8 4.5c2 4 2 11 0 15M16 4.5c-2 4-2 11 0 15"/>', trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>', cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.5 4.5 0 0 0 7 18z"/>',
@@ -78,7 +78,10 @@ function renderHub() {
       '<div id="hbAns" class="hb-ans" aria-live="polite"></div></div>' +
       '<div class="hb-nums">' + [['Games', f.games], ['Players', f.players], [f.season, f.rec], ['Seasons', f.seasons]].map(function(n) { return '<div><small>' + n[0] + '</small><b>' + n[1] + '</b></div>'; }).join('') + '</div></section>' +
     '<div class="hb-groups">' + groups.map(function(g, gi) { return '<div class="hb-group"><h2>' + g[0] + '</h2><div class="hb-row">' + g[1].map(function(t) { return tile(t, gi === 0); }).join('') + '</div></div>'; }).join('') + '</div>' +
-    (f.last.length ? '<div class="hb-latest-h"><h2>Latest results</h2><a href="#" onclick="event.preventDefault();showPage(\'matches\')">All matches</a></div><div class="hb-scores">' + f.last.map(mini).join('') + '</div>' : '');
+    // notifications and the fixtures calendar sit with the latest results, as they did before the home page was redesigned
+    '<div class="hb-latest-h"><h2>Latest results</h2><span class="hb-acts"><button type="button" class="lr-alerts" onclick="openAlertSettings()">' + _hbIco(HB_I.bell) + 'Alert me</button><button type="button" class="lr-cal" onclick="openCalendar()">' + _hbIco(HB_I.cal) + 'Fixtures calendar</button>' +
+      (f.last.length ? '<a href="#" onclick="event.preventDefault();showPage(\'matches\')">All matches</a>' : '') + '</span></div>' +
+    (f.last.length ? '<div class="hb-scores">' + f.last.map(mini).join('') + '</div>' : '');
   var q = document.getElementById('hbQ');
   q.addEventListener('input', function() { clearTimeout(HB.t); HB.t = setTimeout(hbAnswer, 220); });
   q.addEventListener('keydown', function(e) { if (e.key === 'Escape') { q.value = ''; hbAnswer(); } });
@@ -86,6 +89,7 @@ function renderHub() {
   el.querySelectorAll('.hb-score[data-mc]').forEach(function(b) { b.onclick = function() { var a = b.dataset.mc.split('|'); openMatchCentre(a[0], a[1], a.slice(2).join('|')); }; });
   if (val) hbAnswer();
   if (keep) q.focus();
+  if (typeof updateAlertButton === 'function') updateAlertButton();   // shows "Alerts on" once they are
 }
 
 // Enter: open the full answer (Stat Query) or the top search match

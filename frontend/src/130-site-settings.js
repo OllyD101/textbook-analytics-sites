@@ -108,7 +108,8 @@ async function updateAlertButton() {
   var b = document.querySelector('.lr-alerts'); if (!b) return;
   var on = false; try { on = !!(await _withTimeout(_alertSub(), 5000, 'Checking')) && Notification.permission === 'granted' && _alertsSaved(); } catch (e) {}
   b.classList.toggle('on', on);
-  b.innerHTML = on ? '&#128276; Alerts on' : '&#128276; Alert me';
+  var ico = b.querySelector('svg');   // the home page's drawn bell stays; elsewhere the emoji
+  b.innerHTML = (ico ? ico.outerHTML : '&#128276; ') + (on ? 'Alerts on' : 'Alert me');
   b.title = on ? 'Notifications are on. Tap to choose what you get, or turn them off.' : 'Get notifications for results, live streams and live scores';
   _drawAlertSettings();
 }

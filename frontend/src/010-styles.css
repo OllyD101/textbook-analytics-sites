@@ -1040,6 +1040,10 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 /* Calendar */
 .lr-cal{background:none;border:1px solid var(--border);color:var(--link);font:inherit;font-size:0.78rem;font-weight:600;border-radius:999px;padding:4px 11px;cursor:pointer;min-height:30px;}
 .lr-cal:hover{border-color:var(--link);}
+.hb-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;justify-content:flex-end;}
+.hb-acts button{display:inline-flex;align-items:center;gap:6px;} .hb-acts svg{width:15px;height:15px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+#hub .hb-latest-h{flex-wrap:wrap;gap:8px 12px;} #hub .hb-latest-h h2{white-space:nowrap;}
+@media(max-width:560px){#hub .hb-acts{width:100%;justify-content:flex-start;} #hub .hb-acts a{margin-left:auto;}}
 .cal-box{width:min(520px,100%);}
 .cal-body{padding:0 18px 18px;}
 .cal-body p{color:var(--muted);font-size:0.88rem;margin:0 0 14px;}
