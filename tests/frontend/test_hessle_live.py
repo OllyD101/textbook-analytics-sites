@@ -686,6 +686,61 @@ def test_fantasy_result_note_names_rating_and_motm(browser, site_url):
     assert not errors
 
 
+def test_chase_meter_bars_and_pace(browser, site_url):
+    """The chase shows runs and balls as two bars, and says who is ahead of the rate from Hessle's point of view."""
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; }")
+    live_game(page, "[{side: 'Test CC', us: false, runs: 180, wkts: 6, overs: '40.0', card: [], bowling: []}, {side: 'Hessle', us: true, runs: 100, wkts: 2, overs: '20.0', card: [], bowling: []}]")
+    page.evaluate("() => { LIVE_SCORES[0].chase = {target: 181, need: 81, balls_left: 120, batting: 'Hessle'}; hlRender(); }")
+    bars = page.evaluate("() => [...document.querySelectorAll('#hl .hl-sum .hl-bar')].map(b => [b.querySelector('.hl-bl').textContent, b.querySelector('.hl-track span').style.width, b.querySelector('.hl-bv').textContent])")
+    assert bars == [["Runs", "55.2%", "100 / 181"], ["Balls", "50%", "120 / 240"]]
+    assert page.inner_text("#hl .hl-pace") == "Hessle ahead of the rate" and page.locator("#hl .hl-pace.good").count() == 1
+    # the opposition chasing and ahead of the rate is bad news for Hessle
+    page.evaluate("() => { const g = LIVE_SCORES[0]; g.innings = [{side: 'Hessle', us: true, runs: 180, wkts: 6, overs: '40.0'}, {side: 'Test CC', us: false, runs: 100, wkts: 2, overs: '20.0'}]; g.chase = {target: 181, need: 81, balls_left: 120, batting: 'Test CC'}; hlRender(); }")
+    assert page.inner_text("#hl .hl-pace") == "Test CC ahead of the rate" and page.locator("#hl .hl-pace.bad").count() == 1
+    assert not errors
+
+
+def test_batting_first_shows_overs_and_projection(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; }")
+    live_game(page, "[{side: 'Hessle', us: true, runs: 100, wkts: 2, overs: '20.0', card: [], bowling: []}]")
+    txt = page.inner_text("#hl .hl-sum").replace("\n", " ")
+    assert "Overs" in txt and "20.0 / 40" in txt and "On course for 200" in txt and "Run rate 5.00" in txt
+    assert page.locator("#hl .hl-pace").count() == 0
+    assert not errors
+
+
+def test_player_cards_show_rate_boundaries_and_economy(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    page.evaluate("() => { HL_PC = {}; }")
+    live_game(page, "[{side: 'Hessle', us: true, runs: 60, wkts: 0, overs: '10.0', card: [{n: 'A Bat', r: 40, b: 32, f4: 5, s6: 1, out: false}], bowling: []}]")
+    txt = page.inner_text("#hl .hl-card").replace("\n", " ")
+    assert "Strike rate 125" in txt and "5 fours" in txt and "1 six" in txt and page.inner_text("#hl .hl-big").replace("\n", "") == "40(32)"
+    live_game(page, "[{side: 'Test CC', us: false, runs: 60, wkts: 2, overs: '10.0', card: [], bowling: [{n: 'B Bowl', o: '6', m: 1, r: 21, w: 2}]}]")
+    txt = page.inner_text("#hl .hl-card").replace("\n", " ")
+    assert "6 overs" in txt and "1 maiden" in txt and "Economy 3.50" in txt and page.inner_text("#hl .hl-big") == "2/21"
+    assert not errors
+
+
+def test_demo_link_opens_watch_with_a_made_up_game(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    assert page.evaluate("() => HL_DEMO") is False and page.evaluate("() => hlGames().length") == 0
+    page.goto(site_url + "/index.html?demo=live")
+    page.wait_for_selector("#hl .hl-cols", timeout=30000)
+    assert page.evaluate("() => document.querySelector('.page.active').id") == "page-watch"
+    assert "Demo: made-up scores" in page.inner_text("#hl .hl-head")
+    assert "stream plays here" in page.inner_text("#hl-stream")
+    g = page.evaluate("() => hlGames()[0]")
+    assert g["demo"] and len(g["sheet"]) == 11 and all(p["site"] for p in g["sheet"])
+    # the demo's players are real: their career figures come from the site
+    assert page.locator("#hl .hl-stats").count() == 2 and page.locator("#hl .hl-sum .hl-bar").count() == 2
+    for tab in ["scorecard", "h2h", "fantasy", "live"]:
+        page.evaluate(f"() => hlTab('{tab}')")
+        assert page.inner_text("#hl .hl-body").strip()
+    assert not errors
+
+
 def test_contexts_do_not_pile_up(browser):
     """Runs last in this file: conftest's fixture has closed every earlier test's browser contexts."""
     assert len(browser.contexts) == 0, f"{len(browser.contexts)} browser contexts left open"

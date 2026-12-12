@@ -75,7 +75,7 @@ function getURLParam(key) {
 }
 
 function applyDeepLink() {
-  var page     = getURLParam('page');
+  var page     = getURLParam('page') || (getURLParam('demo') === 'live' ? 'watch' : null);   // ?demo=live opens Watch with a made-up game
   var player   = getURLParam('player');
   var opponent = getURLParam('opponent');
   var year     = getURLParam('year');

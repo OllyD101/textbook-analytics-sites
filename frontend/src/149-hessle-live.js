@@ -3,7 +3,48 @@
 // The tab bodies are hlLive / hlScorecard / hlH2H / hlFantasy, defined in the files that follow; until they exist a tab is empty.
 var HL = { team: null, tab: 'live' };
 var HL_TABS = [['live', 'Live'], ['scorecard', 'Scorecard'], ['h2h', 'Head-to-head'], ['fantasy', 'Fantasy']];
+// ?demo=live shows a made-up game (real Hessle players and their real records, invented scores) so the panel can be seen out of season
+var HL_DEMO = /[?&]demo=live(&|$)/.test(location.search), HL_DEMO_ROWS = null;
+function hlDemoRows() {
+  if (HL_DEMO_ROWS) return HL_DEMO_ROWS;
+  var D = CRICKET_DATA, now = new Date(), iso = now.toISOString().slice(0, 10), ops = {};
+  D.matches.forEach(function(m) { if (m.Team === '1st') ops[m.Opponent] = (ops[m.Opponent] || 0) + 1; });
+  var opp = Object.keys(ops).filter(function(o) { return /ferriby/i.test(o); })[0] || Object.keys(ops).sort(function(a, b) { return ops[b] - ops[a]; })[0] || 'Opposition';
+  // the eleven who played most for the 1st XI in their last season on the site, most games first
+  var G = fxGames(), last = '', count = {};
+  Object.keys(G).forEach(function(k) { if (G[k].team === '1st' && G[k].date > last) last = G[k].date; });
+  Object.keys(G).forEach(function(k) { if (G[k].team === '1st' && G[k].date.slice(0, 4) === last.slice(0, 4)) G[k].players.forEach(function(p) { count[p] = (count[p] || 0) + 1; }); });
+  var xi = Object.keys(count).sort(function(a, b) { return count[b] - count[a]; }).slice(0, 11);
+  while (xi.length < 11) xi.push('Player ' + (xi.length + 1));
+  // the not-out batter closest to a career milestone gets runs that leave him just short, so the demo shows one
+  var near = xi.slice(2, 7).map(function(n) { var c = hlCareer(n, iso), nx = pf2NextMilestone('runs', c.runs); return { n: n, gap: nx - c.runs }; })
+    .sort(function(a, b) { return a.gap - b.gap; })[0];
+  var nb = near && near.gap > 12 && near.gap < 90 ? near.gap - 9 : 41;
+  var batA = near ? near.n : xi[3], bats = xi.filter(function(n) { return n !== batA; });
+  var bat = function(n, r, b, f4, s6, out, how) { return { n: n, site: n, r: r, b: b, f4: f4, s6: s6, out: !!out, how: how || '' }; };
+  var bwl = function(n, o, m, r, w) { return { n: n, site: null, o: o, m: m, r: r, w: w }; };
+  var hb = function(n, o, m, r, w) { return { n: n, site: n, o: o, m: m, r: r, w: w }; };
+  var used = 164, runs = 34 + 9 + 22 + nb + 12 + 7;
+  HL_DEMO_ROWS = [{
+    key: iso.split('-').reverse().join('/') + '|1st', team: '1st', opponent: opp, home: true, max_overs: 40, status: 'live', match_id: 0, demo: true,
+    updated: now.toISOString(), result: '', sheet: xi.map(function(n, k) { return { n: n, site: n, wk: k === 4 }; }),
+    innings: [
+      { side: opp, us: false, runs: 186, wkts: 8, overs: '40.0',
+        card: [{ n: 'T Smith', r: 44, b: 51, f4: 6, s6: 0, out: true, how: 'ct ' + bats[1] + ' b ' + bats[6], ho: 'ct', fielder: bats[1], bowler: bats[6] },
+               { n: 'R Patel', r: 12, b: 20, f4: 1, s6: 0, out: true, how: 'b ' + bats[7], ho: 'b', bowler: bats[7] },
+               { n: 'M Jones', r: 61, b: 70, f4: 7, s6: 1, out: true, how: 'ct ' + bats[3] + ' b ' + bats[8], ho: 'ct', fielder: bats[3], bowler: bats[8] },
+               { n: 'D Brown', r: 23, b: 30, f4: 2, s6: 0, out: true, how: 'run out', ho: 'ro', fielder: bats[5] },
+               { n: 'K White', r: 18, b: 22, f4: 1, s6: 1, out: false, how: '' }],
+        bowling: [hb(bats[7], '8', 1, 31, 2), hb(bats[6], '8', 0, 38, 3), hb(bats[8], '8', 0, 40, 2), hb(bats[9], '8', 1, 35, 0), hb(bats[5], '8', 0, 36, 1)] },
+      { side: 'Hessle', us: true, runs: runs, wkts: 3, overs: '27.2',
+        card: [bat(bats[0], 34, 40, 5, 0, true, 'ct Jones b Ward'), bat(bats[1], 9, 15, 1, 0, true, 'lbw b Ward'), bat(bats[2], 22, 25, 3, 0, true, 'b Green'),
+               bat(batA, nb, nb + 4, Math.round(nb / 8), 1, false), bat(bats[3], 12, 17, 1, 0, false)],
+        bowling: [bwl('A Ward', '7', 1, 30, 2), bwl('P Green', '7', 0, 34, 1), bwl('S Hall', '6.2', 0, 31, 0), bwl('J King', '7', 0, 33, 0)] }],
+    chase: { target: 187, need: 187 - runs, balls_left: 240 - used, batting: 'Hessle' } }];
+  return HL_DEMO_ROWS;
+}
 function hlGames() {
+  if (HL_DEMO && typeof CRICKET_DATA !== 'undefined' && CRICKET_DATA && CRICKET_DATA.matches) return hlDemoRows();
   return (typeof LIVE_SCORES !== 'undefined' && LIVE_SCORES ? LIVE_SCORES : []).filter(function(g) { return g && g.team; })
     .sort(function(a, b) { return XI_ORDER.indexOf(a.team) - XI_ORDER.indexOf(b.team); });
 }
@@ -34,13 +75,13 @@ function hlChosen(games) {
 function hlScoreLine(g) {
   return (g.innings || []).map(function(i) {
     var ov = hlOv(i.overs), mx = hlNum(g.max_overs);
-    return '<span class="hl-t' + (i.us ? ' us' : '') + '">' + _esc(i.side) + '</span> <b>' + hlScore(i) + '</b>' + (ov ? ' <small>(' + ov + (mx ? '/' + mx : '') + ' ov)</small>' : '');
+    return '<span class="hl-sline"><span class="hl-t' + (i.us ? ' us' : '') + '">' + _esc(i.side) + '</span> <b>' + hlScore(i) + '</b>' + (ov ? ' <small>(' + ov + (mx ? '/' + mx : '') + ' ov)</small>' : '') + '</span>';
   }).join('<span class="hl-sep">&middot;</span>');
 }
 function hlHead(g) {
   var st = { live: 'LIVE', 'innings break': 'Innings break', result: 'Result', 'not started': 'Starts soon' }[g.status] || g.status || '';
   return '<div class="hl-head"><div class="hl-who"><span class="badge badge-' + xiClass(g.team) + '">' + _esc(g.team) + '</span><span class="hl-v">v ' + _esc(g.opponent || '') + ' &middot; ' + (g.home === false ? 'Away' : 'Home') + '</span>' +
-    '<span class="hl-st' + (g.status === 'live' ? ' on' : '') + '">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + _esc(st) + '</span></div>' +
+    (g.demo ? '<span class="hl-demo">Demo: made-up scores</span>' : '') + '<span class="hl-st' + (g.status === 'live' ? ' on' : '') + '">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + _esc(st) + '</span></div>' +
     ((g.innings || []).length ? '<div class="hl-score">' + hlScoreLine(g) + '</div>' : '') + '</div>';
 }
 function hlXI(g) {
@@ -84,12 +125,13 @@ function hlRender() {
     return '<button type="button" class="tab' + (x.team === g.team ? ' active' : '') + '" aria-pressed="' + (x.team === g.team) + '" onclick="hlTeam(' + _esc(JSON.stringify(x.team)) + ')">' + _esc(x.team) + ' XI</button>';
   }).join('') + '</div>' : '';
   document.getElementById('hl-head').innerHTML = hlHead(g);
-  var box = document.getElementById('hl-stream'), sig = s ? s.id : '';
+  var box = document.getElementById('hl-stream'), demo = !s && g.demo, sig = s ? s.id : demo ? 'demo' : '';
   if (box.getAttribute('data-sig') !== sig) {
     box.setAttribute('data-sig', sig);
-    box.innerHTML = s ? '<div class="live-card">' + _ytFrame(s.id, g.team + ' XI v ' + (g.opponent || ''), false) + '</div>' : '';
+    box.innerHTML = s ? '<div class="live-card">' + _ytFrame(s.id, g.team + ' XI v ' + (g.opponent || ''), false) + '</div>'
+      : demo ? '<div class="live-card hl-demo-stream"><p>On a matchday the live stream plays here.</p></div>' : '';
   }
-  el.querySelector('.hl-cols').classList.toggle('hl-nostream', !s);
+  el.querySelector('.hl-cols').classList.toggle('hl-nostream', !s && !demo);
   document.getElementById('hl-panel').innerHTML = hlPanel(g);
   return true;
 }
@@ -145,43 +187,80 @@ function hlOppRecord(kind, pid, iso) {
   return games.size ? { games: games.size, n: n } : null;
 }
 function hlRunRate(i) { var b = oversToBalls(Number(hlOv(i.overs)) || 0), r = hlNum(i.runs); return b && r != null ? (r / b * 6).toFixed(2) : null; }
+// a progress bar: label, a track filled to val/of, and the figures as text (the track is only a picture of the text beside it)
+function hlBar(label, val, of, txt, cls) {
+  var pct = of > 0 ? Math.max(0, Math.min(100, val / of * 100)) : 0;
+  return '<div class="hl-bar' + (cls ? ' ' + cls : '') + '"><span class="hl-bl">' + label + '</span><span class="hl-track" aria-hidden="true"><span style="width:' + pct.toFixed(1) + '%"></span></span><span class="hl-bv">' + txt + '</span></div>';
+}
+// The top of the Live tab. In a chase: who needs what, runs and balls as two bars (compare them to see who's ahead), and the rates.
+// Batting first: the run rate, overs used and where the score is heading at this rate.
 function hlSummary(g) {
   var i = (g.innings || [])[(g.innings || []).length - 1];
   if (!i) return '';
-  var bits = [], rr = hlRunRate(i), c = g.chase;
-  if (rr) bits.push('Run rate <b>' + rr + '</b>');
+  var rr = hlRunRate(i), c = g.chase, runs = hlNum(i.runs) || 0, mx = hlNum(g.max_overs), used = oversToBalls(Number(hlOv(i.overs)) || 0);
   var target = c ? hlNum(c.target) : null, need = c ? hlNum(c.need) : null, left = c ? hlNum(c.balls_left) : null;
+  var out = '', rates = [];
   if (target != null) {
-    bits.push('Target <b>' + target + '</b>');
+    var side = c.batting || i.side || '';
     // a timed game has no overs limit, so no balls left: just the runs needed (as the score cards do)
-    var rrr = need != null && left > 0 ? ' (' + (need / left * 6).toFixed(2) + ' an over)' : '';
-    if (need != null) bits.push('<b>' + _esc(c.batting || '') + '</b> need <b>' + need + '</b>' + (left != null ? ' from ' + left + ' balls' + rrr : ''));
+    if (need != null) out += '<p class="hl-ch"><b>' + _esc(side) + '</b> need <b class="hl-need">' + need + '</b>' + (left != null ? ' from ' + left + ' balls' : '') + '</p>';
+    out += hlBar('Runs', runs, target, '<b>' + runs + '</b> / ' + target, i.us ? 'us' : 'them');
+    if (mx && left != null) out += hlBar('Balls', mx * 6 - left, mx * 6, '<b>' + (mx * 6 - left) + '</b> / ' + mx * 6, 'balls');
+    if (rr) rates.push('<span>Run rate <b>' + rr + '</b></span>');
+    rates.push('<span>Target <b>' + target + '</b></span>');
+    if (need != null && left > 0) {
+      var req = need / left * 6, on = Number(rr) >= req, good = i.us ? on : !on;
+      rates.push('<span>Required <b>' + req.toFixed(2) + '</b> an over</span>');
+      rates.push('<span class="hl-pace ' + (good ? 'good' : 'bad') + '">' + _esc(side) + (on ? ' ahead of the rate' : ' behind the rate') + '</span>');
+    }
+  } else {
+    if (rr) rates.push('<span>Run rate <b>' + rr + '</b></span>');
+    if (mx && used && g.status === 'live') {
+      out += hlBar('Overs', used, mx * 6, '<b>' + _esc(hlOv(i.overs)) + '</b> / ' + mx, i.us ? 'us' : 'them');
+      if (rr) rates.push('<span>On course for <b>' + Math.round(runs + Number(rr) * (mx * 6 - used) / 6) + '</b></span>');
+    }
   }
-  return bits.length ? '<p class="hl-line hl-sum">' + bits.join('<span class="hl-sep">&middot;</span>') + '</p>' : '';
+  if (rates.length) out += '<p class="hl-rates">' + rates.join('') + '</p>';
+  return out ? '<div class="hl-sum">' + out + '</div>' : '';
 }
+// how far into the "within reach" window a player is, as a bar under the milestone text (full and gold once passed)
+function hlMsBar(kind, before, today, reach) {
+  var ms = hlMilestone(kind, before, today, reach);
+  if (!ms) return '';
+  var next = pf2NextMilestone(kind, before), left = next - before - today, win = Math.max(reach, left, 1);
+  var pct = left <= 0 ? 100 : (1 - left / win) * 100;
+  return '<div class="hl-msb' + (left <= 0 ? ' done' : '') + '"><span class="hl-track" aria-hidden="true"><span style="width:' + pct.toFixed(1) + '%"></span></span>' + ms + '</div>';
+}
+function hlStats(season, career, unit) {
+  var u = unit ? ' ' + unit : '';
+  return '<dl class="hl-stats"><div><dt>Season</dt><dd><b>' + _pf2Fmt(season) + '</b>' + u + '</dd></div><div><dt>Career</dt><dd><b>' + _pf2Fmt(career) + '</b>' + u + '</dd></div></dl>';
+}
+function hlMeta(bits) { bits = bits.filter(Boolean); return bits.length ? '<p class="hl-meta">' + bits.map(function(x) { return '<span>' + x + '</span>'; }).join('') + '</p>' : ''; }
+function hlPlural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 function hlBatterRow(b, site, iso) {
-  var r = hlNum(b.r) || 0;
-  var out = '<li><div class="hl-pl"><span class="hl-nm">' + _esc(site || b.n) + '</span><span class="hl-today">' + hlFig(b.r, b.b) + '</span></div>';
+  var r = hlNum(b.r) || 0, balls = hlNum(b.b), f4 = hlNum(b.f4), s6 = hlNum(b.s6);
+  var out = '<li class="hl-card"><div class="hl-pl"><span class="hl-nm">' + _esc(site || b.n) + '</span><span class="hl-big">' + r + (balls != null ? '<small>(' + balls + ')</small>' : '') + '</span></div>' +
+    hlMeta([balls ? 'Strike rate <b>' + Math.round(r / balls * 100) + '</b>' : '', f4 ? hlPlural(f4, 'four', 'fours') : '', s6 ? hlPlural(s6, 'six', 'sixes') : '']);
   if (site) {
-    var c = hlCareer(site, iso), line = 'Season <b>' + _pf2Fmt(c.seasonRuns + r) + '</b> &middot; Career <b>' + _pf2Fmt(c.runs + r) + '</b>';
+    var c = hlCareer(site, iso);
     // a batter who is out can't add more: only a milestone already passed is worth saying
-    var ms = hlMilestone('runs', c.runs, r, b.out ? 0 : 50);
-    out += '<div class="hl-sub">' + line + (ms ? '<span class="hl-sep">&middot;</span>' + ms : '') + '</div>';
+    out += hlStats(c.seasonRuns + r, c.runs + r) + hlMsBar('runs', c.runs, r, b.out ? 0 : 50);
   }
   return out + '</li>';
 }
 function hlBowlerRow(w, site, iso) {
-  var wk = hlNum(w.w) || 0;
-  var out = '<li><div class="hl-pl"><span class="hl-nm">' + _esc(site || w.n) + '</span><span class="hl-today">' + hlBowlFig(w) + '</span></div>';
+  var wk = hlNum(w.w) || 0, ov = hlOv(w.o), m = hlNum(w.m), runs = hlNum(w.r), balls = ov ? oversToBalls(Number(ov)) : 0;
+  var out = '<li class="hl-card"><div class="hl-pl"><span class="hl-nm">' + _esc(site || w.n) + '</span><span class="hl-big">' + wk + '/' + (runs == null ? '' : runs) + '</span></div>' +
+    hlMeta([ov ? '<b>' + _esc(ov) + '</b> overs' : '', m ? hlPlural(m, 'maiden', 'maidens') : '', balls && runs != null ? 'Economy <b>' + (runs / balls * 6).toFixed(2) + '</b>' : '']);
   if (site) {
-    var c = hlCareer(site, iso), ms = hlMilestone('wickets', c.wk, wk, 3);
-    out += '<div class="hl-sub">Season <b>' + _pf2Fmt(c.seasonWk + wk) + '</b> wkts &middot; Career <b>' + _pf2Fmt(c.wk + wk) + '</b> wkts' + (ms ? '<span class="hl-sep">&middot;</span>' + ms : '') + '</div>';
+    var c = hlCareer(site, iso);
+    out += hlStats(c.seasonWk + wk, c.wk + wk, 'wkts') + hlMsBar('wickets', c.wk, wk, 3);
   }
   return out + '</li>';
 }
 function hlOppRow(name, today, rec, unit) {
-  return '<li><div class="hl-pl"><span class="hl-nm">' + _esc(name) + '</span><span class="hl-today">' + today + '</span></div>' +
-    (rec ? '<div class="hl-sub">v Hessle: <b>' + rec.games + '</b> ' + (rec.games === 1 ? 'game' : 'games') + ', <b>' + _pf2Fmt(rec.n) + '</b> ' + unit + '</div>' : '') + '</li>';
+  return '<li class="hl-card hl-opp"><div class="hl-pl"><span class="hl-nm">' + _esc(name) + '</span><span class="hl-today">' + today + '</span></div>' +
+    (rec ? '<p class="hl-meta"><span>v Hessle: <b>' + rec.games + '</b> ' + (rec.games === 1 ? 'game' : 'games') + ', <b>' + _pf2Fmt(rec.n) + '</b> ' + unit + '</span></p>' : '') + '</li>';
 }
 function hlLive(g) {
   var inns = g.innings || [], i = inns[inns.length - 1], iso = hlDate(g), blocks = '';

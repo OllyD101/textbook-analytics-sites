@@ -1809,4 +1809,27 @@ span.mt-res.sm{width:18px;height:18px;font-size:.64rem}
 .hl-note{margin:8px 0 0;font-size:.78rem;color:var(--muted);}
 .hl-mc{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-weight:600;cursor:pointer;}
 .hl-body{min-width:0;}
+/* Live tab: the chase at the top (runs and balls as two bars), then a card per player */
+div.hl-sum{margin:0 0 16px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface);}
+.hl-ch{margin:0 0 12px;font-size:1rem;} .hl-ch .hl-need{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:600;line-height:1;}
+.hl-bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;align-items:center;gap:10px;margin:7px 0;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+.hl-bv{min-width:5.5em;text-align:right;} .hl-bv b{color:var(--text);font-size:.95rem;}
+.hl-track{display:block;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;}
+.hl-track>span{display:block;height:100%;border-radius:4px;background:var(--muted);}
+.hl-bar.us .hl-track>span{background:var(--accent);} .hl-bar.them .hl-track>span{background:var(--accent2);}
+.hl-rates{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;} .hl-rates b{color:var(--text);}
+.hl-pace{font-weight:700;} .hl-pace.good{color:var(--green);} .hl-pace.bad{color:var(--red);}
+.hl-rows li.hl-card{padding:14px 0;} .hl-card .hl-pl{align-items:center;} .hl-card .hl-nm{font-weight:600;font-size:1rem;}
+.hl-big{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:2.1rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.hl-big small{font-family:'Inter',sans-serif;font-size:.8rem;font-weight:400;color:var(--muted);margin-left:4px;}
+.hl-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 0;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;} .hl-meta b{color:var(--text);}
+.hl-stats{display:flex;gap:8px;margin:10px 0 0;} .hl-stats>div{flex:1;min-width:0;padding:8px 10px;border-radius:8px;background:var(--surface2);}
+.hl-stats dt{font-size:.72rem;color:var(--muted);} .hl-stats dd{margin:2px 0 0;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+.hl-stats dd b{font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:600;color:var(--text);}
+.hl-msb{display:grid;gap:6px;margin:10px 0 0;font-size:.82rem;color:var(--muted);} .hl-msb .hl-ms{color:#e0b341;}
+.hl-msb .hl-track>span{background:#a8862f;} .hl-msb.done .hl-track>span{background:#e0b341;}
+.hl-demo{font-size:.7rem;font-weight:600;color:var(--muted);border:1px dashed var(--border);border-radius:999px;padding:2px 9px;}
+.hl-demo-stream{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--muted);font-size:.9rem;text-align:center;padding:16px;} .hl-demo-stream p{margin:0;}
+@media(max-width:700px){.hl-score{flex-direction:column;align-items:flex-start;gap:2px;} .hl-score>.hl-sep{display:none;}}
+
 @media(min-width:1000px){.hl-cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start;} .hl-cols.hl-nostream{grid-template-columns:minmax(0,1fr);}}
