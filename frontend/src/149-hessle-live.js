@@ -165,7 +165,7 @@ function hlCareer(site, iso) {
     all.add(k); if (y && G[k].date.slice(0, 4) === y) seas.add(k);
   });
   var a = _pf2Agg(site, all, all), s = _pf2Agg(site, seas, seas);
-  return (HL_CAREER.by[ck] = { runs: a.runs, wk: a.wk, ct: a.ct, games: a.games, seasonRuns: s.runs, seasonWk: s.wk });
+  return (HL_CAREER.by[ck] = { runs: a.runs, out: a.out, wk: a.wk, rc: a.rc, ct: a.ct, games: a.games, seasonRuns: s.runs, seasonOut: s.out, seasonWk: s.wk, seasonRc: s.rc });
 }
 // "20 more for 4,000 career runs", or in gold "passes 4,000 career runs"; nothing when the next round number is out of reach today
 function hlMilestone(kind, before, today, reach) {
@@ -203,16 +203,16 @@ function hlSummary(g) {
   if (target != null) {
     var side = c.batting || i.side || '';
     // a timed game has no overs limit, so no balls left: just the runs needed (as the score cards do)
-    if (need != null) out += '<p class="hl-ch"><b>' + _esc(side) + '</b> need <b class="hl-need">' + need + '</b>' + (left != null ? ' from ' + left + ' balls' : '') + '</p>';
-    out += hlBar('Runs', runs, target, '<b>' + runs + '</b> / ' + target, i.us ? 'us' : 'them');
-    if (mx && left != null) out += hlBar('Balls', mx * 6 - left, mx * 6, '<b>' + (mx * 6 - left) + '</b> / ' + mx * 6, 'balls');
-    if (rr) rates.push('<span>Run rate <b>' + rr + '</b></span>');
-    rates.push('<span>Target <b>' + target + '</b></span>');
+    var pace = '';
     if (need != null && left > 0) {
       var req = need / left * 6, on = Number(rr) >= req, good = i.us ? on : !on;
-      rates.push('<span>Required <b>' + req.toFixed(2) + '</b> an over</span>');
-      rates.push('<span class="hl-pace ' + (good ? 'good' : 'bad') + '">' + _esc(side) + (on ? ' ahead of the rate' : ' behind the rate') + '</span>');
+      rates.push('<span>Required <b>' + req.toFixed(2) + '</b></span>');
+      pace = '<span class="hl-pace ' + (good ? 'good' : 'bad') + '">' + (on ? 'Ahead of the rate' : 'Behind the rate') + '</span>';
     }
+    if (rr) rates.unshift('<span>Run rate <b>' + rr + '</b></span>');
+    if (need != null) out += '<p class="hl-ch"><span><b>' + _esc(side) + '</b> need <b class="hl-need">' + need + '</b>' + (left != null ? ' from ' + left + ' balls' : '') + '</span>' + pace + '</p>';
+    out += hlBar('Runs', runs, target, '<b>' + runs + '</b> / ' + target, i.us ? 'us' : 'them');
+    if (mx && left != null) out += hlBar('Balls', mx * 6 - left, mx * 6, '<b>' + (mx * 6 - left) + '</b> / ' + mx * 6, 'balls');
   } else {
     if (rr) rates.push('<span>Run rate <b>' + rr + '</b></span>');
     if (mx && used && g.status === 'live') {
@@ -231,36 +231,36 @@ function hlMsBar(kind, before, today, reach) {
   var pct = left <= 0 ? 100 : (1 - left / win) * 100;
   return '<div class="hl-msb' + (left <= 0 ? ' done' : '') + '"><span class="hl-track" aria-hidden="true"><span style="width:' + pct.toFixed(1) + '%"></span></span>' + ms + '</div>';
 }
-function hlStats(season, career, unit) {
-  var u = unit ? ' ' + unit : '';
-  return '<dl class="hl-stats"><div><dt>Season</dt><dd><b>' + _pf2Fmt(season) + '</b>' + u + '</dd></div><div><dt>Career</dt><dd><b>' + _pf2Fmt(career) + '</b>' + u + '</dd></div></dl>';
-}
-function hlMeta(bits) { bits = bits.filter(Boolean); return bits.length ? '<p class="hl-meta">' + bits.map(function(x) { return '<span>' + x + '</span>'; }).join('') + '</p>' : ''; }
+// an average to one decimal, as the profile shows it; a dash when there is nothing to divide by
+function hlAvg(n, d) { return d > 0 ? (n / d).toFixed(1) : '–'; }
+function hlAvgs(season, career) { return '<p class="hl-avg">Season avg <b>' + season + '</b><span class="hl-sep">&middot;</span>Career avg <b>' + career + '</b></p>'; }
+function hlMeta(bits) { bits = bits.filter(Boolean); return bits.length ? '<p class="hl-meta">' + bits.join('<span class="hl-sep">&middot;</span>') + '</p>' : ''; }
 function hlPlural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+// Season and career averages count today: today's runs, and today's innings as a dismissal only if the batter is out
 function hlBatterRow(b, site, iso) {
-  var r = hlNum(b.r) || 0, balls = hlNum(b.b), f4 = hlNum(b.f4), s6 = hlNum(b.s6);
-  var out = '<li class="hl-card"><div class="hl-pl"><span class="hl-nm">' + _esc(site || b.n) + '</span><span class="hl-big">' + r + (balls != null ? '<small>(' + balls + ')</small>' : '') + '</span></div>' +
-    hlMeta([balls ? 'Strike rate <b>' + Math.round(r / balls * 100) + '</b>' : '', f4 ? hlPlural(f4, 'four', 'fours') : '', s6 ? hlPlural(s6, 'six', 'sixes') : '']);
+  var r = hlNum(b.r) || 0, balls = hlNum(b.b), f4 = hlNum(b.f4), s6 = hlNum(b.s6), out = b.out ? 1 : 0;
+  var html = '<li class="hl-card"><div class="hl-pl"><span class="hl-nm">' + _esc(site || b.n) + '</span><span class="hl-big">' + r + (balls != null ? '<small>(' + balls + ')</small>' : '') + '</span></div>' +
+    hlMeta([balls ? 'SR <b>' + Math.round(r / balls * 100) + '</b>' : '', f4 ? hlPlural(f4, 'four', 'fours') : '', s6 ? hlPlural(s6, 'six', 'sixes') : '']);
   if (site) {
     var c = hlCareer(site, iso);
     // a batter who is out can't add more: only a milestone already passed is worth saying
-    out += hlStats(c.seasonRuns + r, c.runs + r) + hlMsBar('runs', c.runs, r, b.out ? 0 : 50);
+    html += hlAvgs(hlAvg(c.seasonRuns + r, c.seasonOut + out), hlAvg(c.runs + r, c.out + out)) + hlMsBar('runs', c.runs, r, b.out ? 0 : 50);
   }
-  return out + '</li>';
+  return html + '</li>';
 }
 function hlBowlerRow(w, site, iso) {
   var wk = hlNum(w.w) || 0, ov = hlOv(w.o), m = hlNum(w.m), runs = hlNum(w.r), balls = ov ? oversToBalls(Number(ov)) : 0;
-  var out = '<li class="hl-card"><div class="hl-pl"><span class="hl-nm">' + _esc(site || w.n) + '</span><span class="hl-big">' + wk + '/' + (runs == null ? '' : runs) + '</span></div>' +
-    hlMeta([ov ? '<b>' + _esc(ov) + '</b> overs' : '', m ? hlPlural(m, 'maiden', 'maidens') : '', balls && runs != null ? 'Economy <b>' + (runs / balls * 6).toFixed(2) + '</b>' : '']);
+  var html = '<li class="hl-card"><div class="hl-pl"><span class="hl-nm">' + _esc(site || w.n) + '</span><span class="hl-big">' + wk + '/' + (runs == null ? '' : runs) + '</span></div>' +
+    hlMeta([ov ? '<b>' + _esc(ov) + '</b> ov' : '', m ? hlPlural(m, 'maiden', 'maidens') : '', balls && runs != null ? 'Econ <b>' + (runs / balls * 6).toFixed(2) + '</b>' : '']);
   if (site) {
-    var c = hlCareer(site, iso);
-    out += hlStats(c.seasonWk + wk, c.wk + wk, 'wkts') + hlMsBar('wickets', c.wk, wk, 3);
+    var c = hlCareer(site, iso), rc = runs || 0;
+    html += hlAvgs(hlAvg(c.seasonRc + rc, c.seasonWk + wk), hlAvg(c.rc + rc, c.wk + wk)) + hlMsBar('wickets', c.wk, wk, 3);
   }
-  return out + '</li>';
+  return html + '</li>';
 }
 function hlOppRow(name, today, rec, unit) {
   return '<li class="hl-card hl-opp"><div class="hl-pl"><span class="hl-nm">' + _esc(name) + '</span><span class="hl-today">' + today + '</span></div>' +
-    (rec ? '<p class="hl-meta"><span>v Hessle: <b>' + rec.games + '</b> ' + (rec.games === 1 ? 'game' : 'games') + ', <b>' + _pf2Fmt(rec.n) + '</b> ' + unit + '</span></p>' : '') + '</li>';
+    (rec ? '<p class="hl-meta">v Hessle: <b>' + rec.games + '</b> ' + (rec.games === 1 ? 'game' : 'games') + ', <b>' + _pf2Fmt(rec.n) + '</b> ' + unit + '</p>' : '') + '</li>';
 }
 function hlLive(g) {
   var inns = g.innings || [], i = inns[inns.length - 1], iso = hlDate(g), blocks = '';
