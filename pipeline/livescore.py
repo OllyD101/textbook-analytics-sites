@@ -272,7 +272,8 @@ def save(rows):
     url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
     if not url or not key:
         return "Supabase not set up - not saved."
-    body = [{"game_key": r["key"], "data": r, "updated_at": r["updated"]} for r in rows]
+    from run import no_markup    # names typed by any club's scorer: no markup reaches the site (see run.no_markup)
+    body = [{"game_key": r["key"], "data": no_markup(r), "updated_at": r["updated"]} for r in rows]
     req = urllib.request.Request(url + "/rest/v1/live_scores?on_conflict=game_key", data=json.dumps(body).encode(), method="POST")
     for h, v in (("apikey", key), ("Authorization", "Bearer " + key), ("Content-Type", "application/json"),
                  ("Prefer", "resolution=merge-duplicates,return=minimal")):

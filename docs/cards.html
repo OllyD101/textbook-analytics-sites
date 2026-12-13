@@ -570,6 +570,8 @@ var BINDER = { on: false, page: 0 };
 var D = null, PHOTOS = {}, CARDS = [], BYID = {}, ST = null, VIEW = 'pack', LIM = 60, FILT = { type: '', rar: '', own: '', q: '' };
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+// a value for a click handler in the markup: a JavaScript string made safe for the attribute (the browser decodes the attribute first)
+function jsArg(s) { return esc(JSON.stringify(String(s == null ? '' : s))); }
 function num(v) { return typeof v === 'number' && !isNaN(v); }
 function fmt(n) { return Number(n).toLocaleString('en-GB'); }
 function sdate(iso) { var d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' }) + ' ' + d.getFullYear(); }
@@ -1522,7 +1524,7 @@ function viewClub() {
       rows.map(function(r, i) { return '<tr' + (r.user_id === me ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td><button type="button" class="lnk" onclick="viewOther(\'' + r.user_id + '\')">' + esc(r.display_name) + '</button></td><td>' + r.n_cards + '</td><td>' + r.n_legend + '</td><td>' + r.n_one + '</td><td>' + r.n_sets + '</td></tr>'; }).join('') +
       '</tbody></table></div>' : '<p class="muted">Nobody’s collecting yet. Be the first.</p>') + '<p class="muted" style="font-size:13px;margin-top:10px">Tap a name to look through their collection.</p></section>' +
     '<section class="panel"><h2 class="bc">THE 1 OF 1s</h2><p class="muted" style="font-size:13px;margin:4px 0 10px">One copy each, ever. Whoever pulls it first keeps it.</p>' +
-    ones.map(function(c) { var o = NET.ones[c.id]; return '<div class="onerow"><button type="button" class="lnk" onclick="showCard(\'' + esc(c.id) + '\')">' + esc(c.lab.charAt(0) + c.lab.slice(1).toLowerCase()) + ' · ' + esc(c.name) + ' ' + esc(c.val) + '</button><span>' + (o ? '<b>' + esc(o.display_name || 'Someone') + '</b>' : '<em>Still in a pack somewhere</em>') + '</span></div>'; }).join('') + '</section></div>';
+    ones.map(function(c) { var o = NET.ones[c.id]; return '<div class="onerow"><button type="button" class="lnk" onclick="showCard(' + jsArg(c.id) + ')">' + esc(c.lab.charAt(0) + c.lab.slice(1).toLowerCase()) + ' · ' + esc(c.name) + ' ' + esc(c.val) + '</button><span>' + (o ? '<b>' + esc(o.display_name || 'Someone') + '</b>' : '<em>Still in a pack somewhere</em>') + '</span></div>'; }).join('') + '</section></div>';
 }
 async function viewOther(id) {
   if (NET.user && id === NET.user.id) { OTHER = null; setView('col'); return; }
