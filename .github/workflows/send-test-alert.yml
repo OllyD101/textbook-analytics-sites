@@ -17,6 +17,10 @@ on:
         type: boolean
         default: true
 
+# this workflow only reads the repo: its GitHub token can't change anything
+permissions:
+  contents: read
+
 jobs:
   test-alert:
     runs-on: ubuntu-latest

@@ -15,6 +15,10 @@ on:
         options: [test, deadline, roundup]
         default: test
 
+# this workflow only reads the repo: its GitHub token can't change anything
+permissions:
+  contents: read
+
 jobs:
   notify:
     runs-on: ubuntu-latest

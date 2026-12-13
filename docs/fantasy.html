@@ -545,7 +545,11 @@ const POS_ORDER = ['WK', 'BAT', 'AR', 'BOWL'];
 const PART_NAME = { runs: 'runs', sixes: 'sixes', fifty: 'fifty', hundred: 'hundred', duck: 'duck', wickets: 'wickets', maidens: 'maidens',
   four_wkts: '4-wicket haul', five_wkts: '5-wicket haul', catches: 'catches', stumpings: 'stumpings', run_outs: 'run-outs',
   three_catches: '3+ catches', motm: 'Man of the Match', win: 'win bonus', bonus: 'match-rating bonus' };
-const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// A value handed to a click handler in the markup (onclick="f(${jsArg(x)})"): a JavaScript string, then made safe for the
+// attribute. The browser decodes the attribute before running it, so escaping the HTML alone is not enough: a team name
+// with a quote in it could otherwise end the string and run code of its own for everyone who views the league table.
+const jsArg = s => esc(JSON.stringify(String(s == null ? '' : s)));
 const money = v => '£' + Number(v).toFixed(1) + 'm';
 
 // ============================================================ state
@@ -1173,12 +1177,12 @@ function transfersHTML() {
     const inTeam = squad().includes(p.name), full = count[p.position] >= RULES.squad[p.position] && benchFull, dear = p.price > left + 1e-9;
     const why = inTeam ? 'Remove' : full ? `Your ${POS_NAME[p.position].toLowerCase()}s and subs are full` : dear ? 'Not enough money left' : (count[p.position] >= RULES.squad[p.position] ? 'Add as a sub' : 'Add');
     const f = formOf(p.name), mv = (S.priceMove || {})[p.name];
-    return `<tr class="${inTeam ? 'in' : ''}"><td><span class="pill pos-${p.position}">${p.position}</span> <button class="pname" onclick="playerCard('${esc(p.name)}')">${esc(p.name)}</button></td>
+    return `<tr class="${inTeam ? 'in' : ''}"><td><span class="pill pos-${p.position}">${p.position}</span> <button class="pname" onclick="playerCard(${jsArg(p.name)})">${esc(p.name)}</button></td>
       <td class="t-xi mut">${p.xi ? esc(p.xi) : ''}</td><td>${money(p.price)}</td>
       <td class="t-ch">${mv ? `<span class="pmove ${mv > 0 ? 'up' : 'down'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv).toFixed(1)}</span>` : '<span class="mut">–</span>'}</td>
       <td class="t-last">${S.lastPts[p.name] ?? '<span class="mut">–</span>'}</td><td><b>${S.totals[p.name] || 0}</b></td>
       <td>${f ? `<span class="fchip ${rcls(f.avg)}">${f.avg.toFixed(1)}</span>` : '<span class="mut">–</span>'}</td>
-      <td><button class="add ${inTeam ? 'in' : ''}" title="${why}" aria-label="${why}: ${esc(p.name)}" onclick="toggle('${esc(p.name)}')" ${!inTeam && (full || dear) ? 'disabled' : ''}>${inTeam ? '✓' : '+'}</button></td></tr>`;
+      <td><button class="add ${inTeam ? 'in' : ''}" title="${why}" aria-label="${why}: ${esc(p.name)}" onclick="toggle(${jsArg(p.name)})" ${!inTeam && (full || dear) ? 'disabled' : ''}>${inTeam ? '✓' : '+'}</button></td></tr>`;
   }).join('');
   const opt = (cur, k, l, fn) => `<button class="fopt ${cur === k ? 'on' : ''}" onclick="${fn}">${l}</button>`;
   const filters = `<aside class="tf-side"><div class="tf-h">Position</div>
@@ -1187,7 +1191,7 @@ function transfersHTML() {
       <div class="tf-h">Most I can pay</div><select onchange="S.maxPrice=+this.value;refreshMarket()" aria-label="Most I can pay"><option value="0">Any price</option>${[12, 11, 10, 9, 8, 7, 6, 5].map(v => `<option value="${v}" ${S.maxPrice === v ? 'selected' : ''}>Up to ${money(v)}</option>`).join('')}<option value="${Math.max(0, Math.floor(left * 10) / 10)}" ${S.maxPrice && ![12, 11, 10, 9, 8, 7, 6, 5].includes(S.maxPrice) ? 'selected' : ''}>What I've got (${money(Math.max(0, left))})</option></select></aside>`;
   const sq = squad(), mine = POS_ORDER.flatMap(pos => sq.filter(n => S.byName[n] && S.byName[n].position === pos));
   const squadRail = `<aside class="card tf-squad ${S.squadOpen ? 'open' : ''}"><button type="button" class="tf-sh" onclick="S.squadOpen=!S.squadOpen;this.parentNode.classList.toggle('open')" aria-expanded="${!!S.squadOpen}"><b>Your squad</b><span class="mut">${sq.length} of 14 <span class="tf-tog">▾</span></span></button>
-      ${mine.map(n => { const pl = S.byName[n]; return `<div class="sqrow"><span class="pill pos-${pl.position}">${pl.position}</span><button class="pname g" onclick="playerCard('${esc(n)}')">${esc(n)}</button>${S.draft.bench.includes(n) ? '<span class="mut">sub</span>' : ''}<span class="mut">${money(pl.price)}</span><button class="rm" title="Remove" aria-label="Remove ${esc(n)}" onclick="toggle('${esc(n)}')">✕</button></div>`; }).join('') || '<p class="hint" style="padding:0 14px">Add players from the table.</p>'}
+      ${mine.map(n => { const pl = S.byName[n]; return `<div class="sqrow"><span class="pill pos-${pl.position}">${pl.position}</span><button class="pname g" onclick="playerCard(${jsArg(n)})">${esc(n)}</button>${S.draft.bench.includes(n) ? '<span class="mut">sub</span>' : ''}<span class="mut">${money(pl.price)}</span><button class="rm" title="Remove" aria-label="Remove ${esc(n)}" onclick="toggle(${jsArg(n)})">✕</button></div>`; }).join('') || '<p class="hint" style="padding:0 14px">Add players from the table.</p>'}
       <div class="sqrow tot"><span class="g">Money left</span><b class="${left < 0 ? 'bad' : ''}">${money(left)}</b></div>
       <div style="padding:10px 14px"><button class="btn" style="width:100%" onclick="go('team')">Pick captain and subs ›</button></div></aside>`;
   return `<div class="tf">${filters}
@@ -1205,10 +1209,10 @@ function groundHTML() {
     if (!p) return `<button class="slot" onclick="S.filter='${pos}';go('transfers')" aria-label="Add a ${POS_NAME[pos].toLowerCase()}"><span class="empty">+ ${POS_NAME[pos]}</span></button>`;
     const pl = S.byName[p], c = S.draft.captain === p, vc = S.draft.vice === p;
     const target = S.swap && S.byName[S.swap].position === pl.position;
-    if (target) return `<button class="slot filled swaptarget" onclick="doSwap('${esc(p)}')"><div class="nm">${esc(p)}</div><div class="pr">${money(pl.price)}</div><div class="hint" style="margin-top:4px">Swap ⇄</div></button>`;
+    if (target) return `<button class="slot filled swaptarget" onclick="doSwap(${jsArg(p)})"><div class="nm">${esc(p)}</div><div class="pr">${money(pl.price)}</div><div class="hint" style="margin-top:4px">Swap ⇄</div></button>`;
     const lp = S.lastPts[p];
-    return `<div class="slot filled"><div class="nm"><button class="pname" onclick="playerCard('${esc(p)}')">${esc(p)}</button></div><div class="pr">${money(pl.price)}${lp != null ? ` · <b title="Points last gameweek">${lp} pts</b>` : ''}</div>
-      <div class="cv"><button class="cvb ${c ? 'on' : ''}" title="Make captain (double points)" aria-label="Make ${esc(p)} captain" aria-pressed="${c}" onclick="setCap('${esc(p)}','captain')">C</button><button class="cvb v ${vc ? 'on' : ''}" title="Make vice-captain" aria-label="Make ${esc(p)} vice-captain" aria-pressed="${vc}" onclick="setCap('${esc(p)}','vice')">V</button><button class="cvb x" title="Remove from your team" aria-label="Remove ${esc(p)}" onclick="toggle('${esc(p)}')">✕</button></div></div>`;
+    return `<div class="slot filled"><div class="nm"><button class="pname" onclick="playerCard(${jsArg(p)})">${esc(p)}</button></div><div class="pr">${money(pl.price)}${lp != null ? ` · <b title="Points last gameweek">${lp} pts</b>` : ''}</div>
+      <div class="cv"><button class="cvb ${c ? 'on' : ''}" title="Make captain (double points)" aria-label="Make ${esc(p)} captain" aria-pressed="${c}" onclick="setCap(${jsArg(p)},'captain')">C</button><button class="cvb v ${vc ? 'on' : ''}" title="Make vice-captain" aria-label="Make ${esc(p)} vice-captain" aria-pressed="${vc}" onclick="setCap(${jsArg(p)},'vice')">V</button><button class="cvb x" title="Remove from your team" aria-label="Remove ${esc(p)}" onclick="toggle(${jsArg(p)})">✕</button></div></div>`;
   };
   const line = pos => `<div class="line">${Array.from({ length: RULES.squad[pos] }, (_, i) => slot(pos, by[pos][i])).join('')}</div>`;
   const sw = S.swap ? `<div class="swapnote">Tap the ${POS_NAME[S.byName[S.swap].position].toLowerCase()} in your 11 to swap with <strong>${esc(S.swap)}</strong> · <button class="linkish" onclick="S.swap=null;teamView()">Cancel</button></div>` : '';
@@ -1216,8 +1220,8 @@ function groundHTML() {
     const p = S.draft.bench[i];
     if (!p) return `<div class="slot bslot"><span class="bnum">${i + 1}</span><span class="empty">+ Sub</span></div>`;
     const pl = S.byName[p];
-    return `<div class="slot filled bslot ${S.swap === p ? 'swapping' : ''}"><span class="bnum">${i + 1}</span><div class="nm"><button class="pname" onclick="playerCard('${esc(p)}')">${esc(p)}</button></div><div class="pr"><span class="pill pos-${pl.position}">${pl.position}</span> ${money(pl.price)}</div>
-      <div class="cv"><button class="cvb" title="Move up the bench" aria-label="Move ${esc(p)} up" onclick="moveSub(${i},-1)" ${i === 0 ? 'disabled' : ''}>▲</button><button class="cvb" title="Move down the bench" aria-label="Move ${esc(p)} down" onclick="moveSub(${i},1)" ${i === S.draft.bench.length - 1 ? 'disabled' : ''}>▼</button><button class="cvb" title="Swap into your 11" aria-label="Swap ${esc(p)} into your 11" onclick="startSwap('${esc(p)}')">⇄</button><button class="cvb x" title="Remove" aria-label="Remove ${esc(p)}" onclick="toggle('${esc(p)}')">✕</button></div></div>`;
+    return `<div class="slot filled bslot ${S.swap === p ? 'swapping' : ''}"><span class="bnum">${i + 1}</span><div class="nm"><button class="pname" onclick="playerCard(${jsArg(p)})">${esc(p)}</button></div><div class="pr"><span class="pill pos-${pl.position}">${pl.position}</span> ${money(pl.price)}</div>
+      <div class="cv"><button class="cvb" title="Move up the bench" aria-label="Move ${esc(p)} up" onclick="moveSub(${i},-1)" ${i === 0 ? 'disabled' : ''}>▲</button><button class="cvb" title="Move down the bench" aria-label="Move ${esc(p)} down" onclick="moveSub(${i},1)" ${i === S.draft.bench.length - 1 ? 'disabled' : ''}>▼</button><button class="cvb" title="Swap into your 11" aria-label="Swap ${esc(p)} into your 11" onclick="startSwap(${jsArg(p)})">⇄</button><button class="cvb x" title="Remove" aria-label="Remove ${esc(p)}" onclick="toggle(${jsArg(p)})">✕</button></div></div>`;
   };
   return `${sw}<div class="ground" aria-label="Your team">${line('WK')}${line('BAT')}${line('AR')}${line('BOWL')}</div>
     <div class="bench"><div class="bench-h">Subs <span class="hint">come on in this order, only for a starter in the same position</span></div><div class="line">${[0, 1, 2].map(benchSlot).join('')}</div></div>
@@ -1233,9 +1237,9 @@ function marketHTML() {
   const rows = list.map(p => {
     const inTeam = squad().includes(p.name), full = count[p.position] >= RULES.squad[p.position] && benchFull, dear = p.price > left + 1e-9;
     const why = inTeam ? 'Remove' : full ? `Your ${POS_NAME[p.position].toLowerCase()}s and subs are full` : dear ? 'Not enough budget left' : (count[p.position] >= RULES.squad[p.position] ? 'Add as a sub' : 'Add');
-    return `<div class="mrow"><div class="mname"><button class="pname" onclick="playerCard('${esc(p.name)}')">${esc(p.name)}</button>${S.draft.bench.includes(p.name) ? ' <span class="hint">(sub)</span>' : ''}<small><span class="pill pos-${p.position}">${p.position}</span> ${p.xi ? esc(p.xi) + ' XI' : ''} ${formChip(p.name)}</small></div>
+    return `<div class="mrow"><div class="mname"><button class="pname" onclick="playerCard(${jsArg(p.name)})">${esc(p.name)}</button>${S.draft.bench.includes(p.name) ? ' <span class="hint">(sub)</span>' : ''}<small><span class="pill pos-${p.position}">${p.position}</span> ${p.xi ? esc(p.xi) + ' XI' : ''} ${formChip(p.name)}</small></div>
       <div class="num">${money(p.price)}${move(p.name)}</div><div class="num" title="Points this season">${S.totals[p.name] || 0}</div>
-      <button class="add ${inTeam ? 'in' : ''}" title="${why}" aria-label="${why}: ${esc(p.name)}" onclick="toggle('${esc(p.name)}')" ${!inTeam && (full || dear) ? 'disabled' : ''}>${inTeam ? '✓' : '+'}</button></div>`;
+      <button class="add ${inTeam ? 'in' : ''}" title="${why}" aria-label="${why}: ${esc(p.name)}" onclick="toggle(${jsArg(p.name)})" ${!inTeam && (full || dear) ? 'disabled' : ''}>${inTeam ? '✓' : '+'}</button></div>`;
   }).join('');
   return `<div class="filters">${['ALL', ...POS_ORDER].map(k => `<button class="fbtn ${S.filter === k ? 'on' : ''}" onclick="setFilter('${k}')">${k === 'ALL' ? 'All' : POS_NAME[k] + 's'}${k !== 'ALL' ? ` ${count[k]}/${RULES.squad[k]}` : ''}</button>`).join('')}</div>
     <div style="display:flex;gap:8px;margin-bottom:8px"><input type="search" placeholder="Search players" value="${esc(S.search)}" oninput="S.search=this.value;refreshMarket()" aria-label="Search players">
@@ -1291,7 +1295,7 @@ async function homeView() {
     const best = e ? e.players.map(n => ({ n, pts: (P[n] || {}).points ?? null })).filter(x => x.pts != null).map(x => Object.assign(x, { shown: x.n === e.captain ? x.pts * (e.chip === 'triple' ? 3 : 2) : x.pts })).sort((a, b) => b.shown - a.shown).slice(0, 3) : [];
     lastCard = `<div class="card hl"><div class="ch">Gameweek ${gwNumber(last)}<small>${new Date(last + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</small></div>
       <div class="hl-score"><div><span class="big">${mine ?? '–'}</span><span class="mut">your points</span></div>${avg != null ? `<div class="mut">average <b>${avg}</b><br>highest <b>${high}</b></div>` : ''}</div>
-      ${best.map(x => `<div class="hrow"><span class="pill pos-${S.byName[x.n].position}">${S.byName[x.n].position}</span><button class="pname g" onclick="playerCard('${esc(x.n)}')">${esc(x.n)}</button>${x.n === e.captain ? '<span class="mut">C</span>' : ''}<b>${x.shown}</b></div>`).join('')}
+      ${best.map(x => `<div class="hrow"><span class="pill pos-${S.byName[x.n].position}">${S.byName[x.n].position}</span><button class="pname g" onclick="playerCard(${jsArg(x.n)})">${esc(x.n)}</button>${x.n === e.captain ? '<span class="mut">C</span>' : ''}<b>${x.shown}</b></div>`).join('')}
       <div class="hmore"><button class="linkish" onclick="go('points')">All your points ›</button></div></div>`;
   }
   // league around you
@@ -1300,10 +1304,10 @@ async function homeView() {
     <div class="hmore"><button class="linkish" onclick="go('league')">Full table ›</button></div></div>`;
   // form and prices
   const formers = S.players.map(p => ({ p, f: formOf(p.name) })).filter(x => x.f && x.f.last.length >= 2).sort((a, b) => b.f.avg - a.f.avg).slice(0, 5);
-  const form = `<div class="card"><div class="ch">In form<small>match rating, last 5 games</small></div>${formers.map(({ p, f }) => `<div class="hrow"><span class="pill pos-${p.position}">${p.position}</span><button class="pname g" onclick="playerCard('${esc(p.name)}')">${esc(p.name)}</button><span class="mut">${money(p.price)}</span><span class="fchip ${rcls(f.avg)}">${f.avg.toFixed(1)}</span></div>`).join('') || '<p class="hint" style="padding:0 16px 14px">Ratings appear once games have been played.</p>'}</div>`;
+  const form = `<div class="card"><div class="ch">In form<small>match rating, last 5 games</small></div>${formers.map(({ p, f }) => `<div class="hrow"><span class="pill pos-${p.position}">${p.position}</span><button class="pname g" onclick="playerCard(${jsArg(p.name)})">${esc(p.name)}</button><span class="mut">${money(p.price)}</span><span class="fchip ${rcls(f.avg)}">${f.avg.toFixed(1)}</span></div>`).join('') || '<p class="hint" style="padding:0 16px 14px">Ratings appear once games have been played.</p>'}</div>`;
   const moves = Object.entries(S.priceMove || {}).filter(([n, m]) => m && S.byName[n]).sort((a, b) => b[1] - a[1]);
   const pm = moves.slice(0, 3).concat(moves.length > 3 ? moves.slice(-2).filter(x => x[1] < 0) : []);
-  const prices = `<div class="card"><div class="ch">Price changes<small>latest update</small></div>${pm.map(([n, m]) => `<div class="hrow"><button class="pname g" onclick="playerCard('${esc(n)}')">${esc(n)}</button><span class="pmove ${m > 0 ? 'up' : 'down'}">${m > 0 ? '▲' : '▼'}${Math.abs(m).toFixed(1)}</span><span>${money(S.byName[n].price)}</span></div>`).join('') || '<p class="hint" style="padding:0 16px 14px">No price changes yet.</p>'}</div>`;
+  const prices = `<div class="card"><div class="ch">Price changes<small>latest update</small></div>${pm.map(([n, m]) => `<div class="hrow"><button class="pname g" onclick="playerCard(${jsArg(n)})">${esc(n)}</button><span class="pmove ${m > 0 ? 'up' : 'down'}">${m > 0 ? '▲' : '▼'}${Math.abs(m).toFixed(1)}</span><span>${money(S.byName[n].price)}</span></div>`).join('') || '<p class="hint" style="padding:0 16px 14px">No price changes yet.</p>'}</div>`;
   v.innerHTML = `<div class="home-head"><div><div class="mut" style="font-size:.8rem">Your team</div><h1>${esc(S.manager.team_name)}</h1></div>
       <div class="hk"><div><b>${me.total ?? 0}</b><span>season points</span></div><div><b>${me.total ? ord(me.position) : '–'}</b><span>${rows.length ? `of ${rows.length} teams` : 'league position'}</span></div><div><b>${rows[0] && me.total && rows[0] !== me ? rows[0].total - me.total : '–'}</b><span>${rows[0] === me && me.total ? 'top of the league' : 'behind the leader'}</span></div></div></div>
     <div class="home-grid">${week}${lastCard}${league}</div>
@@ -1365,7 +1369,7 @@ function drawPoints() {
     const x = P[p], dbl = s.doubled === p && !onBench, mult = dbl ? (chip === 'triple' ? 3 : 2) : 1, pts = x ? x.points * mult : null, off = onBench && eff.subs[p], counts = !onBench || chip === 'bench';
     const badge = e.captain === p ? '<span class="cap">C</span>' : (e.vice === p ? '<span class="cap v">V</span>' : '');
     const note = off ? `Subbed off for ${esc(eff.subs[p])}` : onBench ? (chip === 'bench' ? (x ? 'Bench Boost ✓' : 'Bench · didn\u2019t play') : (x ? 'On the bench' : 'Bench · didn\u2019t play')) : cameOn.has(p) ? '↑ Came on' : !x ? 'Didn\u2019t play' : dbl ? (p === e.captain ? 'Captain' : 'Vice-captain') + ' ×' + mult : '&nbsp;';
-    return `<button class="slot filled pslot ${!x || !counts ? 'dnp' : ''} ${cameOn.has(p) && !onBench ? 'cameon' : ''}" onclick="playerBreakdown('${esc(p)}')" aria-label="${esc(p)}: ${x ? pts + ' points' : 'did not play'}${onBench ? ' (bench)' : ''}">
+    return `<button class="slot filled pslot ${!x || !counts ? 'dnp' : ''} ${cameOn.has(p) && !onBench ? 'cameon' : ''}" onclick="playerBreakdown(${jsArg(p)})" aria-label="${esc(p)}: ${x ? pts + ' points' : 'did not play'}${onBench ? ' (bench)' : ''}">
       ${onBench ? '' : badge}<div class="nm">${esc(p)}</div><div class="ptsb ${pts != null && pts >= 40 && !onBench ? 'hot' : ''}">${x ? pts : '–'}</div>
       <div class="pr">${note}</div></button>`;
   };
@@ -1419,7 +1423,7 @@ async function leagueView() {
   const me = S.session && S.session.id;
   const open = gwsDone.length && weekendOpen(gwsDone[gwsDone.length - 1]);
   v.innerHTML = `${open ? `<p class="hint">${openNote(gwsDone[gwsDone.length - 1])}.</p>` : ''}<div class="card" style="overflow-x:auto"><table class="league"><thead><tr><th>#</th><th>Team</th><th class="num">This week</th><th class="num">Total</th></tr></thead><tbody>
-    ${rows.map(r => `<tr class="${r.user_id === me ? 'me' : ''}" onclick="showTeam('${esc(r.user_id)}','${esc(r.team_name).replace(/'/g, '&#39;')}')"><td>${r.position} ${gwsDone.length > 1 ? arrow(r.user_id) : ''}</td><td><strong>${esc(r.team_name)}</strong><br><small class="muted">${esc(r.manager_name)}</small></td><td class="num">${r.last_week}</td><td class="num"><strong>${r.total}</strong></td></tr>`).join('')}
+    ${rows.map(r => `<tr class="${r.user_id === me ? 'me' : ''}" onclick="showTeam(${jsArg(r.user_id)},${jsArg(r.team_name)})"><td>${r.position} ${gwsDone.length > 1 ? arrow(r.user_id) : ''}</td><td><strong>${esc(r.team_name)}</strong><br><small class="muted">${esc(r.manager_name)}</small></td><td class="num">${r.last_week}</td><td class="num"><strong>${r.total}</strong></td></tr>`).join('')}
     </tbody></table></div><p class="hint">Tap a team to see who they picked. Teams are only shown once each gameweek has locked.</p>`;
 }
 async function showTeam(uid, name) {
@@ -1489,7 +1493,7 @@ async function playerCard(name) {
     ${priceRow}
     ${formSection(name, pl)}
     ${weeks.length ? `<div class="hint" style="margin:12px 0 4px">Points each gameweek</div><div class="bars">${bars}</div><div class="hint" style="margin:12px 0 4px">Last 5 gameweeks</div><div class="last5">${last5}</div>` : '<p class="hint">No gameweeks played yet this season.</p>'}
-    ${canEdit ? `<div style="margin-top:14px">${inSquad ? `<button class="btn" onclick="toggle('${esc(name)}');closeModal()">Remove from my team</button>` : `<button class="btn btn-red" onclick="toggle('${esc(name)}');closeModal()">Add to my team</button>`}</div>` : ''}`;
+    ${canEdit ? `<div style="margin-top:14px">${inSquad ? `<button class="btn" onclick="toggle(${jsArg(name)});closeModal()">Remove from my team</button>` : `<button class="btn btn-red" onclick="toggle(${jsArg(name)});closeModal()">Add to my team</button>`}</div>` : ''}`;
   document.getElementById('modal').classList.add('open');
 }
 function closeModal() { document.getElementById('modal').classList.remove('open'); }
@@ -1511,7 +1515,7 @@ function drawAwards() {
   // team of the week
   const best = {}; for (const pos of POS_ORDER) best[pos] = Object.keys(P).filter(p => (S.byName[p] || {}).position === pos).sort((a, b) => P[b].points - P[a].points || a.localeCompare(b)).slice(0, RULES.squad[pos]);
   const totw = Object.values(best).flat(), totwPts = totw.reduce((t, p) => t + P[p].points, 0);
-  const slot = (pos, p) => p ? `<button class="slot filled pslot" onclick="playerCard('${esc(p)}')"><div class="nm">${esc(p)}</div><div class="ptsb ${P[p].points >= 40 ? 'hot' : ''}">${P[p].points}</div><div class="pr">${POS_NAME[pos]}</div></button>`
+  const slot = (pos, p) => p ? `<button class="slot filled pslot" onclick="playerCard(${jsArg(p)})"><div class="nm">${esc(p)}</div><div class="ptsb ${P[p].points >= 40 ? 'hot' : ''}">${P[p].points}</div><div class="pr">${POS_NAME[pos]}</div></button>`
     : `<div class="slot"><span class="empty">No ${POS_NAME[pos].toLowerCase()} played</span></div>`;
   const line = pos => `<div class="line">${Array.from({ length: RULES.squad[pos] }, (_, k) => slot(pos, best[pos][k])).join('')}</div>`;
   // manager of the week
@@ -1602,7 +1606,7 @@ function drawPlayersEditor() {
       ${rows.map(p => { const r = R[p.name] || {}, a = r.last || {}, b = r.before || {}, ch = edits[p.name], flags = r.flags || [];
         const nowPrice = peVal(p, 'start_price') != null ? Math.round(Math.min(12, Math.max(3, p.price + (peVal(p, 'start_price') - p.start_price))) * 10) / 10 : p.price;
         return `<tr class="${ch ? 'changed' : ''} ${peVal(p, 'active') === false ? 'inactive' : ''}">
-          <td><button class="pname" onclick="playerCard('${esc(p.name)}')">${esc(p.name)}</button>${flags.map(f => `<div class="peflag">⚠ ${esc(f)}</div>`).join('')}</td>
+          <td><button class="pname" onclick="playerCard(${jsArg(p.name)})">${esc(p.name)}</button>${flags.map(f => `<div class="peflag">⚠ ${esc(f)}</div>`).join('')}</td>
           <td><select aria-label="Position for ${esc(p.name)}" onchange="peSet('${esc(p.name)}','position',this.value)">${POS_ORDER.map(k => `<option value="${k}" ${peVal(p, 'position') === k ? 'selected' : ''}>${POS_NAME[k]}</option>`).join('')}</select></td>
           <td><input type="number" aria-label="Starting price for ${esc(p.name)}" min="3" max="12" step="0.5" value="${Number(peVal(p, 'start_price')).toFixed(1)}" onchange="peSet('${esc(p.name)}','start_price',Math.round(parseFloat(this.value)*10)/10)" style="width:76px"></td>
           <td class="num">${money(nowPrice)}</td>

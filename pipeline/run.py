@@ -149,7 +149,21 @@ def write_new_results(data, report, days=7):
     write_json(os.path.join(HERE, "new_results.json"), out, compact=False)
 
 
+def no_markup(obj):
+    """A copy of obj with < and > taken out of every text. Names come from Play-Cricket, where any club's scorer can
+    type them, and some older parts of the site show a name as it is: without these two characters it can't become
+    markup there. Real names and results never contain them."""
+    if isinstance(obj, str):
+        return obj.replace("<", "").replace(">", "") if ("<" in obj or ">" in obj) else obj
+    if isinstance(obj, dict):
+        return {k: no_markup(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [no_markup(v) for v in obj]
+    return obj
+
+
 def write_json(path, obj, compact=True):
+    obj = no_markup(obj)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         if compact:

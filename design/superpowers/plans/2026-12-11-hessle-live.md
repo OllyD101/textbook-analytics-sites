@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3 pipeline, vanilla JS built into `docs/index.html` (`npm run build`), Supabase (Postgres + REST, Edge Functions in TypeScript/Deno), Playwright/pytest tests.
 
-**Spec:** `docs/superpowers/specs/2026-12-11-hessle-live-design.md`
+**Spec:** `design/superpowers/specs/2026-12-11-hessle-live-design.md`
 
 ## Global Constraints
 
