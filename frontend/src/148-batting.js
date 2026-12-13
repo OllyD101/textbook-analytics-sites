@@ -233,9 +233,17 @@ function renderStField() {
 }
 
 // ── Records book
-function _stRank(list, cmp, item) {
-  var above = list.filter(function(x) { return cmp(x, item) < 0; }).length, same = list.filter(function(x) { return cmp(x, item) === 0; }).length;
-  return { rank: above + 1, joint: same > 1 };
+// A performance's all-time rank: how many are better (rank = that + 1), and whether another equals it.
+// The list is sorted once and each performance found by binary search: counting the whole list for each of a
+// season's innings meant millions of comparisons, about a second on a phone.
+function _stRanker(list, cmp) {
+  var sorted = list.slice().sort(cmp), n = sorted.length;
+  var first = function(item, strict) {                       // first index whose entry is not better than item (or, strict, is worse)
+    var lo = 0, hi = n;
+    while (lo < hi) { var mid = (lo + hi) >> 1, c = cmp(sorted[mid], item); if (c < 0 || (strict && c === 0)) lo = mid + 1; else hi = mid; }
+    return lo;
+  };
+  return function(item) { var above = first(item, false), upto = first(item, true); return { rank: above + 1, joint: upto - above > 1 }; };
 }
 function _stRecCard(cat, val, who, detail, face, opp, gold, js) {
   return '<button type="button" class="st-rec' + (gold ? ' gold' : '') + '"' + (js ? ' onclick="' + js + '"' : '') + '><span class="st-rec-t"><small>' + cat + '</small>' + (opp ? _stCrest(opp) : '') + '</span><b class="st-big">' + val + '</b>' +
@@ -246,24 +254,25 @@ function renderStRecords() {
   var el = document.getElementById('st-rec'); if (!el) return;
   var yr = _stSeason(), D = CRICKET_DATA, cards = [];
   // 1) set or climbed this season
-  var bat = _stRows('batting', '', ''), cmpBat = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); };
+  var bat = _stRows('batting', '', ''), cmpBat = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); }, rankBat = _stRanker(bat, cmpBat);
   bat.filter(function(r) { return String(r.Date).slice(0, 4) === yr; }).forEach(function(r) {
-    var rk = _stRank(bat, cmpBat, r); if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'score', 'highest score ever'), r.Runs + (_ST_NO.test(r.Dismissal || '') ? '*' : ''), r.Batter, r.Team + ' XI v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter, r.Opponent, 1, _stMC(r))]);
+    var rk = rankBat(r); if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'score', 'highest score ever'), r.Runs + (_ST_NO.test(r.Dismissal || '') ? '*' : ''), r.Batter, r.Team + ' XI v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter, r.Opponent, 1, _stMC(r))]);
   });
-  var bwl = _stRows('bowling', '', ''), cmpBwl = function(p, q) { return (q.Wickets || 0) - (p.Wickets || 0) || (p.Runs || 0) - (q.Runs || 0); };
+  var bwl = _stRows('bowling', '', ''), cmpBwl = function(p, q) { return (q.Wickets || 0) - (p.Wickets || 0) || (p.Runs || 0) - (q.Runs || 0); }, rankBwl = _stRanker(bwl, cmpBwl);
   bwl.filter(function(r) { return String(r.Date).slice(0, 4) === yr; }).forEach(function(r) {
-    var rk = _stRank(bwl, cmpBwl, r); if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'figures', 'best figures ever'), r.Wickets + '/' + r.Runs, r.Bowler, r.Team + ' XI v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Bowler, r.Opponent, 1, _stMC(r))]);
+    var rk = rankBwl(r); if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'figures', 'best figures ever'), r.Wickets + '/' + r.Runs, r.Bowler, r.Team + ' XI v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Bowler, r.Opponent, 1, _stMC(r))]);
   });
-  var pts = (D.partnerships || []), cmpPt = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); };
+  var pts = (D.partnerships || []), cmpPt = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); }, rankPt = _stRanker(pts, cmpPt);
   pts.filter(function(r) { return String(r.Date).slice(0, 4) === yr; }).forEach(function(r) {
-    var rk = _stRank(pts, cmpPt, r); if (rk.rank <= 5) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'stand', 'highest stand ever'), r.Runs + (r.Unbroken ? '*' : ''), r.Batter1 + ' & ' + r.Batter2, _stOrd(r.Wicket) + ' wicket · v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter1, r.Opponent, 1, _stMC(r))]);
+    var rk = rankPt(r); if (rk.rank <= 5) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'stand', 'highest stand ever'), r.Runs + (r.Unbroken ? '*' : ''), r.Batter1 + ' & ' + r.Batter2, _stOrd(r.Wicket) + ' wicket · v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter1, r.Opponent, 1, _stMC(r))]);
   });
   [['batting', 'Runs', 'runs'], ['bowling', 'Wickets', 'wickets']].forEach(function(c) {
     var nf = c[0] === 'batting' ? 'Batter' : 'Bowler', s = {};
     _stRows(c[0], '', '').forEach(function(r) { var k = r[nf] + '|' + String(r.Date).slice(0, 4); s[k] = (s[k] || 0) + (r[c[1]] || 0); });
     var all = Object.keys(s).map(function(k) { return { k: k, v: s[k] }; }), cmp = function(p, q) { return q.v - p.v; };
+    var rankAll = _stRanker(all, cmp);
     all.filter(function(x) { return x.k.split('|')[1] === yr; }).forEach(function(x) {
-      var rk = _stRank(all, cmp, x), n = x.k.split('|')[0];
+      var rk = rankAll(x), n = x.k.split('|')[0];
       if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'for ' + c[2] + ' in a season', 'most ' + c[2] + ' in a season'), _stNum(x.v), n, yr + ' season', n, '', 1, _stProf(n))]);
     });
   });

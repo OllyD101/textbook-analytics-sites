@@ -226,6 +226,7 @@ def test_pid_lookup_and_missing_file(browser, site_url):
     page.evaluate("(n) => { HL_PC = {'777': n}; }", name)
     live_game(page, "[{side: 'Hessle', us: true, runs: 40, wkts: 1, overs: '10.0', bowling: [], card: [{n: 'Someone', r: 5, b: 5, out: false, pid: '777'}]}]")
     assert "Career" in page.inner_text("#hl .hl-rows li") and name in page.inner_text("#hl .hl-rows li")
+    page.route("**/pc-players.json", lambda r: r.fulfill(status=404, body=""))   # as before the first publish wrote it
     page.evaluate("() => { HL_PC = null; HL_PC_REQ = false; }")           # nothing published yet: the fetch 404s and nothing breaks
     live_game(page, "[{side: 'Hessle', us: true, runs: 40, wkts: 1, overs: '10.0', bowling: [], card: [{n: 'Someone', r: 5, b: 5, out: false, pid: '777'}]}]")
     page.wait_for_timeout(500)

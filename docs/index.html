@@ -5032,7 +5032,7 @@ function renderBatStats() {
 
 function renderBatInnings() {
   const rows=getFiltered(CRICKET_DATA.batting);
-  document.querySelector('#tblBatInnings tbody').innerHTML=[...rows].sort((a,b)=>a.Date<b.Date?1:-1).map(r=>`<tr>
+  setTableRows('tblBatInnings', [...rows].sort((a,b)=>a.Date<b.Date?1:-1).map(r=>`<tr>
     <td>${r.Date}</td>
     <td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td>
     <td>${r.Opponent}</td><td>${r.Batter}</td>
@@ -5041,7 +5041,7 @@ function renderBatInnings() {
     <td>${typeof r.SR==='number'?r.SR.toFixed(1):'-'}</td>
     <td>${typeof r['4s']==='number'?r['4s']:'–'}</td><td>${typeof r['6s']==='number'?r['6s']:'–'}</td><td>${r.Dismissal}</td>
     <td><span class="badge badge-${r['W/L']==='W'?'w':'l'}">${r['W/L']}</span></td>
-  </tr>`).join('');
+  </tr>`));
 }
 
 function renderBatCharts() {
@@ -5077,7 +5077,7 @@ function renderBowlStats() {
 
 function renderBowlSpells() {
   const rows=getFiltered(CRICKET_DATA.bowling);
-  document.querySelector('#tblBowlSpells tbody').innerHTML=[...rows].sort((a,b)=>a.Date<b.Date?1:-1).map(r=>`<tr>
+  setTableRows('tblBowlSpells', [...rows].sort((a,b)=>a.Date<b.Date?1:-1).map(r=>`<tr>
     <td>${r.Date}</td>
     <td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td>
     <td>${r.Opponent}</td><td>${r.Bowler}</td><td>${r.Overs}</td>
@@ -5085,7 +5085,7 @@ function renderBowlSpells() {
     <td>${r.Runs}</td><td>${r.Maidens}</td>
     <td>${typeof r.Economy==='number'?r.Economy.toFixed(2):r.Economy}</td>
     <td><span class="badge badge-${r['W/L']==='W'?'w':'l'}">${r['W/L']}</span></td>
-  </tr>`).join('');
+  </tr>`));
 }
 
 function renderBowlCharts() {
@@ -6155,6 +6155,7 @@ function closeMatchDetail() {
 // ============================================================
 let sortState={};
 function sortTable(tableId,colIdx) {
+  if (typeof tableFull === 'function') tableFull(tableId);     // every row, not just those drawn so far
   const table=document.getElementById(tableId);
   const tbody=table.querySelector('tbody');
   const rows=Array.from(tbody.querySelectorAll('tr:not(.show-more-row)'));
@@ -6175,6 +6176,7 @@ function sortTable(tableId,colIdx) {
 }
 function filterTableSearch(tableId,query) {
   const q=query.toLowerCase();
+  if (q && typeof tableFull === 'function') tableFull(tableId);  // search every row, not just those drawn so far
   const tbody = document.querySelector('#'+tableId+' tbody');
   if(!tbody) return;
   if (q === '' && tableShownRows[tableId] !== undefined) {
@@ -7277,6 +7279,27 @@ const TABLE_PAGE_SIZE = 25;
 const tableShownRows = {};
 
 const tablePageSize = {};
+
+// The biggest tables (every innings and every spell since 2006: about 8,000 and 4,000 rows) draw their first rows
+// now and keep the rest as text until someone sorts, searches or shows more than were drawn. Drawing all of them
+// took most of the time it took to open the Batting page on a phone.
+const TABLE_DRAW_FIRST = 200;
+const _tblRest = {};
+function setTableRows(tableId, rowsHtml) {
+  const tbody = document.querySelector('#' + tableId + ' tbody');
+  if (!tbody) return;
+  tbody.innerHTML = rowsHtml.slice(0, TABLE_DRAW_FIRST).join('');
+  _tblRest[tableId] = rowsHtml.length > TABLE_DRAW_FIRST ? rowsHtml.slice(TABLE_DRAW_FIRST) : null;
+}
+// draw the rows still kept back, under the ones already there
+function tableFull(tableId) {
+  const rest = _tblRest[tableId], tbody = document.querySelector('#' + tableId + ' tbody');
+  if (!rest || !tbody) return;
+  _tblRest[tableId] = null;
+  const more = tbody.querySelector('.show-more-row');
+  if (more) more.remove();
+  tbody.insertAdjacentHTML('beforeend', rest.join(''));
+}
 function initTableLimit(tableId, size) {
   const tbody = document.querySelector('#' + tableId + ' tbody');
   if(!tbody) return;
@@ -7288,14 +7311,16 @@ function initTableLimit(tableId, size) {
 function applyTableLimit(tableId) {
   const tbody = document.querySelector('#' + tableId + ' tbody');
   if(!tbody) return;
-  const rows = Array.from(tbody.querySelectorAll('tr:not(.show-more-row)'));
   const step = tablePageSize[tableId] || TABLE_PAGE_SIZE;
   const shown = tableShownRows[tableId] || step;
+  if (_tblRest[tableId] && shown >= tbody.querySelectorAll('tr:not(.show-more-row)').length) tableFull(tableId);
+  const rows = Array.from(tbody.querySelectorAll('tr:not(.show-more-row)'));
+  const kept = _tblRest[tableId] ? _tblRest[tableId].length : 0;
   rows.forEach((r, i) => r.style.display = i < shown ? '' : 'none');
   const existing = tbody.querySelector('.show-more-row');
   if(existing) existing.remove();
-  if(rows.length > shown) {
-    const remaining = rows.length - shown;
+  if(rows.length + kept > shown) {
+    const remaining = rows.length + kept - shown;
     const cols = rows[0] ? rows[0].cells.length : 1;
     const tr = document.createElement('tr');
     tr.className = 'show-more-row';
@@ -12959,12 +12984,19 @@ setTimeout(function() {
 
 // Tables that scroll sideways or down need to be reachable by keyboard (Tab, then the arrow keys), and named for
 // screen readers: give each scrolling table area a tab stop and the name of its card's heading.
+// Only boxes can scroll (never a table cell or a run of text), so only boxes outside tables and charts are checked:
+// checking every element of the Batting page (about 120,000) took about ten seconds on a phone. All the checks run
+// before any change, so the browser works out the styles once rather than after every change.
 function _focusableScrollers() {
-  document.querySelectorAll('.page.active *').forEach(function(w) {
-    if (w.hasAttribute('tabindex') || w.tagName === 'svg' || w.closest('svg')) return;
+  var found = [];
+  document.querySelectorAll('.page.active div, .page.active section, .page.active details, .page.active nav, .page.active ul, .page.active ol').forEach(function(w) {
+    if (w.hasAttribute('tabindex') || w.closest('table, svg')) return;
     var cs = getComputedStyle(w);
     if (!/auto|scroll/.test(cs.overflowX + cs.overflowY)) return;
     if (w.scrollWidth <= w.clientWidth + 1 && w.scrollHeight <= w.clientHeight + 1) return;
+    found.push(w);
+  });
+  found.forEach(function(w) {
     var card = w.closest('.table-card, section, .card'), h = card && card.querySelector('.table-title, h2, h3');
     w.setAttribute('tabindex', '0'); w.setAttribute('role', 'region');
     w.setAttribute('aria-label', h ? h.textContent.trim().slice(0, 80) : 'Table');
@@ -14311,9 +14343,17 @@ function renderStField() {
 }
 
 // ── Records book
-function _stRank(list, cmp, item) {
-  var above = list.filter(function(x) { return cmp(x, item) < 0; }).length, same = list.filter(function(x) { return cmp(x, item) === 0; }).length;
-  return { rank: above + 1, joint: same > 1 };
+// A performance's all-time rank: how many are better (rank = that + 1), and whether another equals it.
+// The list is sorted once and each performance found by binary search: counting the whole list for each of a
+// season's innings meant millions of comparisons, about a second on a phone.
+function _stRanker(list, cmp) {
+  var sorted = list.slice().sort(cmp), n = sorted.length;
+  var first = function(item, strict) {                       // first index whose entry is not better than item (or, strict, is worse)
+    var lo = 0, hi = n;
+    while (lo < hi) { var mid = (lo + hi) >> 1, c = cmp(sorted[mid], item); if (c < 0 || (strict && c === 0)) lo = mid + 1; else hi = mid; }
+    return lo;
+  };
+  return function(item) { var above = first(item, false), upto = first(item, true); return { rank: above + 1, joint: upto - above > 1 }; };
 }
 function _stRecCard(cat, val, who, detail, face, opp, gold, js) {
   return '<button type="button" class="st-rec' + (gold ? ' gold' : '') + '"' + (js ? ' onclick="' + js + '"' : '') + '><span class="st-rec-t"><small>' + cat + '</small>' + (opp ? _stCrest(opp) : '') + '</span><b class="st-big">' + val + '</b>' +
@@ -14324,24 +14364,25 @@ function renderStRecords() {
   var el = document.getElementById('st-rec'); if (!el) return;
   var yr = _stSeason(), D = CRICKET_DATA, cards = [];
   // 1) set or climbed this season
-  var bat = _stRows('batting', '', ''), cmpBat = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); };
+  var bat = _stRows('batting', '', ''), cmpBat = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); }, rankBat = _stRanker(bat, cmpBat);
   bat.filter(function(r) { return String(r.Date).slice(0, 4) === yr; }).forEach(function(r) {
-    var rk = _stRank(bat, cmpBat, r); if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'score', 'highest score ever'), r.Runs + (_ST_NO.test(r.Dismissal || '') ? '*' : ''), r.Batter, r.Team + ' XI v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter, r.Opponent, 1, _stMC(r))]);
+    var rk = rankBat(r); if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'score', 'highest score ever'), r.Runs + (_ST_NO.test(r.Dismissal || '') ? '*' : ''), r.Batter, r.Team + ' XI v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter, r.Opponent, 1, _stMC(r))]);
   });
-  var bwl = _stRows('bowling', '', ''), cmpBwl = function(p, q) { return (q.Wickets || 0) - (p.Wickets || 0) || (p.Runs || 0) - (q.Runs || 0); };
+  var bwl = _stRows('bowling', '', ''), cmpBwl = function(p, q) { return (q.Wickets || 0) - (p.Wickets || 0) || (p.Runs || 0) - (q.Runs || 0); }, rankBwl = _stRanker(bwl, cmpBwl);
   bwl.filter(function(r) { return String(r.Date).slice(0, 4) === yr; }).forEach(function(r) {
-    var rk = _stRank(bwl, cmpBwl, r); if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'figures', 'best figures ever'), r.Wickets + '/' + r.Runs, r.Bowler, r.Team + ' XI v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Bowler, r.Opponent, 1, _stMC(r))]);
+    var rk = rankBwl(r); if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'figures', 'best figures ever'), r.Wickets + '/' + r.Runs, r.Bowler, r.Team + ' XI v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Bowler, r.Opponent, 1, _stMC(r))]);
   });
-  var pts = (D.partnerships || []), cmpPt = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); };
+  var pts = (D.partnerships || []), cmpPt = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); }, rankPt = _stRanker(pts, cmpPt);
   pts.filter(function(r) { return String(r.Date).slice(0, 4) === yr; }).forEach(function(r) {
-    var rk = _stRank(pts, cmpPt, r); if (rk.rank <= 5) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'stand', 'highest stand ever'), r.Runs + (r.Unbroken ? '*' : ''), r.Batter1 + ' & ' + r.Batter2, _stOrd(r.Wicket) + ' wicket · v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter1, r.Opponent, 1, _stMC(r))]);
+    var rk = rankPt(r); if (rk.rank <= 5) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'stand', 'highest stand ever'), r.Runs + (r.Unbroken ? '*' : ''), r.Batter1 + ' & ' + r.Batter2, _stOrd(r.Wicket) + ' wicket · v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter1, r.Opponent, 1, _stMC(r))]);
   });
   [['batting', 'Runs', 'runs'], ['bowling', 'Wickets', 'wickets']].forEach(function(c) {
     var nf = c[0] === 'batting' ? 'Batter' : 'Bowler', s = {};
     _stRows(c[0], '', '').forEach(function(r) { var k = r[nf] + '|' + String(r.Date).slice(0, 4); s[k] = (s[k] || 0) + (r[c[1]] || 0); });
     var all = Object.keys(s).map(function(k) { return { k: k, v: s[k] }; }), cmp = function(p, q) { return q.v - p.v; };
+    var rankAll = _stRanker(all, cmp);
     all.filter(function(x) { return x.k.split('|')[1] === yr; }).forEach(function(x) {
-      var rk = _stRank(all, cmp, x), n = x.k.split('|')[0];
+      var rk = rankAll(x), n = x.k.split('|')[0];
       if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'for ' + c[2] + ' in a season', 'most ' + c[2] + ' in a season'), _stNum(x.v), n, yr + ' season', n, '', 1, _stProf(n))]);
     });
   });

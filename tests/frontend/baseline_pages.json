@@ -12,7 +12,7 @@
   "buttons": 71,
   "canvases": 6,
   "chars": 3766,
-  "elements": 121640,
+  "elements": 13588,
   "sha1": "40e50600d6cb"
  },
  "bestxi": {
@@ -28,7 +28,7 @@
   "buttons": 69,
   "canvases": 10,
   "chars": 3998,
-  "elements": 53956,
+  "elements": 7299,
   "sha1": "67e9fb5e49aa"
  },
  "chasing": {
