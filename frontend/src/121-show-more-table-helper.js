@@ -5,6 +5,27 @@ const TABLE_PAGE_SIZE = 25;
 const tableShownRows = {};
 
 const tablePageSize = {};
+
+// The biggest tables (every innings and every spell since 2006: about 8,000 and 4,000 rows) draw their first rows
+// now and keep the rest as text until someone sorts, searches or shows more than were drawn. Drawing all of them
+// took most of the time it took to open the Batting page on a phone.
+const TABLE_DRAW_FIRST = 200;
+const _tblRest = {};
+function setTableRows(tableId, rowsHtml) {
+  const tbody = document.querySelector('#' + tableId + ' tbody');
+  if (!tbody) return;
+  tbody.innerHTML = rowsHtml.slice(0, TABLE_DRAW_FIRST).join('');
+  _tblRest[tableId] = rowsHtml.length > TABLE_DRAW_FIRST ? rowsHtml.slice(TABLE_DRAW_FIRST) : null;
+}
+// draw the rows still kept back, under the ones already there
+function tableFull(tableId) {
+  const rest = _tblRest[tableId], tbody = document.querySelector('#' + tableId + ' tbody');
+  if (!rest || !tbody) return;
+  _tblRest[tableId] = null;
+  const more = tbody.querySelector('.show-more-row');
+  if (more) more.remove();
+  tbody.insertAdjacentHTML('beforeend', rest.join(''));
+}
 function initTableLimit(tableId, size) {
   const tbody = document.querySelector('#' + tableId + ' tbody');
   if(!tbody) return;
@@ -16,14 +37,16 @@ function initTableLimit(tableId, size) {
 function applyTableLimit(tableId) {
   const tbody = document.querySelector('#' + tableId + ' tbody');
   if(!tbody) return;
-  const rows = Array.from(tbody.querySelectorAll('tr:not(.show-more-row)'));
   const step = tablePageSize[tableId] || TABLE_PAGE_SIZE;
   const shown = tableShownRows[tableId] || step;
+  if (_tblRest[tableId] && shown >= tbody.querySelectorAll('tr:not(.show-more-row)').length) tableFull(tableId);
+  const rows = Array.from(tbody.querySelectorAll('tr:not(.show-more-row)'));
+  const kept = _tblRest[tableId] ? _tblRest[tableId].length : 0;
   rows.forEach((r, i) => r.style.display = i < shown ? '' : 'none');
   const existing = tbody.querySelector('.show-more-row');
   if(existing) existing.remove();
-  if(rows.length > shown) {
-    const remaining = rows.length - shown;
+  if(rows.length + kept > shown) {
+    const remaining = rows.length + kept - shown;
     const cols = rows[0] ? rows[0].cells.length : 1;
     const tr = document.createElement('tr');
     tr.className = 'show-more-row';

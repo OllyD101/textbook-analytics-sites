@@ -15,7 +15,7 @@ function renderBatStats() {
 
 function renderBatInnings() {
   const rows=getFiltered(CRICKET_DATA.batting);
-  document.querySelector('#tblBatInnings tbody').innerHTML=[...rows].sort((a,b)=>a.Date<b.Date?1:-1).map(r=>`<tr>
+  setTableRows('tblBatInnings', [...rows].sort((a,b)=>a.Date<b.Date?1:-1).map(r=>`<tr>
     <td>${r.Date}</td>
     <td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td>
     <td>${r.Opponent}</td><td>${r.Batter}</td>
@@ -24,7 +24,7 @@ function renderBatInnings() {
     <td>${typeof r.SR==='number'?r.SR.toFixed(1):'-'}</td>
     <td>${typeof r['4s']==='number'?r['4s']:'–'}</td><td>${typeof r['6s']==='number'?r['6s']:'–'}</td><td>${r.Dismissal}</td>
     <td><span class="badge badge-${r['W/L']==='W'?'w':'l'}">${r['W/L']}</span></td>
-  </tr>`).join('');
+  </tr>`));
 }
 
 function renderBatCharts() {
@@ -60,7 +60,7 @@ function renderBowlStats() {
 
 function renderBowlSpells() {
   const rows=getFiltered(CRICKET_DATA.bowling);
-  document.querySelector('#tblBowlSpells tbody').innerHTML=[...rows].sort((a,b)=>a.Date<b.Date?1:-1).map(r=>`<tr>
+  setTableRows('tblBowlSpells', [...rows].sort((a,b)=>a.Date<b.Date?1:-1).map(r=>`<tr>
     <td>${r.Date}</td>
     <td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td>
     <td>${r.Opponent}</td><td>${r.Bowler}</td><td>${r.Overs}</td>
@@ -68,7 +68,7 @@ function renderBowlSpells() {
     <td>${r.Runs}</td><td>${r.Maidens}</td>
     <td>${typeof r.Economy==='number'?r.Economy.toFixed(2):r.Economy}</td>
     <td><span class="badge badge-${r['W/L']==='W'?'w':'l'}">${r['W/L']}</span></td>
-  </tr>`).join('');
+  </tr>`));
 }
 
 function renderBowlCharts() {

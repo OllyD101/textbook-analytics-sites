@@ -6,6 +6,7 @@
 // ============================================================
 let sortState={};
 function sortTable(tableId,colIdx) {
+  if (typeof tableFull === 'function') tableFull(tableId);     // every row, not just those drawn so far
   const table=document.getElementById(tableId);
   const tbody=table.querySelector('tbody');
   const rows=Array.from(tbody.querySelectorAll('tr:not(.show-more-row)'));
@@ -26,6 +27,7 @@ function sortTable(tableId,colIdx) {
 }
 function filterTableSearch(tableId,query) {
   const q=query.toLowerCase();
+  if (q && typeof tableFull === 'function') tableFull(tableId);  // search every row, not just those drawn so far
   const tbody = document.querySelector('#'+tableId+' tbody');
   if(!tbody) return;
   if (q === '' && tableShownRows[tableId] !== undefined) {
