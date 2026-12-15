@@ -93,3 +93,21 @@ def test_fits_a_phone(browser, site_url):
         page.evaluate(f"() => sqxSet('sq-measure', '{m}')")
         assert page.evaluate(over) == [], m
     assert not errors
+
+
+# ── Task 2: the Ask box
+
+def test_ask_balls_and_golden_ducks(browser, site_url):
+    page, errors = _open(browser, site_url)
+    got = page.evaluate("""() => ['most golden ducks', 'first-ball ducks since 2020', 'most balls faced for the 2nd xi', 'longest innings', 'most ducks']
+      .map(t => { const q = askParse(t); return { m: q.measure, yf: q.yearfrom || '', team: q.team || '', view: q.view || '' }; })""")
+    gd, fb, bf, li, du = got
+    assert gd["m"] == "goldenducks"
+    assert (fb["m"], fb["yf"]) == ("goldenducks", "2020")
+    assert (bf["m"], bf["team"]) == ("balls", "2nd")
+    assert (li["m"], li["view"]) == ("balls", "list")
+    assert du["m"] == "ducks"
+    page.evaluate("() => { document.getElementById('sqxQ').value = 'most golden ducks'; sqxAsk(); }")
+    assert page.evaluate("() => _sqv('sq-measure')") == "goldenducks"
+    assert NOTE in page.inner_text("#sqx .sqx-main")
+    assert not errors

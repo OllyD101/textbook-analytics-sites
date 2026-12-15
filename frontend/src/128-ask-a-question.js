@@ -24,6 +24,9 @@ var ASK_MEASURES = [
   [/\b(?:hundred|century|100) (?:partnership|stand)s?\b/, 'partnerships', 'hundred'],
   [/\b(?:runs|scored) together\b|\bpartnership runs\b/, 'partnerships', 'runs'],
   [/\bpartnerships?\b|\bstands\b/, 'partnerships', 'stands'],
+  // before plain "ducks" and the highest-score words
+  [/\b(?:golden|first[- ]ball|1st[- ]ball|king) ducks?\b/, 'batting', 'goldenducks'],
+  [/\bballs? faced\b|\blongest innings\b|\bmost balls\b/, 'batting', 'balls'],
   [/\bbatting war\b/, 'war', 'warbat'], [/\bbowling war\b/, 'war', 'warbowl'], [/\bfielding war\b/, 'war', 'warfield'],
   [/\bwins above replacement\b|\bwar\b/, 'war', 'wartotal'],
   [/\bbowling (?:average|avg)s?\b/, 'bowling', 'avg'],
@@ -69,7 +72,7 @@ var ASK_EXAMPLES = ['most runs for the 1st XI in 2025', 'best batting average si
   'most wickets v Cottingham', 'best economy at home', 'most sixes in a season', 'every hundred in 2026', 'openers strike rate for the 2nd XI',
   'five-wicket hauls by season', 'most catches in wins', 'highest score batting at number 3', 'WAR last 3 seasons', 'every score of 80+ in 2025'];
 var ASK_VOCAB = [
-  ['What to count', 'runs, average, strike rate, fifties, hundreds, ducks, fours, sixes, highest score, not outs, innings, matches played (or appearances), times bowled / caught / lbw / run out / stumped · wickets, bowling average, economy, maidens, overs, runs conceded, five-fors, best figures · catches, run outs, stumpings, dismissals · WAR (or batting / bowling / fielding WAR)'],
+  ['What to count', 'runs, average, strike rate, fifties, hundreds, ducks, golden ducks, balls faced, fours, sixes, highest score, not outs, innings, matches played (or appearances), times bowled / caught / lbw / run out / stumped · wickets, bowling average, economy, maidens, overs, runs conceded, five-fors, best figures · catches, run outs, stumpings, dismissals · WAR (or batting / bowling / fielding WAR)'],
   ['Who', 'a player’s name or surname (Callis, J Callis), “openers”, “at number 3”'],
   ['Which team', '1st XI, 2nd XI, 3rd XI (or 1sts, 2nds, 3rds)'],
   ['When', 'in 2025 · 2019 to 2022 · since 2020 · before 2018 · last season · last 3 seasons'],
@@ -174,6 +177,7 @@ function askParse(text) {
   // --- how to show it
   if (take(/\b(?:by|per|each|every|in a|in one|single|one|best|in any one) seasons?\b|\bseason by season\b/)) q.groupby = 'season';
   else if (take(/\b(?:by|per|each|every|against each|v each|against one|v one|vs one) (?:opponents?|teams?|clubs?|sides?)\b/)) q.groupby = 'opponent';
+  var longest = /\blongest innings\b/.test(t);       // the longest single innings: a list, most balls first
   var wantsList = !!take(/\b(?:list(?: of)?|every|each|all the|all of the|show me the|which (?:innings|games|matches|spells))\b/);
   // --- what to count
   var hint = /\b(?:bowl|bowler|bowlers|bowling|bowled)\b/.test(t) ? 'bowling' : /\b(?:field|fielder|fielders|fielding|keeper|keepers|keeping|wicketkeepers?)\b/.test(t) ? 'fielding' : /\b(?:bat|batter|batters|batting|batsm[ae]n)\b/.test(t) ? 'batting' : null;
@@ -191,7 +195,7 @@ function askParse(text) {
     : (q.situ === 'chase' || q.situ === 'bowlfirst' ? '1' : '2');
   // view: individual innings/spells
   var meas = q.measure && RQ_MEASURES[q.category] ? RQ_MEASURES[q.category].find(function(x) { return x.key === q.measure; }) : null;
-  if (meas && (wantsList || (q.threshold !== undefined && ['sum', 'max'].indexOf(meas.agg) >= 0))) {
+  if (meas && (wantsList || (longest && q.measure === 'balls') || (q.threshold !== undefined && ['sum', 'max'].indexOf(meas.agg) >= 0))) {
     if (meas.needsMin || meas.leaderboardOnly || meas.agg === 'war') q.notes.push('There’s no list of individual innings for ' + meas.label.toLowerCase() + ', so here’s the leaderboard.');
     else { q.view = 'list'; q.groupby = null; }
   }
