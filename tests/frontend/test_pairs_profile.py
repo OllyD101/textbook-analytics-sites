@@ -109,3 +109,58 @@ def test_together_waits_for_scorecards(browser, site_url):
     page.evaluate("() => { _loadDetailData = window.__real; CRICKET_DATA.partnerships = window.__keep; DETAIL_READY = true; pf2Render(); }")
     assert "Loading scorecards" not in page.inner_text("#profile-content .pf2-together")
     assert not errors
+
+
+# ── Task 5: the Partners card on the Profile tab
+
+def _profile(page, p):
+    page.evaluate("""(p) => { showPage('profiles'); document.getElementById('profileSelect').value = p; PF2.player = p; PF2.tab = 'profile'; pf2Render(); }""", p)
+    page.wait_for_selector("#profile-content .pf2-partners", timeout=15000)
+
+
+def _most_stands(page):
+    return page.evaluate("""() => { const n = {}; sqPartnershipRows().forEach(r => { n[r.Batter1] = (n[r.Batter1] || 0) + 1; n[r.Batter2] = (n[r.Batter2] || 0) + 1; });
+      return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; }""")
+
+
+def test_partners_card(browser, site_url):
+    page, errors = _site(browser, site_url)
+    p = _most_stands(page)
+    want = page.evaluate("""(p) => { const t = {}; sqPartnershipRows().forEach(r => { if (r.Batter1 !== p && r.Batter2 !== p) return;
+        const o = r.Batter1 === p ? r.Batter2 : r.Batter1, a = t[o] = t[o] || { runs: 0, n: 0 }; a.runs += r.Runs || 0; a.n++; });
+      const top = Object.keys(t).filter(o => t[o].n >= 3).sort((a, b) => t[b].runs - t[a].runs)[0];
+      const C = _pf2Cache(), mine = C.games[p], bw = [];
+      Object.keys(C.games).forEach(o => { if (o === p) return; let g = 0, w = 0, l = 0; C.games[o].forEach(k => { if (!mine.has(k)) return; g++; const m = _pf2MatchOf(k); if (m && m.Result === 'W') w++; else if (m && m.Result === 'L') l++; });
+        if (g >= 10 && w + l) bw.push({ o, g, pct: w / (w + l) }); });
+      const best = Math.max(...bw.map(x => x.pct));
+      return { top, runs: t[top].runs, best, P: pf2Partners(p) }; }""", p)
+    P = want["P"]
+    assert P["partners"][0]["n"] == want["top"] and P["partners"][0]["runs"] == want["runs"]
+    assert len(P["partners"]) <= 5 and all(x["stands"] >= 3 for x in P["partners"])
+    assert P["bestWith"][0]["games"] >= 10 and abs(P["bestWith"][0]["pct"] - want["best"]) < 1e-9
+    _profile(page, p)
+    card = page.inner_text("#profile-content .pf2-partners")
+    assert "Best partners" in card and "Best with" in card and want["top"] in card
+    assert NOTE in card and "Club win % when both play, 10+ games together" in card
+    assert not errors
+
+
+def test_partners_open_compare(browser, site_url):
+    page, errors = _site(browser, site_url)
+    p = _most_stands(page)
+    _profile(page, p)
+    first = page.locator("#profile-content .pf2-partners [data-cmp]").first
+    name = first.get_attribute("data-cmp")
+    first.click()
+    assert page.evaluate("() => [PF2.tab, PF2.cmp]") == ["compare", name]
+    page.wait_for_selector("#profile-content .pf2-together")
+    assert not errors
+
+
+def test_partners_fit_a_phone(browser, site_url):
+    page, errors = _site(browser, site_url, width=390, height=844)
+    _profile(page, _most_stands(page))
+    over = page.evaluate("""() => { const W = document.documentElement.clientWidth;
+      return [...document.querySelectorAll('#profile-content .pf2-partners *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > W + 1; }).map(e => e.className).slice(0, 3); }""")
+    assert over == []
+    assert not errors

@@ -159,6 +159,7 @@ function pf2Render() {
   el.querySelectorAll('[data-period]').forEach(function(b) { b.onclick = function() { PF2.period = b.dataset.period; pf2Render(); }; });
   el.querySelectorAll('[data-pf2]').forEach(function(s) { s.onchange = function() { PF2[s.dataset.pf2] = s.value; pf2Render(); }; });
   el.querySelectorAll('[data-mc]').forEach(function(r) { r.onclick = function(e) { if (e.target.closest('a,button,select')) return; var q = r.dataset.mc.split('|'); openMatchCentre(q[0], q[1], q[2]); }; });
+  el.querySelectorAll('[data-cmp]').forEach(function(b) { b.onclick = function() { PF2.cmp = b.dataset.cmp; PF2.tab = 'compare'; pf2Render(); window.scrollTo(0, 0); }; });
   el.querySelectorAll('[data-stand]').forEach(function(b) { b.onclick = function() { var q = b.dataset.stand.split('|'); openMatchCentre(q[0], q[1], q.slice(2).join('|')); }; });
   el.querySelectorAll('[data-p]').forEach(function(b) { b.onclick = function() { sel.value = b.dataset.p; PF2.tab = 'profile'; pf2Render(); window.scrollTo(0, 0); }; });
 }
@@ -192,7 +193,7 @@ function _pf2Profile(p) {
   var ranks = R.map(function(r) { var k = _pf2Rank(p, r[1]); return k && r[2] ? { k: k, l: r[0], v: r[2] } : null; }).filter(Boolean).sort(function(x, z) { return x.k.r - z.k.r; }).map(function(x) { return '<div class="pf2-rank"><span class="' + (x.k.r === 1 ? 'gold' : '') + '">#' + x.k.r + '</span><b>' + x.l + '</b><em>' + _pf2Fmt(x.v) + '</em></div>'; }).join('');
   var tr = _pf2Traits(p), radar = a.games >= 20 ? _pf2Radar([{ v: tr, col: '#e5484d', fill: 'rgba(229,72,77,0.28)' }]) + '<p class="pf2-note">Percentile against club players with 20+ games</p>' : '<p class="pf2-note">Needs 20 games for a comparison with the club.</p>';
   return '<div class="pf2-cols"><div class="pf2-col">' + _pf2Card('Season ' + y, season) + _pf2Card('Recent matches', recent || '<p class="pf2-note">No rated games yet.</p>', '<button class="pf2-link" data-tab="matches">All matches</button>') + _pf2Card('Next milestones', miles) + '</div>' +
-    '<div class="pf2-col">' + _pf2Card('Trophies', troph) + _pf2Card('Player traits', radar) + _pf2Card('Club rankings', ranks, '<small>all time</small>') + '</div></div>';
+    '<div class="pf2-col">' + _pf2Card('Trophies', troph) + _pf2Card('Player traits', radar) + _pf2Card('Club rankings', ranks, '<small>all time</small>') + '</div></div>' + _pf2PartnersHtml(p);
 }
 
 // ── Matches tab
@@ -330,6 +331,46 @@ function _pf2TogetherHtml(p, q) {
   }
   ps += '<p class="pf2-note">From games with full scorecards (mostly 2017 onwards).</p>';
   return '<div class="pf2-together">' + _pf2Card('Win % together and apart', win) + '<div class="pf2-cols pf2-cols-even"><div class="pf2-col">' + _pf2Card('With and without each other', ww) + '</div><div class="pf2-col">' + _pf2Card('Their partnerships', ps) + '</div></div></div>';
+}
+
+// ── Partners: who a player bats best with (from full scorecards) and who the club wins most with alongside him.
+// partners is null until the scorecards have loaded.
+function pf2Partners(p) {
+  var C = _pf2Cache(), ok = function(k) { return yearInFilter(k.slice(0, 4)) && teamInFilter(k.split('|')[1]); };
+  var mine = new Set(Array.from(C.games[p] || []).filter(ok)), res = {};
+  mine.forEach(function(k) { var m = _pf2MatchOf(k); res[k] = m ? m.Result : ''; });
+  var bestWith = [];
+  Object.keys(C.games).forEach(function(o) {
+    if (o === p || NOT_PLAYERS.has(o)) return;
+    var g = 0, w = 0, l = 0; C.games[o].forEach(function(k) { if (!mine.has(k)) return; g++; if (res[k] === 'W') w++; else if (res[k] === 'L') l++; });
+    if (g >= 10 && w + l) bestWith.push({ n: o, games: g, w: w, l: l, pct: w / (w + l) });
+  });
+  bestWith.sort(function(a, b) { return b.pct - a.pct || b.games - a.games; });
+  var partners = null;
+  if (DETAIL_READY && typeof sqPartnershipRows === 'function') {
+    var t = {};
+    getFiltered(sqPartnershipRows()).forEach(function(r) {
+      if (r.Batter1 !== p && r.Batter2 !== p) return;
+      var o = r.Batter1 === p ? r.Batter2 : r.Batter1, a = t[o] = t[o] || { n: o, stands: 0, runs: 0, done: 0 };
+      a.stands++; a.runs += r.Runs || 0; if (!r.Unbroken) a.done++;
+    });
+    partners = Object.keys(t).map(function(o) { var a = t[o]; return { n: o, stands: a.stands, runs: a.runs, avg: a.done ? a.runs / a.done : null }; })
+      .filter(function(a) { return a.stands >= 3; }).sort(function(a, b) { return b.runs - a.runs || b.stands - a.stands; }).slice(0, 5);
+  }
+  return { partners: partners, bestWith: bestWith.slice(0, 5) };
+}
+function _pf2PartnersHtml(p) {
+  var P = pf2Partners(p), loading = P.partners === null;
+  if (loading && typeof _loadDetailData === 'function') _loadDetailData();
+  if (!loading && !P.partners.length && !P.bestWith.length) return '';
+  var who = function(n) { return '<button type="button" class="pf2-pt-n" data-cmp="' + _esc(n) + '">' + (typeof _hbFace === 'function' ? _hbFace(n) : '') + '<span>' + _esc(n) + '</span></button>'; };
+  var a = '<h4>Best partners</h4>' + (loading ? '<p class="pf2-note">Loading scorecards\u2026</p>' : P.partners.length ? P.partners.map(function(x) {
+      return '<div class="pf2-pt">' + who(x.n) + '<b>' + _pf2Fmt(x.runs) + '</b><small>' + x.stands + ' stands · avg ' + (x.avg == null ? '–' : x.avg.toFixed(1)) + '</small></div>'; }).join('')
+    : '<p class="pf2-note">No one with 3+ stands yet.</p>') + '<p class="pf2-note">From games with full scorecards (mostly 2017 onwards).</p>';
+  var b = '<h4>Best with</h4>' + (P.bestWith.length ? P.bestWith.map(function(x) {
+      return '<div class="pf2-pt">' + who(x.n) + '<b>' + Math.round(100 * x.pct) + '%</b><small>' + x.w + '–' + x.l + ' in ' + x.games + ' games</small></div>'; }).join('')
+    : '<p class="pf2-note">No one with 10+ games together yet.</p>') + '<p class="pf2-note">Club win % when both play, 10+ games together.</p>';
+  return '<div class="pf2-partners">' + _pf2Card('Partners', '<div class="pf2-cols pf2-cols-even"><div class="pf2-col">' + a + '</div><div class="pf2-col">' + b + '</div></div>') + '</div>';
 }
 
 // ── Compare tab
