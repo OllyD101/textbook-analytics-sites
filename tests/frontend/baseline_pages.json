@@ -145,11 +145,11 @@
  },
  "statquery": {
   "active": true,
-  "buttons": 88,
+  "buttons": 89,
   "canvases": 0,
-  "chars": 1697,
-  "elements": 1137,
-  "sha1": "6668128a8036"
+  "chars": 1710,
+  "elements": 1153,
+  "sha1": "9c444d1164b1"
  },
  "streaks": {
   "active": true,

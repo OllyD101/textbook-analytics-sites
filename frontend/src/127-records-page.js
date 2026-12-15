@@ -618,5 +618,14 @@ const RQ_MEASURES = {
     {key:'warbowl', label:'Bowling WAR', agg:'war', component:'bwRAR'},
     {key:'warfield', label:'Fielding WAR', agg:'war', component:'fRAR'},
   ],
+  // Hessle partnerships, from games with full scorecards (data-detail.json): one row a stand, by pair ("A & B")
+  partnerships: [
+    {key:'runs', label:'Runs Together', agg:'sum', field:'Runs'},
+    {key:'stands', label:'Stands', agg:'count'},
+    {key:'avg', label:'Average Stand', agg:'standavg', needsMin:true},
+    {key:'highest', label:'Highest Stand', agg:'max', field:'Runs'},
+    {key:'fifty', label:'50+ Stands', agg:'threshold', field:'Runs', min:50},
+    {key:'hundred', label:'100+ Stands', agg:'threshold', field:'Runs', min:100},
+  ],
 };
 

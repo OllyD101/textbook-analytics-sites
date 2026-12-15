@@ -79,14 +79,17 @@ function _scheduleDetailData() {
   showPage = function(name) { var r = _sp.apply(this, arguments); if (name !== 'overview') go(); return r; };
   setTimeout(go, 6000);
 }
-async function _loadDetailData() {
+var _detailLoading = null;
+function _loadDetailData() { return _detailLoading || (_detailLoading = _loadDetailOnce().finally(function() { _detailLoading = null; })); }
+async function _loadDetailOnce() {
   var sets = ['opp_batting', 'opp_bowling', 'dismissals', 'partnerships'];
   if (sets.some(function(k) { return (CRICKET_DATA[k] || []).length; })) { DETAIL_READY = true; return; }
   try {
     const r = await fetch('./data-detail.json', { cache: 'no-cache' });
-    if (!r.ok) { DETAIL_READY = true; return; }
-    const det = await r.json();
-    for (const grp in det) CRICKET_DATA[grp] = det[grp].map(_expand);
+    if (r.ok) {                                   // a failed fetch still marks the data ready, so waiting pages redraw
+      const det = await r.json();
+      for (const grp in det) CRICKET_DATA[grp] = det[grp].map(_expand);
+    }
   } catch (e) { console.warn('data-detail.json not loaded', e); }
   DETAIL_READY = true;
   if (typeof SD !== 'undefined') SD._ix = null;
@@ -97,6 +100,8 @@ async function _loadDetailData() {
     var y = window.scrollY;
     renderPage(name);
     if (name === 'profiles' && typeof renderProfile === 'function' && document.getElementById('profileSelect').value) _safeRun(renderProfile, 'profile');
+    // Stat Query's renderer only builds the page once, so a question that was waiting for the scorecards is asked again
+    if (name === 'statquery' && window._SQ_LOADING) _safeRun(function() { if (typeof SQX !== 'undefined' && SQX.asked) askRun(); else runStatQuery(); }, 'statquery');
     window.scrollTo(0, y);
   } else _pageStale.overview = false;
 }
