@@ -582,6 +582,9 @@ const RQ_MEASURES = {
     {key:'fifties', label:'Fifties (50+)', agg:'threshold', field:'Runs', min:50},
     {key:'hundreds', label:'Hundreds (100+)', agg:'threshold', field:'Runs', min:100},
     {key:'ducks', label:'Ducks (0 runs, out)', agg:'duck'},
+    // realBalls: only innings with a real ball count take part (most scorecards before 2021 don't have one)
+    {key:'balls', label:'Balls Faced', agg:'sum', field:'Balls', realBalls:true},
+    {key:'goldenducks', label:'Golden Ducks (out first ball)', agg:'goldenduck', realBalls:true},
     {key:'fours', label:'Total 4s', agg:'sum', field:'4s'},
     {key:'sixes', label:'Total 6s', agg:'sum', field:'6s'},
     {key:'lbw', label:'Times Out LBW', agg:'dismissal', match:'LBW'},

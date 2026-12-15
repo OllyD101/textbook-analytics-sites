@@ -8833,6 +8833,9 @@ const RQ_MEASURES = {
     {key:'fifties', label:'Fifties (50+)', agg:'threshold', field:'Runs', min:50},
     {key:'hundreds', label:'Hundreds (100+)', agg:'threshold', field:'Runs', min:100},
     {key:'ducks', label:'Ducks (0 runs, out)', agg:'duck'},
+    // realBalls: only innings with a real ball count take part (most scorecards before 2021 don't have one)
+    {key:'balls', label:'Balls Faced', agg:'sum', field:'Balls', realBalls:true},
+    {key:'goldenducks', label:'Golden Ducks (out first ball)', agg:'goldenduck', realBalls:true},
     {key:'fours', label:'Total 4s', agg:'sum', field:'4s'},
     {key:'sixes', label:'Total 6s', agg:'sum', field:'6s'},
     {key:'lbw', label:'Times Out LBW', agg:'dismissal', match:'LBW'},
@@ -9210,7 +9213,9 @@ function sqUpdateOptions() {
   // need a minimum-sample floor to mean anything, which doesn't translate to
   // a single innings/spell — so they're leaderboard-only.
   const measures = RQ_MEASURES[cat].filter(m => view === 'leaderboard' || !(m.needsMin || m.leaderboardOnly));
+  const was = sel.value;
   sel.innerHTML = measures.map(m => `<option value="${m.key}">${m.label}</option>`).join('');
+  if (measures.some(m => m.key === was)) sel.value = was;      // keep the measure when it still applies (e.g. on to Every innings)
   sel.onchange = sqToggleMinField;
 
   // Position filter only makes sense for batting
@@ -9407,6 +9412,8 @@ function sqApplyFilters(rows, cat, keepDNB) {   // keepDNB: a did-not-bat still 
 }
 var _sqMatchResultLookup = null;
 
+// out first ball: no runs, one (really counted) ball, and out
+function sqGoldenDuck(r) { return r.Runs === 0 && r.Balls === 1 && realBalls(r) && !['not out','retired not out'].includes((r.Dismissal||'').toLowerCase()); }
 function runStatQuery() {
   window._SQ_LOADING = false;                     // only a partnerships run that is waiting for the scorecards sets it again
   const cat = document.getElementById('sq-category').value || 'batting';
@@ -9554,6 +9561,7 @@ function runStatQueryLeaderboard(cat) {
     ? (r) => r[nameField] + ' \u2014 ' + r.Date.slice(0, 4)
     : (r) => r[nameField];
 
+  if (measure.realBalls) rows = rows.filter(realBalls);
   const agg = {};
   rows.forEach(r => {
     const key = groupKeyFn(r);
@@ -9571,6 +9579,8 @@ function runStatQueryLeaderboard(cat) {
       if ((r[measure.field]||0) >= measure.min) a.value++;
     } else if (measure.agg === 'duck') {
       if (r.Runs === 0 && !['not out','retired not out'].includes((r.Dismissal||'').toLowerCase())) a.value++;
+    } else if (measure.agg === 'goldenduck') {
+      if (sqGoldenDuck(r)) a.value++;
     } else if (measure.agg === 'dismissal') {
       if (r.Dismissal === measure.match) a.value++;
     } else if (measure.agg === 'max') {
@@ -9688,7 +9698,10 @@ function runStatQueryList(cat) {
   let rows = sqApplyFilters(dataMap[cat], cat);
 
   // Apply the measure's own criterion to select which individual rows qualify
-  if (measure.agg === 'threshold') {
+  if (measure.realBalls) rows = rows.filter(realBalls);
+  if (measure.agg === 'goldenduck') {
+    rows = rows.filter(sqGoldenDuck);
+  } else if (measure.agg === 'threshold') {
     rows = rows.filter(r => (r[measure.field]||0) >= measure.min);
   } else if (measure.agg === 'duck') {
     rows = rows.filter(r => r.Runs === 0 && !['not out','retired not out'].includes((r.Dismissal||'').toLowerCase()));
@@ -14232,6 +14245,7 @@ function _sqxPodium(rows, m, count) {
 // Which rate column a table has: per innings, per spell or per game, for measures that are counts
 function _sqxRate(m, count) {
   if (!m || ['sum', 'threshold', 'dismissal', 'duck', 'count'].indexOf(m.agg) === -1 || /seasons|xis/i.test(count) || /played/i.test(m.label)) return '';
+  if (m.field === 'Balls' && /innings/i.test(count)) return 'Balls per inns';
   return /innings/i.test(count) ? 'Per inns' : /spell/i.test(count) ? 'Per spell' : /stand/i.test(count) ? 'Per stand' : /game/i.test(count) ? 'Per game' : '';
 }
 function _sqxRateOf(r) { var c = parseFloat(r.count), v = _sqxNum(r.value); return c ? v / c : NaN; }
@@ -14352,6 +14366,7 @@ function sqxPaint() {
       '<p class="sqx-note">Tap a ' + (_sqxPshp() ? 'pair' : 'player') + ' to see their numbers by season' + (_sqv('sq-category') === 'war' ? '' : ' and by opponent') + '.</p>';
   }
   if (_sqxPshp() && !SQX.held) body += '<p class="sqx-note">From games with full scorecards (mostly 2017 onwards).</p>';
+  if (m && m.realBalls && !SQX.held) body += '<p class="sqx-note">Balls are only fully recorded from 2025 (most innings from 2021, few before 2017).</p>';
   var scope = (yearFilterLabel() || teamFilterLabel()) ? '<p class="sqx-note">The Years and Team filters at the top of the site also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + ').</p>' : '';
   var side = host.querySelector('.sqx-side'), keepOpen = side && side.querySelector('details[open]');
   host.innerHTML = '<aside class="sqx-side" aria-label="Filters">' + _sqxSide() + '</aside><div class="sqx-main">' + head + asked + body + scope + '</div>';

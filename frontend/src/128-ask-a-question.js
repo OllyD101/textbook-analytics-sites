@@ -328,7 +328,9 @@ function sqUpdateOptions() {
   // need a minimum-sample floor to mean anything, which doesn't translate to
   // a single innings/spell — so they're leaderboard-only.
   const measures = RQ_MEASURES[cat].filter(m => view === 'leaderboard' || !(m.needsMin || m.leaderboardOnly));
+  const was = sel.value;
   sel.innerHTML = measures.map(m => `<option value="${m.key}">${m.label}</option>`).join('');
+  if (measures.some(m => m.key === was)) sel.value = was;      // keep the measure when it still applies (e.g. on to Every innings)
   sel.onchange = sqToggleMinField;
 
   // Position filter only makes sense for batting
@@ -525,6 +527,8 @@ function sqApplyFilters(rows, cat, keepDNB) {   // keepDNB: a did-not-bat still 
 }
 var _sqMatchResultLookup = null;
 
+// out first ball: no runs, one (really counted) ball, and out
+function sqGoldenDuck(r) { return r.Runs === 0 && r.Balls === 1 && realBalls(r) && !['not out','retired not out'].includes((r.Dismissal||'').toLowerCase()); }
 function runStatQuery() {
   window._SQ_LOADING = false;                     // only a partnerships run that is waiting for the scorecards sets it again
   const cat = document.getElementById('sq-category').value || 'batting';
@@ -672,6 +676,7 @@ function runStatQueryLeaderboard(cat) {
     ? (r) => r[nameField] + ' \u2014 ' + r.Date.slice(0, 4)
     : (r) => r[nameField];
 
+  if (measure.realBalls) rows = rows.filter(realBalls);
   const agg = {};
   rows.forEach(r => {
     const key = groupKeyFn(r);
@@ -689,6 +694,8 @@ function runStatQueryLeaderboard(cat) {
       if ((r[measure.field]||0) >= measure.min) a.value++;
     } else if (measure.agg === 'duck') {
       if (r.Runs === 0 && !['not out','retired not out'].includes((r.Dismissal||'').toLowerCase())) a.value++;
+    } else if (measure.agg === 'goldenduck') {
+      if (sqGoldenDuck(r)) a.value++;
     } else if (measure.agg === 'dismissal') {
       if (r.Dismissal === measure.match) a.value++;
     } else if (measure.agg === 'max') {
@@ -806,7 +813,10 @@ function runStatQueryList(cat) {
   let rows = sqApplyFilters(dataMap[cat], cat);
 
   // Apply the measure's own criterion to select which individual rows qualify
-  if (measure.agg === 'threshold') {
+  if (measure.realBalls) rows = rows.filter(realBalls);
+  if (measure.agg === 'goldenduck') {
+    rows = rows.filter(sqGoldenDuck);
+  } else if (measure.agg === 'threshold') {
     rows = rows.filter(r => (r[measure.field]||0) >= measure.min);
   } else if (measure.agg === 'duck') {
     rows = rows.filter(r => r.Runs === 0 && !['not out','retired not out'].includes((r.Dismissal||'').toLowerCase()));

@@ -123,6 +123,7 @@ function _sqxPodium(rows, m, count) {
 // Which rate column a table has: per innings, per spell or per game, for measures that are counts
 function _sqxRate(m, count) {
   if (!m || ['sum', 'threshold', 'dismissal', 'duck', 'count'].indexOf(m.agg) === -1 || /seasons|xis/i.test(count) || /played/i.test(m.label)) return '';
+  if (m.field === 'Balls' && /innings/i.test(count)) return 'Balls per inns';
   return /innings/i.test(count) ? 'Per inns' : /spell/i.test(count) ? 'Per spell' : /stand/i.test(count) ? 'Per stand' : /game/i.test(count) ? 'Per game' : '';
 }
 function _sqxRateOf(r) { var c = parseFloat(r.count), v = _sqxNum(r.value); return c ? v / c : NaN; }
@@ -243,6 +244,7 @@ function sqxPaint() {
       '<p class="sqx-note">Tap a ' + (_sqxPshp() ? 'pair' : 'player') + ' to see their numbers by season' + (_sqv('sq-category') === 'war' ? '' : ' and by opponent') + '.</p>';
   }
   if (_sqxPshp() && !SQX.held) body += '<p class="sqx-note">From games with full scorecards (mostly 2017 onwards).</p>';
+  if (m && m.realBalls && !SQX.held) body += '<p class="sqx-note">Balls are only fully recorded from 2025 (most innings from 2021, few before 2017).</p>';
   var scope = (yearFilterLabel() || teamFilterLabel()) ? '<p class="sqx-note">The Years and Team filters at the top of the site also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + ').</p>' : '';
   var side = host.querySelector('.sqx-side'), keepOpen = side && side.querySelector('details[open]');
   host.innerHTML = '<aside class="sqx-side" aria-label="Filters">' + _sqxSide() + '</aside><div class="sqx-main">' + head + asked + body + scope + '</div>';
