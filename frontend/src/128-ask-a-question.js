@@ -84,7 +84,13 @@ function askParse(text) {
   var take = function(re) { var m = t.match(re); if (m) t = t.replace(m[0], ' '); return m; };
   // --- opponent after v / vs / against
   var opps = [...new Set(CRICKET_DATA.matches.map(function(m) { return m.Opponent; }))].map(function(o) { return { o: o, k: askOppKey(o) }; }).sort(function(a, b) { return b.k.length - a.k.length; });
+  // a club's whole name as written ("Hull CC", as picking it from "Which Hull?" gives) is that club, even where the
+  // short name ("hull") is shared with other clubs
+  var fulls = opps.map(function(x) { return { o: x.o, f: x.o.toLowerCase().replace(/[^a-z& ]/g, ' ').replace(/\s+/g, ' ').trim() }; }).sort(function(a, b) { return b.f.length - a.f.length; });
   var findOpp = function(after) {
+    for (var j = 0; j < fulls.length; j++) { if (!fulls[j].f) continue;
+      var whole = new RegExp('\\b' + after + fulls[j].f.replace(/[.*+?^${}()|[\]\\&]/g, '\\$&') + '\\b');
+      if (whole.test(t)) { t = t.replace(whole, ' '); return fulls[j].o; } }
     for (var i = 0; i < opps.length; i++) { var k = opps[i].k; if (!k) continue;
       var words = k.split(' ');
       for (var n = words.length; n >= 1; n--) { var pre = words.slice(0, n).join(' '); if (pre.length < 4 && n < words.length) continue;
@@ -96,7 +102,7 @@ function askParse(text) {
     return null;
   };
   var vs = t.match(/\b(?:v|vs|versus|against)\.? /);
-  if (vs) { q.opponent = findOpp('(?:v|vs|versus|against)\\.? '); if (!q.opponent) { var after = t.slice(t.indexOf(vs[0]) + vs[0].length).trim().split(' ')[0];
+  if (vs) { var asked = q.suggest.length; q.opponent = findOpp('(?:v|vs|versus|against)\\.? '); if (!q.opponent && q.suggest.length === asked) { var after = t.slice(t.indexOf(vs[0]) + vs[0].length).trim().split(' ')[0];
       if (after) { var near = opps.filter(function(x) { return askLev(x.k.split(' ')[0], after) <= 2; }).slice(0, 3);
         q.notes.push('I don’t know an opponent called “' + after + '”.'); if (near.length) q.suggest.push({ label: 'Did you mean', options: near.map(function(x) { return x.o; }), replace: after }); t = t.replace(after, ' '); }
       t = t.replace(/\b(?:v|vs|versus|against)\.? /, ' '); } }
@@ -335,6 +341,8 @@ function sqToggleMinField() {
 
   if (view === 'leaderboard') {
     wrap.style.display = measure.needsMin ? '' : 'none';
+    const minEl = document.getElementById('sq-min');
+    if (measure.needsMin && minEl && !String(minEl.value).trim()) minEl.value = 10;
     if (label) label.textContent = (cat === 'bowling') ? 'Min spells' : 'Min innings';
   } else {
     // Innings/spell list — the same field doubles as a raw threshold filter
@@ -403,50 +411,48 @@ function renderStatQueryWar(cat, measure) {
     return perPlayerEntry[measure.component] || 0;
   }
 
+  const warPlayer = ((document.getElementById('sq-player') || {}).value || '').trim();
   let results;
   if (groupBy === 'season') {
-    // One row per player-year-team — deliberately NOT summed across years,
-    // so the single best season anyone ever had can actually surface (e.g.
-    // "highest Batting WAR in a season"), rather than only ever seeing
-    // career totals.
-    const rows = [];
+    // One row per player and season, NOT summed across years, so the single best season anyone ever had can
+    // surface ("highest Batting WAR in a season"). A season is a season: a player's XIs that year are added up.
+    const bySeason = {};
     years.forEach(year => {
       teams.forEach(team => {
         const scope = computeWarForScope(year, team);
         Object.keys(scope.perPlayer).forEach(p => {
-          const val = componentValue(scope.perPlayer[p]) / RPW;
-          const label = teams.length > 1 ? p + ' \u2014 ' + year + ' (' + team + ')' : p + ' \u2014 ' + year;
-          rows.push({ name: label, playerOnly: p, value: val.toFixed(2) });
+          const k = p + '—' + year, e = bySeason[k] || (bySeason[k] = { name: p + ' — ' + year, playerOnly: p, v: 0, xis: [] });
+          e.v += componentValue(scope.perPlayer[p]); e.xis.push(team);
         });
       });
     });
-    results = rows.sort((x,y) => parseFloat(y.value) - parseFloat(x.value)).slice(0, 25);
+    results = Object.values(bySeason).map(e => ({ name: e.name, playerOnly: e.playerOnly, value: (e.v / RPW).toFixed(2), count: e.xis.join(', ') }));
   } else {
-    // Player (or Opponent, treated the same — WAR has no opponent-level
-    // breakdown): sum across the whole selected year range, matching the
-    // dedicated WAR Leaderboard page's career/range behaviour.
-    const totals = {};
+    // Player: summed across the whole selected year range, matching the WAR Leaderboard page's career/range figures.
+    // (WAR is worked out per season, so there is no by-opponent version: the page doesn't offer one.)
+    const totals = {}, seasons = {};
     years.forEach(year => {
       teams.forEach(team => {
         const scope = computeWarForScope(year, team);
         Object.keys(scope.perPlayer).forEach(p => {
-          if (!totals[p]) totals[p] = 0;
-          totals[p] += componentValue(scope.perPlayer[p]);
+          totals[p] = (totals[p] || 0) + componentValue(scope.perPlayer[p]);
+          (seasons[p] = seasons[p] || new Set()).add(year);
         });
       });
     });
-    results = Object.keys(totals).map(p => ({ name: p, playerOnly: p, value: (totals[p]/RPW).toFixed(2) }))
-      .sort((x,y) => parseFloat(y.value) - parseFloat(x.value))
-      .slice(0, 25);
+    results = Object.keys(totals).map(p => ({ name: p, playerOnly: p, value: (totals[p] / RPW).toFixed(2), count: seasons[p].size }));
   }
+  if (warPlayer) results = results.filter(r => r.playerOnly === warPlayer);   // before the top 25, so anyone can be looked up
+  results.sort((x, y) => parseFloat(y.value) - parseFloat(x.value));
+  window._SQ_LB_ALL = results;
+  results = results.slice(0, 25);
+  window._SQ_LB = results;
 
   const scopeLabel = (teamFilter ? teamFilter + ' XI' : allXisLabel()) + ', ' +
     (groupBy === 'season' ? 'by season' : (yearFrom || yearTo ? (yearFrom||allYears[0]) + '\u2013' + (yearTo||allYears[allYears.length-1]) : 'All Time'));
 
   document.getElementById('sq-thead').innerHTML =
-    `<th>Rank</th><th>${groupBy === 'season' ? 'Player \u2014 Season' : 'Player'}</th><th>${measure.label}</th><th></th>`;
-  const warPlayer = ((document.getElementById('sq-player') || {}).value || '').trim();
-  if (warPlayer) results = results.filter(r => r.playerOnly === warPlayer);
+    `<th>Rank</th><th>${groupBy === 'season' ? 'Player \u2014 Season' : 'Player'}</th><th>${measure.label}</th><th>${groupBy === 'season' ? 'XIs' : 'Seasons'}</th>`;
   document.querySelector('#tblStatQuery tbody').innerHTML =
     `<tr><td colspan="4" style="font-size:0.72rem;color:var(--muted);padding:6px 10px;background:var(--surface2)">Showing ${scopeLabel} \u2014 opponent, home/away, innings and position filters don't apply to WAR</td></tr>` +
     (results.map((r, i) => `
@@ -454,7 +460,7 @@ function renderStatQueryWar(cat, measure) {
       <td>${i+1}</td>
       <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.playerOnly}')">${r.name}</td>
       <td><strong>${r.value}</strong></td>
-      <td></td>
+      <td>${r.count}</td>
     </tr>
   `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">No results for this selection</td></tr>');
 }
@@ -532,6 +538,24 @@ function getSqFieldingRows() {
 
 // Matches played: one game per date and XI for every player on the scorecard (batted, did not bat,
 // bowled, fielded or kept, or on an old team sheet / abandoned game's team sheet), the same count as the player pages. The filters apply to each part of the scorecard.
+// Games each player (or player and season, or player and opponent) played under the current filters: batted, did not
+// bat, bowled, fielded, kept, or on an old or abandoned game's team sheet. The same count as the player pages.
+function sqGamesPlayed(groupBy) {
+  const parts = [['batting', getFiltered(CRICKET_DATA.batting), 'Batter'], ['bowling', getFiltered(CRICKET_DATA.bowling), 'Bowler'],
+                 ['fielding', getFiltered(getSqFieldingRows()), 'Fielder'], ['appearances', getFiltered(CRICKET_DATA.appearances || []), 'Player']];
+  const games = {};
+  parts.forEach(([cat, rows, nameField]) => {
+    sqApplyFilters(rows, cat, true).forEach(r => {
+      const name = r[nameField];
+      if (!name || NOT_PLAYERS.has(name) || !r.Date || !r.Team) return;
+      const key = groupBy === 'opponent' ? name + ' \u2014 vs ' + r.Opponent : groupBy === 'season' ? name + ' \u2014 ' + r.Date.slice(0, 4) : name;
+      (games[key] = games[key] || new Set()).add(r.Date + '|' + r.Team);
+    });
+  });
+  const out = {}; Object.keys(games).forEach(k => { out[k] = games[k].size; });
+  return out;
+}
+
 function renderStatQueryGames(measure, groupBy) {
   const parts = [['batting', getFiltered(CRICKET_DATA.batting), 'Batter'], ['bowling', getFiltered(CRICKET_DATA.bowling), 'Bowler'],
                  ['fielding', getFiltered(getSqFieldingRows()), 'Fielder'], ['appearances', getFiltered(CRICKET_DATA.appearances || []), 'Player']];
@@ -545,8 +569,10 @@ function renderStatQueryGames(measure, groupBy) {
       a.games.add(r.Date + '|' + r.Team); a.seasons.add(r.Date.slice(0, 4));
     });
   });
-  const results = Object.entries(agg).map(([name, a]) => ({ name, value: a.games.size, count: a.seasons.size }))
-    .sort((x, y) => y.value - x.value || x.name.localeCompare(y.name)).slice(0, 25);
+  const all = Object.entries(agg).map(([name, a]) => ({ name, value: a.games.size, count: a.seasons.size }))
+    .sort((x, y) => y.value - x.value || x.name.localeCompare(y.name));
+  window._SQ_LB_ALL = all;
+  const results = all.slice(0, 25);
   window._SQ_LB = results;
   const groupLabel = groupBy === 'opponent' ? 'Player \u2014 Opponent' : groupBy === 'season' ? 'Player \u2014 Season' : 'Player';
   document.getElementById('sq-thead').innerHTML = `<th>Rank</th><th>${groupLabel}</th><th>${measure.label}</th><th>Seasons</th>`;
@@ -652,10 +678,8 @@ function runStatQueryLeaderboard(cat) {
     else if (measure.agg === 'bowlingavg') a.value = a.wktsSum > 0 ? parseFloat((a.runsSum / a.wktsSum).toFixed(1)) : null;
   });
 
-  let gamesPlayedMap = null;
-  if (cat === 'fielding' && groupBy === 'player') {
-    gamesPlayedMap = getGamesPlayedMap(sqApplyFilters(getFiltered(CRICKET_DATA.batting), 'batting'), sqApplyFilters(getFiltered(CRICKET_DATA.bowling), 'bowling'));
-  }
+  // fielding: per game, counting every game played (as the player pages do), not only the games a catch was taken in
+  const gamesPlayedMap = cat === 'fielding' ? sqGamesPlayed(groupBy) : null;
 
   let results = Object.entries(agg)
     .map(([name, a]) => ({
@@ -676,12 +700,13 @@ function runStatQueryLeaderboard(cat) {
   } else {
     results.sort((x,y) => (parseFloat(y.value)||0) - (parseFloat(x.value)||0));
   }
+  window._SQ_LB_ALL = results;
   results = results.slice(0, 25);
   window._SQ_LB = results;
 
   let countLabel;
   if (measure.needsMin) countLabel = (cat === 'bowling') ? 'Spells' : 'Innings';
-  else if (cat === 'fielding') countLabel = (groupBy === 'player') ? 'Games Played' : 'Fielding Involvements';
+  else if (cat === 'fielding') countLabel = 'Games';
   else if (cat === 'bowling') countLabel = 'Spells';
   else countLabel = 'Innings';
   const groupLabel = groupBy === 'opponent' ? 'Player \u2014 Opponent' : groupBy === 'season' ? 'Player \u2014 Season' : 'Player';

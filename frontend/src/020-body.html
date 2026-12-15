@@ -342,6 +342,7 @@
 button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{background:rgba(255,255,255,.03)}
 .sqx-tr>*:nth-child(n+3){text-align:right}.sqx-tr>span:nth-child(n+4){color:#c9d1d9}
 .sqx-th{font-size:.68rem;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;border-bottom-color:rgba(255,255,255,.1)}
+.sqx-sort{display:inline-flex;align-items:center;gap:3px;min-height:32px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}.sqx-sort:hover,.sqx-sort.on{color:var(--text)}.sqx-sort i{font-style:normal;font-size:.6rem}.sqx-sort:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:4px}
 .sqx-rk{color:var(--muted)}.sqx-nm{display:flex;align-items:center;gap:10px;min-width:0}.sqx-nm>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sqx-chart{display:block;width:100%;height:auto;font-family:Inter,sans-serif}
 .sqx-obars{display:flex;flex-direction:column}
@@ -367,9 +368,9 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 @media(max-width:640px){
   .sqx-side{padding:12px}
   .sqx-head h1,.sqx-head h2{font-size:1.45rem}.sqx-who h2{font-size:1.25rem}
-  .sqx-tools{width:100%}.sqx-seg.wide{width:100%;overflow-x:auto;scrollbar-width:none}.sqx-seg.wide::-webkit-scrollbar{display:none}.sqx-seg.wide button{flex:0 0 auto}
+  .sqx-tools{width:100%}.sqx-seg.wide{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .sqx-pod{width:104px}.sqx-pn{font-size:.74rem}.sqx-step b{font-size:1.7rem}.p1 .sqx-step b{font-size:2.1rem}
-  .sqx-tr,.sqx-tr.r4{grid-template-columns:26px minmax(0,1fr) 60px 56px;font-size:.84rem}.sqx-tr.r4>*:nth-child(5){display:none}
+  .sqx-tr{grid-template-columns:26px minmax(0,1fr) 60px 56px;font-size:.84rem}.sqx-tr.r4{grid-template-columns:20px minmax(0,1fr) 44px 46px 62px;font-size:.8rem}.sqx-sort{white-space:nowrap}
   .sqx-ob{grid-template-columns:22px minmax(0,96px) minmax(0,1fr) 44px;font-size:.8rem}.sqx-ob small{display:none}
   .sqx-li{grid-template-columns:58px minmax(0,1fr) 70px 18px}.sqx-li .crest-xs,.sqx-li>.mt-nocrest{display:none}
   .sqx-card{padding:12px 14px}
