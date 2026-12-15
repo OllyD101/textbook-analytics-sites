@@ -8911,7 +8911,7 @@ var ASK_MEASURES = [
   [/\bpartnerships?\b|\bstands\b/, 'partnerships', 'stands'],
   // before plain "ducks" and the highest-score words
   [/\b(?:golden|first[- ]ball|1st[- ]ball|king) ducks?\b/, 'batting', 'goldenducks'],
-  [/\bballs? faced\b|\blongest innings\b|\bmost balls\b/, 'batting', 'balls'],
+  [/\b(?:most )?balls? faced\b|\blongest innings\b|\bmost balls\b(?! bowled)/, 'batting', 'balls'],
   [/\bbatting war\b/, 'war', 'warbat'], [/\bbowling war\b/, 'war', 'warbowl'], [/\bfielding war\b/, 'war', 'warfield'],
   [/\bwins above replacement\b|\bwar\b/, 'war', 'wartotal'],
   [/\bbowling (?:average|avg)s?\b/, 'bowling', 'avg'],
@@ -9052,7 +9052,7 @@ function askParse(text) {
   else if (take(/\b(?:defending(?: a total)?|bowling second|bowling 2nd)\b/)) q.situ = 'defend';
   else if (take(/\b(?:bowling first|bowling 1st)\b/)) q.situ = 'bowlfirst';
   // --- team
-  if ((m = take(/\b(?:(1st|first|2nd|second|3rd|third)\s*(?:xi|11|team|eleven)|(1sts|firsts|1s|2nds|seconds|2s|3rds|thirds|3s))\b/) || take(/\b(1st|2nd|3rd)\b/))) {
+  if ((m = take(/\b(?:(1st|first|2nd|second|3rd|third)\s*(?:xi|11|team|eleven)|(1sts|firsts|1s|2nds|seconds|2s|3rds|thirds|3s))\b/) || take(/\b(1st|2nd|3rd)\b(?![- ]ball)/))) {
     var tk = (m[1] || m[2] || '').replace(/s$/, ''); q.team = /^(1|first)/.test(tk) ? '1st' : /^(2|second)/.test(tk) ? '2nd' : '3rd';
     if (TEAMS.indexOf(q.team) < 0) { q.notes.push('There’s no ' + q.team + ' XI data.'); q.team = null; }
   }
@@ -9269,6 +9269,7 @@ function sqReset() {
   document.getElementById('sq-view').value = 'leaderboard';
   document.getElementById('sq-category').value = 'batting';
   document.getElementById('sq-min').value = 10;
+  document.getElementById('sq-measure').value = '';    // a reset starts from the first measure, not the one carried over
   sqUpdateOptions();
   document.querySelector('#tblStatQuery tbody').innerHTML = '';
   document.getElementById('sq-thead').innerHTML = '';
@@ -9637,7 +9638,9 @@ function runStatQueryLeaderboard(cat) {
       value: a.value,
       count: (gamesPlayedMap && gamesPlayedMap[name] !== undefined) ? gamesPlayedMap[name] : a.count
     }))
-    .filter(r => r.value !== null && r.value !== undefined);
+    .filter(r => r.value !== null && r.value !== undefined)
+    // golden ducks: nobody with none (in a season filter most players have none); a chosen player keeps his zero seasons
+    .filter(r => measure.agg !== 'goldenduck' || r.value > 0 || !!(document.getElementById('sq-player') || {}).value);
 
   if (measure.agg === 'bestbowl') {
     results.sort((x,y) => {

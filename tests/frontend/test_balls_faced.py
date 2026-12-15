@@ -111,3 +111,34 @@ def test_ask_balls_and_golden_ducks(browser, site_url):
     assert page.evaluate("() => _sqv('sq-measure')") == "goldenducks"
     assert NOTE in page.inner_text("#sqx .sqx-main")
     assert not errors
+
+
+# ── Final review fixes
+
+def test_reset_goes_back_to_total_runs(browser, site_url):
+    page, errors = _open(browser, site_url)
+    page.evaluate("() => { sqxSet('sq-category', 'bowling'); sqxSet('sq-measure', 'avg'); sqxReset(); }")
+    assert page.evaluate("() => [_sqv('sq-category'), _sqv('sq-measure')]") == ["batting", "runs"]
+    page.evaluate("() => { sqxSet('sq-measure', 'balls'); sqxReset(); }")
+    assert page.evaluate("() => _sqv('sq-measure')") == "runs"
+    assert not errors
+
+
+def test_ask_balls_phrases_fully_understood(browser, site_url):
+    page, errors = _open(browser, site_url)
+    got = page.evaluate("""() => ['most balls faced', 'most balls faced since 2025 min 20 innings', 'most balls bowled', '1st ball ducks']
+      .map(t => { const q = askParse(t); return [q.category, q.measure, q.unknown, q.team || '']; })""")
+    assert got[0][:3] == ["batting", "balls", []]
+    assert got[1][:3] == ["batting", "balls", []]
+    assert got[2][0] == "bowling"
+    assert got[3] == ["batting", "goldenducks", [], ""]
+    assert not errors
+
+
+def test_golden_ducks_leaderboard_has_no_zero_rows(browser, site_url):
+    page, errors = _open(browser, site_url)
+    for yrs in (["2010"], ["2025"], []):
+        page.evaluate("(y) => { setFilters(y, []); sqxSet('sq-measure', 'goldenducks'); runStatQuery(); }", yrs)
+        assert page.evaluate("() => (_SQ_LB_ALL || []).filter(r => +r.value === 0).length") == 0, yrs
+        assert "Paul Leeman 0" not in page.inner_text("#sqx .sqx-main")
+    assert not errors
