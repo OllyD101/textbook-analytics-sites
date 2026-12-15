@@ -3,7 +3,7 @@
 var SQX = { stack: [], asked: '', copied: 0, sort: null, keep: null, runs: 0, held: false };
 function _sqv(id) { var e = document.getElementById(id); return e ? e.value : ''; }
 function _sqs(id, v) { var e = document.getElementById(id); if (e) e.value = v == null ? '' : v; }
-function _sqxState() { return ['sq-category', 'sq-view', 'sq-measure', 'sq-groupby', 'sq-player', 'sq-team', 'sq-opponent', 'sq-homeaway', 'sq-result', 'sq-innings', 'sq-position', 'sq-yearfrom', 'sq-yearto', 'sq-min'].reduce(function(o, k) { o[k] = _sqv(k); return o; }, {}); }
+function _sqxState() { return ['sq-category', 'sq-view', 'sq-measure', 'sq-groupby', 'sq-player', 'sq-team', 'sq-opponent', 'sq-homeaway', 'sq-result', 'sq-innings', 'sq-position', 'sq-wicket', 'sq-yearfrom', 'sq-yearto', 'sq-min'].reduce(function(o, k) { o[k] = _sqv(k); return o; }, {}); }
 function _sqxApply(st) { _sqs('sq-category', st['sq-category']); _sqs('sq-view', st['sq-view']); sqUpdateOptions(); Object.keys(st).forEach(function(k) { if (k !== 'sq-category' && k !== 'sq-view') _sqs(k, st[k]); }); sqToggleMinField(); }
 function _sqxMeasure() { var c = _sqv('sq-category') || 'batting'; return (RQ_MEASURES[c] || []).find(function(m) { return m.key === _sqv('sq-measure'); }) || (RQ_MEASURES[c] || [])[0]; }
 function _sqxLowBest(m) { return m && (m.agg === 'economy' || m.agg === 'bowlingavg'); }
@@ -211,7 +211,8 @@ function sqxPaint() {
   var asked = SQX.asked ? '<div class="sqx-asked">' + (document.getElementById('askUnderstood') || {}).innerHTML + (document.getElementById('askAnswer') || {}).innerHTML + '</div>' : '';
   var body = '';
   var empty = '<p class="sqx-empty">No results for this combination. Try fewer filters or a wider range of seasons.</p>';
-  if (SQX.held) body = '';                    // the Ask box is asking which one you meant: no answer yet, and no old one
+  if (SQX.held) body = '';
+  else if (window._SQ_LOADING) body = '<p class="sqx-empty">Loading scorecards\u2026</p>';                    // the Ask box is asking which one you meant: no answer yet, and no old one
   else if (mode === 'list') body = (window._SQ_LIST && window._SQ_LIST.rows && window._SQ_LIST.rows.length) ? _sqxList() : empty;
   else if (!rows.length) body = empty;
   else if ((mode === 'season' || mode === 'opponent') && !player) {

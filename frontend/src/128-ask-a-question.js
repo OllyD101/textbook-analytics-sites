@@ -319,6 +319,8 @@ function sqUpdateOptions() {
   // Position filter only makes sense for batting
   const posWrap = document.getElementById('sq-posWrap');
   if (posWrap) posWrap.style.display = cat === 'batting' ? '' : 'none';
+  const wkWrap = document.getElementById('sq-wicketWrap');
+  if (wkWrap) wkWrap.style.display = cat === 'partnerships' ? '' : 'none';
 
   // Group-by only applies to the leaderboard view
   const groupWrap = document.getElementById('sq-groupbywrap');
@@ -343,7 +345,7 @@ function sqToggleMinField() {
     wrap.style.display = measure.needsMin ? '' : 'none';
     const minEl = document.getElementById('sq-min');
     if (measure.needsMin && minEl && !String(minEl.value).trim()) minEl.value = 10;
-    if (label) label.textContent = (cat === 'bowling') ? 'Min spells' : 'Min innings';
+    if (label) label.textContent = (cat === 'bowling') ? 'Min spells' : (cat === 'partnerships') ? 'Min stands' : 'Min innings';
   } else {
     // Innings/spell list — the same field doubles as a raw threshold filter
     // on the chosen measure's own value (e.g. "Min 50" for Runs).
@@ -354,7 +356,7 @@ function sqToggleMinField() {
 }
 
 function sqReset() {
-  ['sq-player','sq-team','sq-opponent','sq-homeaway','sq-result','sq-innings','sq-position','sq-yearfrom','sq-yearto'].forEach(id => {
+  ['sq-player','sq-team','sq-opponent','sq-homeaway','sq-result','sq-innings','sq-position','sq-wicket','sq-yearfrom','sq-yearto'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
@@ -497,8 +499,11 @@ function sqApplyFilters(rows, cat, keepDNB) {   // keepDNB: a did-not-bat still 
   }
   if (innings) rows = rows.filter(r => String(r.Innings) === innings);
   if (cat === 'batting' && position) rows = rows.filter(r => position === 'open' ? (r.Pos >= 1 && r.Pos <= 2) : String(Math.round(r.Pos)) === position);
-  const player = (document.getElementById('sq-player') || {}).value || '';
-  if (player.trim()) { const nf = {batting:'Batter', bowling:'Bowler', fielding:'Fielder', appearances:'Player'}[cat]; rows = rows.filter(r => r[nf] === player.trim()); }
+  const wicket = cat === 'partnerships' ? ((document.getElementById('sq-wicket') || {}).value || '') : '';
+  if (wicket) rows = rows.filter(r => String(r.Wicket) === wicket);
+  const player = ((document.getElementById('sq-player') || {}).value || '').trim();
+  if (player && cat === 'partnerships') rows = rows.filter(r => player.indexOf(' & ') !== -1 ? r.Pair === player : (r.Batter1 === player || r.Batter2 === player));
+  else if (player) { const nf = {batting:'Batter', bowling:'Bowler', fielding:'Fielder', appearances:'Player'}[cat]; rows = rows.filter(r => r[nf] === player); }
   if (yearFrom) rows = rows.filter(r => r.Date.slice(0, 4) >= yearFrom);
   if (yearTo) rows = rows.filter(r => r.Date.slice(0, 4) <= yearTo);
   return rows;
@@ -534,6 +539,23 @@ function getSqFieldingRows() {
   });
   _sqFieldingRowsCache = fromFielding.concat(fromKeeping);
   return _sqFieldingRowsCache;
+}
+
+// Partnerships as Stat Query rows: the match's home/away, result and innings (1 when Hessle batted first) looked up,
+// and the pair named "A & B" in alphabetical order. Stands with "Unsure" or "Extras" as a batter are left out.
+var _sqPshipCache = null;
+function sqPartnershipRows() {
+  var src = CRICKET_DATA.partnerships || [];
+  if (_sqPshipCache && _sqPshipCache.src === src) return _sqPshipCache.rows;
+  var M = {}; CRICKET_DATA.matches.forEach(function(m) { M[m.Date + '|' + m.Team] = m; });
+  var rows = src.filter(function(r) { return r.Batter1 && r.Batter2 && !NOT_PLAYERS.has(r.Batter1) && !NOT_PLAYERS.has(r.Batter2); }).map(function(r) {
+    var m = M[r.Date + '|' + r.Team] || {};
+    return { Date: r.Date, Team: r.Team, Opponent: r.Opponent || m.Opponent, 'Home/Away': m['Home/Away'], 'W/L': m.Result,
+      Innings: m['Bat/Field First'] === 'Bat' ? 1 : 2, Wicket: r.Wicket, Runs: r.Runs || 0, Unbroken: !!r.Unbroken,
+      Batter1: r.Batter1, Batter2: r.Batter2, Pair: [r.Batter1, r.Batter2].sort().join(' & ') };
+  });
+  _sqPshipCache = { src: src, rows: rows };
+  return rows;
 }
 
 // Matches played: one game per date and XI for every player on the scorecard (batted, did not bat,
@@ -608,13 +630,23 @@ function runStatQueryLeaderboard(cat) {
     renderStatQueryGames(measure, groupBy);
     return;
   }
+  // partnerships come with the scorecard detail, which loads after the page: ask for it, and the page redraws when it lands
+  window._SQ_LOADING = cat === 'partnerships' && !DETAIL_READY;
+  if (window._SQ_LOADING) {
+    window._SQ_LB = []; window._SQ_LB_ALL = [];
+    document.getElementById('sq-thead').innerHTML = '<th>Rank</th><th>Pair</th><th>' + measure.label + '</th><th>Stands</th>';
+    document.querySelector('#tblStatQuery tbody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">Loading scorecards\u2026</td></tr>';
+    if (typeof _loadDetailData === 'function') _loadDetailData();
+    return;
+  }
 
   const dataMap = {
     batting: getFiltered(CRICKET_DATA.batting),
     bowling: getFiltered(CRICKET_DATA.bowling),
-    fielding: getFiltered(getSqFieldingRows())
+    fielding: getFiltered(getSqFieldingRows()),
+    partnerships: cat === 'partnerships' ? getFiltered(sqPartnershipRows()) : []
   };
-  const nameField = {batting:'Batter', bowling:'Bowler', fielding:'Fielder'}[cat];
+  const nameField = {batting:'Batter', bowling:'Bowler', fielding:'Fielder', partnerships:'Pair'}[cat];
 
   let rows = sqApplyFilters(dataMap[cat], cat);
 
@@ -627,7 +659,7 @@ function runStatQueryLeaderboard(cat) {
   const agg = {};
   rows.forEach(r => {
     const key = groupKeyFn(r);
-    if (!agg[key]) agg[key] = {value:0, best:null, count:0, runsSum:0, ballsSum:0, outsSum:0, wktsSum:0, ballsBowledSum:0};
+    if (!agg[key]) agg[key] = {value:0, best:null, count:0, runsSum:0, ballsSum:0, outsSum:0, wktsSum:0, ballsBowledSum:0, maxUn:false};
     const a = agg[key];
     a.count++;
     if (measure.agg === 'sum') {
@@ -644,7 +676,7 @@ function runStatQueryLeaderboard(cat) {
     } else if (measure.agg === 'dismissal') {
       if (r.Dismissal === measure.match) a.value++;
     } else if (measure.agg === 'max') {
-      if ((r[measure.field]||0) > a.value) a.value = r[measure.field];
+      if ((r[measure.field]||0) > a.value || (cat === 'partnerships' && (r[measure.field]||0) === a.value && r.Unbroken)) { a.value = r[measure.field]; a.maxUn = !!r.Unbroken; }
     } else if (measure.agg === 'bestbowl') {
       const w = r.Wickets||0, ru = r.Runs||0;
       if (!a.best || w > a.best.w || (w === a.best.w && ru < a.best.r)) {
@@ -663,6 +695,10 @@ function runStatQueryLeaderboard(cat) {
     } else if (measure.agg === 'bowlingavg') {
       a.runsSum += (r.Runs || 0);
       a.wktsSum += (r.Wickets || 0);
+    } else if (measure.agg === 'standavg') {
+      // average stand: runs over the stands that ended (an unbroken one adds its runs but isn't a completed stand)
+      a.runsSum += (r.Runs || 0);
+      if (!r.Unbroken) a.outsSum++;
     }
   });
 
@@ -670,12 +706,14 @@ function runStatQueryLeaderboard(cat) {
   Object.keys(agg).forEach(key => {
     const a = agg[key];
     if (measure.field === 'Overs' && measure.agg === 'sum') { a.value = ballsToOvers(a.ballsBowledSum); return; }
-    if (!['strikerate','battingavg','economy','bowlingavg'].includes(measure.agg)) return;
+    if (measure.agg === 'max' && a.maxUn) { a.value = a.value + '*'; return; }
+    if (!['strikerate','battingavg','economy','bowlingavg','standavg'].includes(measure.agg)) return;
     if (a.count < minInnings) { a.value = null; return; }
     if (measure.agg === 'strikerate') a.value = a.ballsSum > 0 ? parseFloat((a.runsSum / a.ballsSum * 100).toFixed(1)) : null;
     else if (measure.agg === 'battingavg') a.value = a.outsSum > 0 ? parseFloat((a.runsSum / a.outsSum).toFixed(1)) : null;
     else if (measure.agg === 'economy') { const trueOvers = a.ballsBowledSum/6; a.value = trueOvers > 0 ? parseFloat((a.runsSum / trueOvers).toFixed(2)) : null; }
     else if (measure.agg === 'bowlingavg') a.value = a.wktsSum > 0 ? parseFloat((a.runsSum / a.wktsSum).toFixed(1)) : null;
+    else if (measure.agg === 'standavg') a.value = a.outsSum > 0 ? parseFloat((a.runsSum / a.outsSum).toFixed(1)) : null;
   });
 
   // fielding: per game, counting every game played (as the player pages do), not only the games a catch was taken in
@@ -705,11 +743,13 @@ function runStatQueryLeaderboard(cat) {
   window._SQ_LB = results;
 
   let countLabel;
-  if (measure.needsMin) countLabel = (cat === 'bowling') ? 'Spells' : 'Innings';
+  if (cat === 'partnerships') countLabel = 'Stands';
+  else if (measure.needsMin) countLabel = (cat === 'bowling') ? 'Spells' : 'Innings';
   else if (cat === 'fielding') countLabel = 'Games';
   else if (cat === 'bowling') countLabel = 'Spells';
   else countLabel = 'Innings';
-  const groupLabel = groupBy === 'opponent' ? 'Player \u2014 Opponent' : groupBy === 'season' ? 'Player \u2014 Season' : 'Player';
+  const who = cat === 'partnerships' ? 'Pair' : 'Player';
+  const groupLabel = groupBy === 'opponent' ? who + ' \u2014 Opponent' : groupBy === 'season' ? who + ' \u2014 Season' : who;
   document.getElementById('sq-thead').innerHTML =
     `<th>Rank</th><th>${groupLabel}</th><th>${measure.label}</th><th>${countLabel}</th>`;
 
@@ -739,10 +779,13 @@ function runStatQueryList(cat) {
     return;
   }
 
+  window._SQ_LOADING = cat === 'partnerships' && !DETAIL_READY;
+  if (window._SQ_LOADING) { window._SQ_LIST = { cat: cat, rows: [] }; if (typeof _loadDetailData === 'function') _loadDetailData(); return; }
   const dataMap = {
     batting: getFiltered(CRICKET_DATA.batting),
     bowling: getFiltered(CRICKET_DATA.bowling),
-    fielding: getFiltered(getSqFieldingRows())
+    fielding: getFiltered(getSqFieldingRows()),
+    partnerships: cat === 'partnerships' ? getFiltered(sqPartnershipRows()) : []
   };
   let rows = sqApplyFilters(dataMap[cat], cat);
 
