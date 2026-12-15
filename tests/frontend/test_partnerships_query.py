@@ -175,3 +175,24 @@ def test_partnerships_fit_a_phone(browser, site_url):
     page.locator("#sqx .sqx-tbl .sqx-tr:not(.sqx-th)").first.click()
     assert page.evaluate(over) == [], "drilled"
     assert not errors
+
+
+# ── Task 3: the Ask box
+
+def test_ask_partnerships(browser, site_url):
+    page, errors = _open(browser, site_url)
+    got = page.evaluate("""() => ['highest partnership for the 1st wicket', 'most runs together since 2020', 'opening stands',
+        'most fifty partnerships for the 2nd xi', 'biggest stand for the third wicket']
+      .map(t => { const q = askParse(t); return { c: q.category, m: q.measure, w: q.wicket || '', yf: q.yearfrom || '', team: q.team || '', pos: q.position || '', chips: askChips(q) }; })""")
+    hi, rt, op, fifty, third = got
+    assert (hi["c"], hi["m"], hi["w"], hi["team"]) == ("partnerships", "highest", "1", "")
+    assert "Wicket" in hi["chips"] and "1st" in hi["chips"]
+    assert (rt["c"], rt["m"], rt["yf"]) == ("partnerships", "runs", "2020")
+    assert (op["c"], op["m"], op["w"], op["pos"]) == ("partnerships", "stands", "1", "")
+    assert (fifty["c"], fifty["m"], fifty["team"]) == ("partnerships", "fifty", "2nd")
+    assert (third["m"], third["w"]) == ("highest", "3")
+    # asking sets the page: category, measure and wicket
+    page.evaluate("() => { document.getElementById('sqxQ').value = 'highest partnership for the 1st wicket'; sqxAsk(); }")
+    assert page.evaluate("() => [_sqv('sq-category'), _sqv('sq-measure'), _sqv('sq-wicket')]") == ["partnerships", "highest", "1"]
+    assert page.locator("#sqx .sqx-tbl .sqx-tr:not(.sqx-th)").count() > 0
+    assert not errors
