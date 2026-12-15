@@ -2,7 +2,7 @@
 and as a list of every stand, with the usual filters plus the wicket."""
 from conftest import open_site
 
-ROWS = "() => [...document.querySelectorAll('#sqx .sqx-tbl .sqx-tr:not(.sqx-th)')].map(r => [...r.children].map(c => c.innerText.trim().split('\\n').pop()))"
+ROWS = "() => [...document.querySelectorAll('#sqx .sqx-tbl .sqx-tr:not(.sqx-th)')].map(r => [...r.children].map(c => { const t = c.querySelector('[title]'); return t ? t.title : c.innerText.trim().split('\\n').pop(); }))"
 
 
 def _open(browser, site_url, **kw):
@@ -102,4 +102,76 @@ def test_before_detail_loads(browser, site_url):
     assert "Loading scorecards" in page.inner_text("#sqx .sqx-main") and page.evaluate("() => window.__asked") >= 1
     page.evaluate("() => { CRICKET_DATA.partnerships = window.__keep || []; DETAIL_READY = true; runStatQuery(); }")
     assert page.evaluate(ROWS)
+    assert not errors
+
+
+# ── Task 2: the page
+
+HEADS = "() => [...document.querySelectorAll('#sqx .sqx-th > span')].map(s => s.textContent.replace(/[▲▼]/g, '').trim())"
+NOTE = "From games with full scorecards (mostly 2017 onwards)."
+
+
+def test_partnerships_tab_on_screen(browser, site_url):
+    page, errors = _open(browser, site_url)
+    assert page.locator('#sqx [data-set="sq-category"][data-v="partnerships"]').count() == 1
+    assert page.inner_text("#sqx h1").strip() == "Most runs together"
+    assert page.evaluate(HEADS)[1:] == ["Pair", "Runs", "Stands", "Per stand"]
+    assert NOTE in page.inner_text("#sqx .sqx-main")
+    # a pair row shows both players' faces
+    assert page.locator("#sqx .sqx-tbl .sqx-tr:not(.sqx-th)").first.locator(".hb-face").count() == 2
+    assert not errors
+
+
+def test_drill_into_pair(browser, site_url):
+    page, errors = _open(browser, site_url)
+    page.locator("#sqx .sqx-tbl .sqx-tr:not(.sqx-th)").first.click()
+    assert " & " in page.evaluate("() => _sqv('sq-player')")
+    assert page.evaluate("() => _sqv('sq-groupby')") == "season"
+    assert page.locator("#sqx .sqx-chart .sqx-bar").count() > 0
+    assert page.locator("#sqx .sqx-who .hb-face").count() == 2
+    assert NOTE in page.inner_text("#sqx .sqx-main")
+    assert not errors
+
+
+def test_every_stand_list(browser, site_url):
+    page, errors = _open(browser, site_url)
+    tab = page.locator('#sqx [data-mode="list"]')
+    assert tab.inner_text().strip() == "Every stand"
+    tab.click()
+    assert page.inner_text("#sqx h1").startswith("Every stand")
+    first = page.locator("#sqx .sqx-li").first
+    txt = first.inner_text()
+    assert " & " in txt and "wkt" in txt
+    assert NOTE in page.inner_text("#sqx .sqx-main")
+    page.evaluate("() => { window.__mc = null; window.openMatchCentre = function() { window.__mc = [...arguments]; }; }")
+    first.click()
+    mc = page.evaluate("() => window.__mc")
+    assert mc and mc[0] and mc[1]
+    assert not errors
+
+
+def test_wicket_select_replaces_position(browser, site_url):
+    page, errors = _open(browser, site_url)
+    assert page.locator('#sqx select[data-sel="sq-wicket"]').count() == 1
+    assert page.locator('#sqx select[data-sel="sq-position"]').count() == 0
+    page.select_option('#sqx select[data-sel="sq-wicket"]', "1")
+    assert page.evaluate("() => _sqv('sq-wicket')") == "1"
+    assert "1st wicket" in page.inner_text("#sqx .sqx-head p")
+    page.evaluate("() => sqxSet('sq-category', 'batting')")
+    assert page.locator('#sqx select[data-sel="sq-wicket"]').count() == 0
+    assert not errors
+
+
+def test_partnerships_fit_a_phone(browser, site_url):
+    page, errors = _open(browser, site_url, width=390, height=844)
+    over = """() => { const W = document.documentElement.clientWidth;
+      return [...document.querySelectorAll('#sqx *')].filter(e => { const r = e.getBoundingClientRect(); if (!r.width || r.right <= W + 1) return false;
+        for (let p = e.parentElement; p && p.id !== 'sqx'; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll|hidden)/.test(s.overflowX)) return false; } return true; })
+        .map(e => e.tagName + '.' + e.className).slice(0, 3); }"""
+    for mode in ["player", "season", "opponent", "list"]:
+        page.evaluate(f"() => sqxMode('{mode}')")
+        assert page.evaluate(over) == [], mode
+    page.evaluate("() => sqxMode('player')")
+    page.locator("#sqx .sqx-tbl .sqx-tr:not(.sqx-th)").first.click()
+    assert page.evaluate(over) == [], "drilled"
     assert not errors
