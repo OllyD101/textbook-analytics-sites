@@ -84,6 +84,18 @@
 .pf2-tl b{display:block;font-size:1.1rem}.pf2-tl span{display:block;font-size:.84rem;font-weight:600}.pf2-tl small{display:block;font-size:.76rem;color:#a8b3bd}
 .pf2-kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:.88rem}.pf2-kv:first-of-type{border-top:0}.pf2-kv span{color:#a8b3bd}
 .pf2-cmp-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;margin-bottom:16px}
+.pf2-together{display:flex;flex-direction:column;gap:16px;margin-bottom:16px}.pf2-together .pf2-cols{margin:0}
+.pf2-tg-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pf2-tg-tile{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(13,17,23,.6);min-width:0}
+.pf2-tg-tile small{font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}.pf2-tg-tile b{font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;line-height:1.1}.pf2-tg-tile span{font-size:.76rem;color:#c9d1d9}
+.pf2-tg-tile:first-child b{color:#e3b341}
+.pf2-tg-ww{width:100%;border-collapse:collapse;font-size:.86rem}.pf2-tg-ww th,.pf2-tg-ww td{padding:7px 4px;border-top:1px solid rgba(255,255,255,.06);text-align:right}
+.pf2-tg-ww thead th{border-top:0;font-size:.72rem;color:var(--muted);font-weight:600}.pf2-tg-ww th[scope=row]{text-align:left;font-weight:500;color:#c9d1d9}.pf2-tg-ww td{font-variant-numeric:tabular-nums;width:22%}
+.pf2-tg-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}.pf2-tg-stats div{display:flex;flex-direction:column}
+.pf2-tg-stats b{font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;line-height:1.1}.pf2-tg-stats small{font-size:.72rem;color:var(--muted)}
+.pf2-stand{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 54px 44px;gap:8px;align-items:center;width:100%;padding:8px 2px;border:0;border-top:1px solid rgba(255,255,255,.06);background:none;color:var(--text);font:inherit;font-size:.84rem;text-align:left;cursor:pointer}
+.pf2-stand:hover{background:rgba(255,255,255,.03)}.pf2-stand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9d1d9}.pf2-stand b{text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.15rem}
+@media (max-width:600px){.pf2-tg-tiles{gap:6px}.pf2-tg-tile{padding:8px}.pf2-tg-tile b{font-size:1.5rem}.pf2-tg-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pf2-stand{grid-template-columns:minmax(0,1fr) 50px 40px}.pf2-stand span:nth-child(2){display:none}}
 .pf2-cmp-p{display:flex;align-items:center;gap:14px;min-width:0}.pf2-cmp-r{flex-direction:row-reverse;text-align:right}
 .pf2-cmp-p b{display:block;font-size:1.2rem}.pf2-cmp-p small{display:block;font-size:.8rem;color:#a8b3bd}.pf2-cmp-p select{margin-top:6px;min-height:34px;max-width:200px}
 .pf2-face{width:76px;height:76px;border-radius:50%;overflow:hidden;border:3px solid;background:rgba(255,255,255,.06);display:flex;justify-content:center;align-items:flex-start;flex-shrink:0}

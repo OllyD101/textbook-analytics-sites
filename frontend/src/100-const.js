@@ -79,7 +79,9 @@ function _scheduleDetailData() {
   showPage = function(name) { var r = _sp.apply(this, arguments); if (name !== 'overview') go(); return r; };
   setTimeout(go, 6000);
 }
-async function _loadDetailData() {
+var _detailLoading = null;
+function _loadDetailData() { return _detailLoading || (_detailLoading = _loadDetailOnce().finally(function() { _detailLoading = null; })); }
+async function _loadDetailOnce() {
   var sets = ['opp_batting', 'opp_bowling', 'dismissals', 'partnerships'];
   if (sets.some(function(k) { return (CRICKET_DATA[k] || []).length; })) { DETAIL_READY = true; return; }
   try {
