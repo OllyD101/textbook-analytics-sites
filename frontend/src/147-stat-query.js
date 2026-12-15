@@ -16,6 +16,8 @@ function sqxSet(id, v) {
   if ((id === 'sq-category' || id === 'sq-view') && _sqv(id) === String(v)) return;     // tapping the one you're on changes nothing
   if (id === 'sq-category' || id === 'sq-measure') SQX.sort = null;                       // a new measure is ranked by itself again
   if (id === 'sq-category') SQX.keep = null;
+  // a pair ("A & B") only means something in Partnerships: leaving it, start from that category's leaderboard
+  if (id === 'sq-category' && v !== 'partnerships' && _sqv('sq-player').indexOf(' & ') !== -1) { _sqs('sq-player', ''); _sqs('sq-groupby', 'player'); SQX.stack = []; }
   _sqs(id, v);
   if (id === 'sq-category' && v === 'war' && _sqv('sq-groupby') === 'opponent') _sqs('sq-groupby', 'player');   // WAR is per season: no by-opponent
   if (id === 'sq-category' || id === 'sq-view') { sqUpdateOptions(); if (id === 'sq-view' && v === 'list') _sqs('sq-min', ''); }

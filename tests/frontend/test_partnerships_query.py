@@ -196,3 +196,84 @@ def test_ask_partnerships(browser, site_url):
     assert page.evaluate("() => [_sqv('sq-category'), _sqv('sq-measure'), _sqv('sq-wicket')]") == ["partnerships", "highest", "1"]
     assert page.locator("#sqx .sqx-tbl .sqx-tr:not(.sqx-th)").count() > 0
     assert not errors
+
+
+# ── Final review fixes
+
+def _held_detail(page):
+    """hold the real data-detail.json request until release() is called"""
+    held = []
+    page.route("**/data-detail.json", lambda r: held.append(r))
+    return held
+
+
+def test_partnerships_fill_in_when_the_real_scorecards_arrive(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    held = _held_detail(page)
+    page.evaluate("() => showPage('statquery')")
+    page.wait_for_selector("#sqx .sqx-main", timeout=30000)
+    page.evaluate("() => { sqxReset(); sqxSet('sq-category', 'partnerships'); }")
+    page.wait_for_function("() => true")
+    assert "Loading scorecards" in page.inner_text("#sqx .sqx-main")
+    for _ in range(50):
+        if held: break
+        page.wait_for_timeout(100)
+    assert held, "the page never asked for the scorecards"
+    for r in held: r.continue_()
+    page.wait_for_function("() => document.querySelectorAll('#sqx .sqx-tbl .sqx-tr:not(.sqx-th)').length > 0", timeout=30000)
+    assert "Loading scorecards" not in page.inner_text("#sqx .sqx-main")
+    assert not errors
+
+
+def test_ask_fills_in_when_the_real_scorecards_arrive(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    held = _held_detail(page)
+    page.evaluate("() => showPage('statquery')")
+    page.wait_for_selector("#sqx .sqx-main", timeout=30000)
+    page.evaluate("() => { document.getElementById('sqxQ').value = 'highest partnership for the 1st wicket'; sqxAsk(); }")
+    for _ in range(50):
+        if held: break
+        page.wait_for_timeout(100)
+    assert held
+    for r in held: r.continue_()
+    page.wait_for_function("() => document.querySelectorAll('#sqx .sqx-tbl .sqx-tr:not(.sqx-th)').length > 0", timeout=30000)
+    assert "Loading scorecards" not in page.inner_text("#sqx .sqx-main")
+    assert not errors
+
+
+def test_war_after_partnerships_while_loading_is_not_loading(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    _held_detail(page)
+    page.evaluate("() => showPage('statquery')")
+    page.wait_for_selector("#sqx .sqx-main", timeout=30000)
+    page.evaluate("() => { sqxReset(); sqxSet('sq-category', 'partnerships'); sqxSet('sq-category', 'war'); }")
+    assert "Loading scorecards" not in page.inner_text("#sqx .sqx-main")
+    assert page.locator("#sqx .sqx-tbl .sqx-tr:not(.sqx-th)").count() > 0
+    assert not errors
+
+
+def test_ask_for_one_players_partnerships_names_the_leading_pair(browser, site_url):
+    page, errors = _open(browser, site_url)
+    page.evaluate("() => { document.getElementById('sqxQ').value = 'most runs together for james adams'; sqxAsk(); }")
+    ans = page.inner_text("#askAnswer") if page.locator("#askAnswer").count() else ""
+    assert " & " in ans and "leads with" in ans
+    assert not ans.startswith("James Adams:")
+    assert not errors
+
+
+def test_ask_opening_partnership_keeps_the_measure(browser, site_url):
+    page, errors = _open(browser, site_url)
+    got = page.evaluate("""() => ['highest opening partnership', 'average opening partnership', 'biggest opening stands since 2020', 'best opening stand']
+      .map(t => { const q = askParse(t); return [q.category, q.measure, q.wicket || '']; })""")
+    assert got == [["partnerships", "highest", "1"], ["partnerships", "avg", "1"], ["partnerships", "highest", "1"], ["partnerships", "highest", "1"]]
+    assert not errors
+
+
+def test_leaving_partnerships_clears_a_pair_from_the_player_filter(browser, site_url):
+    page, errors = _open(browser, site_url)
+    page.locator("#sqx .sqx-tbl .sqx-tr:not(.sqx-th)").first.click()
+    assert " & " in page.evaluate("() => _sqv('sq-player')")
+    page.evaluate("() => sqxSet('sq-category', 'batting')")
+    assert page.evaluate("() => _sqv('sq-player')") == ""
+    assert "No results" not in page.inner_text("#sqx .sqx-main")
+    assert not errors
