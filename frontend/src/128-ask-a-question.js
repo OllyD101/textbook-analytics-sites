@@ -24,6 +24,9 @@ var ASK_MEASURES = [
   [/\b(?:hundred|century|100) (?:partnership|stand)s?\b/, 'partnerships', 'hundred'],
   [/\b(?:runs|scored) together\b|\bpartnership runs\b/, 'partnerships', 'runs'],
   [/\bpartnerships?\b|\bstands\b/, 'partnerships', 'stands'],
+  // before plain "ducks" and the highest-score words
+  [/\b(?:golden|first[- ]ball|1st[- ]ball|king) ducks?\b/, 'batting', 'goldenducks'],
+  [/\b(?:most )?balls? faced\b|\blongest innings\b|\bmost balls\b(?! bowled)/, 'batting', 'balls'],
   [/\bbatting war\b/, 'war', 'warbat'], [/\bbowling war\b/, 'war', 'warbowl'], [/\bfielding war\b/, 'war', 'warfield'],
   [/\bwins above replacement\b|\bwar\b/, 'war', 'wartotal'],
   [/\bbowling (?:average|avg)s?\b/, 'bowling', 'avg'],
@@ -69,7 +72,7 @@ var ASK_EXAMPLES = ['most runs for the 1st XI in 2025', 'best batting average si
   'most wickets v Cottingham', 'best economy at home', 'most sixes in a season', 'every hundred in 2026', 'openers strike rate for the 2nd XI',
   'five-wicket hauls by season', 'most catches in wins', 'highest score batting at number 3', 'WAR last 3 seasons', 'every score of 80+ in 2025'];
 var ASK_VOCAB = [
-  ['What to count', 'runs, average, strike rate, fifties, hundreds, ducks, fours, sixes, highest score, not outs, innings, matches played (or appearances), times bowled / caught / lbw / run out / stumped · wickets, bowling average, economy, maidens, overs, runs conceded, five-fors, best figures · catches, run outs, stumpings, dismissals · WAR (or batting / bowling / fielding WAR)'],
+  ['What to count', 'runs, average, strike rate, fifties, hundreds, ducks, golden ducks, balls faced, fours, sixes, highest score, not outs, innings, matches played (or appearances), times bowled / caught / lbw / run out / stumped · wickets, bowling average, economy, maidens, overs, runs conceded, five-fors, best figures · catches, run outs, stumpings, dismissals · WAR (or batting / bowling / fielding WAR)'],
   ['Who', 'a player’s name or surname (Callis, J Callis), “openers”, “at number 3”'],
   ['Which team', '1st XI, 2nd XI, 3rd XI (or 1sts, 2nds, 3rds)'],
   ['When', 'in 2025 · 2019 to 2022 · since 2020 · before 2018 · last season · last 3 seasons'],
@@ -164,7 +167,7 @@ function askParse(text) {
   else if (take(/\b(?:defending(?: a total)?|bowling second|bowling 2nd)\b/)) q.situ = 'defend';
   else if (take(/\b(?:bowling first|bowling 1st)\b/)) q.situ = 'bowlfirst';
   // --- team
-  if ((m = take(/\b(?:(1st|first|2nd|second|3rd|third)\s*(?:xi|11|team|eleven)|(1sts|firsts|1s|2nds|seconds|2s|3rds|thirds|3s))\b/) || take(/\b(1st|2nd|3rd)\b/))) {
+  if ((m = take(/\b(?:(1st|first|2nd|second|3rd|third)\s*(?:xi|11|team|eleven)|(1sts|firsts|1s|2nds|seconds|2s|3rds|thirds|3s))\b/) || take(/\b(1st|2nd|3rd)\b(?![- ]ball)/))) {
     var tk = (m[1] || m[2] || '').replace(/s$/, ''); q.team = /^(1|first)/.test(tk) ? '1st' : /^(2|second)/.test(tk) ? '2nd' : '3rd';
     if (TEAMS.indexOf(q.team) < 0) { q.notes.push('There’s no ' + q.team + ' XI data.'); q.team = null; }
   }
@@ -174,6 +177,7 @@ function askParse(text) {
   // --- how to show it
   if (take(/\b(?:by|per|each|every|in a|in one|single|one|best|in any one) seasons?\b|\bseason by season\b/)) q.groupby = 'season';
   else if (take(/\b(?:by|per|each|every|against each|v each|against one|v one|vs one) (?:opponents?|teams?|clubs?|sides?)\b/)) q.groupby = 'opponent';
+  var longest = /\blongest innings\b/.test(t);       // the longest single innings: a list, most balls first
   var wantsList = !!take(/\b(?:list(?: of)?|every|each|all the|all of the|show me the|which (?:innings|games|matches|spells))\b/);
   // --- what to count
   var hint = /\b(?:bowl|bowler|bowlers|bowling|bowled)\b/.test(t) ? 'bowling' : /\b(?:field|fielder|fielders|fielding|keeper|keepers|keeping|wicketkeepers?)\b/.test(t) ? 'fielding' : /\b(?:bat|batter|batters|batting|batsm[ae]n)\b/.test(t) ? 'batting' : null;
@@ -191,7 +195,7 @@ function askParse(text) {
     : (q.situ === 'chase' || q.situ === 'bowlfirst' ? '1' : '2');
   // view: individual innings/spells
   var meas = q.measure && RQ_MEASURES[q.category] ? RQ_MEASURES[q.category].find(function(x) { return x.key === q.measure; }) : null;
-  if (meas && (wantsList || (q.threshold !== undefined && ['sum', 'max'].indexOf(meas.agg) >= 0))) {
+  if (meas && (wantsList || (longest && q.measure === 'balls') || (q.threshold !== undefined && ['sum', 'max'].indexOf(meas.agg) >= 0))) {
     if (meas.needsMin || meas.leaderboardOnly || meas.agg === 'war') q.notes.push('There’s no list of individual innings for ' + meas.label.toLowerCase() + ', so here’s the leaderboard.');
     else { q.view = 'list'; q.groupby = null; }
   }
@@ -328,7 +332,9 @@ function sqUpdateOptions() {
   // need a minimum-sample floor to mean anything, which doesn't translate to
   // a single innings/spell — so they're leaderboard-only.
   const measures = RQ_MEASURES[cat].filter(m => view === 'leaderboard' || !(m.needsMin || m.leaderboardOnly));
+  const was = sel.value;
   sel.innerHTML = measures.map(m => `<option value="${m.key}">${m.label}</option>`).join('');
+  if (measures.some(m => m.key === was)) sel.value = was;      // keep the measure when it still applies (e.g. on to Every innings)
   sel.onchange = sqToggleMinField;
 
   // Position filter only makes sense for batting
@@ -378,6 +384,7 @@ function sqReset() {
   document.getElementById('sq-view').value = 'leaderboard';
   document.getElementById('sq-category').value = 'batting';
   document.getElementById('sq-min').value = 10;
+  document.getElementById('sq-measure').value = '';    // a reset starts from the first measure, not the one carried over
   sqUpdateOptions();
   document.querySelector('#tblStatQuery tbody').innerHTML = '';
   document.getElementById('sq-thead').innerHTML = '';
@@ -525,6 +532,8 @@ function sqApplyFilters(rows, cat, keepDNB) {   // keepDNB: a did-not-bat still 
 }
 var _sqMatchResultLookup = null;
 
+// out first ball: no runs, one (really counted) ball, and out
+function sqGoldenDuck(r) { return r.Runs === 0 && r.Balls === 1 && realBalls(r) && !['not out','retired not out'].includes((r.Dismissal||'').toLowerCase()); }
 function runStatQuery() {
   window._SQ_LOADING = false;                     // only a partnerships run that is waiting for the scorecards sets it again
   const cat = document.getElementById('sq-category').value || 'batting';
@@ -672,6 +681,7 @@ function runStatQueryLeaderboard(cat) {
     ? (r) => r[nameField] + ' \u2014 ' + r.Date.slice(0, 4)
     : (r) => r[nameField];
 
+  if (measure.realBalls) rows = rows.filter(realBalls);
   const agg = {};
   rows.forEach(r => {
     const key = groupKeyFn(r);
@@ -689,6 +699,8 @@ function runStatQueryLeaderboard(cat) {
       if ((r[measure.field]||0) >= measure.min) a.value++;
     } else if (measure.agg === 'duck') {
       if (r.Runs === 0 && !['not out','retired not out'].includes((r.Dismissal||'').toLowerCase())) a.value++;
+    } else if (measure.agg === 'goldenduck') {
+      if (sqGoldenDuck(r)) a.value++;
     } else if (measure.agg === 'dismissal') {
       if (r.Dismissal === measure.match) a.value++;
     } else if (measure.agg === 'max') {
@@ -741,7 +753,9 @@ function runStatQueryLeaderboard(cat) {
       value: a.value,
       count: (gamesPlayedMap && gamesPlayedMap[name] !== undefined) ? gamesPlayedMap[name] : a.count
     }))
-    .filter(r => r.value !== null && r.value !== undefined);
+    .filter(r => r.value !== null && r.value !== undefined)
+    // golden ducks: nobody with none (in a season filter most players have none); a chosen player keeps his zero seasons
+    .filter(r => measure.agg !== 'goldenduck' || r.value > 0 || !!(document.getElementById('sq-player') || {}).value);
 
   if (measure.agg === 'bestbowl') {
     results.sort((x,y) => {
@@ -806,7 +820,10 @@ function runStatQueryList(cat) {
   let rows = sqApplyFilters(dataMap[cat], cat);
 
   // Apply the measure's own criterion to select which individual rows qualify
-  if (measure.agg === 'threshold') {
+  if (measure.realBalls) rows = rows.filter(realBalls);
+  if (measure.agg === 'goldenduck') {
+    rows = rows.filter(sqGoldenDuck);
+  } else if (measure.agg === 'threshold') {
     rows = rows.filter(r => (r[measure.field]||0) >= measure.min);
   } else if (measure.agg === 'duck') {
     rows = rows.filter(r => r.Runs === 0 && !['not out','retired not out'].includes((r.Dismissal||'').toLowerCase()));
