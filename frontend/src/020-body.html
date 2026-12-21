@@ -546,7 +546,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 .lg-full .lg-team small{display:none}.lg-full .lg-team b{font-weight:500}.lg-full.me .lg-team b{font-weight:800}
 .lg-full .lg-pts{font-size:1.3rem}
 /* League section: pickers, tabs, one table, results, scorecard, leaders */
-.lgx-sub{margin:-6px 0 12px;color:var(--muted);font-size:.88rem}
+.lgx-sub{margin:-8px 0 12px;color:var(--muted);font-size:.88rem}
 .lgx-pick{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
 .lgx-yrow{display:flex;gap:8px;align-items:center;min-width:0}.lgx-years{display:flex;overflow-x:auto;min-width:0;flex:1}.lgx-years button{flex:1 0 auto}.lgx-earlier{height:40px;flex:0 0 auto;max-width:96px}
 .lgx-xis{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
@@ -567,7 +567,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 .lgt.nf .lgt-r{grid-template-columns:22px minmax(0,1fr) 28px 28px 42px}
 .lgt-r>span:nth-child(n+3),.lgt-r>b:last-child{text-align:right}.lgt-r.lgt-h{border-top:0;font-size:.7rem;color:var(--muted);font-weight:600;padding-bottom:4px}
 .lgt-r .lgt-fh,.lgt-r .lgt-f{text-align:center!important}
-.lgt-r.me{background:rgba(229,72,77,.16);box-shadow:inset 3px 0 0 #e5484d}.lgt-r.me .lgt-team span{font-weight:800}
+.lgt-r.me{background:rgba(229,72,77,.16);box-shadow:inset 3px 0 0 #e5484d}.lgt-r[role=button],.lgt-card[role=button]{cursor:pointer}.lgt-r[role=button]:focus-visible,.lgt-card[role=button]:focus-visible{outline:2px solid #58a6ff;outline-offset:1px}@media (hover:hover){.lgt-r[role=button]:hover{background:rgba(255,255,255,.04)}.lgt-r.me[role=button]:hover{background:rgba(229,72,77,.22)}}.lgt-r.me .lgt-team span{font-weight:800}
 .lgt-team{display:flex;align-items:center;gap:9px;min-width:0;text-align:left!important}.lgt-team>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lgt-pts{font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-variant-numeric:tabular-nums}
 .lgt-f{display:inline-flex;gap:2px}.lgt-f i,.lgr-form i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:3px;font-size:.52rem;font-weight:800;color:#0d1117;background:#8b949e}
@@ -2058,7 +2058,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 
 
 <div id="page-league" class="page">
-  <header class="pg-head"><h1>League</h1><p>Tables, results and the best players in each Hessle division.</p></header>
+  <header class="pg-head"><h1>League</h1></header>
   <div id="lg" class="st"></div>
   <div hidden>
   <div id="league-xi-picker" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:45vh;gap:20px;text-align:center;padding:30px 20px">

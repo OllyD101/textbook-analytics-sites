@@ -121,3 +121,52 @@ def test_table_form_for_opponents_from_other_xis(browser, site_url):
     rows = {r["team"]: r["form"] for r in _rows(page)}
     assert rows["Humbleton"] == ["W"] and rows["Hessle"] == ["L", "L", "W"]
     assert errors == []
+
+
+def test_season_row_has_every_season_and_no_earlier_box(browser, site_url):
+    page, _ = open_league(browser, site_url)
+    ys = page.evaluate("() => [...document.querySelectorAll('#lg .lgx-years button')].map(b => b.textContent.trim())")
+    want = page.evaluate("() => _lgYears()")
+    assert ys == want and len(ys) > 5
+    assert page.locator("#lg .lgx-earlier").count() == 0
+    assert page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth")
+
+
+def test_old_season_scrolled_into_view(browser, site_url):
+    page, _ = open_league(browser, site_url, query="lgs=2010&lgx=1st")
+    vis = page.evaluate("""() => { const r = document.querySelector('#lg .lgx-years'), b = r.querySelector('.on'); const a = r.getBoundingClientRect(), c = b.getBoundingClientRect();
+        return c.left >= a.left - 1 && c.right <= a.right + 1; }""")
+    assert vis
+
+
+def test_page_has_one_description_line(browser, site_url):
+    page, _ = open_league(browser, site_url)
+    assert page.locator("#page-league .pg-head p").count() == 0
+    assert "Division" in page.inner_text("#lg .lgx-sub") or "standings" in page.inner_text("#lg .lgx-sub")
+
+
+def test_tap_team_opens_its_results(browser, site_url):
+    page, _ = open_league(browser, site_url)
+    page.click("#lg .lgt-r:has-text('Cottingham')")
+    page.wait_for_selector("#lg-body .lgr-clubs")
+    assert page.evaluate("() => document.querySelector('#lg [role=tab][aria-selected=true]').textContent.trim()") == "Results"
+    assert page.inner_text("#lg-body .lgr-clubs .on").strip() == "Cottingham"
+    page.keyboard.press("Shift+Tab")   # rows are reachable and work from the keyboard too
+    page.click("#lg [role=tab]:has-text('Tables')")
+    page.wait_for_selector("#lg .lgt-r[role=button]")
+    page.focus("#lg .lgt-r[role=button]:has-text('Welton')")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#lg-body .lgr-clubs .on")
+    assert page.inner_text("#lg-body .lgr-clubs .on").strip() == "Welton"
+
+
+def test_tap_hessle_card_opens_hessle_results(browser, site_url):
+    page, _ = open_league(browser, site_url)
+    page.click("#lg .lgt-card")
+    page.wait_for_selector("#lg-body .lgr-clubs .on")
+    assert page.inner_text("#lg-body .lgr-clubs .on").strip() == "Hessle"
+
+
+def test_rows_not_tappable_without_results(browser, site_url):
+    page, _ = open_league(browser, site_url, which="none")
+    assert page.locator("#lg .lgt-r[role=button]").count() == 0
