@@ -1639,6 +1639,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .sc-scout{min-height:44px;min-width:44px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:inherit;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
 .sc-scout:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #hb-next .sc-nexts{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px 16px;margin-bottom:18px}
+.hb-pv{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;margin-bottom:18px;padding:12px 16px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer}.hb-pv span{color:var(--muted);font-size:.82rem}.hb-pv:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lpv-intro{color:var(--muted);font-size:.85rem;margin:4px 0 12px}
+.lpv-div{margin-bottom:14px}
+.lpv-t{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;padding:8px 0;border:0;border-top:1px solid #262c36;background:none;color:inherit;font:inherit;text-align:left}
+button.lpv-t{cursor:pointer}button.lpv-t:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.lpv-t.me .lpv-n{color:var(--accent2)}
+.lpv-m{display:flex;flex-direction:column;min-width:0;flex:1}.lpv-n{font-weight:700}.lpv-was{color:var(--muted);font-size:.78rem}
+.lpv-new{display:inline-block;padding:0 6px;border-radius:4px;background:var(--surface2);color:var(--accent2);font-weight:700}
+.lpv-k{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.8rem;margin-top:2px}.lpv-k small{color:var(--muted)}
 .sc-deep{margin-top:14px;border-top:1px solid var(--border)}.sc-deep summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--accent2)}
 .sc-deep summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.sc-deep h4 small{font-weight:400;margin-left:6px}
 .sd-xi{margin:0;padding-left:22px}.sd-xi li{padding:5px 0;border-top:1px solid #262c36}.sd-xi li:first-child{border-top:0}.sd-xi li small{display:block;color:var(--muted);font-size:.75rem}
@@ -12671,7 +12679,9 @@ function scNextUp() {
     var el = document.getElementById('hb-next'); if (!el) return;
     var today = hbToday(), seen = {}, next = fx.filter(function(f) { if (f.date < today || seen[f.xi]) return false; seen[f.xi] = 1; return true; })
       .sort(function(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : ((XI_ORDER.indexOf(a.xi) + 1) || 99) - ((XI_ORDER.indexOf(b.xi) + 1) || 99); });
-    el.innerHTML = next.length ? '<div class="hb-latest-h"><h2>Next up</h2></div><div class="sc-nexts">' + next.map(_scNextRow).join('') + '</div>' : '';
+    var pv = !next.length && typeof lgPreviewYear === 'function' && lgPreviewYear();   // before the fixtures are out: next season's preview instead
+    el.innerHTML = next.length ? '<div class="hb-latest-h"><h2>Next up</h2></div><div class="sc-nexts">' + next.map(_scNextRow).join('') + '</div>'
+      : pv ? '<button type="button" class="hb-pv" onclick="showPage(\'league\');lgSetTab(\'preview\');window.scrollTo(0,0)"><b>The ' + _esc(pv) + ' season preview</b><span>Every division, where each team finished last year and the players to watch</span></button>' : '';
   });
 }
 // ════ Player profile: five tabs (Profile, Matches, Stats, Career, Compare) ════
@@ -15007,12 +15017,13 @@ function renderLg() {
   if (!renderLg.done) {
     renderLg.done = 1;
     var q = getURLParam('lgxi'), t = getURLParam('lgt'), s = getURLParam('lgs'), x = getURLParam('lgx');
-    if (['tables', 'results', 'leaders'].indexOf(t) !== -1) LG.t = t;
+    if (['tables', 'results', 'leaders', 'preview'].indexOf(t) !== -1) LG.t = t;
     if (s && _lgYears().indexOf(s) !== -1) { LG.y = s; LG.picked = true; }
     if (x && _lgXIs().indexOf(x) !== -1) LG.m = x;
     if (q && _lgXIs().indexOf(q) !== -1) LG.xi = q;
   }
   if (LG.xi) return _lgFinishes(el);
+  if (LG.t === 'preview' && !lgPreviewYear()) LG.t = 'tables';
   var y = LG.y, xis = _lgXIs().filter(function(x) { return _lgRows(x, y).length; });
   if (xis.indexOf(LG.m) === -1) LG.m = xis[0] || '1st';
   var req = ++LG.req;
@@ -15020,10 +15031,11 @@ function renderLg() {
   var yr = el.querySelector('.lgx-years'), on = yr && yr.querySelector('.on');
   if (on) yr.scrollLeft = Math.max(0, on.offsetLeft - yr.offsetLeft - (yr.clientWidth - on.offsetWidth) / 2);
   var body = document.getElementById('lg-body');
-  if (LG.t === 'results' && typeof _lgResults === 'function') _lgResults(body, req);
+  if (LG.t === 'preview') _lgPreview(body, req);
+  else if (LG.t === 'results' && typeof _lgResults === 'function') _lgResults(body, req);
   else if (LG.t === 'leaders' && typeof _lgLeaders === 'function') _lgLeaders(body, req);
   else _lgTables(body, req);
-  if (LG.t !== 'tables') _lgSide(req);
+  if (LG.t !== 'tables' && LG.t !== 'preview') _lgSide(req);
 }
 // A season whose table has a team on fewer than three games has barely begun: the page opens on the one before
 function _lgEarly(y) {   // by the 1st XI's table (or the first XI that has one); the middle team's games, so one withdrawn side doesn't hold it back
@@ -15051,12 +15063,14 @@ function _lgHeader(xis) {
   var b = function(on, label, call, extra) { return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" onclick="' + call + '"' + (extra || '') + '>' + label + '</button>'; };
   var years = '<div class="lgx-yrow"><div class="lgx-years st-seg hs" role="group" aria-label="Season">' + ys.map(function(v) { return b(v === y, v, "lgSetY('" + v + "')"); }).join('') + '</div></div>';
   var xb = '<div class="lgx-xis" role="group" aria-label="XI">' + xis.map(function(x) { return b(x === xi, x + ' XI', "lgPick('" + x + "')"); }).join('') + '</div>';
-  var tabs = '<div class="lgx-tabs" role="tablist" aria-label="League">' + [['tables', 'Tables'], ['results', 'Results'], ['leaders', 'Leaders']].map(function(t) {
+  var pv = lgPreviewYear(), tl = [['tables', 'Tables'], ['results', 'Results'], ['leaders', 'Leaders']].concat(pv ? [['preview', pv + ' preview']] : []);
+  var tabs = '<div class="lgx-tabs" role="tablist" aria-label="League">' + tl.map(function(t) {
     return '<button type="button" role="tab" id="lgtab-' + t[0] + '" aria-controls="lg-body" aria-selected="' + (LG.t === t[0]) + '" class="' + (LG.t === t[0] ? 'on' : '') + '" onclick="lgSetTab(\'' + t[0] + '\')">' + t[1] + '</button>';
   }).join('') + '</div>';
   var d = _lgDiv(xi, y), what = LG.t === 'results' ? 'Every game in the division, newest first' : LG.t === 'leaders' ? 'The best players in the division' :
     (_lgLive(xi, y) && !/^Final/.test(leagueSeasonLabel(xi)) ? y + ' standings' : y + ' final standings');
   if (LG.t === 'tables' && _lgPre(xi, y)) what = y + ' · season not started';
+  if (LG.t === 'preview') return '<p class="lgx-sub">The ' + _esc(pv) + ' season: every division before a ball is bowled</p>' + tabs;   // one page for every division: no season or XI pickers
   return '<p class="lgx-sub">' + what + (d ? ' · ' + _esc(d) : '') + '</p>' + _lgNote() + '<div class="lgx-pick">' + years + xb + '</div>' + tabs;
 }
 // The league file for this season and XI, or null when there isn't one (yet)
@@ -16099,6 +16113,75 @@ function wcLeagueChart(g) {
   return wcChart(g.wch.map(function(p) { return [p[0], L === g.h ? p[1] : 100 - p[1]]; }), g.max_overs, lgShort(T[L] || '', T), lgShort(T[R] || '', T), split, wcPair(T[L] || '', T[R] || '')[0]);
 }
 function wcNote(n, from) { return n ? '<p class="wc-note">WinCast: each side’s chance of winning, from ' + Number(n).toLocaleString('en-GB') + ' league games' + (from ? ' since ' + _esc(String(from)) : '') + ', recent seasons counting most. It moves with each score update.</p>' : ''; }
+// ════ League › Preview: next season's divisions before a ball is bowled — each team's finish last season and its key players ════
+// Shows once Play-Cricket publishes next season's tables (pipeline/run.py upcoming_tables puts them in history[season]).
+function lgPreviewYear() {   // a season whose tables are all out and none has a game played yet
+  return _lgYears().filter(function(y) { var xs = _lgXIs().filter(function(x) { return _lgRows(x, y).length; }); return xs.length && xs.every(function(x) { return _lgPre(x, y); }); })[0] || '';
+}
+function _lpvKey(r) { return r.isHessle ? 'hessle' : _scClub(r.team); }
+// the one row in rows that is this team: its full name, or its club when the club has only one team there; null when it can't tell
+function _lpvPick(rows, r) {
+  var full = rows.filter(function(q) { return !q.isHessle && _crestKey(q.team) === _crestKey(r.team); });
+  if (full.length === 1 && rows.filter(function(q) { return _lpvKey(q) === _lpvKey(r); }).length === 1) return full[0];
+  var club = rows.filter(function(q) { return _lpvKey(q) === _lpvKey(r); });
+  return club.length === 1 ? club[0] : null;
+}
+// where a team finished last season: in its own division, or in another of ours it has left
+function _lpvLast(r, xi, Y, py) {
+  var at = function(x, q) { var rows = _lgRows(x, py); return { xi: x, pos: q.pos || rows.indexOf(q) + 1, row: q }; };
+  if (r.isHessle) { var h = _lgRows(xi, py).filter(function(q) { return q.isHessle; })[0]; return h ? at(xi, h) : null; }
+  var mine = _lgRows(xi, Y).filter(function(q) { return _lpvKey(q) === _lpvKey(r); }).length > 1;   // two of their teams here: no telling which is which
+  var own = _lgRows(xi, py), clubHere = own.filter(function(q) { return _lpvKey(q) === _lpvKey(r); });
+  if (clubHere.length) { var o = !mine && _lpvPick(own, r); return o ? at(xi, o) : null; }
+  if (mine) return null;
+  var hit = null;
+  _lgXIs().some(function(x) {
+    if (x === xi) return false;
+    var next = _lgRows(x, Y);   // only a team that has left that division: if the club is still there, this is a different team of theirs
+    if (!next.length || next.some(function(q) { return _lpvKey(q) === _lpvKey(r); })) return false;
+    var q = _lpvPick(_lgRows(x, py), r); if (q) hit = at(x, q);
+    return !!hit;
+  });
+  return hit;
+}
+function _lpvDivName(xi, y) { return _lgDiv(xi, y) || 'the ' + xi + ' XI division'; }
+function _lgPreview(body, req) {
+  var Y = lgPreviewYear(), py = String(+Y - 1), xis = _lgXIs().filter(function(x) { return _lgPre(x, Y); });
+  if (!Y) { body.innerHTML = '<p class="fx-empty">Next season’s divisions aren’t out yet. They appear here once the league publishes them.</p>'; return; }
+  body.innerHTML = '<p class="fx-empty">Looking up last season…</p>';
+  Promise.all(_lgXIs().map(function(x) { return _lgFileFor(py, x).catch(function() { return null; }); })).then(function(files) {
+    if (req !== LG.req) return;
+    var F = {}; _lgXIs().forEach(function(x, i) { F[x] = files[i] && { f: files[i], ps: lgLeaderStats([files[i]]) }; });   // each file's players worked out once
+    body.innerHTML = '<p class="lpv-intro">Who’s in each division for ' + _esc(Y) + ', where they finished in ' + _esc(py) + ', and the players to watch. Tap a team for its scouting report.</p>' +
+      xis.map(function(xi) { return _lpvDivision(xi, Y, py, F); }).join('');
+  });
+}
+function _lpvDivision(xi, Y, py, F) {
+  var rows = _lgRows(xi, Y).map(function(r) { return { r: r, last: _lpvLast(r, xi, Y, py) }; });
+  var rank = function(t) { return !t.last ? 3e3 : t.last.xi === xi ? t.last.pos : 1e3 + _lgXIs().indexOf(t.last.xi) * 100 + t.last.pos; };
+  rows.sort(function(a, b) { return rank(a) - rank(b); });
+  var fresh = rows.filter(function(t) { return !t.last || t.last.xi !== xi; }).length;
+  var twins = {}; rows.forEach(function(t) { var k = _lpvKey(t.r); twins[k] = (twins[k] || 0) + 1; });
+  return '<section class="op-card lpv-div"><div class="op-card-h"><h3>' + xi + ' XI · ' + _esc(_lpvDivName(xi, Y)) + '</h3><small>' + rows.length + ' teams' + (fresh ? ' · ' + fresh + ' new to it' : '') + '</small></div>' +
+    rows.map(function(t) { return _lpvTeam(t, xi, py, F, twins[_lpvKey(t.r)] > 1); }).join('') + '</section>';
+}
+function _lpvTeam(t, xi, py, F, twin) {
+  var r = t.r, L = t.last, name = r.isHessle ? 'Hessle' : (r.short || String(r.team).replace(/\s+c\.?c\.?$/i, ''));
+  var was = !L ? '<span class="lpv-new">New</span>' : L.xi === xi ? _lgOrd(L.pos) + ' last season' : _lgOrd(L.pos) + ' in ' + _esc(_lpvDivName(L.xi, py));
+  var keys = '';
+  if (L && !twin && F[L.xi]) {   // last season's best batter and bowler, from that division's scorecards
+    var f = F[L.xi].f, q = L.row, fk = _lpvKey(q), qx = q.isHessle ? L.xi : _scRowXi(q);
+    var tms = Object.keys(f.teams).map(function(id) { return f.teams[id]; }).filter(function(n) { return (lgIsHessle(n) ? 'hessle' : _crestKey(lgClubOf(n))) === fk; });
+    var want = qx ? tms.filter(function(n) { return lgXiOf(n) === qx; })[0] : tms.length === 1 ? tms[0] : null;   // two of their teams in that file and no XI: can't tell which
+    var ps = want ? F[L.xi].ps.filter(function(p) { return p.team === want; }) : [];
+    var bat = ps.filter(function(p) { return p.inns; }).sort(function(a, b) { return b.runs - a.runs; })[0];
+    var bowl = ps.filter(function(p) { return p.wkts; }).sort(function(a, b) { return b.wkts - a.wkts || a.bRuns - b.bRuns; })[0];
+    keys = (bat ? '<span>' + _esc(bat.name) + ' <small>' + bat.runs + ' runs</small></span>' : '') + (bowl ? '<span>' + _esc(bowl.name) + ' <small>' + bowl.wkts + ' wkt' + (bowl.wkts === 1 ? '' : 's') + '</small></span>' : '');
+  }
+  var inner = _lgCrest(r) + '<span class="lpv-m"><span class="lpv-n">' + _esc(name) + '</span><small class="lpv-was">' + was + '</small>' + (keys ? '<span class="lpv-k">' + keys + '</span>' : '') + '</span>';
+  return r.isHessle ? '<div class="lpv-t me">' + inner + '</div>'
+    : '<button type="button" class="lpv-t" data-scout="' + _esc(String(r.team).replace(/\s+\d+(?:st|nd|rd|th)(?:\s+xi)?$/i, '')) + '" data-xi="' + _esc(xi) + '">' + inner + '</button>';
+}
 </script>
 </body>
 </html>

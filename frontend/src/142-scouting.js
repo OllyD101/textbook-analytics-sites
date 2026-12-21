@@ -79,6 +79,8 @@ function scNextUp() {
     var el = document.getElementById('hb-next'); if (!el) return;
     var today = hbToday(), seen = {}, next = fx.filter(function(f) { if (f.date < today || seen[f.xi]) return false; seen[f.xi] = 1; return true; })
       .sort(function(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : ((XI_ORDER.indexOf(a.xi) + 1) || 99) - ((XI_ORDER.indexOf(b.xi) + 1) || 99); });
-    el.innerHTML = next.length ? '<div class="hb-latest-h"><h2>Next up</h2></div><div class="sc-nexts">' + next.map(_scNextRow).join('') + '</div>' : '';
+    var pv = !next.length && typeof lgPreviewYear === 'function' && lgPreviewYear();   // before the fixtures are out: next season's preview instead
+    el.innerHTML = next.length ? '<div class="hb-latest-h"><h2>Next up</h2></div><div class="sc-nexts">' + next.map(_scNextRow).join('') + '</div>'
+      : pv ? '<button type="button" class="hb-pv" onclick="showPage(\'league\');lgSetTab(\'preview\');window.scrollTo(0,0)"><b>The ' + _esc(pv) + ' season preview</b><span>Every division, where each team finished last year and the players to watch</span></button>' : '';
   });
 }
