@@ -1,0 +1,35 @@
+name: League access probe
+
+# Run by hand (Actions > League access probe > Run workflow). It asks Play-Cricket, with Hessle's key, for each
+# Hessle XI's division results and opens one other club's scorecard, then reports what came back.
+# It changes nothing: no files are written to the site and nothing is committed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season to ask about"
+        default: "2026"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: league-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ask Play-Cricket for the league's games
+        env:
+          PLAY_CRICKET_API_TOKEN: ${{ secrets.PLAY_CRICKET_API_TOKEN }}
+          PLAY_CRICKET_SITE_ID: ${{ vars.PLAY_CRICKET_SITE_ID }}
+          SEASON: ${{ inputs.season }}       # passed as a variable, never pasted into the command
+        run: python pipeline/league_probe.py --season "$SEASON"
