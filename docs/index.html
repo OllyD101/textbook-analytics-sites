@@ -103,7 +103,6 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-h
 @media (prefers-reduced-motion: reduce){.msel-btn::after{transition:none;}}
 .data-stamp{margin-left:auto;font-size:0.72rem;color:var(--muted);white-space:nowrap;}
 .data-stamp b{color:var(--text);font-weight:600;}
-.lr-card{margin-bottom:20px;}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 .hdr-ask{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:0 12px 0 14px;color:var(--muted);flex:0 1 340px;min-width:0;transition:border-color .15s;}
 .hdr-ask:focus-within{border-color:var(--link);}
@@ -146,8 +145,6 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-h
 .lr-head{padding:0 2px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
 .lr-title{font-size:0.7rem;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
 .lr-record{font-size:0.75rem;color:var(--muted);}
-.lr-row{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--lr-col,var(--border));border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s;}
-.lr-row:hover,.lr-row:focus-visible{background:var(--surface2);outline:none;border-color:var(--link);border-left-color:var(--lr-col,var(--border));}
 .lr-top{display:flex;align-items:center;gap:8px;font-size:0.74rem;color:var(--muted);}
 .lr-res{margin-left:auto;font-size:0.68rem;font-weight:700;letter-spacing:.6px;border-radius:999px;padding:2px 8px;color:#fff;background:var(--lr-col);}
 .lr-sc{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:1px;align-items:baseline;}
@@ -244,8 +241,6 @@ tbody td{padding:8px 14px;white-space:nowrap;}
 
 
 /* MATCH DETAIL */
-.match-detail{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px;display:none;}
-.match-detail.open{display:block;}
 .match-detail-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
 .match-detail-title{font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;color:var(--text);}
 .match-detail-meta{font-size:0.8rem;color:var(--muted);margin-top:4px;}
@@ -274,9 +269,6 @@ tbody td{padding:8px 14px;white-space:nowrap;}
 
 /* Compare */
 
-.player-select-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;}
-.player-select-card label{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;display:block;margin-bottom:8px;}
-.player-select-card select{width:100%;padding:8px 12px;font-size:0.9rem;}
 
 
 
@@ -287,8 +279,6 @@ tbody td{padding:8px 14px;white-space:nowrap;}
 
 
 /* SEASON */
-.season-header{display:flex;gap:16px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
-.season-title{font-family:'Barlow Condensed',sans-serif;font-size:2rem;color:var(--text);letter-spacing:1px;}
 
 
 
@@ -391,14 +381,11 @@ tbody td{padding:8px 14px;white-space:nowrap;}
   
 
   /* Season header */
-  .season-header{gap:8px;}
-  .season-title{font-size:1.4rem;}
 
   /* Compare grid */
   
 
   /* Player select full width */
-  .player-select-card select{font-size:0.9rem;}
 
   /* Match detail scorecard */
   .scorecard-grid{grid-template-columns:minmax(0,1fr);gap:12px;}
@@ -592,9 +579,6 @@ button[onclick*="shareMilestoneCard"]:hover,button[onclick*="shareSeasonAward"]:
 @media(max-width:640px){   .pf-tile-val{font-size:1.25rem;} }
 
 /* Compare page: player header cards, head-to-head stat cards with split bars, full-width charts */
-.cmp-top{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin-bottom:14px;}
-.cmp-player-card{border:1px solid var(--border) !important;border-radius:12px;padding:16px 18px;background:var(--surface);}
-.cmp-player-card label{color:var(--muted) !important;}
 .cmp-vs{align-self:center;font-family:'Barlow Condensed',sans-serif;font-size:2rem;color:var(--muted);padding:0 6px;}
 .cmp-meta{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin:10px 0 10px;}
 .cmp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
@@ -619,7 +603,7 @@ button[onclick*="shareMilestoneCard"]:hover,button[onclick*="shareSeasonAward"]:
 [data-chart-role="bowling"] .cmp-bar{--cmp-c1:#3d7fe0;--cmp-c2:#8db8f2;}
 [data-chart-role="fielding"] .cmp-bar{--cmp-c1:#2fa35a;--cmp-c2:#7fd6a0;}
 .cmp-charts{grid-template-columns:repeat(2,minmax(0,1fr));}
-@media(max-width:900px){ .cmp-top{grid-template-columns:minmax(0,1fr);} .cmp-vs{text-align:center;} .cmp-charts{grid-template-columns:minmax(0,1fr);} }
+@media(max-width:900px){  .cmp-vs{text-align:center;} .cmp-charts{grid-template-columns:minmax(0,1fr);} }
 @media(max-width:520px){ .cmp-tiles{grid-template-columns:repeat(2,minmax(0,1fr));} }
 
 /* Match card pop-up */
@@ -678,25 +662,6 @@ body.mc-lock{overflow:hidden;}
 .kpi[style*="--kpi-strip"]::before{background:var(--kpi-strip) !important;}
 
 /* Phones: match lists become compact cards (date · XI · venue · result / opponent / score · MoTM) */
-@media(max-width:640px){
-   #tblAllMatches thead{display:none;}
-   #tblAllMatches, #tblAllMatches tbody{display:block;width:100%;}
-   #tblAllMatches tbody tr:not(.show-more-row){
-    display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"date xi ha res" "opp opp opp opp" "sc sc motm motm";
-    align-items:center;gap:4px 8px;padding:10px 12px;border-bottom:1px solid var(--border);}
-   #tblAllMatches tbody tr td{padding:0 !important;border:none !important;text-align:left !important;background:none !important;position:static !important;box-shadow:none !important;}
-   #tblAllMatches td:nth-child(1){grid-area:date;font-size:0.8rem;color:var(--muted);}
-   #tblAllMatches td:nth-child(2){grid-area:xi;}
-   #tblAllMatches td:nth-child(3){grid-area:opp;font-weight:700;font-size:0.98rem;}
-   #tblAllMatches td:nth-child(4){grid-area:ha;font-size:0.78rem;color:var(--muted);}
-   #tblAllMatches td:nth-child(5){grid-area:res;justify-self:end;}
-   #tblAllMatches td:nth-child(6){grid-area:sc;font-weight:600;font-variant-numeric:tabular-nums;}
-   #tblAllMatches td:nth-child(7){grid-area:sc;margin-left:var(--mc-scw,62px);font-variant-numeric:tabular-nums;color:var(--muted);}
-   #tblAllMatches td:nth-child(7)::before{content:'v ';color:var(--muted);}
-   #tblAllMatches td:nth-child(8){grid-area:motm;justify-self:end;}
-   #tblAllMatches tr.show-more-row{display:block;}
-   #tblAllMatches tr.show-more-row td{display:block;text-align:center !important;padding:10px !important;}
-}
 
 /* Chase/Defend: games open their match card; band tables hint they're clickable */
 .table-hint{font-weight:400;font-size:0.75rem;color:var(--muted);}
@@ -807,7 +772,6 @@ a.sd-opp{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--a
 .pg-head{margin:2px 0 18px;padding-bottom:14px;border-bottom:1px solid var(--border);}
 .pg-head h1{font-family:'Inter',sans-serif;font-size:1.65rem;font-weight:700;letter-spacing:-0.3px;line-height:1.2;color:var(--text);margin:0;}
 .pg-head p{color:var(--muted);font-size:0.9rem;line-height:1.5;margin:4px 0 0;max-width:75ch;}
-#page-season .season-title{font-family:'Inter',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:0;}
 @media(max-width:768px){.pg-head{margin-bottom:14px;padding-bottom:10px;}.pg-head h1{font-size:1.35rem;}.pg-head p{font-size:0.84rem;}}
 .pg-scope{font-size:0.75rem;color:var(--muted);margin:-8px 0 16px;}
 #bat-tiles .sd-tile-v,#bowl-tiles .sd-tile-v,#field-tiles .sd-tile-v{font-variant-numeric:tabular-nums;}
@@ -862,7 +826,7 @@ tbody tr:hover,tbody tr:nth-child(even):hover{background:var(--surface2);}
 /* ════ Look v2: quieter surfaces, one layout order, charts in a side rail ════ */
 :root{--bg:#0c1016;--surface:#121821;--surface2:#18202b;--border:#232c38;--text:#e8edf3;--muted:#8a96a6;--accent2:#8fb7f0;}
 body{font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';}
-[style*="Barlow Condensed"],.logo,.tp-team li::before,.lr-sc .n,.kpi-val,.opp-name,.match-detail-title,.match-score,.season-title,.cmp-vs,.mc-v{font-weight:600;letter-spacing:0.2px !important;}
+[style*="Barlow Condensed"],.logo,.tp-team li::before,.lr-sc .n,.kpi-val,.opp-name,.match-detail-title,.match-score,.cmp-vs,.mc-v{font-weight:600;letter-spacing:0.2px !important;}
 /* header: flat, with the club's three colours as a thin line */
 .header{background:rgba(12,16,22,0.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border);}
 .header::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--club-red) 0 33.3%,var(--club-blue) 33.3% 66.6%,var(--club-green) 66.6%);}
@@ -904,7 +868,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
   .rail-host.active:has(> .chart-fold[open]){display:grid !important;grid-template-columns:minmax(0,1fr) 360px;column-gap:20px;align-items:start;}
   .rail-host.active:has(> .chart-fold[open]) > *{grid-column:1;min-width:0;}
   .rail-host.active:has(> .chart-fold[open]) > .pg-head,.rail-host.active:has(> .chart-fold[open]) > header,.rail-host.active:has(> .chart-fold[open]) > .tabs,
-  .rail-host.active:has(> .chart-fold[open]) > .kpi-row:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #latest-results-card:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #ov-live:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #ov-scores:not(.chart-fold ~ *){grid-column:1 / -1;}
+  .rail-host.active:has(> .chart-fold[open]) > .kpi-row:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #ov-live:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #ov-scores:not(.chart-fold ~ *){grid-column:1 / -1;}
   .rail-host.active > .chart-fold[open]{grid-column:2;grid-row:span 40;position:sticky;top:calc(var(--header-height,64px) + 12px);max-height:calc(100vh - var(--header-height,64px) - 24px);overflow-y:auto;scrollbar-width:thin;margin-bottom:20px;}
   .rail-host.active > .chart-fold[open]>summary{display:flex;width:100%;border:0;padding:4px 2px 6px;min-height:0;margin-bottom:6px;font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
   .rail-host.active > .chart-fold[open] .charts-grid{grid-template-columns:1fr !important;gap:12px;}
@@ -997,8 +961,6 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .mc2-photo{overflow:hidden;background:radial-gradient(circle at 50% 30%,#8f1c27,#3a0a12) !important;}
 
 
-.lr-new{font-size:0.66rem;font-weight:700;color:#0c1016;background:var(--accent2);border-radius:999px;padding:1px 7px;letter-spacing:.4px;}
-.lr-top .lr-new{order:2;}
 .lr-top .lr-res{order:3;}
 
 .lr-alerts{background:none;border:1px solid var(--border);color:var(--link);font:inherit;font-size:0.78rem;font-weight:600;border-radius:999px;padding:4px 11px;cursor:pointer;min-height:30px;}
@@ -1027,8 +989,6 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .yt-close{background:none;border:0;color:var(--text);font-size:1.6rem;line-height:1;cursor:pointer;width:40px;height:40px;border-radius:8px;}
 .yt-close:hover{background:var(--surface2);}
 #ytOut{display:inline-block;padding:10px 14px;}
-.lr-watch{order:4;background:none;border:1px solid var(--border);color:var(--link);font:inherit;font-size:0.7rem;font-weight:700;border-radius:999px;padding:1px 8px;cursor:pointer;}
-.lr-watch:hover{border-color:var(--link);}
 .mc-watch{display:inline-flex;align-items:center;gap:6px;margin:4px 0 12px;background:#e5484d;color:#fff;border:0;border-radius:999px;font:inherit;font-weight:700;font-size:0.86rem;padding:9px 16px;cursor:pointer;}
 .mc-watch:hover{filter:brightness(1.1);}
 .wt-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px;}
@@ -1201,13 +1161,6 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 
 @media (max-width:1000px){ .fm-grid,.fm-potm{grid-template-columns:minmax(0,1fr);} }
 @media (max-width:700px){ .fm-hide{display:none;} .fm-show{display:flex;flex-wrap:nowrap;gap:3px;} .fm-show .fm-pill.sm{min-width:0;padding:3px 4px;font-size:.64rem;} .fm-potm>div{padding:14px 16px;} .fm-note{padding:0 14px 10px;} .fm-list{padding:0 14px 10px;}   }
-.ov-watch .live-dot{margin-right:6px;}
-.ov-wnote{margin:0;padding:0 18px 12px;font-size:.85rem;color:var(--muted);}
-.ov-wlive{padding:0 18px 14px;} .ov-wlive .yt-frame{border-radius:12px;overflow:hidden;}
-.ov-wsub{padding:0 18px 8px;font-size:.72rem;font-weight:700;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;}
-.ov-wgrid{grid-template-columns:repeat(4,minmax(0,1fr));padding:0 18px 18px;}
-@media (max-width:1000px){ .ov-wgrid{grid-template-columns:repeat(2,minmax(0,1fr));} }
-@media (max-width:700px){ .ov-wgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 14px 14px;gap:10px;} .ov-wgrid .wt-card{flex:0 0 78%;scroll-snap-align:start;} .ov-wnote,.ov-wsub,.ov-wlive{padding-left:14px;padding-right:14px;} }
 /* opposition crests: shown as they are, like the Hessle badge, with no plate behind them */
 .crest{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle;}
 .crest img{width:100%;height:100%;object-fit:contain;display:block;}
@@ -2781,28 +2734,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <div id="overview-summary" class="sub-page active">
     <div id="ov-live"></div><div id="ov-scores"></div>
     <div id="hub"></div>
-    <div hidden>
-    <div id="latest-results-card" style="display:none"></div>
-    <section class="table-card ov-block ov-watch" id="ov-watch" aria-labelledby="ovWatchH" style="display:none"></section>
-    <div class="kpi-row" id="overview-kpis"></div>
-    <div id="on-this-day-card" style="display:none;margin-top:16px"></div>
-    <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Win/Loss by Season</div><div class="chart-wrap"><canvas id="chartWL"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Runs Scored vs Conceded (last 15)</div><div class="chart-wrap"><canvas id="chartRunsComp"></canvas></div></div>
-    </div>
-    <section class="table-card ov-block" id="ov-roundup" aria-label="Latest season round-up" style="display:none"></section>
-    <section class="table-card ov-block" id="ov-fantasy" aria-labelledby="ovFanH" style="display:none"></section>
-    <section class="table-card ov-block" aria-labelledby="ovLeadH">
-      <div class="table-header"><span class="table-title" id="ovLeadH">Leaders</span><span class="ov-scope" id="ovLeadScope"></span></div>
-      <div id="ov-leaders" class="ov-leaders"></div>
-    </section>
-    <section class="table-card ov-block" aria-labelledby="ovMileH">
-      <div class="table-header"><span class="table-title" id="ovMileH">Milestones in reach</span><span class="ov-scope">career totals, current players</span></div>
-      <div id="ov-milestones" class="ov-miles"></div>
-    </section>
-
-  </div>
-  </div>
+      </div>
 
 </div>
 
@@ -3154,51 +3086,13 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <div id="page-compare" class="page">
   <header class="pg-head"><h1>Compare Players</h1><p>Two players side by side across their whole Hessle careers.</p></header>
   <div id="cx" class="st"></div>
-  <div hidden>
-  <!-- Player selectors -->
-  <div class="cmp-top">
-    <div class="player-select-card cmp-player-card">
-      <label>Player 1</label>
-      <select id="cmpPlayer1" onchange="renderCompare()" style="width:100%;font-size:0.95rem;padding:8px 12px;"><option value="">Select player...</option></select>
-      <div id="cmpHead1"></div>
-    </div>
-    <div class="cmp-vs">VS</div>
-    <div class="player-select-card cmp-player-card">
-      <label>Player 2</label>
-      <select id="cmpPlayer2" onchange="renderCompare()" style="width:100%;font-size:0.95rem;padding:8px 12px;"><option value="">Select player...</option></select>
-      <div id="cmpHead2"></div>
-    </div>
   </div>
-
-  <div id="compare-content">
-    <div style="text-align:center;color:var(--muted);padding:40px;font-size:0.9rem;">Select two players above to compare their stats head-to-head</div>
-  </div>
-  </div>
-</div>
 
 <!-- SEASON -->
 <div id="page-season" class="page">
   <header class="pg-head"><h1>Season</h1><p>One XI’s season: the Player of the Season, who backed them up, and how the results ran.</p></header>
   <div id="ss" class="st"></div>
-  <div hidden>
-  <div class="season-header">
-    <div class="season-title" id="season-label">2025 Season</div>
-    <select id="seasonYear" onchange="renderSeason()" style="font-size:1rem;padding:8px 14px;"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option></select>
-    <select id="seasonTeam" onchange="renderSeason()" style="font-size:1rem;padding:8px 14px;"><option value="">Both XI</option><option value="1st">1st XI</option><option value="2nd">2nd XI</option></select>
   </div>
-  <div class="kpi-row" id="season-kpis"></div>
-  <div class="charts-grid">
-    <div class="chart-card"><div class="chart-title">Runs Scored vs Conceded by Match</div><div class="chart-wrap" style="height:240px"><canvas id="chartSeasonRuns"></canvas></div></div>
-    <div class="chart-card"><div class="chart-title">Cumulative Wins</div><div class="chart-wrap"><canvas id="chartSeasonWins"></canvas></div></div>
-  </div>
-  <div class="table-card">
-    <div class="table-header"><span class="table-title">Season Results</span></div>
-    <div class="table-wrap"><table id="tblSeason"><thead><tr>
-      <th>Date</th><th>XI</th><th>Opponent</th><th>H/A</th><th>Result</th><th>Scored</th><th>Conceded</th><th>MoTM</th>
-    </tr></thead><tbody></tbody></table></div>
-  </div>
-</div>
-</div>
 
 <!-- OPPONENTS -->
 <div id="page-opponents" class="page">
@@ -3233,41 +3127,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <div id="page-matches" class="page">
   <header class="pg-head"><h1>Matches</h1><p>The latest weekend up top, then every result before it. Tap a game for its scorecard. <button type="button" class="lr-cal" onclick="openCalendar()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Add the fixtures to your calendar</button></p></header>
   <div id="mt2"></div>
-  <div hidden><div id="match-detail-panel" class="match-detail">
-    <div class="match-detail-header">
-      <div>
-        <div class="match-detail-title" id="md-title"></div>
-        <div class="match-detail-meta" id="md-meta"></div>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <div class="match-score-box"><div class="match-score" id="md-score-us"></div><div class="match-score-label">Hessle</div></div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;color:var(--muted)">VS</div>
-        <div class="match-score-box"><div class="match-score" id="md-score-them"></div><div class="match-score-label" id="md-opp-label"></div></div>
-        <div id="md-result-badge"></div>
-        <button class="close-btn" onclick="closeMatchDetail()">✕ Close</button>
-      </div>
-    </div>
-    <div style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-      <span id="md-motm-badge"></span>
-      <span id="md-toss"></span>
-    </div>
-    <div class="scorecard-grid">
-      <div>
-        <div class="chart-title" style="margin-bottom:8px">Batting</div>
-        <div class="table-wrap"><table id="md-batting"><thead><tr>
-          <th>Batter</th><th>Pos</th><th>Runs</th><th>Balls</th><th>SR</th><th>4s</th><th>6s</th><th>Dismissal</th>
-        </tr></thead><tbody></tbody></table></div>
-      </div>
-      <div>
-        <div class="chart-title" style="margin-bottom:8px">Bowling</div>
-        <div class="table-wrap"><table id="md-bowling"><thead><tr>
-          <th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th>
-        </tr></thead><tbody></tbody></table></div>
-      </div>
-    </div>
   </div>
-  <div id="streaks-banner"></div><table id="tblAllMatches"><tbody></tbody></table></div>
-</div>
 
 <!-- CHASING -->
 <div id="page-chasing" class="page">
@@ -4278,9 +4138,9 @@ function initDashboard() {
   var _dle=document.getElementById('dl_batters_entry');if(_dle)_dle.innerHTML=batters.map(b=>`<option value="${b}">`).join('');
 
   const allPlayers = [...new Set([...batters,...bowlers])].sort();
-  // Populate unified compare selects with all players
+  // the profile picker lists every player
   const _allOpts = _opts(allPlayers);
-  ['cmpPlayer1', 'cmpPlayer2', 'profileSelect'].forEach(id => document.getElementById(id).insertAdjacentHTML('beforeend', _allOpts));
+  document.getElementById('profileSelect').insertAdjacentHTML('beforeend', _allOpts);
 
   // Populate new batting selects
   const _batOpts = _opts(batters);
@@ -4386,10 +4246,10 @@ var PAGE_RENDERERS = {
 };
 // Charts on a page's hidden tabs: built just after the page appears, so what you see first isn't held up
 var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], trends: ['renderHomeAway', 'renderNRR', 'renderCloseGames'] };
-var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpells','tblAllMatches',
+var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpells',
    'tblOpponents','tblBatStats','tblPosBat','tblWinSpells','tblBowlPairs',
    'tblExtras','tblBestChases','tblFailedChases','tblBestDef','tblDefLost',
-   'tblSeason','tblFormBat','tblFormBowl'];
+   'tblFormBat','tblFormBowl'];
 var _pageStale = {};
 // deferred renders still to run: the front-end tests wait for 0 before reading a page
 var _pageDeferredPending = 0;
@@ -5049,79 +4909,6 @@ function renderDataStamp() {
 
 
 
-function renderLatestResults() {
-  var el = document.getElementById('latest-results-card');
-  if (!el || !CRICKET_DATA) return;
-  var pool = CRICKET_DATA.matches.filter(function(m) { return teamInFilter(m.Team); });
-  if (!pool.length) { el.style.display = 'none'; return; }
-  var latest = pool.reduce(function(a, m) { return m.Date > a ? m.Date : a; }, '');
-  // only on the most recent season, or with no year chosen
-  if (selYears.size && !yearInFilter(latest.slice(0, 4))) { el.style.display = 'none'; return; }
-  // the weekend of the latest game: Saturday to Monday (a midweek game stands on its own)
-  var ld = _isoDay(latest), dow = ld.getDay();
-  var start = new Date(ld); start.setDate(ld.getDate() - (dow === 0 ? 1 : dow === 1 ? 2 : 0));
-  var startIso = start.getFullYear() + '-' + String(start.getMonth() + 1).padStart(2, '0') + '-' + String(start.getDate()).padStart(2, '0');
-  var games = pool.filter(function(m) { return m.Date >= startIso && m.Date <= latest; })
-    .sort(function(a, b) { return a.Date.localeCompare(b.Date) || (XI_ORDER.indexOf(a.Team) - XI_ORDER.indexOf(b.Team)); });
-  var multiDay = games.some(function(m) { return m.Date !== games[0].Date; });
-  var motm = {};
-  CRICKET_DATA.motm.forEach(function(r) { motm[r.Date + '|' + r.Team] = r.MOTM; });
-  var season = latest.slice(0, 4);
-  var sm = pool.filter(function(m) { return m.Date.slice(0, 4) === season; });
-  var rec = { W: 0, L: 0, D: 0 };
-  sm.forEach(function(m) { if (rec[m.Result] != null) rec[m.Result]++; });
-
-  var rows = games.map(function(m) {
-    var k = m.Date + '|' + m.Team;
-    var word = m.Result === 'W' ? 'beat' : m.Result === 'L' ? 'lost to' : 'drew with';
-    var col = m.Result === 'W' ? 'var(--green)' : m.Result === 'L' ? 'var(--red)' : 'var(--muted)';
-    var line = function(name, runs, wk, ov, us) {
-      if (typeof runs !== 'number') return '';
-      var sc = wk === 10 ? runs : runs + '/' + (typeof wk === 'number' ? wk : '?');
-      var lose = (us && m.Result === 'L') || (!us && m.Result === 'W');
-      return '<span class="t' + (us ? ' us' : '') + (lose ? ' lose' : '') + '">' + name + '</span><span class="n' + (lose ? ' lose' : '') + '">' + sc + (ov != null && ov !== '' ? '<small>(' + ov + ')</small>' : '') + '</span>';
-    };
-    var ours = line('Hessle', m['Runs Scored'], m['Wickets Lost'], m['Overs Batted'], true);
-    var theirs = line(crestHTML(m.Opponent, 'crest-xs') + _esc(m.Opponent), m['Runs Conceded'], m['Wickets Taken'], m['Overs Bowled'], false);
-    var score = m['Bat/Field First'] === 'Field' ? theirs + ours : ours + theirs;
-    var bats = CRICKET_DATA.batting.filter(function(r) { return r.Date === m.Date && r.Team === m.Team && typeof r.Runs === 'number'; })
-      .sort(function(a, b) { return b.Runs - a.Runs; });
-    var bowls = CRICKET_DATA.bowling.filter(function(r) { return r.Date === m.Date && r.Team === m.Team && typeof r.Wickets === 'number'; })
-      .sort(function(a, b) { return b.Wickets - a.Wickets || (a.Runs || 0) - (b.Runs || 0); });
-    var stars = [];
-    bats.filter(function(r, i) { return i === 0 || r.Runs >= 30; }).slice(0, 2).forEach(function(r) {
-      if (r.Runs > 0) stars.push(_esc(r.Batter) + ' ' + r.Runs + (r.Dismissal === 'Not Out' || r.Dismissal === 'Retired Not Out' ? '*' : ''));
-    });
-    bowls.filter(function(r, i) { return (i === 0 && r.Wickets > 0) || r.Wickets >= 3; }).slice(0, 2).forEach(function(r) {
-      stars.push(_esc(r.Bowler) + ' ' + r.Wickets + '/' + (r.Runs || 0));
-    });
-    // the Man of the Match gets a star on their own figures, or on their name if they had none above
-    var star = ' <span title="Man of the Match" aria-label="Man of the Match" style="color:var(--gold)">&#9733;</span>';
-    var starred = false;
-    stars = stars.map(function(t) { if (motm[k] && !starred && t.indexOf(_esc(motm[k]) + ' ') === 0) { starred = true; return t + star; } return t; });
-    var line2 = (motm[k] && !starred ? [_esc(motm[k]) + star] : []).concat(stars);
-    var resTxt = m.Result === 'W' ? 'WON' : m.Result === 'L' ? 'LOST' : m.Result === 'D' ? 'DRAWN' : _esc(m.Result || '');
-    return '<div class="lr-row" role="button" tabindex="0" style="--lr-col:' + col + '" data-date="' + _esc(m.Date) + '" data-team="' + _esc(m.Team) + '" data-opp="' + _esc(m.Opponent) + '"' +
-        ' aria-label="Open the scorecard: ' + _esc(m.Team) + ' XI ' + word + ' ' + _esc(m.Opponent) + '">' +
-      '<div class="lr-top"><span class="badge badge-' + xiClass(m.Team) + '">' + _esc(m.Team) + '</span>' +
-        '<span>' + (m['Home/Away'] === 'Home' ? 'Home' : 'Away') + (multiDay ? ' &middot; ' + _DAYS[_isoDay(m.Date).getDay()] : '') + '</span>' +
-        '<span class="lr-res">' + resTxt + '</span></div>' +
-      '<div class="lr-sc">' + score + '</div>' +
-      (line2.length ? '<div class="lr-stars">' + line2.join(' &middot; ') + '</div>' : '') +
-    '</div>';
-  }).join('');
-
-  var label = multiDay || dow === 6 || dow === 0 || dow === 1 ? 'Latest results &middot; weekend of ' + _shortDate(startIso, true) : 'Latest result &middot; ' + _shortDate(latest, true);
-  el.style.display = 'block';
-  el.innerHTML = '<div class="lr-card"><div class="lr-head"><span class="lr-title">' + label + '</span>' +
-    '<span class="lr-record"><a href="#" onclick="showPage(\'matches\');return false" class="lr-all">All results &rarr;</a> &middot; ' + season + (selTeams.size ? ' ' + _esc(teamFilterLabel()) : '') + ' so far: ' + rec.W + 'W ' + rec.L + 'L' + (rec.D ? ' ' + rec.D + 'D' : '') + '</span></div>' +
-    '<div class="lr-grid">' + rows + '</div></div>';
-  el.querySelectorAll('.lr-row').forEach(function(r) {
-    var open = function() { openOnThisDayMatch(r.dataset.date, r.dataset.opp, r.dataset.team); };
-    r.addEventListener('click', open);
-    r.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-  });
-}
 
 
 
@@ -5244,148 +5031,6 @@ function renderFielding() {
   renderBowlerFielderPartnerships();
 }
 
-// ============================================================
-// COMPARE — unified player head-to-head
-// ============================================================
-function renderCompare() {
-  const p1 = document.getElementById('cmpPlayer1').value;
-  const p2 = document.getElementById('cmpPlayer2').value;
-  const el = document.getElementById('compare-content');
-  ['cmpHead1', 'cmpHead2'].forEach(function(id, i) { var h = document.getElementById(id); if (h && !(i ? p2 : p1)) h.innerHTML = ''; });
-  if(!p1 || !p2) { el.innerHTML='<div style="text-align:center;color:var(--muted);padding:40px;font-size:0.9rem;">Select two players above to compare</div>'; return; }
-
-  const bs1 = computeBatStats(CRICKET_DATA.batting.filter(r=>r.Batter===p1))[0] || {name:p1,inn:0,runs:0,hs:0,avg:'-',sr:'-',fifties:0,hundreds:0,fours:0,sixes:0,notOuts:0,dnbs:0};
-  const bs2 = computeBatStats(CRICKET_DATA.batting.filter(r=>r.Batter===p2))[0] || {name:p2,inn:0,runs:0,hs:0,avg:'-',sr:'-',fifties:0,hundreds:0,fours:0,sixes:0,notOuts:0,dnbs:0};
-  const bw1 = computeBowlStats(CRICKET_DATA.bowling.filter(r=>r.Bowler===p1))[0] || {wickets:0,overs:0,avg:'-',econ:'-',sr:'-',best:'-',fiveWickets:0,maidens:0};
-  const bw2 = computeBowlStats(CRICKET_DATA.bowling.filter(r=>r.Bowler===p2))[0] || {wickets:0,overs:0,avg:'-',econ:'-',sr:'-',best:'-',fiveWickets:0,maidens:0};
-
-  // Fielding
-  const f1 = {catches: CRICKET_DATA.fielding.filter(r=>r.Fielder===p1&&(r.Dismissal||'').toLowerCase()==='caught').length + CRICKET_DATA.keeping.filter(r=>r.Keeper===p1&&(r.Dismissal||'').toLowerCase()==='caught').length, stumpings: CRICKET_DATA.keeping.filter(r=>r.Keeper===p1&&(r.Dismissal||'').toLowerCase()==='stumping').length, runouts: CRICKET_DATA.fielding.filter(r=>r.Fielder===p1&&(r.Dismissal||'').toLowerCase()==='run out').length, motm: CRICKET_DATA.motm.filter(r=>r.MOTM===p1).length};
-  const f2 = {catches: CRICKET_DATA.fielding.filter(r=>r.Fielder===p2&&(r.Dismissal||'').toLowerCase()==='caught').length + CRICKET_DATA.keeping.filter(r=>r.Keeper===p2&&(r.Dismissal||'').toLowerCase()==='caught').length, stumpings: CRICKET_DATA.keeping.filter(r=>r.Keeper===p2&&(r.Dismissal||'').toLowerCase()==='stumping').length, runouts: CRICKET_DATA.fielding.filter(r=>r.Fielder===p2&&(r.Dismissal||'').toLowerCase()==='run out').length, motm: CRICKET_DATA.motm.filter(r=>r.MOTM===p2).length};
-
-  // Matches played each
-  const m1 = new Set(CRICKET_DATA.batting.filter(r=>r.Batter===p1).map(r=>r.Date+r.Opponent).concat(CRICKET_DATA.bowling.filter(r=>r.Bowler===p1).map(r=>r.Date+r.Opponent))).size;
-  const m2 = new Set(CRICKET_DATA.batting.filter(r=>r.Batter===p2).map(r=>r.Date+r.Opponent).concat(CRICKET_DATA.bowling.filter(r=>r.Bowler===p2).map(r=>r.Date+r.Opponent))).size;
-
-  // Win % when playing
-  const wins1 = CRICKET_DATA.batting.filter(r=>r.Batter===p1&&r['W/L']==='W').length;
-  const played1 = CRICKET_DATA.batting.filter(r=>r.Batter===p1&&(r['W/L']==='W'||r['W/L']==='L')).length;
-  const wins2 = CRICKET_DATA.batting.filter(r=>r.Batter===p2&&r['W/L']==='W').length;
-  const played2 = CRICKET_DATA.batting.filter(r=>r.Batter===p2&&(r['W/L']==='W'||r['W/L']==='L')).length;
-
-  // Who's ahead on each stat (flip = lower is better). Best figures: more wickets, then fewer runs.
-  function _num(v) { var n = parseFloat(String(v).replace('%', '')); return isNaN(n) ? null : n; }
-  function _lead(v1, v2, flip, kind) {
-    if (kind === 'best') {
-      var a = String(v1).split('/'), b = String(v2).split('/');
-      if (a.length < 2 || b.length < 2) return 0;
-      var w1 = +a[0], w2 = +b[0], r1 = +a[1], r2 = +b[1];
-      return w1 !== w2 ? (w1 > w2 ? 1 : 2) : (r1 !== r2 ? (r1 < r2 ? 1 : 2) : 0);
-    }
-    var n1 = _num(v1), n2 = _num(v2);
-    if (n1 === null || n2 === null || n1 === n2) return 0;
-    return (flip ? n1 < n2 : n1 > n2) ? 1 : 2;
-  }
-  function statRow(label, v1, v2, flip, kind) {
-    var lead = _lead(v1, v2, flip, kind), n1 = _num(v1), n2 = _num(v2), share = 50;
-    if (kind !== 'best' && n1 !== null && n2 !== null && (n1 > 0 || n2 > 0)) {
-      if (flip) { var i1 = n1 > 0 ? 1 / n1 : 0, i2 = n2 > 0 ? 1 / n2 : 0; share = (i1 + i2) ? i1 / (i1 + i2) * 100 : 50; }
-      else share = n1 / (n1 + n2) * 100;
-    } else if (lead) share = lead === 1 ? 65 : 35;
-    return '<div class="cmp-row">' +
-      '<div class="cmp-v cmp-v1' + (lead === 1 ? ' lead' : (lead === 2 ? ' trail' : '')) + '">' + (lead === 1 ? '<span class="cmp-up">▲</span>' : '') + v1 + '</div>' +
-      '<div class="cmp-l">' + label + '</div>' +
-      '<div class="cmp-v cmp-v2' + (lead === 2 ? ' lead' : (lead === 1 ? ' trail' : '')) + '">' + v2 + (lead === 2 ? '<span class="cmp-up">▲</span>' : '') + '</div>' +
-      '<div class="cmp-bar"><span style="width:' + share.toFixed(1) + '%"></span></div></div>';
-  }
-  function teamsOf(p) {
-    var t = new Set(CRICKET_DATA.batting.filter(function(r) { return r.Batter === p; }).map(function(r) { return r.Team; })
-      .concat(CRICKET_DATA.bowling.filter(function(r) { return r.Bowler === p; }).map(function(r) { return r.Team; })));
-    return TEAMS.filter(function(x) { return t.has(x); }).join(' & ') || '—';
-  }
-  function tile(role, label, value, sub, lead) {
-    return '<div class="pf-tile' + (lead ? ' cmp-tile-lead' : '') + '" data-chart-role="' + role + '"><div class="pf-tile-label">' + label + (lead ? ' <span class="cmp-up">▲</span>' : '') + '</div>' +
-      '<div class="pf-tile-val">' + value + '</div>' + (sub ? '<div class="pf-tile-sub">' + sub + '</div>' : '') + '</div>';
-  }
-  function head(i, p, bs, bw, f, m) {
-    var o = i === 1 ? [bs2, bw2, f2] : [bs1, bw1, f1];
-    var L = function(v, ov, flip) { return _lead(v, ov, flip) === 1; };  // v = this player, ov = the other
-    var dis = f.catches + f.stumpings + f.runouts, odis = o[2].catches + o[2].stumpings + o[2].runouts;
-    return '<div class="cmp-meta">' + teamsOf(p) + ' XI · ' + m + ' matches</div><div class="cmp-tiles">' +
-      tile('batting', 'Runs', bs.runs, 'Avg ' + bs.avg, L(bs.runs, o[0].runs)) +
-      tile('batting', 'Strike rate', bs.sr, 'HS ' + bs.hs, L(bs.sr, o[0].sr)) +
-      tile('bowling', 'Wickets', bw.wickets, 'Best ' + bw.best, L(bw.wickets, o[1].wickets)) +
-      tile('bowling', 'Economy', bw.econ, 'Avg ' + bw.avg, L(bw.econ, o[1].econ, true)) +
-      tile('fielding', 'Dismissals', dis, f.catches + ' ct · ' + f.stumpings + ' st · ' + f.runouts + ' ro', L(dis, odis)) +
-      tile('club', 'Man of the Match', f.motm, '', L(f.motm, o[2].motm)) + '</div>';
-  }
-
-  // Batting runs by year for chart
-  const years = [...new Set(CRICKET_DATA.batting.map(r=>r.Date.slice(0,4)))].sort();
-  const runsByYear1 = years.map(y=>CRICKET_DATA.batting.filter(r=>r.Batter===p1&&r.Date.slice(0,4)===y&&typeof r.Runs==='number').reduce((s,r)=>s+r.Runs,0));
-  const runsByYear2 = years.map(y=>CRICKET_DATA.batting.filter(r=>r.Batter===p2&&r.Date.slice(0,4)===y&&typeof r.Runs==='number').reduce((s,r)=>s+r.Runs,0));
-  const wktsByYear1 = years.map(y=>CRICKET_DATA.bowling.filter(r=>r.Bowler===p1&&r.Date.slice(0,4)===y).reduce((s,r)=>s+(r.Wickets||0),0));
-  const wktsByYear2 = years.map(y=>CRICKET_DATA.bowling.filter(r=>r.Bowler===p2&&r.Date.slice(0,4)===y).reduce((s,r)=>s+(r.Wickets||0),0));
-  // batting average and economy per season (null where the player didn't bat / bowl that year)
-  const avgByYear = p => years.map(y => { const s = computeBatStats(CRICKET_DATA.batting.filter(r=>r.Batter===p&&r.Date.slice(0,4)===y))[0]; const v = s ? parseFloat(s.avg) : NaN; return isNaN(v) ? null : v; });
-  const econByYear = p => years.map(y => { const s = computeBowlStats(CRICKET_DATA.bowling.filter(r=>r.Bowler===p&&r.Date.slice(0,4)===y))[0]; const v = s ? parseFloat(s.econ) : NaN; return isNaN(v) ? null : v; });
-  const avgByYear1 = avgByYear(p1), avgByYear2 = avgByYear(p2), econByYear1 = econByYear(p1), econByYear2 = econByYear(p2);
-
-  document.getElementById('cmpHead1').innerHTML = head(1, p1, bs1, bw1, f1, m1);
-  document.getElementById('cmpHead2').innerHTML = head(2, p2, bs2, bw2, f2, m2);
-  const winPct = (w, p) => p ? Math.round(w / p * 100) + '%' : '—';
-  el.innerHTML = `
-    <div class="cmp-key"><span>${p1}</span><span class="cmp-key-mid">▲ marks who's ahead · the bar shows the split</span><span>${p2}</span></div>
-    <div class="pf-stats cmp-stats">
-      <div class="profile-card pf-stat-card" data-chart-role="batting">
-        <div class="profile-section-title" style="margin-top:0">Batting</div>
-        ${statRow('Innings', bs1.inn, bs2.inn)}${statRow('Runs', bs1.runs, bs2.runs)}${statRow('Highest Score', bs1.hs, bs2.hs)}
-        ${statRow('Average', bs1.avg, bs2.avg)}${statRow('Strike Rate', bs1.sr, bs2.sr)}${statRow('50s', bs1.fifties, bs2.fifties)}
-        ${statRow('100s', bs1.hundreds, bs2.hundreds)}${statRow('Not Outs', bs1.notOuts, bs2.notOuts)}${statRow('4s', bs1.fours, bs2.fours)}
-        ${statRow('6s', bs1.sixes, bs2.sixes)}${statRow('Win % (batting)', winPct(wins1, played1), winPct(wins2, played2))}
-      </div>
-      <div class="cmp-stack">
-      <div class="profile-card pf-stat-card" data-chart-role="bowling">
-        <div class="profile-section-title" style="margin-top:0">Bowling</div>
-        ${statRow('Wickets', bw1.wickets, bw2.wickets)}${statRow('Overs', bw1.overs, bw2.overs)}${statRow('Average', bw1.avg, bw2.avg, true)}
-        ${statRow('Economy', bw1.econ, bw2.econ, true)}${statRow('Strike Rate', bw1.sr, bw2.sr, true)}${statRow('Best Figures', bw1.best, bw2.best, false, 'best')}
-        ${statRow('5-Wkt Hauls', bw1.fiveWickets, bw2.fiveWickets)}${statRow('Maidens', bw1.maidens, bw2.maidens)}
-      </div>
-      <div class="profile-card pf-stat-card" data-chart-role="fielding">
-        <div class="profile-section-title" style="margin-top:0">Fielding &amp; awards</div>
-        ${statRow('Catches', f1.catches, f2.catches)}${statRow('Stumpings', f1.stumpings, f2.stumpings)}
-        ${statRow('Run Outs', f1.runouts, f2.runouts)}${statRow('MoTM Awards', f1.motm, f2.motm)}
-      </div>
-      </div>
-    </div>
-    <div class="pf-charts cmp-charts">
-      <div class="chart-card"><div class="chart-title">Runs per Season</div><div class="chart-wrap"><canvas id="cmpChartRuns"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Batting Average by Season</div><div class="chart-wrap"><canvas id="cmpChartAvg"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Wickets per Season</div><div class="chart-wrap"><canvas id="cmpChartWkts"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Economy by Season</div><div class="chart-wrap"><canvas id="cmpChartEcon"></canvas></div></div>
-    </div>
-  `;
-
-  setTimeout(()=>{
-    makeChart('cmpChartRuns',{type:'bar',data:{labels:years,datasets:[
-      {label:p1,data:runsByYear1,backgroundColor:'rgba(63,185,80,0.7)'},
-      {label:p2,data:runsByYear2,backgroundColor:'rgba(88,166,255,0.7)'}
-    ]},options:chartOpts()});
-    makeChart('cmpChartWkts',{type:'bar',data:{labels:years,datasets:[
-      {label:p1,data:wktsByYear1,backgroundColor:'rgba(63,185,80,0.7)'},
-      {label:p2,data:wktsByYear2,backgroundColor:'rgba(88,166,255,0.7)'}
-    ]},options:chartOpts()});
-    makeChart('cmpChartAvg',{type:'line',data:{labels:years,datasets:[
-      {label:p1,data:avgByYear1,borderColor:'#c5202f',backgroundColor:'rgba(197,32,47,0.1)',tension:0.3,spanGaps:true},
-      {label:p2,data:avgByYear2,borderColor:'#c5202f',backgroundColor:'rgba(197,32,47,0.1)',tension:0.3,spanGaps:true}
-    ]},options:chartOpts()});
-    makeChart('cmpChartEcon',{type:'line',data:{labels:years,datasets:[
-      {label:p1,data:econByYear1,borderColor:'#c5202f',backgroundColor:'rgba(197,32,47,0.1)',tension:0.3,spanGaps:true},
-      {label:p2,data:econByYear2,borderColor:'#c5202f',backgroundColor:'rgba(197,32,47,0.1)',tension:0.3,spanGaps:true}
-    ]},options:chartOpts()});
-
-  },150);
-}
 
 // ============================================================
 // BEST XI
@@ -5609,36 +5254,6 @@ function tpCopy() {
   else window.prompt('Copy the team sheet:', text);
 }
 
-function renderSeason() {
-  const yr=document.getElementById('seasonYear').value, tm=document.getElementById('seasonTeam').value;
-  document.getElementById('season-label').textContent=yr+' Season';
-  let rows=CRICKET_DATA.matches.filter(r=>r.Date.slice(0,4)===yr);
-  if(tm) rows=rows.filter(r=>r.Team===tm);
-  rows=rows.sort((a,b)=>a.Date>b.Date?1:-1);
-  const wins=rows.filter(r=>r.Result==='W').length, losses=rows.filter(r=>r.Result==='L').length;
-  const avgRS=rows.length?Math.round(rows.reduce((s,r)=>s+(r['Runs Scored']||0),0)/rows.length):0;
-  const totalWkts=rows.reduce((s,r)=>s+(r['Wickets Taken']||0),0);
-  var seasonWinPct = rows.length?Math.round(wins/rows.length*100):0;
-  // Trend arrows always shown on Season page since a specific year is always selected
-  var prevSeasonYr = (parseInt(yr)-1).toString();
-  var prevSeason = getSeasonStats(prevSeasonYr, tm);
-  document.getElementById('season-kpis').innerHTML=`
-    <div class="kpi"><div class="kpi-val">${rows.length}</div><div class="kpi-label">Matches</div>${prevSeason?kpiTrend(rows.length,prevSeason.played):''}</div>
-    <div class="kpi green"><div class="kpi-val">${wins}</div><div class="kpi-label">Wins</div>${prevSeason?kpiTrend(wins,prevSeason.wins):''}</div>
-    <div class="kpi red"><div class="kpi-val" style="color:var(--red)">${losses}</div><div class="kpi-label">Losses</div>${prevSeason?kpiTrend(losses,prevSeason.played-prevSeason.wins,true):''}</div>
-    <div class="kpi amber"><div class="kpi-val">${rows.length-wins-losses}</div><div class="kpi-label">Draws/NR</div></div>
-    <div class="kpi blue"><div class="kpi-val">${seasonWinPct}%</div><div class="kpi-label">Win Rate</div>${prevSeason?kpiTrend(seasonWinPct,prevSeason.winPct):''}</div>
-    <div class="kpi"><div class="kpi-val">${avgRS}</div><div class="kpi-label">Avg Scored</div>${prevSeason?kpiTrend(avgRS,prevSeason.avgScored):''}</div>
-    <div class="kpi"><div class="kpi-val">${totalWkts}</div><div class="kpi-label">Wkts Taken</div></div>
-  `;
-  makeChart('chartSeasonRuns',{type:'bar',data:{labels:rows.map(r=>r.Opponent.slice(0,10)),datasets:[{label:'Scored',data:rows.map(r=>r['Runs Scored']),backgroundColor:'#c5202fbb'},{label:'Conceded',data:rows.map(r=>r['Runs Conceded']),backgroundColor:'#58a6ff66'}]},options:{...chartOpts(),scales:{x:{ticks:{color:'#8b949e',maxRotation:45},grid:{color:'#21262d'}},y:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}}}}});
-  let cumWins=0;
-  makeChart('chartSeasonWins',{type:'line',data:{labels:rows.map(r=>r.Opponent.slice(0,8)),datasets:[{label:'Cumulative Wins',data:rows.map(r=>{if(r.Result==='W')cumWins++;return cumWins;}),borderColor:'#3fb950',backgroundColor:'rgba(63,185,80,0.1)',fill:true,tension:0.3,pointBackgroundColor:'#3fb950'}]},options:chartOpts()});
-  document.querySelector('#tblSeason tbody').innerHTML=rows.map(r=>{
-    const motm=getMOTM(r.Date,r.Opponent,r.Team);
-    return `<tr><td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td><td>${r.Opponent}</td><td>${r['Home/Away']}</td><td><span class="badge badge-${r.Result==='W'?'w':'l'}">${r.Result}</span></td><td>${r['Runs Scored']}/${r['Wickets Lost']}</td><td>${r['Runs Conceded']}/${r['Wickets Taken']}</td><td>${motm?`<span class="badge badge-motm">⭐ ${motm}</span>`:''}</td></tr>`;
-  }).join('');
-}
 
 // ============================================================
 // OPPONENTS
@@ -6255,7 +5870,6 @@ function openMatchDetail(date, opponent, team) {
 function closeMatchDetail() {
   const ov = document.getElementById('mc-overlay'); if (ov) ov.classList.remove('open');
   document.body.classList.remove('mc-lock');
-  const old = document.getElementById('match-detail-panel'); if (old) old.classList.remove('open');
   if (window._mcReturnFocus && window._mcReturnFocus.focus) window._mcReturnFocus.focus();
 }
 
@@ -10681,8 +10295,6 @@ function _filterNote() {
          (teamFilterLabel() ? ', ' + teamFilterLabel() : ', all XIs');
 }
 var KPI_BOARDS = [
-  { box: 'overview-kpis', match: /Top MoTM/i, title: 'Most Man of the Match awards', note: function() { return 'Top 10, all time'; },
-    rows: function() { return _countBy(CRICKET_DATA.motm, function(r) { return r.MOTM; }).map(function(e) { return { player: e.player, value: _plural(e.n, 'award', 'awards') }; }); } },
   { box: 'awards-kpis', match: /Most MoTM/i, title: 'Most Man of the Match awards', note: function() { return 'Top 10, all time'; },
     rows: function() { return _countBy(CRICKET_DATA.motm, function(r) { return r.MOTM; }).map(function(e) { return { player: e.player, value: _plural(e.n, 'award', 'awards') }; }); } },
   { box: 'awards-kpis', match: /Most PotM/i, title: 'Most Player of the Month awards', note: function() { return 'Top 10, all time'; },
@@ -10701,12 +10313,6 @@ var KPI_BOARDS = [
     rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
   { box: 'fielding-kpis', match: /^Stumpings$/i, title: 'Most stumpings', note: _filterNote,
     rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }, function(r) { return (r.Dismissal || '').toLowerCase() === 'stumping' ? 1 : 0; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'season-kpis', match: /^Wkts Taken$/i, title: 'Top wicket-takers',
-    note: function() { var yr = document.getElementById('seasonYear').value, tm = document.getElementById('seasonTeam').value;
-      return 'Top 10, ' + yr + (tm ? ', ' + tm + ' XI' : ', both XIs') + '. The team total also includes run-outs, which aren\'t credited to a bowler.'; },
-    rows: function() { var yr = document.getElementById('seasonYear').value, tm = document.getElementById('seasonTeam').value;
-      return _countBy(CRICKET_DATA.bowling.filter(function(r) { return r.Date.slice(0, 4) === yr && (!tm || r.Team === tm); }), function(r) { return r.Bowler; }, function(r) { return r.Wickets || 0; })
-        .map(function(e) { return { player: e.player, value: _plural(e.n, 'wicket', 'wickets') }; }); } },
   { box: 'chase-kpis', match: /^Highest Successful Chase$/i, title: 'Highest successful chases', note: _filterNote,
     rows: function() { return getFiltered(CRICKET_DATA.matches).filter(function(r) { return r['Bat/Field First'] === 'Field' && r.Result === 'W'; })
       .sort(function(a, b) { return (b['Runs Conceded'] || 0) - (a['Runs Conceded'] || 0); })
@@ -11024,22 +10630,6 @@ function _mcAv(name) {
 }
 
 // ── Result alerts link and "new since your last visit" on the latest results
-function addResultExtras() {
-  var card = document.querySelector('#latest-results-card .lr-card'); if (!card) return;
-  var head = card.querySelector('.lr-record');
-  if (head && !head.querySelector('.lr-alerts')) { head.insertAdjacentHTML('afterbegin', '<button type="button" class="lr-alerts" onclick="openAlertSettings()">&#128276; Alert me</button> <button type="button" class="lr-cal" onclick="openCalendar()">&#128197; Fixtures calendar</button> &middot; '); updateAlertButton(); }
-  var seen = null; try { seen = localStorage.getItem('hessle.lastSeenResult'); } catch (e) {}
-  var newest = '';
-  card.querySelectorAll('.lr-row').forEach(function(r) {
-    var d = r.dataset.date; if (d > newest) newest = d;
-    if (seen && d > seen && !r.querySelector('.lr-new')) r.querySelector('.lr-top').insertAdjacentHTML('beforeend', '<span class="lr-new">New</span>');
-  });
-  try { if (newest && (!seen || newest > seen)) localStorage.setItem('hessle.lastSeenResult', newest); } catch (e) {}
-}
-(function() {
-  var _rlr = renderLatestResults;
-  renderLatestResults = function() { var r = _rlr.apply(this, arguments); try { addResultExtras(); } catch (e) {} return r; };
-})();
 
 // ── Result alerts: one tap. The browser asks to allow notifications, and the phone or computer is added to the
 // list the automation sends new results to (Supabase push_subscriptions, via push_subscribe / push_unsubscribe).
@@ -11155,7 +10745,7 @@ function _loadStreams() {
     STREAMS.videos.forEach(function(v) { if (v.date && v.team) { var k = v.date + '|' + v.team; (STREAMS.byGame[k] = STREAMS.byGame[k] || []).push(v); } });
     STREAMS.ready = true;
     try { syncWatchLive(); } catch (e) {}
-    try { renderLiveCard(); renderOvWatch(); addReplayChips(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {}
+    try { renderLiveCard(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {}
   });
 }
 // ── Phone bar: the Watch button pulses with a LIVE tag while a home game is streaming; live.json is re-checked every 2 minutes
@@ -11172,7 +10762,7 @@ setInterval(function() {
     if (lv.live && lv.since && (Date.now() - Date.parse(lv.since)) > 10 * 3600 * 1000) lv = { live: false };
     var changed = !!lv.live !== !!(STREAMS.live && STREAMS.live.live) || (lv.video_id || lv.id) !== (STREAMS.live && (STREAMS.live.video_id || STREAMS.live.id));
     STREAMS.live = lv; syncWatchLive();
-    if (changed) { try { renderLiveCard(); renderOvWatch(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {} }
+    if (changed) { try { renderLiveCard(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {} }
   });
 }, 120000);
 function streamFor(date, team) { var l = STREAMS.byGame[date + '|' + team]; return l && l[0]; }
@@ -11201,21 +10791,11 @@ function openStream(id, label) {
 function closeStream() { var o = document.getElementById('ytOverlay'); if (!o) return; o.classList.remove('on'); document.getElementById('ytBody').innerHTML = ''; document.body.style.overflow = ''; }
 function renderLiveCard() {
   var el = document.getElementById('ov-live'); if (!el) return;
-  var ow = document.getElementById('ov-watch'); if (ow && !ow.closest('[hidden]')) { el.innerHTML = ''; return; }   // only when the old Watch section is on show
   var lv = STREAMS.live;
   if (!lv || !lv.live || !lv.id) { el.innerHTML = ''; return; }
   var label = lv.team && lv.opponent ? lv.team + ' XI v ' + lv.opponent : (lv.title || 'Hessle CC');
   el.innerHTML = '<section class="table-card ov-block live-card" aria-label="Live stream"><div class="table-header"><span class="table-title"><span class="live-dot" aria-hidden="true"></span>LIVE <span class="live-what">' + _esc(label) + '</span></span>' +
     '<a href="#" class="ov-more" onclick="showPage(\'watch\');return false">Watch page &rarr;</a></div>' + _ytFrame(lv.id, label, false) + '</section>';
-}
-function addReplayChips() {
-  if (!STREAMS.ready) return;
-  document.querySelectorAll('#latest-results-card .lr-row').forEach(function(r) {
-    var v = streamFor(r.dataset.date, r.dataset.team); if (!v || r.querySelector('.lr-watch')) return;
-    var top = r.querySelector('.lr-top'); if (!top) return;
-    top.insertAdjacentHTML('beforeend', '<button type="button" class="lr-watch" aria-label="Watch the stream of this game">&#9654; Replay</button>');
-    top.querySelector('.lr-watch').addEventListener('click', function(e) { e.stopPropagation(); openStream(v.id, _streamLabel(v)); });
-  });
 }
 var _watchXI = 'all', _watchShown = 24;
 function renderWatch() {
@@ -11255,50 +10835,8 @@ function _wtCard(v, why) {
       (why ? '<span class="wt-why">' + _esc(why) + '</span>' : '') +
     '</button>';
 }
-// ════ Off-season: the most entertaining streamed games instead of the newest ════
-// Off-season = no Hessle game in the last 21 days. Each streamed game is scored on how close it was, how many runs
-// were scored and any hundreds or five-fors, and the top four are shown with the reason they were picked.
-function _offSeason() {
-  var last = CRICKET_DATA.matches.reduce(function(a, m) { return /^[WLDT]$/.test(m.Result || '') && m.Date > a ? m.Date : a; }, '');
-  return !!last && (Date.now() - new Date(last + 'T12:00:00').getTime()) / 864e5 > 21;
-}
-function _watchBest(n) {
-  var out = [];
-  STREAMS.videos.forEach(function(v) {
-    var m = v.date && v.team ? CRICKET_DATA.matches.find(function(x) { return x.Date === v.date && x.Team === v.team && x.Opponent === v.opponent; }) : null;
-    if (!m || !/^[WLDT]$/.test(m.Result || '') || typeof m['Runs Scored'] !== 'number' || typeof m['Runs Conceded'] !== 'number') return;
-    var mg = _mcMargin(m), k = parseInt((mg.match(/\d+/) || [0])[0], 10), byRuns = /run/.test(mg), agg = m['Runs Scored'] + m['Runs Conceded'];
-    var tons = CRICKET_DATA.batting.filter(function(r) { return r.Date === m.Date && r.Team === m.Team && typeof r.Runs === 'number' && r.Runs >= 100; });
-    var fives = CRICKET_DATA.bowling.filter(function(r) { return r.Date === m.Date && r.Team === m.Team && (r.Wickets || 0) >= 5; });
-    var close = m.Result === 'T' ? 8 : !mg ? 0 : byRuns ? (k <= 10 ? 9 : k <= 25 ? 4 : 0) : (k <= 2 ? 9 : k <= 4 ? 3 : 0);
-    var s = close + agg / 80 + tons.length * 3 + fives.length * 3 + (m.Result === 'W' ? 1 : 0), why = [];
-    if (m.Result === 'T') why.push('A tie');
-    else if (close) why.push((m.Result === 'W' ? 'Won ' : m.Result === 'L' ? 'Lost ' : '') + mg);
-    if (tons.length) why.push(tons.length === 2 ? 'Twin hundreds' : tons.length > 2 ? tons.length + ' hundreds' : tons[0].Batter + '\u2019s ' + tons[0].Runs);
-    if (fives.length) why.push(fives[0].Bowler + '\u2019s ' + fives[0].Wickets + '-' + fives[0].Runs);
-    if (agg >= 450) why.push(agg + '-run game');
-    out.push({ v: v, s: s, why: why.slice(0, 2).join(' \u00b7 ') });
-  });
-  return out.sort(function(a, b) { return b.s - a.s || (a.v.date < b.v.date ? 1 : -1); }).slice(0, n);
-}
-// ════ Overview: the Watch section (live stream when a home game is on, then the newest replays; the best games in the off-season) ════
-function renderOvWatch() {
-  var el = document.getElementById('ov-watch'); if (!el) return;
-  if (!STREAMS.ready) { el.style.display = 'none'; return; }
-  var lv = STREAMS.live, live = lv && lv.live && lv.id, vids = STREAMS.videos.slice(0, 4), best = null;
-  if (!live) { try { if (_offSeason()) { best = _watchBest(4); if (best.length >= 2) vids = best.map(function(b) { return b.v; }); else best = null; } } catch (e) { best = null; } }
-  if (!live && !vids.length) { el.style.display = 'none'; return; }
-  var label = live ? (lv.team && lv.opponent ? lv.team + ' XI v ' + lv.opponent : (lv.title || 'Hessle CC')) : '';
-  el.style.display = '';
-  el.innerHTML = '<div class="table-header"><span class="table-title" id="ovWatchH">' + (live ? '<span class="live-dot" aria-hidden="true"></span>Watch live <span class="live-what">' + _esc(label) + '</span>' : 'Watch') + '</span>' +
-      '<a href="#" class="ov-more" onclick="showPage(\'watch\');return false">All ' + (STREAMS.videos.length > 4 ? STREAMS.videos.length + ' ' : '') + 'streams &rarr;</a></div>' +
-    (live ? '<div class="ov-wlive">' + _ytFrame(lv.id, label, false) + '</div>' : '<p class="ov-wnote">' + (best ? 'No cricket till the spring, so here are the best games we streamed: the closest finishes and the biggest performances.' : 'Home games are streamed live on YouTube. Catch up on the latest ones here.') + '</p>') +
-    (vids.length ? (live ? '<div class="ov-wsub">Recent replays</div>' : '') + '<div class="wt-grid ov-wgrid">' + (best ? best.map(function(b) { return _wtCard(b.v, b.why); }) : vids.map(function(v) { return _wtCard(v); })).join('') + '</div>' : '');
-}
+// ════ The old pop-up scorecard gets a "Watch the stream" button ════
 (function() {
-  // replay chips follow the latest results whenever they're drawn; the scorecard gets a "Watch the stream" button
-  var _rlr2 = renderLatestResults;
-  renderLatestResults = function() { var r = _rlr2.apply(this, arguments); try { addReplayChips(); } catch (e) {} return r; };
   var _omd = openMatchDetail;
   openMatchDetail = function(date, opponent, team) {
     var r = _omd.apply(this, arguments);
@@ -12177,16 +11715,6 @@ async function shareProfileCard(player) {
 }
 (function() {
   // result cards open the Match Centre; the old pop-up gets a button to it; profiles get a share button
-  var _ro = renderLatestResults;
-  renderLatestResults = function() {
-    var r = _ro.apply(this, arguments);
-    document.querySelectorAll('#latest-results-card .lr-row').forEach(function(row) {
-      var go = function(e) { if (e.target.closest('button,a')) return; e.stopImmediatePropagation(); openMatchCentre(row.dataset.date, row.dataset.team, row.dataset.opp); };
-      row.addEventListener('click', go, true);
-      row.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); openMatchCentre(row.dataset.date, row.dataset.team, row.dataset.opp); } }, true);
-    });
-    return r;
-  };
   // every game that's clicked anywhere on the site opens in the Match Centre (the old pop-up scorecard is only a fallback)
   var _om = openMatchDetail;
   openMatchDetail = function(date, opponent, team) {
@@ -12954,7 +12482,7 @@ function _cellSortText(c) {
 }
 
 // ── Game lists become cards on phones (labels come from the table's own headings), with a Sort menu in place of the headings
-var M_CARD_TABLES = ['tblSeason', 'tblAllMatches', 'tblOppGames', 'tblMotmLog', 'tblBatInnings', 'tblBowlSpells', 'tblClose', 'tblBestChases', 'tblFailedChases', 'tblDefLost', 'tblBestDef', 'tblWinSpells', 'tblChaseBandDetail', 'tblDefBandDetail'];
+var M_CARD_TABLES = ['tblOppGames', 'tblMotmLog', 'tblBatInnings', 'tblBowlSpells', 'tblClose', 'tblBestChases', 'tblFailedChases', 'tblDefLost', 'tblBestDef', 'tblWinSpells', 'tblChaseBandDetail', 'tblDefBandDetail'];
 function _cardify() {
   M_CARD_TABLES.forEach(function(id) { var t = document.getElementById(id); if (t) t.classList.add('m-cards'); });
   document.querySelectorAll('table.m-cards').forEach(function(t) {

@@ -1,47 +1,5 @@
-// ════ Off-season: the most entertaining streamed games instead of the newest ════
-// Off-season = no Hessle game in the last 21 days. Each streamed game is scored on how close it was, how many runs
-// were scored and any hundreds or five-fors, and the top four are shown with the reason they were picked.
-function _offSeason() {
-  var last = CRICKET_DATA.matches.reduce(function(a, m) { return /^[WLDT]$/.test(m.Result || '') && m.Date > a ? m.Date : a; }, '');
-  return !!last && (Date.now() - new Date(last + 'T12:00:00').getTime()) / 864e5 > 21;
-}
-function _watchBest(n) {
-  var out = [];
-  STREAMS.videos.forEach(function(v) {
-    var m = v.date && v.team ? CRICKET_DATA.matches.find(function(x) { return x.Date === v.date && x.Team === v.team && x.Opponent === v.opponent; }) : null;
-    if (!m || !/^[WLDT]$/.test(m.Result || '') || typeof m['Runs Scored'] !== 'number' || typeof m['Runs Conceded'] !== 'number') return;
-    var mg = _mcMargin(m), k = parseInt((mg.match(/\d+/) || [0])[0], 10), byRuns = /run/.test(mg), agg = m['Runs Scored'] + m['Runs Conceded'];
-    var tons = CRICKET_DATA.batting.filter(function(r) { return r.Date === m.Date && r.Team === m.Team && typeof r.Runs === 'number' && r.Runs >= 100; });
-    var fives = CRICKET_DATA.bowling.filter(function(r) { return r.Date === m.Date && r.Team === m.Team && (r.Wickets || 0) >= 5; });
-    var close = m.Result === 'T' ? 8 : !mg ? 0 : byRuns ? (k <= 10 ? 9 : k <= 25 ? 4 : 0) : (k <= 2 ? 9 : k <= 4 ? 3 : 0);
-    var s = close + agg / 80 + tons.length * 3 + fives.length * 3 + (m.Result === 'W' ? 1 : 0), why = [];
-    if (m.Result === 'T') why.push('A tie');
-    else if (close) why.push((m.Result === 'W' ? 'Won ' : m.Result === 'L' ? 'Lost ' : '') + mg);
-    if (tons.length) why.push(tons.length === 2 ? 'Twin hundreds' : tons.length > 2 ? tons.length + ' hundreds' : tons[0].Batter + '\u2019s ' + tons[0].Runs);
-    if (fives.length) why.push(fives[0].Bowler + '\u2019s ' + fives[0].Wickets + '-' + fives[0].Runs);
-    if (agg >= 450) why.push(agg + '-run game');
-    out.push({ v: v, s: s, why: why.slice(0, 2).join(' \u00b7 ') });
-  });
-  return out.sort(function(a, b) { return b.s - a.s || (a.v.date < b.v.date ? 1 : -1); }).slice(0, n);
-}
-// ════ Overview: the Watch section (live stream when a home game is on, then the newest replays; the best games in the off-season) ════
-function renderOvWatch() {
-  var el = document.getElementById('ov-watch'); if (!el) return;
-  if (!STREAMS.ready) { el.style.display = 'none'; return; }
-  var lv = STREAMS.live, live = lv && lv.live && lv.id, vids = STREAMS.videos.slice(0, 4), best = null;
-  if (!live) { try { if (_offSeason()) { best = _watchBest(4); if (best.length >= 2) vids = best.map(function(b) { return b.v; }); else best = null; } } catch (e) { best = null; } }
-  if (!live && !vids.length) { el.style.display = 'none'; return; }
-  var label = live ? (lv.team && lv.opponent ? lv.team + ' XI v ' + lv.opponent : (lv.title || 'Hessle CC')) : '';
-  el.style.display = '';
-  el.innerHTML = '<div class="table-header"><span class="table-title" id="ovWatchH">' + (live ? '<span class="live-dot" aria-hidden="true"></span>Watch live <span class="live-what">' + _esc(label) + '</span>' : 'Watch') + '</span>' +
-      '<a href="#" class="ov-more" onclick="showPage(\'watch\');return false">All ' + (STREAMS.videos.length > 4 ? STREAMS.videos.length + ' ' : '') + 'streams &rarr;</a></div>' +
-    (live ? '<div class="ov-wlive">' + _ytFrame(lv.id, label, false) + '</div>' : '<p class="ov-wnote">' + (best ? 'No cricket till the spring, so here are the best games we streamed: the closest finishes and the biggest performances.' : 'Home games are streamed live on YouTube. Catch up on the latest ones here.') + '</p>') +
-    (vids.length ? (live ? '<div class="ov-wsub">Recent replays</div>' : '') + '<div class="wt-grid ov-wgrid">' + (best ? best.map(function(b) { return _wtCard(b.v, b.why); }) : vids.map(function(v) { return _wtCard(v); })).join('') + '</div>' : '');
-}
+// ════ The old pop-up scorecard gets a "Watch the stream" button ════
 (function() {
-  // replay chips follow the latest results whenever they're drawn; the scorecard gets a "Watch the stream" button
-  var _rlr2 = renderLatestResults;
-  renderLatestResults = function() { var r = _rlr2.apply(this, arguments); try { addReplayChips(); } catch (e) {} return r; };
   var _omd = openMatchDetail;
   openMatchDetail = function(date, opponent, team) {
     var r = _omd.apply(this, arguments);

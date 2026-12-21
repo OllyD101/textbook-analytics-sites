@@ -17,7 +17,7 @@ function _loadStreams() {
     STREAMS.videos.forEach(function(v) { if (v.date && v.team) { var k = v.date + '|' + v.team; (STREAMS.byGame[k] = STREAMS.byGame[k] || []).push(v); } });
     STREAMS.ready = true;
     try { syncWatchLive(); } catch (e) {}
-    try { renderLiveCard(); renderOvWatch(); addReplayChips(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {}
+    try { renderLiveCard(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {}
   });
 }
 // ── Phone bar: the Watch button pulses with a LIVE tag while a home game is streaming; live.json is re-checked every 2 minutes
@@ -34,7 +34,7 @@ setInterval(function() {
     if (lv.live && lv.since && (Date.now() - Date.parse(lv.since)) > 10 * 3600 * 1000) lv = { live: false };
     var changed = !!lv.live !== !!(STREAMS.live && STREAMS.live.live) || (lv.video_id || lv.id) !== (STREAMS.live && (STREAMS.live.video_id || STREAMS.live.id));
     STREAMS.live = lv; syncWatchLive();
-    if (changed) { try { renderLiveCard(); renderOvWatch(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {} }
+    if (changed) { try { renderLiveCard(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {} }
   });
 }, 120000);
 function streamFor(date, team) { var l = STREAMS.byGame[date + '|' + team]; return l && l[0]; }
@@ -63,21 +63,11 @@ function openStream(id, label) {
 function closeStream() { var o = document.getElementById('ytOverlay'); if (!o) return; o.classList.remove('on'); document.getElementById('ytBody').innerHTML = ''; document.body.style.overflow = ''; }
 function renderLiveCard() {
   var el = document.getElementById('ov-live'); if (!el) return;
-  var ow = document.getElementById('ov-watch'); if (ow && !ow.closest('[hidden]')) { el.innerHTML = ''; return; }   // only when the old Watch section is on show
   var lv = STREAMS.live;
   if (!lv || !lv.live || !lv.id) { el.innerHTML = ''; return; }
   var label = lv.team && lv.opponent ? lv.team + ' XI v ' + lv.opponent : (lv.title || 'Hessle CC');
   el.innerHTML = '<section class="table-card ov-block live-card" aria-label="Live stream"><div class="table-header"><span class="table-title"><span class="live-dot" aria-hidden="true"></span>LIVE <span class="live-what">' + _esc(label) + '</span></span>' +
     '<a href="#" class="ov-more" onclick="showPage(\'watch\');return false">Watch page &rarr;</a></div>' + _ytFrame(lv.id, label, false) + '</section>';
-}
-function addReplayChips() {
-  if (!STREAMS.ready) return;
-  document.querySelectorAll('#latest-results-card .lr-row').forEach(function(r) {
-    var v = streamFor(r.dataset.date, r.dataset.team); if (!v || r.querySelector('.lr-watch')) return;
-    var top = r.querySelector('.lr-top'); if (!top) return;
-    top.insertAdjacentHTML('beforeend', '<button type="button" class="lr-watch" aria-label="Watch the stream of this game">&#9654; Replay</button>');
-    top.querySelector('.lr-watch').addEventListener('click', function(e) { e.stopPropagation(); openStream(v.id, _streamLabel(v)); });
-  });
 }
 var _watchXI = 'all', _watchShown = 24;
 function renderWatch() {

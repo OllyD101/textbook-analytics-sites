@@ -117,7 +117,6 @@ function openMatchDetail(date, opponent, team) {
 function closeMatchDetail() {
   const ov = document.getElementById('mc-overlay'); if (ov) ov.classList.remove('open');
   document.body.classList.remove('mc-lock');
-  const old = document.getElementById('match-detail-panel'); if (old) old.classList.remove('open');
   if (window._mcReturnFocus && window._mcReturnFocus.focus) window._mcReturnFocus.focus();
 }
 

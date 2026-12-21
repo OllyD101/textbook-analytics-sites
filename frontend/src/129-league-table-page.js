@@ -829,8 +829,6 @@ function _filterNote() {
          (teamFilterLabel() ? ', ' + teamFilterLabel() : ', all XIs');
 }
 var KPI_BOARDS = [
-  { box: 'overview-kpis', match: /Top MoTM/i, title: 'Most Man of the Match awards', note: function() { return 'Top 10, all time'; },
-    rows: function() { return _countBy(CRICKET_DATA.motm, function(r) { return r.MOTM; }).map(function(e) { return { player: e.player, value: _plural(e.n, 'award', 'awards') }; }); } },
   { box: 'awards-kpis', match: /Most MoTM/i, title: 'Most Man of the Match awards', note: function() { return 'Top 10, all time'; },
     rows: function() { return _countBy(CRICKET_DATA.motm, function(r) { return r.MOTM; }).map(function(e) { return { player: e.player, value: _plural(e.n, 'award', 'awards') }; }); } },
   { box: 'awards-kpis', match: /Most PotM/i, title: 'Most Player of the Month awards', note: function() { return 'Top 10, all time'; },
@@ -849,12 +847,6 @@ var KPI_BOARDS = [
     rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
   { box: 'fielding-kpis', match: /^Stumpings$/i, title: 'Most stumpings', note: _filterNote,
     rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }, function(r) { return (r.Dismissal || '').toLowerCase() === 'stumping' ? 1 : 0; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'season-kpis', match: /^Wkts Taken$/i, title: 'Top wicket-takers',
-    note: function() { var yr = document.getElementById('seasonYear').value, tm = document.getElementById('seasonTeam').value;
-      return 'Top 10, ' + yr + (tm ? ', ' + tm + ' XI' : ', both XIs') + '. The team total also includes run-outs, which aren\'t credited to a bowler.'; },
-    rows: function() { var yr = document.getElementById('seasonYear').value, tm = document.getElementById('seasonTeam').value;
-      return _countBy(CRICKET_DATA.bowling.filter(function(r) { return r.Date.slice(0, 4) === yr && (!tm || r.Team === tm); }), function(r) { return r.Bowler; }, function(r) { return r.Wickets || 0; })
-        .map(function(e) { return { player: e.player, value: _plural(e.n, 'wicket', 'wickets') }; }); } },
   { box: 'chase-kpis', match: /^Highest Successful Chase$/i, title: 'Highest successful chases', note: _filterNote,
     rows: function() { return getFiltered(CRICKET_DATA.matches).filter(function(r) { return r['Bat/Field First'] === 'Field' && r.Result === 'W'; })
       .sort(function(a, b) { return (b['Runs Conceded'] || 0) - (a['Runs Conceded'] || 0); })

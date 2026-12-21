@@ -163,9 +163,9 @@ function initDashboard() {
   var _dle=document.getElementById('dl_batters_entry');if(_dle)_dle.innerHTML=batters.map(b=>`<option value="${b}">`).join('');
 
   const allPlayers = [...new Set([...batters,...bowlers])].sort();
-  // Populate unified compare selects with all players
+  // the profile picker lists every player
   const _allOpts = _opts(allPlayers);
-  ['cmpPlayer1', 'cmpPlayer2', 'profileSelect'].forEach(id => document.getElementById(id).insertAdjacentHTML('beforeend', _allOpts));
+  document.getElementById('profileSelect').insertAdjacentHTML('beforeend', _allOpts);
 
   // Populate new batting selects
   const _batOpts = _opts(batters);
@@ -271,10 +271,10 @@ var PAGE_RENDERERS = {
 };
 // Charts on a page's hidden tabs: built just after the page appears, so what you see first isn't held up
 var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], trends: ['renderHomeAway', 'renderNRR', 'renderCloseGames'] };
-var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpells','tblAllMatches',
+var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpells',
    'tblOpponents','tblBatStats','tblPosBat','tblWinSpells','tblBowlPairs',
    'tblExtras','tblBestChases','tblFailedChases','tblBestDef','tblDefLost',
-   'tblSeason','tblFormBat','tblFormBowl'];
+   'tblFormBat','tblFormBowl'];
 var _pageStale = {};
 // deferred renders still to run: the front-end tests wait for 0 before reading a page
 var _pageDeferredPending = 0;

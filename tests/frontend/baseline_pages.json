@@ -44,7 +44,7 @@
   "buttons": 3,
   "canvases": 0,
   "chars": 7553,
-  "elements": 1225,
+  "elements": 694,
   "sha1": "2cd902c0bf26"
  },
  "fielding": {
@@ -81,10 +81,10 @@
  },
  "matches": {
   "active": true,
-  "buttons": 18,
+  "buttons": 17,
   "canvases": 0,
   "chars": 3156,
-  "elements": 629,
+  "elements": 578,
   "sha1": "4b73f541e621"
  },
  "methodology": {
@@ -113,10 +113,10 @@
  },
  "overview": {
   "active": true,
-  "buttons": 26,
-  "canvases": 2,
+  "buttons": 22,
+  "canvases": 0,
   "chars": 952,
-  "elements": 297,
+  "elements": 220,
   "sha1": "19564bd6047b"
  },
  "profiles": {
@@ -138,9 +138,9 @@
  "season": {
   "active": true,
   "buttons": 72,
-  "canvases": 2,
+  "canvases": 0,
   "chars": 2145,
-  "elements": 465,
+  "elements": 423,
   "sha1": "5c9744d86f72"
  },
  "statquery": {
