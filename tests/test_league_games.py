@@ -125,3 +125,105 @@ def test_changed_game_waiting_is_fetched_next_time(tmp_path):
     c = Counting(tmp_path)
     f3, _ = _upd(c, f2, budget=5)                           # next run fetches the changed scorecard
     assert c.details == [1] and f3["games"][0]["inn"][0]["x"] == 9
+
+
+# ── Task 2: run it, files and the Action
+
+XI_TEAM = {"1st": "1st XI", "2nd": "2nd XI", "3rd": "3rd XI"}
+
+
+def _season(folder, season, divs, refused=(), games=3):
+    """Saved answers for one season: Hessle's listing, one league scorecard per XI, and each division's results."""
+    listing = []
+    for n, xi in enumerate(divs):
+        mid = int(season) * 10 + n
+        listing.append({"id": mid, "competition_type": "League", "league_id": "77", "home_club_name": "Hessle CC",
+                        "home_team_name": XI_TEAM[xi], "away_club_name": "Welton CC", "away_team_name": "1st XI"})
+        _w(folder, f"match_{mid}.json", {"match_details": [{"id": mid, "competition_type": "League", "competition_id": divs[xi], "league_id": "77",
+                                                             "home_club_name": "Hessle CC", "home_team_name": XI_TEAM[xi], "innings": []}]})
+        if xi in refused:
+            _w(folder, f"result_summary_{divs[xi]}_{season}.json", {"_status": 403}); continue
+        rows = [_row(int(divs[xi]) * 100 + i, date=f"0{i + 1}/06/{season}") for i in range(games)]
+        _w(folder, f"result_summary_{divs[xi]}_{season}.json", {"result_summary": rows})
+        for r in rows:
+            _w(folder, f"match_{r['id']}.json", _md(r["id"]))
+    _w(folder, f"matches_{season}.json", {"matches": listing})
+
+
+def _run(folder, out, seasons, mode="publish", cap=100):
+    return lg.run(pc_api.FixtureClient(str(folder)), CFG, seasons, mode, str(out), cap, "3349")
+
+
+def test_dry_run_writes_nothing(tmp_path):
+    src, out = tmp_path / "pc", tmp_path / "league"; src.mkdir()
+    _season(src, "2026", {"1st": "501", "2nd": "502", "3rd": "503"})
+    rep = _run(src, out, ["2026"], mode="dry_run")
+    assert not out.exists() or not any(out.iterdir())
+    assert any("1st XI" in l and "3 added" in l for l in rep["lines"])
+
+
+def test_publish_writes_files_and_index(tmp_path):
+    src, out = tmp_path / "pc", tmp_path / "league"; src.mkdir()
+    _season(src, "2026", {"1st": "501", "2nd": "502", "3rd": "503"}, games=4)
+    _season(src, "2025", {"1st": "401", "2nd": "402", "3rd": "403"})
+    _run(src, out, ["2025", "2026"])
+    names = sorted(os.listdir(out))
+    assert names == ["2025-1st.json", "2025-2nd.json", "2025-3rd.json", "2026-1st.json", "2026-2nd.json", "2026-3rd.json", "index.json"]
+    idx = json.load(open(out / "index.json"))
+    first = idx["files"][0]
+    assert (first["season"], first["xi"], first["file"], first["division_id"], first["division_name"], first["games"]) == ("2026", "1st", "2026-1st.json", "501", "Premier Division", 4)
+    assert [f["season"] for f in idx["files"]] == ["2026"] * 3 + ["2025"] * 3
+    assert json.load(open(out / "2025-2nd.json"))["division_id"] == "402"
+
+
+def test_default_seasons_fill_history(tmp_path):
+    out = tmp_path / "league"; out.mkdir()
+    _w(out, "2026-1st.json", {}); _w(out, "2024-1st.json", {}); _w(out, "2024-2nd.json", {}); _w(out, "2024-3rd.json", {})
+    assert lg.default_seasons(CFG, str(out), 2026) == ["2022", "2023", "2025", "2026"]
+
+
+def test_one_division_failing_doesnt_stop_others(tmp_path):
+    src, out = tmp_path / "pc", tmp_path / "league"; src.mkdir()
+    _season(src, "2026", {"1st": "501", "2nd": "502", "3rd": "503"}, refused=("2nd",))
+    rep = _run(src, out, ["2026"])
+    assert sorted(os.listdir(out)) == ["2026-1st.json", "2026-3rd.json", "index.json"]
+    assert any("2nd XI" in l and "HTTP 403" in l for l in rep["lines"])
+    assert rep["failed"] == 1 and rep["asked"] == 3 and lg.exit_code(rep) == 0
+    everything = tmp_path / "pc2"; everything.mkdir()
+    _season(everything, "2026", {"1st": "501", "2nd": "502", "3rd": "503"}, refused=("1st", "2nd", "3rd"))
+    assert lg.exit_code(_run(everything, tmp_path / "l2", ["2026"])) == 1
+
+
+def test_no_league_match_season(tmp_path):
+    src, out = tmp_path / "pc", tmp_path / "league"; src.mkdir()
+    _season(src, "2026", {"1st": "501", "2nd": "502"})                       # no 3rd XI that season
+    rep = _run(src, out, ["2026"])
+    assert "2026-3rd.json" not in os.listdir(out)
+    assert any(l.startswith("2026 3rd XI: no league division found") for l in rep["lines"])
+    assert lg.exit_code(rep) == 0
+
+
+def test_workflow_commits_only_docs_league_and_uses_env_inputs():
+    wf = open(os.path.join(REPO, ".github", "workflows", "update-league.yml")).read()
+    adds = [l.strip() for l in wf.splitlines() if "git add" in l]
+    assert adds == ["git add docs/league"]
+    run_blocks, inside = [], False
+    for l in wf.splitlines():
+        if l.strip().startswith("run:"):
+            inside = True; run_blocks.append(l); continue
+        if inside and (l.startswith("      - ") or (l.strip() and not l.startswith("          "))):
+            inside = False
+        if inside:
+            run_blocks.append(l)
+    assert run_blocks and not any("${{" in l for l in run_blocks)
+    assert "Update dashboard from Play-Cricket" in wf and "workflow_dispatch" in wf
+
+
+def test_nothing_new_changes_no_file(tmp_path):
+    src, out = tmp_path / "pc", tmp_path / "league"; src.mkdir()
+    _season(src, "2026", {"1st": "501", "2nd": "502", "3rd": "503"})
+    _run(src, out, ["2026"])
+    idx = json.load(open(out / "index.json")); idx["updated"] = "earlier"; _w(out, "index.json", idx)
+    before = {n: open(out / n).read() for n in os.listdir(out)}
+    _run(src, out, ["2026"])
+    assert {n: open(out / n).read() for n in os.listdir(out)} == before

@@ -129,3 +129,138 @@ def update_division(client, existing, season, xi, league_id, division_id, budget
     f = {"season": str(season), "xi": xi, "league_id": str(league_id), "division_id": str(division_id), "division_name": name,
          "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "teams": teams, "games": games}
     return f, changes
+
+
+XI_ORDER = {"1st": 0, "2nd": 1, "3rd": 2}
+
+
+def _load(path):
+    import json
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def default_seasons(cfg, out_dir, year):
+    """The current season, plus every season from first_season that has no file yet or still has scorecards waiting."""
+    first = int((cfg.get("league") or {}).get("first_season", 2022))
+    names = os.listdir(out_dir) if os.path.isdir(out_dir) else []
+    out = []
+    for s in range(first, int(year) + 1):
+        files = [n for n in names if n.startswith(f"{s}-") and n.endswith(".json")]
+        waiting = any(not g.get("inn") for n in files for g in ((_load(os.path.join(out_dir, n)) or {}).get("games") or []))
+        if s == int(year) or not files or waiting:
+            out.append(str(s))
+    return out
+
+
+def build_index(out_dir):
+    files = []
+    for n in os.listdir(out_dir):
+        if n == "index.json" or not n.endswith(".json"):
+            continue
+        f = _load(os.path.join(out_dir, n)) or {}
+        if not f.get("season"):
+            continue
+        files.append({"season": f["season"], "xi": f.get("xi"), "file": n, "division_id": f.get("division_id"),
+                      "division_name": f.get("division_name"), "games": len(f.get("games") or [])})
+    files.sort(key=lambda x: (-int(x["season"]), XI_ORDER.get(x["xi"], 9)))
+    return {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "files": files}
+
+
+def _save(path, obj):
+    import json
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
+def run(client, cfg, seasons, mode, out_dir, max_details, site_id):
+    """Brings every Hessle division of the given seasons up to date. Writes files only in publish mode."""
+    rep = {"lines": [], "asked": 0, "failed": 0, "fetched": 0}
+    budget = {"left": int(max_details)}
+    start = budget["left"]
+    for season in seasons:
+        try:
+            divs = find_divisions(client, cfg, season, site_id)
+        except PlayCricketError as e:
+            rep["asked"] += 1; rep["failed"] += 1
+            rep["lines"].append(f"{season}: couldn't read Hessle's own match list ({e})"); continue
+        for xi, d in sorted(divs.items(), key=lambda kv: XI_ORDER.get(kv[0], 9)):
+            label = f"{season} {xi} XI"
+            if d["note"]:
+                rep["lines"].append(f"{label}: {d['note']}"); continue
+            path = os.path.join(out_dir, f"{season}-{xi}.json")
+            rep["asked"] += 1
+            try:
+                f, ch = update_division(client, _load(path), season, xi, d["league_id"], d["division_id"], budget)
+            except PlayCricketError as e:
+                rep["failed"] += 1
+                rep["lines"].append(f"{label}: couldn't read the division ({e})"); continue
+            line = f"{label}: {f['division_name'] or d['division_id']} — {len(f['games'])} games ({ch['added']} added, {ch['updated']} updated, {ch['removed']} removed"
+            line += f", {ch['waiting']} waiting for scorecards)" if ch["waiting"] else ")"
+            rep["lines"].append(line)
+            rep["lines"] += [f"  check: {c}" for c in ch["checks"]]
+            if mode == "publish" and (ch["added"] or ch["updated"] or ch["removed"] or not os.path.exists(path)):
+                os.makedirs(out_dir, exist_ok=True)
+                _save(path, f)
+                rep["saved"] = rep.get("saved", 0) + 1
+    rep["fetched"] = start - budget["left"]
+    idx = os.path.join(out_dir, "index.json")
+    if mode == "publish" and os.path.isdir(out_dir) and (rep.get("saved") or not os.path.exists(idx)):
+        _save(idx, build_index(out_dir))         # only when a file changed: a quiet run commits nothing
+    rep["lines"].append(f"Scorecards fetched: {rep['fetched']} (at most {start} a run)" + ("" if mode == "publish" else " — dry run, nothing saved"))
+    return rep
+
+
+def exit_code(rep):
+    """1 only when every division (or season list) asked for failed."""
+    return 1 if rep["asked"] and rep["failed"] == rep["asked"] else 0
+
+
+def main():
+    import argparse
+    import json
+    from pc_api import FixtureClient, PlayCricketClient
+    here = os.path.dirname(os.path.abspath(__file__))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", default=os.environ.get("PIPELINE_MODE") or None)
+    ap.add_argument("--seasons", default=os.environ.get("LEAGUE_SEASONS") or "")
+    ap.add_argument("--max-details", type=int, default=None)
+    ap.add_argument("--fixtures")
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(here), "docs", "league"))
+    a = ap.parse_args()
+    with open(os.path.join(here, "config.json"), encoding="utf-8") as f:
+        cfg = json.load(f)
+    mode = (a.mode or "dry_run").lower()
+    if mode not in ("dry_run", "publish"):
+        sys.exit(f"unknown mode {mode}")
+    year = datetime.now(timezone.utc).year
+    if a.seasons.strip():
+        lo, _, hi = a.seasons.strip().partition("-")
+        if not (lo.isdigit() and (not hi or hi.isdigit())):
+            sys.exit("--seasons must be a year or a range like 2022-2026")
+        seasons = [str(s) for s in range(int(lo), int(hi or lo) + 1)]
+    else:
+        seasons = default_seasons(cfg, a.out, year)
+    cap = a.max_details or int(os.environ.get("LEAGUE_MAX_DETAILS") or 0) or (cfg.get("league") or {}).get("max_details", 300)
+    site_id = os.environ.get("PLAY_CRICKET_SITE_ID") or cfg.get("site_id")
+    try:
+        client = FixtureClient(a.fixtures) if a.fixtures else PlayCricketClient(os.environ.get("PLAY_CRICKET_API_TOKEN"), cfg.get("pause_seconds", 1.0))
+    except PlayCricketError as e:
+        print(str(e)); sys.exit(1)
+    rep = run(client, cfg, seasons, mode, a.out, cap, site_id)
+    head = f"League games ({mode}), seasons {', '.join(seasons)}"
+    print("\n".join([head] + rep["lines"]))
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write("\n".join(["### " + head] + ["- " + l.strip() for l in rep["lines"]]) + "\n")
+    sys.exit(exit_code(rep))
+
+
+if __name__ == "__main__":
+    main()

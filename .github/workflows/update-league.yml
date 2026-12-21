@@ -1,0 +1,64 @@
+name: Update league games
+
+# Every game in each Hessle division (2022 on), saved to docs/league/ for the League, Scouting and Live pages.
+# Runs after each regular update, and by hand (Actions > Update league games > Run workflow) - e.g. once with a high
+# "max scorecards" to fetch every past season in one go (about 30 minutes). It only ever saves docs/league/, so a problem
+# here never touches Hessle's own data.
+
+on:
+  workflow_run:
+    workflows: ["Update dashboard from Play-Cricket"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry_run = report only, publish = save the files"
+        type: choice
+        options: [dry_run, publish]
+        default: dry_run
+      seasons:
+        description: "Seasons, e.g. 2026 or 2022-2026 (blank = this season plus any not fetched yet)"
+        required: false
+      max_details:
+        description: "Most scorecards to fetch this run"
+        default: "2000"
+
+permissions:
+  contents: write                   # to commit docs/league
+
+concurrency:
+  group: update-league
+  cancel-in-progress: false
+
+jobs:
+  league:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch the league's games from Play-Cricket
+        env:
+          PLAY_CRICKET_API_TOKEN: ${{ secrets.PLAY_CRICKET_API_TOKEN }}
+          PLAY_CRICKET_SITE_ID: ${{ vars.PLAY_CRICKET_SITE_ID }}
+          # Manual runs use the mode you pick; automatic runs use the PIPELINE_MODE variable (dry_run until you switch it)
+          PIPELINE_MODE: ${{ github.event.inputs.mode || vars.PIPELINE_MODE || 'dry_run' }}
+          LEAGUE_SEASONS: ${{ github.event.inputs.seasons }}       # passed as variables, never pasted into the command
+          LEAGUE_MAX_DETAILS: ${{ github.event.inputs.max_details }}
+        run: python pipeline/league_games.py
+      - name: Save the league files
+        if: success()
+        run: |
+          git config user.name "dashboard-bot"
+          git config user.email "dashboard-bot@users.noreply.github.com"
+          if [ ! -d docs/league ]; then echo "No league files yet (dry run?)"; exit 0; fi
+          git add docs/league
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+          else
+            git commit -m "Update league games ($(date -u +'%Y-%m-%d %H:%M') UTC)"
+            git pull --rebase --autostash
+            git push
+          fi
