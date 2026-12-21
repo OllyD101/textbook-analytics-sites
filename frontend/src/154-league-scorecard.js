@@ -10,12 +10,14 @@ function _lgcDialog() {
   document.body.appendChild(d);
   return d;
 }
-function lgOpenCard(id, btn) {
-  var y = LG.y, xi = LG.m;
+function lgOpenCard(id, btn, season) {
+  var y = season || LG.y, xi = LG.m;
   lgFile(y, xi).then(function(f) {
     var g = f && f.games.filter(function(q) { return q.id === id; })[0];
     if (!g) return;
-    _LGC.g = g; _LGC.f = f; _LGC.i = 0; _LGC.from = btn || document.activeElement;
+    var d0 = document.getElementById('lgc');
+    _LGC.g = g; _LGC.f = f; _LGC.i = 0;
+    if (!(d0 && d0.open && btn && d0.contains(btn))) _LGC.from = btn || document.activeElement;   // opened from inside the sheet: focus goes back to the first opener
     var d = _lgcDialog();
     _lgcDraw();
     if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }

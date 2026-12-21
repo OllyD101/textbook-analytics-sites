@@ -2501,6 +2501,12 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lgl-c{color:#c9d1d9}.lgl-v{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;color:var(--text)}
 .lgl-more{display:block;width:100%;margin-top:8px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
 .lgl-none{margin:8px 4px;color:var(--muted);font-size:.85rem}.lgl-foot{margin:4px 2px 0;font-size:.74rem;color:var(--muted)}
+.lgp-top{display:flex;align-items:center;gap:12px}.lgp-cr .crest,.lgp-cr .lg-nocr{width:44px;height:44px}.lgp-top h2{margin:0;font-size:1.3rem}.lgp-top .lgc-meta{margin:2px 0 0}
+.lgp-figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lgp-figs>div{padding:9px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--border)}
+.lgp-figs b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.3rem}.lgp-figs small{font-size:.7rem;color:var(--muted)}
+.lgp-g{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 2px;border-top:1px solid rgba(255,255,255,.06);font-size:.85rem}
+.lgp-d{color:var(--muted);font-size:.76rem}.lgp-o{display:flex;align-items:center;gap:7px;min-width:0}.lgp-o>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgp-b{text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.02rem;line-height:1.2}.lgp-b small{font-family:Inter,sans-serif;font-size:.7rem;color:var(--muted)}
 .lgr-clubs{display:flex;gap:8px;overflow-x:auto;margin:0 0 4px;padding-bottom:2px}
 .lgr-clubs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}
 .lgr-clubs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.lgr-clubs .lg-cr .crest,.lgr-clubs .lg-nocr{width:18px;height:18px}
@@ -16002,12 +16008,14 @@ function _lgcDialog() {
   document.body.appendChild(d);
   return d;
 }
-function lgOpenCard(id, btn) {
-  var y = LG.y, xi = LG.m;
+function lgOpenCard(id, btn, season) {
+  var y = season || LG.y, xi = LG.m;
   lgFile(y, xi).then(function(f) {
     var g = f && f.games.filter(function(q) { return q.id === id; })[0];
     if (!g) return;
-    _LGC.g = g; _LGC.f = f; _LGC.i = 0; _LGC.from = btn || document.activeElement;
+    var d0 = document.getElementById('lgc');
+    _LGC.g = g; _LGC.f = f; _LGC.i = 0;
+    if (!(d0 && d0.open && btn && d0.contains(btn))) _LGC.from = btn || document.activeElement;   // opened from inside the sheet: focus goes back to the first opener
     var d = _lgcDialog();
     _lgcDraw();
     if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
@@ -16205,6 +16213,46 @@ function _lgLeaders(body, req) {
   });
 }
 var _LGP = { files: [] };
+// ════ League › a player's card: their batting and bowling in the shown span, and every game they played ════
+function _lgpFig(lbl, v, k) { return '<div data-k="' + k + '"><b>' + _esc(String(v)) + '</b><small>' + lbl + '</small></div>'; }
+function lgOpenPlayer(id, btn) {
+  var files = (_LGP.files || []).slice(), p = lgLeaderStats(files).filter(function(q) { return String(q.id) === String(id); })[0];
+  if (!p) return;
+  var rows = [];
+  files.forEach(function(f) {
+    f.games.forEach(function(g) {
+      var bat = null, bowl = null, mine = '';
+      (g.inn || []).forEach(function(i) {
+        (i.bat || []).forEach(function(b) { if (String(b[1]) === String(id) && !lgNoInnings(b[4])) { bat = b; mine = i.t; } });
+        (i.bowl || []).forEach(function(b) { if (String(b[1]) === String(id)) { bowl = b; mine = mine || (i.t === g.h ? g.a : g.h); } });
+      });
+      if (!mine) { (g.inn || []).forEach(function(i) { (i.bat || []).forEach(function(b) { if (String(b[1]) === String(id)) mine = i.t; }); }); }
+      if (mine) rows.push({ g: g, f: f, bat: bat, bowl: bowl, opp: mine === g.h ? g.a : g.h });
+    });
+  });
+  rows.sort(function(a, b) { return a.g.d < b.g.d ? 1 : a.g.d > b.g.d ? -1 : 0; });
+  var five = (LG.span || 'season') === 'five';
+  var span = five ? 'Last 5 seasons' : LG.y + (files[0] && files[0].division_name ? ' · ' + files[0].division_name : '');
+  var bl = p.inns ? '<h3 class="lgc-sh">Batting</h3><div class="lgp-figs lgp-bat">' + _lgpFig('Inns', p.inns, 'inns') + _lgpFig('Runs', p.runs, 'runs') + _lgpFig('HS', p.hs + (p.hsNo ? '*' : ''), 'hs') +
+    _lgpFig('Avg', _lgAvg(p.runs, p.outs), 'avg') + _lgpFig('SR', p.rBalls ? (p.rRuns / p.rBalls * 100).toFixed(1) : '–', 'sr') + _lgpFig('50s / 100s', p.f50 + ' / ' + p.h100, 'f50') + '</div>' : '';
+  var wl = p.balls ? '<h3 class="lgc-sh">Bowling</h3><div class="lgp-figs lgp-bowl">' + _lgpFig('Overs', _lgOvers(p.balls), 'overs') + _lgpFig('Wkts', p.wkts, 'wkts') + _lgpFig('Best', p.bw >= 0 ? p.bw + '/' + p.br : '–', 'best') +
+    _lgpFig('Avg', _lgAvg(p.bRuns, p.wkts), 'avg') + _lgpFig('Econ', (p.bRuns / p.balls * 6).toFixed(2), 'econ') + _lgpFig('5w', p.fivew, 'fivew') + '</div>' : '';
+  var gl = '<h3 class="lgc-sh">Games</h3><div class="lgp-games">' + rows.map(function(o) {
+    var T = o.f.teams, b = o.bat, w = o.bowl;
+    var bt = b ? (b[2] == null ? '–' : b[2] + (lgNotOut(b[4]) ? '*' : '')) + (b[3] ? ' <small>(' + b[3] + ')</small>' : '') : '<small>did not bat</small>';
+    var wt = w ? (w[5] || 0) + '/' + (w[4] || 0) + ' <small>(' + _esc(String(w[2] || '').replace(/\.0$/, '')) + ')</small>' : '';
+    var dt = new Date(o.g.d + 'T12:00:00'), ds = isNaN(dt) ? o.g.d : dt.toLocaleDateString('en-GB', five ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+    return '<div class="lgp-g" data-d="' + _esc(o.g.d) + '"><span class="lgp-d">' + _esc(ds) + '</span><span class="lgp-o">' + _lgBadge(T[o.opp] || '') + '<span>v ' + _esc(lgShort(T[o.opp] || '', T)) + '</span></span>' +
+      '<span class="lgp-b">' + bt + (wt ? '<br>' + wt : '') + '</span>' + (lgHasCard(o.g) ? '<button type="button" class="lgr-sc" onclick="lgOpenCard(' + o.g.id + ',this,\'' + String(o.f.season).replace(/[^0-9]/g, '') + '\')">Scorecard</button>' : '<span></span>') + '</div>';
+  }).join('') + '</div>';
+  var d = _lgcDialog();
+  _LGC.from = btn || document.activeElement;
+  d.innerHTML = '<div class="lgc-sheet"><div class="lgc-head"><button type="button" class="lgc-x" aria-label="Close" onclick="lgCloseCard()">' + _stIco('<path d="M6 6l12 12M18 6 6 18"/>', 18) + '</button>' +
+    '<div class="lgp-top">' + _lgBadge(p.team).replace('lg-cr', 'lg-cr lgp-cr') + '<div><h2>' + _esc(p.name) + '</h2><p class="lgc-meta">' + _esc(lgShort(p.team, {})) + ' · ' + _esc(span) + '</p></div></div></div>' + bl + wl + gl + '</div>';
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  var s = d.querySelector('.lgc-sheet'); if (s) s.scrollTop = 0;
+  var x = d.querySelector('.lgc-x'); if (x) x.focus();
+}
 </script>
 </body>
 </html>
