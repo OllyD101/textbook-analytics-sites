@@ -2519,6 +2519,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lgr-clubs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.lgr-clubs .lg-cr .crest,.lgr-clubs .lg-nocr{width:18px;height:18px}
 .lgr-day{margin:18px 0 2px;font-size:.74rem;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
 .lgx-empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px}.lgx-empty p{margin:0 0 10px}.lgx-empty p:last-child{margin:0}
+.lgr-g.tap{cursor:pointer}@media (hover:hover){.lgr-g.tap:hover{border-color:#58a6ff66}}
 .lgr-sc{border:0;background:none;color:#58a6ff;font:inherit;font-size:.8rem;cursor:pointer;padding:6px 0 6px 8px;white-space:nowrap}
 .lg-d.mu{color:#8b949e}.lg-nrr.pos{color:#3fb06a}.lg-nrr.neg{color:#ff8a8e}
 .lg-bar{height:8px;border-radius:4px;background:#1c222b;align-self:center}.lg-bar i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.22)}.lg-full.me .lg-bar i{background:#e5484d}
@@ -15599,8 +15600,9 @@ function _lgGameCard(g, f) {
   var r = lgResult(g, f.teams), first = (g.inn || [])[0], order = first && first.t === g.a ? ['a', 'h'] : ['h', 'a'];
   var me = lgIsHessle(f.teams[g.h]) || lgIsHessle(f.teams[g.a]);
   var row = function(s) { var n = f.teams[g[s]] || ''; var nm = _esc(lgShort(n, f.teams)); return '<div class="lgr-t">' + _lgBadge(n) + '<span class="lgr-n">' + (r.win === s ? '<b>' + nm + '</b>' : nm) + '</span><b class="lgr-s">' + _lgScore(g, s) + '</b></div>'; };
-  return '<div class="lgr-g' + (me ? ' me' : '') + '">' + row(order[0]) + row(order[1]) + '<div class="lgr-f"><span>' + _lgResLine(g, f, r) + '</span>' +
-    (lgHasCard(g) ? '<button type="button" class="lgr-sc" onclick="lgOpenCard(' + g.id + ',this)">Scorecard</button>' : '') + '</div></div>';
+  var card = lgHasCard(g);   // the whole card opens the scorecard; the Scorecard button stays for keyboards and screen readers
+  return '<div class="lgr-g' + (me ? ' me' : '') + (card ? ' tap' : '') + '"' + (card ? ' onclick="lgOpenCard(' + g.id + ',this.querySelector(\'.lgr-sc\'))"' : '') + '>' + row(order[0]) + row(order[1]) + '<div class="lgr-f"><span>' + _lgResLine(g, f, r) + '</span>' +
+    (card ? '<button type="button" class="lgr-sc" onclick="event.stopPropagation();lgOpenCard(' + g.id + ',this)">Scorecard</button>' : '') + '</div></div>';
 }
 function _lgHistory(xi) {
   var ys = Object.keys(LEAGUE_HISTORY).sort().filter(function(y) { return !_lgPre(xi, y); }), pts = [];
