@@ -4,6 +4,7 @@ function _lgMsg(body, txt, retry) {
 }
 // Shared by Results and Leaders: draws the file for the chosen season and XI, or says why there isn't one
 function _lgWithFile(body, req, y, xi, draw) {
+  if (_lgPre(xi, y)) return _lgMsg(body, 'No ' + y + ' games played yet.');
   body.innerHTML = '<div class="lgx-empty"><p>Loading…</p></div>';
   lgLoadIndex().then(function(idx) {
     if (req !== LG.req) return;
@@ -41,6 +42,34 @@ function _lgResults(body, req) {
       if (g.d !== day) { day = g.d; html += '<h3 class="lgr-day">' + _esc(_lgDay(g.d)) + '</h3>'; }
       html += _lgGameCard(g, f);
     });
-    body.innerHTML = chips + (html || '<div class="lgx-empty"><p>No games for this club yet.</p></div>');
+    var h2h = LG.club && LG.club !== 'hessle' && ids.some(function(id) { return lgIsHessle(f.teams[id]); }) ? '<div class="lgr-h2h" id="lgr-h2h"></div>' : '';
+    body.innerHTML = chips + h2h + (html || '<div class="lgx-empty"><p>No games for this club yet.</p></div>');
+    if (h2h) _lgH2HStrip(req, LG.y, LG.m, LG.club, clubs[LG.club]);
+    var cr = body.querySelector('.lgr-clubs'), con = cr && cr.querySelector('.on');   // the chosen club's chip in view
+    if (con) cr.scrollLeft = Math.max(0, con.offsetLeft - cr.offsetLeft - 8);
+  });
+}
+
+// Hessle (this XI) against one club: this season's results as boxes, and a tally over the last five seasons
+function _lgH2HStrip(req, y, xi, club, c) {
+  lgLoadIndex().then(function(idx) {
+    var ss = lgSeasonsWithFiles(idx, xi).filter(function(s) { return s <= String(y); }).slice(0, 5);
+    return Promise.all(ss.map(function(s) { return lgFile(s, xi); }));
+  }).then(function(fs) {
+    var el = document.getElementById('lgr-h2h'); if (req !== LG.req || !el) return;
+    var t = { W: 0, L: 0, D: 0, A: 0 }, now = [];
+    (fs || []).filter(Boolean).forEach(function(q) {
+      lgSortGames(q.games).reverse().forEach(function(g) {
+        var hs = ['h', 'a'].filter(function(s) { return lgIsHessle(q.teams[g[s]]); })[0]; if (!hs) return;
+        if (_crestKey(lgClubOf(q.teams[g[hs === 'h' ? 'a' : 'h']])) !== club) return;
+        var k = lgKindFor(lgResult(g, q.teams), hs); if (!k) return;
+        t[k]++; if (String(q.season) === String(y)) now.push(k);
+      });
+    });
+    var parts = [];
+    if (t.W) parts.push('won ' + t.W); if (t.L) parts.push('lost ' + t.L); if (t.D) parts.push('drawn or tied ' + t.D); if (t.A) parts.push(t.A + ' abandoned');
+    el.innerHTML = '<div class="lgr-h2h-in">' + _lgBadge('Hessle CC') + '<b>Hessle v ' + _esc(c ? c.n : '') + '</b>' + (c ? _lgBadge(c.t) : '') + '</div>' +
+      '<div class="lgr-h2h-row"><small>' + _esc(String(y)) + '</small>' + (now.length ? _lgFormBoxes(now) : '<small>no games</small>') + '</div>' +
+      '<p>Last 5 seasons: ' + (parts.length ? parts.join(', ') : 'no games') + '</p>';
   });
 }

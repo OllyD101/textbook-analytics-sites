@@ -65,7 +65,7 @@ var LG_COLS = {
 var LG_CHIP = { runs: ['bat', 'runs'], wkts: ['bowl', 'wkts'], bavg: ['bat', 'bavg'], bowlavg: ['bowl', 'bowlavg'], sr: ['bat', 'sr'], econ: ['bowl', 'econ'], hs: ['bat', 'hs'], best: ['bowl', 'best'] };
 function _lgCol(kind, k) { return LG_COLS[kind].filter(function(c) { return c.k === k; })[0]; }
 function lgSetSpan(s) { LG.span = s; renderLg(); }
-function lgSetMeas(m) { LG.meas = m; LG.sort = null; LG.all = false; renderLg(); }
+function lgSetMeas(m) { LG.meas = m; LG.sort = null; LG.lim = 0; renderLg(); }
 function lgSortBy(k) {
   var kind = LG_CHIP[LG.meas || 'runs'][0], c = _lgCol(kind, k); if (!c) return;
   var cur = LG.sort || { k: LG_CHIP[LG.meas || 'runs'][1], dir: 0 };
@@ -73,7 +73,7 @@ function lgSortBy(k) {
   renderLg();
 }
 function _lgDir(kind, s) { if (s.dir) return s.dir; var c = _lgCol(kind, s.k); return c && c.low ? 1 : -1; }
-function lgShowAll() { LG.all = true; renderLg(); }
+function lgShowMore() { LG.lim = Math.max(10, LG.lim || 10) + 50; renderLg(); }
 var _lgQT;
 // Typing in the search box redraws only the rows below it, so the box (and a phone's keyboard) stays put
 function lgSearch(q) {
@@ -99,7 +99,7 @@ function _lgTable(ps, kind, sort, opts) {
   cols = [first].concat(cols.filter(function(c) { return c !== first; }));
   var all = _lgRank(ps, kind, sort).map(function(p, i) { return { p: p, n: i + 1 }; });
   var q = (opts.q || '').trim().toLowerCase();
-  var shown = q ? all.filter(function(o) { return (o.p.name + ' ' + lgShort(o.p.team, {})).toLowerCase().indexOf(q) !== -1; }) : opts.all ? all : all.slice(0, opts.n);
+  var lim = Math.max(opts.n, opts.lim || 0), shown = q ? all.filter(function(o) { return (o.p.name + ' ' + lgShort(o.p.team, {})).toLowerCase().indexOf(q) !== -1; }) : all.slice(0, lim);
   var me = all.slice(0, opts.n).filter(function(o) { return lgIsHessle(o.p.team); }).length;
   var head = '<div class="lgl-top"><h3>' + _esc(opts.title) + '</h3>' + (opts.more ? '<button type="button" class="lgx-all" onclick="' + opts.more + '">See all</button>' : (!q && me ? '<small>' + me + ' Hessle in the top ' + opts.n + '</small>' : '')) + '</div>';
   var th = '<thead><tr class="lgl-h"><th class="lgl-k" scope="col">#</th><th class="lgl-p" scope="col">Player</th>' + cols.map(function(c) {
@@ -112,7 +112,7 @@ function _lgTable(ps, kind, sort, opts) {
       cols.map(function(c, k) { return '<td class="' + (k === 0 ? 'lgl-v' : 'lgl-c') + '">' + _esc(String(c.s(p))) + '</td>'; }).join('') + '</tr>';
   }).join('');
   var empty = !all.length ? '<p class="lgl-none">' + (first.min ? 'Nobody has reached the minimum yet.' : 'No one yet.') + '</p>' : (q && !shown.length ? '<p class="lgl-none">No player or club matches “' + _esc(opts.q) + '”.</p>' : '');
-  var more = !q && !opts.all && opts.showAll && all.length > opts.n ? '<button type="button" class="lgl-more" onclick="lgShowAll()">Show all ' + all.length + '</button>' : '';
+  var left = all.length - lim, more = !q && opts.showAll && left > 0 ? '<button type="button" class="lgl-more" onclick="lgShowMore()">Show ' + Math.min(50, left) + ' more (' + left + ' left)</button>' : '';
   var res = (all.length && shown.length ? '<div class="lgl-scroll"><table class="lgl-t">' + th + '<tbody>' + rows + '</tbody></table></div>' : '') + empty + more;
   if (opts.only) return res;
   return '<section class="st-card lgl-list">' + head + (opts.search ? '<input type="search" class="lgl-q" placeholder="Find a player or club" aria-label="Find a player or club" value="' + _esc(opts.q || '') + '" oninput="lgSearch(this.value)">' : '') +
@@ -143,7 +143,7 @@ function _lgLeaders(body, req) {
         divs = '<p class="lgl-divs">' + Object.keys(by).map(function(n) { return _esc(n) + ' ' + _lgYears2(by[n]); }).join(' · ') + '</p>';
       }
       var title = { runs: 'Most runs', wkts: 'Most wickets', bavg: 'Batting averages', bowlavg: 'Bowling averages', sr: 'Strike rates', econ: 'Economy rates', hs: 'Highest scores', best: 'Best bowling' }[key];
-      var mainOpts = { n: 10, title: title, all: LG.all, q: LG.q, search: true, sortable: true, showAll: true };
+      var mainOpts = { n: 10, title: title, lim: LG.lim, q: LG.q, search: true, sortable: true, showAll: true };
       _LGP.last = { ps: ps, kind: kind, sort: sort, opts: mainOpts };
       var foc = document.activeElement, fk = foc && foc.closest && foc.closest('#lg-body th') ? foc.getAttribute('onclick') : '';
       body.innerHTML = seg + meas + divs + _lgTable(ps, kind, sort, mainOpts) +
