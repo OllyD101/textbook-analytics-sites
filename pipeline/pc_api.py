@@ -66,6 +66,14 @@ class PlayCricketClient:
         """Every game with a result in one division (asked of the league's own site)."""
         return self._get("result_summary.json", site_id=site_id, season=season, division_id=division_id).get("result_summary", [])
 
+    def competitions(self, league_id, season):
+        """The league's divisions for a season: [{id, name}]."""
+        return self._get("competitions.json", league_id=league_id, season=season, competition_type="divisions").get("competitions", [])
+
+    def competition_teams(self, division_id):
+        """The teams in one division: [{club_name, team_name, ...}]."""
+        return self._get("competition_teams.json", id=division_id).get("competition_teams", [])
+
 
 class FixtureClient:
     """Reads saved responses: matches_<season>.json, match_<id>.json, league_<division_id>.json"""
@@ -94,6 +102,12 @@ class FixtureClient:
         if d.get("_status"):                # a saved stand-in for Play-Cricket refusing the request
             raise PlayCricketError(f"result_summary.json refused (HTTP {d['_status']})")
         return d.get("result_summary", [])
+
+    def competitions(self, league_id, season):
+        return (self._load(f"competitions_{league_id}_{season}.json") or {}).get("competitions", [])
+
+    def competition_teams(self, division_id):
+        return (self._load(f"competition_teams_{division_id}.json") or {}).get("competition_teams", [])
 
     def league_table(self, division_id):
         d = self._load(f"league_{division_id}.json")

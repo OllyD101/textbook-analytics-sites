@@ -32,9 +32,11 @@ function lgOpenPlayer(id, btn) {
       '<span class="lgp-b">' + bt + (wt ? '<br>' + wt : '') + nc + '</span>' + (lgHasCard(o.g) ? '<button type="button" class="lgr-sc" onclick="lgOpenCard(' + o.g.id + ',this,\'' + String(o.f.season).replace(/[^0-9]/g, '') + '\')">Scorecard</button>' : '<span></span>') + '</div>';
   }).join('') + '</div>';
   var d = _lgcDialog();
-  _LGC.from = btn || document.activeElement;
+  if (!d.open) _LGC.from = btn || document.activeElement;
+  _LGP.cur = { id: String(id).replace(/[^0-9a-z]/gi, ''), name: p.name };
+  var pn = lgIsHessle(p.team) ? lgProfileName(p.name) : '';
   d.innerHTML = '<div class="lgc-sheet"><div class="lgc-head"><button type="button" class="lgc-x" aria-label="Close" onclick="lgCloseCard()">' + _stIco('<path d="M6 6l12 12M18 6 6 18"/>', 18) + '</button>' +
-    '<div class="lgp-top">' + _lgBadge(p.team).replace('lg-cr', 'lg-cr lgp-cr') + '<div><h2>' + _esc(p.name) + '</h2><p class="lgc-meta">' + _esc(lgShort(p.team, {})) + ' · ' + _esc(span) + '</p></div></div></div>' + bl + wl + gl + '</div>';
+    '<div class="lgp-top">' + _lgBadge(p.team).replace('lg-cr', 'lg-cr lgp-cr') + '<div><h2>' + _esc(p.name) + '</h2><p class="lgc-meta">' + _esc(lgShort(p.team, {})) + ' · ' + _esc(span) + '</p></div></div>' + (pn ? '<button type="button" class="lgp-prof" data-p="' + _esc(pn) + '" onclick="lgProfile(this.dataset.p)">Open full Hessle profile</button>' : '') + '</div>' + bl + wl + gl + '</div>';
   if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
   var s = d.querySelector('.lgc-sheet'); if (s) s.scrollTop = 0;
   var x = d.querySelector('.lgc-x'); if (x) x.focus();
