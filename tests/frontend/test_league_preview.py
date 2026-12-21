@@ -5,7 +5,8 @@ from league_fixtures import serve_league
 NEXT = """() => {
   const row = (t, isH) => ({ pos: 0, team: t, short: t.replace(/ CC$/, ''), P: 0, W: 0, T: 0, L: 0, pts: 0, nrr: 0, isHessle: !!isH, rem: 0 });
   LEAGUE_HISTORY['2027'] = { '1st': { division_name: 'Premier Division', rows: [
-    row('Brandesburton CC'), row('Cottingham CC'), row('Hessle CC', true), row('Swanland CC'), row('Zeta CC')] } };
+    row('Brandesburton CC'), row('Cottingham CC'), row('Hessle CC', true), row('Swanland CC'), row('Welton CC'), row('Zeta CC')] },
+    '2nd': { division_name: 'Division Two', rows: [row('Hessle CC 2nd XI', true), row('Welton CC'), row('Kirkella CC')] } };
   LG.y = ''; LG.t = 'tables'; renderLg.done = 0;
 }"""
 
@@ -43,6 +44,10 @@ def test_each_team_with_last_seasons_finish(browser, site_url):
     assert "12th last season" in _row(page, "Brandesburton")
     assert "7th in the 2nd XI division" in _row(page, "Swanland")      # came from another of our divisions
     assert "New" in _row(page, "Zeta")
+    second = page.locator(".lpv-div").nth(1)
+    welton2 = second.locator(".lpv-t", has_text="Welton").inner_text()
+    assert "New" in welton2 and "Premier" not in welton2                 # their 1st XI is still in the Premier Division
+    assert "11th last season" in second.locator(".lpv-t", has_text="Kirkella").inner_text()
     names = page.locator(".lpv-div .lpv-t .lpv-n").all_inner_texts()
     assert names[:2] == ["Cottingham", "Hessle"]                         # last season's order first, newcomers after
     assert errors == []
@@ -72,4 +77,14 @@ def test_home_links_to_the_preview_before_fixtures(browser, site_url):
     assert "2027 season preview" in page.inner_text("#hb-next")
     page.click("#hb-next .hb-pv")
     page.wait_for_selector(".lpv-div", timeout=15000)
+    assert errors == []
+
+
+def test_no_preview_once_some_divisions_have_started(browser, site_url):
+    page, errors = open_site(browser, site_url, width=390)
+    serve_league(page)
+    page.evaluate("() => showPage('league')")
+    page.evaluate(NEXT)
+    page.evaluate("() => { LEAGUE_HISTORY['2027']['1st'].rows[0].P = 3; renderLg(); }")
+    assert page.locator("#lgtab-preview").count() == 0
     assert errors == []
