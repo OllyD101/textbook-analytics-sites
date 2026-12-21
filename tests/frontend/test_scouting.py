@@ -52,6 +52,48 @@ def test_home_next_up_with_scout_links(browser, site_url):
     page.click("#hb-next .sc-next >> nth=0 >> .sc-scout")
     page.wait_for_selector("#op-league .sc-xi", timeout=15000)
     assert page.evaluate("() => document.getElementById('page-opponents').classList.contains('active')")
+    assert "No games against" not in page.inner_text("#op-detail")               # "Cottingham" finds Hessle's games v "Cottingham CC"
+    assert "HEAD TO HEAD" in page.inner_text("#op-detail")
+    assert errors == []
+
+
+def test_excel_style_fixtures_file(browser, site_url):
+    page, errors = open_site(browser, site_url, width=390)
+    body = "\ufeffDate,XI,Opponent,Home/Away\n09/05/2099,1st XI,\"Cottingham\",H\n"
+    page.route("**/fixtures.csv*", lambda r: r.fulfill(status=200, body=body, content_type="text/csv"))
+    page.evaluate("() => { HBX.fxAsked = false; renderHub(); }")
+    page.wait_for_selector("#hb-next .sc-next", timeout=15000)
+    t = page.inner_text("#hb-next")
+    assert "09 May 99" in t and "1st XI" in t and "XI XI" not in t and "Home" in t
+    assert errors == []
+
+
+def test_search_answer_has_scout_links(browser, site_url):
+    page, errors = open_site(browser, site_url, width=390)
+    _fixtures(page, ["2099-05-09,1st,Cottingham,Home"])
+    page.evaluate("() => { HBX.fxAsked = false; renderHub(); }")
+    page.fill("#hbQ", "next fixtures")
+    page.wait_for_selector("#hbNext .sc-scout", timeout=15000)
+    assert errors == []
+
+
+def test_scorecard_from_the_report_leaves_the_league_page_alone(browser, site_url):
+    page, errors = _report(browser, site_url)
+    page.evaluate("() => { LG.m = '2nd'; }")                                    # the League page was last on the 2nd XI
+    btn = page.locator("#op-league button.sc-game").first
+    btn.click()
+    page.wait_for_selector("#lgc[open]", timeout=5000)
+    assert page.evaluate("() => LG.m") == "2nd"
+    assert "Cottingham" in page.inner_text("#lgc")                               # the 1st XI game still opened
+    assert errors == []
+
+
+def test_quick_switch_keeps_the_last_club(browser, site_url):
+    page, errors = open_site(browser, site_url, width=390)
+    serve_league(page, delay={"2026-1st.json": 600})
+    page.evaluate("() => { openOppDetail('Cottingham CC'); openOppDetail('Hull Zingari'); }")
+    page.wait_for_timeout(1500)
+    assert page.inner_text("#op-league").strip() == ""
     assert errors == []
 
 

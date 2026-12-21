@@ -3,12 +3,16 @@ var SC = { xi: '', req: 0 };
 function _scClub(team) { return _crestKey(String(team || '').replace(/\s+\d+(?:st|nd|rd|th)(?:\s+xi)?$/i, '')); }
 function _scRowXi(r) { var m = /\b(\d+)(?:st|nd|rd|th)(?:\s+xi)?$/i.exec(String(r.team || '')); return m ? m[1] + ({ 1: 'st', 2: 'nd', 3: 'rd' }[m[1]] || 'th') : ''; }
 // a Scout link: the club's scouting report, with the XI we're playing put first
-function scoutOpen(club, xi) { openOppDetail(club, xi); }
+function scoutOpen(club, xi) {   // the fixture's spelling ("Cottingham") to the name in Hessle's games ("Cottingham CC")
+  var k = _crestKey(club), m = (CRICKET_DATA.matches || []).filter(function(q) { return _crestKey(q.Opponent) === k; }).pop();
+  openOppDetail(m ? m.Opponent : club, xi);
+}
 document.addEventListener('click', function(e) {
+  var c = e.target.closest && e.target.closest('[data-sc-game]');
+  if (c) { lgOpenCard(+c.dataset.scGame, c, c.dataset.y, c.dataset.xi); return; }
   var b = e.target.closest && e.target.closest('[data-scout]'); if (!b) return;
   e.preventDefault(); e.stopPropagation(); scoutOpen(b.dataset.scout, b.dataset.xi);
 });
-function scOpenCard(id, y, xi, btn) { LG.m = xi; lgOpenCard(id, btn, y); }
 
 // fills el with one card per division the club has a team in this season (nothing when it has none)
 function scoutLeague(name, el) {
@@ -16,18 +20,21 @@ function scoutLeague(name, el) {
   if (!el || !key || !y) return;
   var spots = [];
   _lgXIs().forEach(function(x) {
-    _lgRows(x, y).forEach(function(r, i, rows) { if (!r.isHessle && _scClub(r.team) === key) spots.push({ xi: x, row: r, n: rows.length, theirXi: _scRowXi(r) }); });
+    var rows = _lgRows(x, y), mine = rows.filter(function(r) { return !r.isHessle && _scClub(r.team) === key; });
+    // two of their teams in one division with no XI to tell them apart: their games and players would get mixed up, so leave those out
+    var twins = mine.filter(function(r) { return !_scRowXi(r); }).length > 1;
+    mine.forEach(function(r) { spots.push({ xi: x, row: r, n: rows.length, theirXi: _scRowXi(r), twins: twins }); });
   });
   spots.sort(function(a, b) { return (b.xi === first) - (a.xi === first); });
   if (!spots.length) { el.innerHTML = ''; return; }
   el.innerHTML = '<p class="fx-empty">Looking up their league season…</p>';
   var early = _lgEarly(y), prev = String(+y - 1);
   Promise.all(spots.map(function(s) {
-    return Promise.all([_lgFileFor(y, s.xi), early ? _lgFileFor(prev, s.xi) : null]).catch(function() { return [null, null]; });
+    return s.twins ? [null, null] : Promise.all([_lgFileFor(y, s.xi), early ? _lgFileFor(prev, s.xi) : null]).catch(function() { return [null, null]; });
   })).then(function(files) {
     if (req !== SC.req || !document.body.contains(el)) return;
     el.innerHTML = spots.map(function(s, i) { return _scCard(name, s, y, files[i][0], early ? files[i][1] : null); }).join('');
-  });
+  }).catch(function() { if (req === SC.req) el.innerHTML = ''; });
 }
 function _scCard(name, s, y, file, last) {
   var r = s.row, div = _lgDiv(s.xi, y), side = function(g, f) { return lgSideOf(g, f.teams, name, s.theirXi); };
@@ -45,15 +52,17 @@ function _scCard(name, s, y, file, last) {
     var me = side(g, file), them = me === 'h' ? 'a' : 'h', k = lgKindFor(lgResult(g, file.teams), me) || '–', card = lgHasCard(g);
     var inner = '<i class="sc-k ' + k + '">' + k + '</i><span class="sc-v">v ' + _esc(lgShort(file.teams[g[them]] || '', file.teams)) + '<small>' + _shortDate(g.d) + '</small></span>' +
       '<span class="sc-s">' + ((g.inn || []).some(function(q) { return q.r != null; }) ? _lgScore(g, me) + ' <small>v</small> ' + _lgScore(g, them) : '<small>' + ({ A: 'Abandoned', D: 'Drawn' }[k] || (/conced/i.test(g.res || '') ? 'Conceded' : 'No scores')) + '</small>') + '</span>';
-    return card ? '<button type="button" class="sc-game" onclick="scOpenCard(' + g.id + ',\'' + y + '\',\'' + s.xi + '\',this)" aria-label="Scorecard, ' + _shortDate(g.d) + '">' + inner + '</button>' : '<div class="sc-game">' + inner + '</div>';
+    return card ? '<button type="button" class="sc-game" data-sc-game="' + (+g.id) + '" data-y="' + _esc(y) + '" data-xi="' + _esc(s.xi) + '">' + inner + '</button>' : '<div class="sc-game">' + inner + '</div>';
   }).join('');
   // their best players: this season, or last season while this one is young
-  var src = last || file, tag = last ? 'last season' : 'this season';
-  var ps = src ? lgLeaderStats([src]).filter(function(p) { return _crestKey(lgClubOf(p.team)) === _crestKey(name) && (!s.theirXi || !lgXiOf(p.team) || lgXiOf(p.team) === s.theirXi); }) : [];
+  var theirs = function(f) { return f ? lgLeaderStats([f]).filter(function(p) { return _crestKey(lgClubOf(p.team)) === _crestKey(name) && (!s.theirXi || !lgXiOf(p.team) || lgXiOf(p.team) === s.theirXi); }) : []; };
+  var ps = theirs(last), tag = 'last season';
+  if (!ps.length) { ps = theirs(file); tag = 'this season'; }   // promoted or relegated: last season's file for this division doesn't have them
   var top = function(arr, f, line) { return arr.slice().sort(f).slice(0, 3).map(function(p) { return '<div class="sc-p"><b>' + _esc(p.name) + '</b><span>' + line(p) + '</span></div>'; }).join(''); };
   var bat = top(ps.filter(function(p) { return p.inns; }), function(a, b) { return b.runs - a.runs; }, function(p) { return p.runs + ' runs <small>' + p.inns + ' inns · HS ' + p.hs + (p.hsNo ? '*' : '') + '</small>'; });
   var bowl = top(ps.filter(function(p) { return p.wkts; }), function(a, b) { return b.wkts - a.wkts || a.bRuns - b.bRuns; }, function(p) { return p.wkts + ' wkt' + (p.wkts === 1 ? '' : 's') + ' <small>best ' + p.bw + '-' + p.br + '</small>'; });
-  return '<section class="op-card sc-xi"><div class="op-card-h"><h3>' + label + ' in the league</h3><small>' + _esc(div ? div + ', ' : '') + y + '</small></div>' + pos +
+  var twinNote = s.twins ? '<p class="fx-empty">They have two teams in this division, so their games and players aren’t shown here.</p>' : '';
+  return '<section class="op-card sc-xi"><div class="op-card-h"><h3>' + label + ' in the league</h3><small>' + _esc(div ? div + ', ' : '') + y + '</small></div>' + pos + twinNote +
     (gHTML ? '<h4>Their last games</h4><div class="sc-games">' + gHTML + '</div>' : '') +
     (bat || bowl ? '<div class="sc-two"><div class="sc-bat"><h4>Top batters, ' + tag + '</h4>' + (bat || '<p class="fx-empty">None yet.</p>') + '</div><div class="sc-bowl"><h4>Top bowlers, ' + tag + '</h4>' + (bowl || '<p class="fx-empty">None yet.</p>') + '</div></div>' : '') +
     '</section>';
@@ -62,12 +71,12 @@ function _scCard(name, s, y, file, last) {
 // Home: the next game for each XI, with a Scout link (nothing shows in the off-season)
 function _scNextRow(f) {
   return '<div class="sc-next"><span class="hb-gd">' + _shortDate(f.date) + '<small style="color:' + (MT_XIC[f.xi] || '#a8b3bd') + '">' + _esc(f.xi) + ' XI</small></span><span class="hb-go2">' + (crestHTML(f.opp, 'crest-xs') || '<span class="mt-nocrest"></span>') + '<span>' + _esc(f.opp) + '</span></span><span class="hb-gs">' + _esc(f.ha) + '</span>' +
-    '<button type="button" class="sc-scout" data-scout="' + _esc(f.opp) + '" data-xi="' + _esc(f.xi) + '" aria-label="Scout ' + _esc(f.opp) + '">Scout</button></div>';
+    '<button type="button" class="sc-scout" data-scout="' + _esc(f.opp) + '" data-xi="' + _esc(f.xi) + '" aria-label="Scout ' + _esc(f.opp) + ', ' + _esc(f.xi) + ' XI fixture">Scout</button></div>';
 }
 function scNextUp() {
   hbFixtures(function(fx) {
     var el = document.getElementById('hb-next'); if (!el) return;
-    var today = new Date().toISOString().slice(0, 10), seen = {}, next = fx.filter(function(f) { if (f.date < today || seen[f.xi]) return false; seen[f.xi] = 1; return true; })
+    var today = hbToday(), seen = {}, next = fx.filter(function(f) { if (f.date < today || seen[f.xi]) return false; seen[f.xi] = 1; return true; })
       .sort(function(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : ((XI_ORDER.indexOf(a.xi) + 1) || 99) - ((XI_ORDER.indexOf(b.xi) + 1) || 99); });
     el.innerHTML = next.length ? '<div class="hb-latest-h"><h2>Next up</h2></div><div class="sc-nexts">' + next.map(_scNextRow).join('') + '</div>' : '';
   });

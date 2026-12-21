@@ -160,16 +160,26 @@ function hbFixtures(cb) {
   (HBX.fxWait = HBX.fxWait || []).push(cb);
   if (HBX.fxAsked) return;
   HBX.fxAsked = true;
-  fetch('fixtures.csv', { cache: 'no-store' }).then(function(r) { return r.ok ? r.text() : ''; }).then(function(t) {
-    return t.split(/\r?\n/).slice(1).map(function(l) { var c = l.split(','); return c.length >= 3 ? { date: (c[0] || '').trim(), xi: (c[1] || '').trim(), opp: (c[2] || '').trim(), ha: (c[3] || '').trim() } : null; })
-      .filter(function(f) { return f && /^\d{4}-\d\d-\d\d$/.test(f.date); }).sort(function(a, b) { return a.date < b.date ? -1 : 1; });
-  }).catch(function() { return []; }).then(function(fx) { HBX.fx = fx; var w = HBX.fxWait; HBX.fxWait = []; w.forEach(function(f) { f(fx); }); });
+  fetch('fixtures.csv', { cache: 'no-store' }).then(function(r) { return r.ok ? r.text() : ''; }).then(hbParseFixtures)
+    .catch(function() { return []; }).then(function(fx) { HBX.fx = fx; var w = HBX.fxWait; HBX.fxWait = []; w.forEach(function(f) { try { f(fx); } catch (e) {} }); });
 }
+// the forms pipeline/fixtures.py accepts: DD/MM/YYYY or YYYY-MM-DD, "1st" or "1st XI", H/A or Home/Away; saved from Excel (BOM, quotes)
+function hbParseFixtures(t) {
+  var cell = function(v) { return String(v || '').replace(/^\uFEFF/, '').replace(/^"|"$/g, '').trim(); };
+  return String(t || '').split(/\r?\n/).slice(1).map(function(l) {
+    var c = l.split(',').map(cell); if (c.length < 3) return null;
+    var d = c[0], m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d);
+    if (m) d = m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    var ha = { h: 'Home', a: 'Away' }[(c[3] || '').toLowerCase()] || c[3] || '';
+    return { date: d, xi: c[1].replace(/\s*xi$/i, ''), opp: c[2], ha: ha };
+  }).filter(function(f) { return f && /^\d{4}-\d\d-\d\d$/.test(f.date); }).sort(function(a, b) { return a.date < b.date ? -1 : 1; });
+}
+function hbToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }   // the UK day, not UTC
 function _hbNext(sp) {
   var paint = function() {
     var el = document.getElementById('hbNext'); if (!el) return;
-    var today = new Date().toISOString().slice(0, 10), fx = (HBX.fx || []).filter(function(f) { return f.date >= today && (!sp.xi || f.xi === sp.xi) && (!sp.club || f.opp === sp.club); }).slice(0, 4);
-    el.innerHTML = fx.length ? fx.map(function(f) { return '<div class="hb-gr"><span class="hb-gd">' + _shortDate(f.date) + '<small style="color:' + (MT_XIC[f.xi] || '#a8b3bd') + '">' + _esc(f.xi) + ' XI</small></span><span class="hb-go2">' + (crestHTML(f.opp, 'crest-xs') || '<span class="mt-nocrest"></span>') + '<span>' + _esc(f.opp) + '</span></span><span class="hb-gs">' + _esc(f.ha) + '</span></div>'; }).join('')
+    var today = hbToday(), fx = (HBX.fx || []).filter(function(f) { return f.date >= today && (!sp.xi || f.xi === sp.xi) && (!sp.club || _crestKey(f.opp) === _crestKey(sp.club)); }).slice(0, 4);
+    el.innerHTML = fx.length ? fx.map(_scNextRow).join('')
       : '<p class="hb-note">No fixtures to show yet. They appear here once the league publishes them, usually around January.</p>';
   };
   hbFixtures(paint);
