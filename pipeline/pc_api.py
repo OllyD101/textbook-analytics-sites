@@ -9,6 +9,7 @@ Play-Cricket, so the whole pipeline can be tested without network access or a ke
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -38,11 +39,17 @@ class PlayCricketClient:
                     data = json.loads(resp.read().decode("utf-8"))
                 time.sleep(self.pause)  # be gentle with Play-Cricket
                 return data
+            except urllib.error.HTTPError as e:
+                last = e
+                if 400 <= e.code < 500:      # refused or not found: asking again won't change the answer
+                    raise PlayCricketError(f"{endpoint} refused (HTTP {e.code})") from None
+                time.sleep(self.pause * attempt * 3)
             except Exception as e:  # network blips, 5xx, timeouts
                 last = e
                 time.sleep(self.pause * attempt * 3)
         # Never echo the URL: it contains the API key
-        raise PlayCricketError(f"{endpoint} failed after {self.retries} attempts: {type(last).__name__}")
+        code = f" (HTTP {last.code})" if isinstance(last, urllib.error.HTTPError) else ""
+        raise PlayCricketError(f"{endpoint} failed after {self.retries} attempts: {type(last).__name__}{code}")
 
     def matches(self, site_id, season, from_entry_date=None):
         return self._get("matches.json", site_id=site_id, season=season, from_entry_date=from_entry_date).get("matches", [])
@@ -54,6 +61,10 @@ class PlayCricketClient:
     def league_table(self, division_id):
         lt = self._get("league_table.json", division_id=division_id).get("league_table", [])
         return lt[0] if lt else None
+
+    def result_summary(self, site_id, season, division_id):
+        """Every game with a result in one division (asked of the league's own site)."""
+        return self._get("result_summary.json", site_id=site_id, season=season, division_id=division_id).get("result_summary", [])
 
 
 class FixtureClient:
@@ -77,6 +88,12 @@ class FixtureClient:
         d = self._load(f"match_{match_id}.json")
         md = (d or {}).get("match_details", [])
         return md[0] if md else None
+
+    def result_summary(self, site_id, season, division_id):
+        d = self._load(f"result_summary_{division_id}_{season}.json") or {}
+        if d.get("_status"):                # a saved stand-in for Play-Cricket refusing the request
+            raise PlayCricketError(f"result_summary.json refused (HTTP {d['_status']})")
+        return d.get("result_summary", [])
 
     def league_table(self, division_id):
         d = self._load(f"league_{division_id}.json")
