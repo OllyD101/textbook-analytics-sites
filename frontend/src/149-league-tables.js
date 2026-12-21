@@ -138,10 +138,14 @@ function _lgSide(req) { _lgFileFor(LG.y, LG.m).then(function(f) { if (req === LG
 function _lgSideDraw(file) {
   var el = document.getElementById('lg-side'); if (!el) return;
   if (!file || LG.t !== 'tables') { el.innerHTML = ''; return; }
-  var gs = lgSortGames(file.games).slice(0, 5);
+  var gs = lgSortGames(file.games, file.teams).slice(0, 5);
   el.innerHTML = gs.length ? '<section class="st-card lgx-latest"><h3>Latest results <button type="button" class="lgx-all" onclick="lgSetTab(\'results\')">All results</button></h3>' + gs.map(function(g) { return _lgGameCard(g, file); }).join('') + '</section>' : '';
 }
-function lgSortGames(gs) { return (gs || []).slice().sort(function(a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id; }); }
+// Newest first; on the same day, Hessle's game first when teams are given
+function lgSortGames(gs, teams) {
+  var me = function(g) { return teams && (lgIsHessle(teams[g.h]) || lgIsHessle(teams[g.a])) ? 1 : 0; };
+  return (gs || []).slice().sort(function(a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : (me(b) - me(a)) || b.id - a.id; });
+}
 // A team's badge from its league-file name ("Club – 1st XI"); Hessle's is the club logo
 function _lgBadge(n) { return '<span class="lg-cr">' + (lgIsHessle(n) ? '<span class="crest"><img src="logo.png" alt=""></span>' : (crestHTML(lgClubOf(n)) || '<span class="lg-nocr"></span>')) + '</span>'; }
 // "Hull Strikers 2nd XI" only when the club has two sides in the division, else "Hull Strikers"

@@ -2464,6 +2464,11 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 .lgr-t{display:flex;align-items:center;gap:9px;padding:3px 0;font-size:.9rem}.lgr-n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9d1d9}.lgr-n b{color:var(--text)}
 .lgr-s{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-variant-numeric:tabular-nums}
 .lgr-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:.78rem;color:var(--muted)}
+.lgr-clubs{display:flex;gap:8px;overflow-x:auto;margin:0 0 4px;padding-bottom:2px}
+.lgr-clubs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}
+.lgr-clubs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.lgr-clubs .lg-cr .crest,.lgr-clubs .lg-nocr{width:18px;height:18px}
+.lgr-day{margin:18px 0 2px;font-size:.74rem;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.lgx-empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px}.lgx-empty p{margin:0 0 10px}.lgx-empty p:last-child{margin:0}
 .lgr-sc{border:0;background:none;color:#58a6ff;font:inherit;font-size:.8rem;cursor:pointer;padding:6px 0 6px 8px;white-space:nowrap}
 .lg-d.mu{color:#8b949e}.lg-nrr.pos{color:#3fb06a}.lg-nrr.neg{color:#ff8a8e}
 .lg-bar{height:8px;border-radius:4px;background:#1c222b;align-self:center}.lg-bar i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.22)}.lg-full.me .lg-bar i{background:#e5484d}
@@ -15479,10 +15484,14 @@ function _lgSide(req) { _lgFileFor(LG.y, LG.m).then(function(f) { if (req === LG
 function _lgSideDraw(file) {
   var el = document.getElementById('lg-side'); if (!el) return;
   if (!file || LG.t !== 'tables') { el.innerHTML = ''; return; }
-  var gs = lgSortGames(file.games).slice(0, 5);
+  var gs = lgSortGames(file.games, file.teams).slice(0, 5);
   el.innerHTML = gs.length ? '<section class="st-card lgx-latest"><h3>Latest results <button type="button" class="lgx-all" onclick="lgSetTab(\'results\')">All results</button></h3>' + gs.map(function(g) { return _lgGameCard(g, file); }).join('') + '</section>' : '';
 }
-function lgSortGames(gs) { return (gs || []).slice().sort(function(a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id; }); }
+// Newest first; on the same day, Hessle's game first when teams are given
+function lgSortGames(gs, teams) {
+  var me = function(g) { return teams && (lgIsHessle(teams[g.h]) || lgIsHessle(teams[g.a])) ? 1 : 0; };
+  return (gs || []).slice().sort(function(a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : (me(b) - me(a)) || b.id - a.id; });
+}
 // A team's badge from its league-file name ("Club – 1st XI"); Hessle's is the club logo
 function _lgBadge(n) { return '<span class="lg-cr">' + (lgIsHessle(n) ? '<span class="crest"><img src="logo.png" alt=""></span>' : (crestHTML(lgClubOf(n)) || '<span class="lg-nocr"></span>')) + '</span>'; }
 // "Hull Strikers 2nd XI" only when the club has two sides in the division, else "Hull Strikers"
@@ -15858,6 +15867,52 @@ function lgForm(file, club, xi) {
   return file.games.slice().sort(function(a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.id - b.id; }).map(function(g) {
     var s = lgSideOf(g, file.teams, club, xi); return s ? lgKindFor(lgResult(g, file.teams), s) : null;
   }).filter(Boolean).slice(-5);
+}
+// ════ League › Results: every game in the division, newest first, grouped by date, with a filter by club ════
+function _lgMsg(body, txt, retry) {
+  body.innerHTML = '<div class="lgx-empty"><p>' + _esc(txt) + '</p>' + (retry ? '<button type="button" class="btn-secondary" onclick="renderLg()">Try again</button>' : '') + '</div>';
+}
+// Shared by Results and Leaders: draws the file for the chosen season and XI, or says why there isn't one
+function _lgWithFile(body, req, y, xi, draw) {
+  body.innerHTML = '<div class="lgx-empty"><p>Loading…</p></div>';
+  lgLoadIndex().then(function(idx) {
+    if (req !== LG.req) return;
+    if (!idx) return _lgMsg(body, "League results haven't been fetched yet.");
+    var ss = lgSeasonsWithFiles(idx, xi);
+    if (ss.indexOf(String(y)) === -1) {
+      var first = ss[ss.length - 1];
+      return _lgMsg(body, first && String(y) < first ? 'League results start in ' + first + '.' : 'League results for ' + y + " haven't been fetched yet.");
+    }
+    return lgFile(y, xi).then(function(f) {
+      if (req !== LG.req) return;
+      if (!f) return _lgMsg(body, "Couldn't load the " + y + ' results.', true);
+      draw(f, idx);
+    });
+  });
+}
+function _lgDay(d) {
+  var t = new Date(d + 'T12:00:00');
+  return isNaN(t) ? d : t.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+function lgSetClub(k) { LG.club = k; renderLg(); }
+function _lgResults(body, req) {
+  _lgWithFile(body, req, LG.y, LG.m, function(f) {
+    var ids = Object.keys(f.teams), clubs = {};
+    ids.forEach(function(id) { var c = lgClubOf(f.teams[id]), k = _crestKey(c); if (!clubs[k]) clubs[k] = { k: k, n: lgIsHessle(f.teams[id]) ? 'Hessle' : lgShort(c, {}), t: f.teams[id], me: lgIsHessle(f.teams[id]) }; });
+    var list = Object.keys(clubs).map(function(k) { return clubs[k]; }).sort(function(a, b) { return (b.me - a.me) || a.n.localeCompare(b.n); });
+    if (LG.club && !clubs[LG.club]) LG.club = '';
+    var chip = function(k, label, badge) { return '<button type="button" class="' + (LG.club === k ? 'on' : '') + '" aria-pressed="' + (LG.club === k) + '" onclick="lgSetClub(\'' + k + '\')">' + (badge || '') + '<span>' + _esc(label) + '</span></button>'; };
+    var chips = '<div class="lgr-clubs hs" role="group" aria-label="Club">' + chip('', 'All clubs') + list.map(function(c) { return chip(c.k, c.n, _lgBadge(c.t)); }).join('') + '</div>';
+    var gs = lgSortGames(f.games, f.teams).filter(function(g) {
+      return !LG.club || [g.h, g.a].some(function(id) { return _crestKey(lgClubOf(f.teams[id])) === LG.club; });
+    });
+    var html = '', day = '';
+    gs.forEach(function(g) {
+      if (g.d !== day) { day = g.d; html += '<h3 class="lgr-day">' + _esc(_lgDay(g.d)) + '</h3>'; }
+      html += _lgGameCard(g, f);
+    });
+    body.innerHTML = chips + (html || '<div class="lgx-empty"><p>No games for this club yet.</p></div>');
+  });
 }
 </script>
 </body>
