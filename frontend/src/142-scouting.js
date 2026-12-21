@@ -65,6 +65,7 @@ function _scCard(name, s, y, file, last) {
   return '<section class="op-card sc-xi"><div class="op-card-h"><h3>' + label + ' in the league</h3><small>' + _esc(div ? div + ', ' : '') + y + '</small></div>' + pos + twinNote +
     (gHTML ? '<h4>Their last games</h4><div class="sc-games">' + gHTML + '</div>' : '') +
     (bat || bowl ? '<div class="sc-two"><div class="sc-bat"><h4>Top batters, ' + tag + '</h4>' + (bat || '<p class="fx-empty">None yet.</p>') + '</div><div class="sc-bowl"><h4>Top bowlers, ' + tag + '</h4>' + (bowl || '<p class="fx-empty">None yet.</p>') + '</div></div>' : '') +
+    (s.twins ? '' : _sdDeepHTML(name, s.xi, s.theirXi, y)) +
     '</section>';
 }
 
