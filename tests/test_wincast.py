@@ -47,7 +47,7 @@ def test_history_from_league_files(tmp_path):
     g = lambda i, a, b, res: {"id": i, "d": "2025-06-01", "h": "1", "a": "2", "res": res, "inn": [{"t": "1", "r": a, "w": 10, "o": "45"}, {"t": "2", "r": b, "w": 5, "o": "40"}]}
     json.dump({"xi": "1st", "games": [g(1, 150, 151, "x - Won"), g(2, 220, 180, "x - Won"), g(3, 100, 0, "Abandoned")]}, open(lg / "2025-1st.json", "w"))
     json.dump({"files": [{"season": "2025", "xi": "1st", "file": "2025-1st.json"}]}, open(lg / "index.json", "w"))
-    assert sorted(wc.history(str(lg), "1st")) == [(150, True), (220, False)]
+    assert sorted(wc.history(str(lg), "1st")) == [(150, True, 2025), (220, False, 2025)]
 
 
 def test_hessle_live_card_gets_wincast():
@@ -86,3 +86,26 @@ def test_finished_first_innings_not_projected():
 def test_level_at_the_end_is_even():
     m = wc.fit(HIST)
     assert wc.chance(m, 45, [{"r": 180, "w": 10, "o": "45"}, {"r": 180, "w": 6, "o": "45"}]) == 0.5
+
+
+
+def test_recent_seasons_count_for_more():
+    """Older seasons still help, but the curve follows today's scoring: a season five years back counts half."""
+    old = [(t, t < 140, 2010) for t in range(60, 300, 2)] * 2        # back then, 140 was par
+    new = [(t, t < 200, 2026) for t in range(60, 300, 2)]            # now it's 200
+    m = wc.fit(old + new)
+    assert m["par"] > 175 and m["n"] == len(old) + len(new) and m["from"] == 2010
+    assert wc.fit([(t, w) for t, w, _ in old + new])["par"] < m["par"]   # unweighted would drag par back
+
+
+def test_model_says_where_its_games_start(tmp_path):
+    import json
+    lg = tmp_path / "league"; lg.mkdir()
+    g = lambda i, a, b: {"id": i, "d": "2010-06-01", "h": "1", "a": "2", "res": "x - Won", "inn": [{"t": "1", "r": a, "w": 10, "o": "45"}, {"t": "2", "r": b, "w": 5, "o": "40"}]}
+    files = []
+    for season in (2010, 2026):
+        json.dump({"xi": "1st", "games": [g(i, t, t + (5 if t < 170 else -20)) for i, t in enumerate(range(80, 280, 2))]}, open(lg / f"{season}-1st.json", "w"))
+        files.append({"season": str(season), "xi": "1st", "file": f"{season}-1st.json"})
+    json.dump({"files": files}, open(lg / "index.json", "w"))
+    m = wc.model(str(lg), "1st")
+    assert m["from"] == 2010 and m["n"] == 200

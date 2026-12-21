@@ -16162,7 +16162,7 @@ function _lgcDraw() {
   var back = _LGC.back ? '<button type="button" class="lgc-back" onclick="lgOpenPlayer(\'' + _LGC.back.id + '\')">' + _stIco('<path d="M15 6l-6 6 6 6"/>', 16) + 'Back to ' + _esc(_LGC.back.name) + '</button>' : '';
   d.innerHTML = '<div class="lgc-sheet">' + back + '<div class="lgc-head"><button type="button" class="lgc-x" aria-label="Close scorecard" onclick="lgCloseCard()">' + _stIco('<path d="M6 6l12 12M18 6 6 18"/>', 18) + '</button>' +
     '<div class="lgc-vs">' + _lgBadge(T[g.h] || '') + '<span>v</span>' + _lgBadge(T[g.a] || '') + '</div><p class="lgc-meta">' + _esc(_lgDay(g.d)) + div + ' · at ' + hd + '</p><h2>' + title + '</h2><p class="lgc-res' + (r.win ? ' won' : '') + '">' + sub + '</p></div>' +
-    (_LGC.live && typeof wcLeagueBar === 'function' && (lv || (_LGC.live.wch || []).length > 1) ? (lv ? wcLeagueBar(lv, true) : '') + wcLeagueChart(_LGC.live) + wcNote(_LGC.live.wcn) : '') +   // a finished game keeps its WinCast chart
+    (_LGC.live && typeof wcLeagueBar === 'function' && (lv || (_LGC.live.wch || []).length > 1) ? (lv ? wcLeagueBar(lv, true) : '') + wcLeagueChart(_LGC.live) + wcNote(_LGC.live.wcn, _LGC.live.wcf) : '') +   // a finished game keeps its WinCast chart
     tabs + '<div class="lgc-body">' + body + mc + '</div></div>';
 }
 // ════ League › Leaders: the best batters and bowlers in the division, this season or the last five ════
@@ -16599,7 +16599,7 @@ function wcLeagueChart(g) {
   var i0 = (g.inn || [])[0], split = (g.inn || []).length > 1 && i0 ? _lgBalls(i0.o) : (g.max_overs || 45) * 6;   // where the chase began
   return wcChart(g.wch.map(function(p) { return [p[0], L === g.h ? p[1] : 100 - p[1]]; }), g.max_overs, lgShort(T[L] || '', T), lgShort(T[R] || '', T), split, wcPair(T[L] || '', T[R] || '')[0]);
 }
-function wcNote(n) { return n ? '<p class="wc-note">WinCast: each side’s chance of winning, from ' + Number(n).toLocaleString('en-GB') + ' league games since 2022. It moves with each score update.</p>' : ''; }
+function wcNote(n, from) { return n ? '<p class="wc-note">WinCast: each side’s chance of winning, from ' + Number(n).toLocaleString('en-GB') + ' league games' + (from ? ' since ' + _esc(String(from)) : '') + ', recent seasons counting most. It moves with each score update.</p>' : ''; }
 </script>
 </body>
 </html>

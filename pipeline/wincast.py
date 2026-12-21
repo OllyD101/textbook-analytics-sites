@@ -39,20 +39,28 @@ def resources(overs_left, wkts_lost, overs):
     return z(overs_left, f) / z(overs, 1.0)
 
 
+HALF_LIFE = 5   # seasons: a game five seasons older than the newest counts half as much
+
+
 def fit(hist):
-    """hist: [(target_runs_of_first_innings, chase_won)]. Logistic fit by Newton's method -> {par, beta, n}."""
-    xs = [float(t) for t, _ in hist]
-    ys = [1.0 if w else 0.0 for _, w in hist]
-    mu = sum(xs) / len(xs)
-    sd = (sum((x - mu) ** 2 for x in xs) / len(xs)) ** 0.5 or 1.0
+    """hist: [(target, chase_won)] or [(target, chase_won, season)]. Weighted logistic fit by Newton's method
+    -> {par, beta, n, from}. With seasons, older games weigh less, so the curve follows today's scoring."""
+    xs = [float(h[0]) for h in hist]
+    ys = [1.0 if h[1] else 0.0 for h in hist]
+    seasons = [int(h[2]) for h in hist if len(h) > 2 and h[2]]
+    newest = max(seasons) if seasons else 0
+    ws = [0.5 ** ((newest - int(h[2])) / HALF_LIFE) if len(h) > 2 and h[2] else 1.0 for h in hist]
+    tw = sum(ws)
+    mu = sum(w * x for w, x in zip(ws, xs)) / tw
+    sd = (sum(w * (x - mu) ** 2 for w, x in zip(ws, xs)) / tw) ** 0.5 or 1.0
     zs = [(x - mu) / sd for x in xs]
     a = b = 0.0
     for _ in range(50):
         g0 = g1 = h00 = h01 = h11 = 0.0
-        for z, y in zip(zs, ys):
+        for z, y, wt in zip(zs, ys, ws):
             p = _sig(a + b * z)
-            g0 += y - p; g1 += (y - p) * z
-            w = p * (1 - p) + 1e-9
+            g0 += wt * (y - p); g1 += wt * (y - p) * z
+            w = wt * (p * (1 - p) + 1e-9)
             h00 += w; h01 += w * z; h11 += w * z * z
         det = h00 * h11 - h01 * h01
         if abs(det) < 1e-12:
@@ -63,7 +71,7 @@ def fit(hist):
             break
     beta = -b / sd                       # chance = sig(a + b (t - mu)/sd) = sig(beta (par - t))
     par = mu + a * sd / -b if b else mu
-    return {"par": round(par, 2), "beta": round(beta, 5), "n": len(hist)}
+    return {"par": round(par, 2), "beta": round(beta, 5), "n": len(hist), "from": min(seasons) if seasons else None}
 
 
 def chase_chance(m, target):
@@ -96,7 +104,7 @@ def chance(m, overs, inns, first_done=False):
 
 
 def history(league_dir, xi=None):
-    """[(first innings total, chase won)] for every finished game in the league files (one XI's, or all)."""
+    """[(first innings total, chase won, season)] for every finished game in the league files (one XI's, or all)."""
     idx = json.load(open(os.path.join(league_dir, "index.json"))) if os.path.exists(os.path.join(league_dir, "index.json")) else {"files": []}
     out = []
     for f in idx.get("files") or []:
@@ -109,7 +117,7 @@ def history(league_dir, xi=None):
         for g in d.get("games") or []:
             inn = [i for i in g.get("inn") or [] if i.get("r") is not None]
             if len(inn) == 2 and re.search(r"\bwon\b", g.get("res") or "", re.I):
-                out.append((inn[0]["r"], inn[1]["r"] > inn[0]["r"]))
+                out.append((inn[0]["r"], inn[1]["r"] > inn[0]["r"], int(str(f.get("season") or d.get("season") or 0)[:4] or 0)))
     return out
 
 

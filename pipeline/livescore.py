@@ -254,7 +254,7 @@ def add_wincast(r, m, old_wch=None):
     if not hist or hist[-1][1] != us or hist[-1][0] != at:
         hist = [h for h in hist if h[0] < at] + [[at, us]]
     from league_live import _thin
-    r["wch"], r["wcn"] = _thin(hist), m["n"]
+    r["wch"], r["wcn"], r["wcf"] = _thin(hist), m["n"], m.get("from")
     return r
 
 
