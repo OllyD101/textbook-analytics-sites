@@ -77,6 +77,14 @@ def summarise(row, md, xi, div_name, now):
     return no_markup(g)
 
 
+def _thin(hist, cap=60):
+    """Keep the whole game on the chart: past the cap, every other point of the older half goes (never the newest)."""
+    while len(hist) > cap:
+        half = len(hist) // 2
+        hist = hist[:half][::2] + hist[half:]
+    return hist
+
+
 def add_wincast(g, m, old):
     """WinCast on a live game: wc = {team id: chance %}, wch = [[balls bowled in the game, home... first-listed side %]]
     kept across checks (a point added when the chance moves), wcn = games the curve was fitted on."""
@@ -85,7 +93,7 @@ def add_wincast(g, m, old):
         g["wch"], g["wcn"] = old["wch"], old.get("wcn")     # a finished game keeps its chart
     if not m or g["status"] not in ("live", "innings break") or not g["inn"]:
         return g
-    p = wincast.chance(m, g.get("max_overs"), g["inn"])
+    p = wincast.chance(m, g.get("max_overs"), g["inn"], first_done=g["status"] == "innings break")
     if p is None:
         return g
     first = g["inn"][0]["t"]
@@ -97,7 +105,7 @@ def add_wincast(g, m, old):
     hist = list((old or {}).get("wch") or [])
     if not hist or hist[-1][1] != ph or hist[-1][0] != at:
         hist = [h for h in hist if h[0] < at] + [[at, ph]]
-    g["wch"], g["wcn"] = hist[-60:], m["n"]
+    g["wch"], g["wcn"] = _thin(hist), m["n"]
     return g
 
 
@@ -129,7 +137,12 @@ def collect(client, cfg, day, league_dir, prev, state, now=None):
                     models[xi] = wincast.model(league_dir, xi)
                 except Exception as e:   # WinCast is a nice-to-have: the score still saves without it
                     print(f"League live: WinCast not available ({e})"); models[xi] = None
-            rows.append(add_wincast(summarise(m, md, xi, divs[div][2], now), models[xi], old))
+            row = summarise(m, md, xi, divs[div][2], now)
+            try:
+                add_wincast(row, models[xi], old)
+            except Exception as e:   # never costs the score itself
+                print(f"League live: WinCast skipped for game {row['id']} ({e})"); row["wc"] = None
+            rows.append(row)
     return rows
 
 

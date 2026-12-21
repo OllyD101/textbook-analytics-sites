@@ -8,7 +8,6 @@ docs/league (a logistic curve: chance = 1 / (1 + e^(-beta * (par - target))), pa
   starts exactly on the curve and ends at 0 or 100.
 Only scores every few minutes are known (no ball-by-ball), so it shows who's on top, not every swing.
 """
-import glob
 import json
 import math
 import os
@@ -71,16 +70,19 @@ def chase_chance(m, target):
     return _sig(m["beta"] * (m["par"] - target))
 
 
-def chance(m, overs, inns, first_batting="h"):
+def chance(m, overs, inns, first_done=False):
     """The chance (0-1) that the side batting first wins, or None when it can't be worked out yet.
-    inns: the innings so far in batting order, each {r, w, o}."""
+    inns: the innings so far in batting order, each {r, w, o}. first_done: the first innings is over (all out,
+    overs up or declared), so its total is final rather than projected. The curve is fitted on 45-over games: for
+    another length, par (and its spread) scale with the share of a 45-over innings' resources that length has."""
     inns = [i for i in inns or [] if i.get("r") is not None]
     if not overs or not inns:
         return None
-    par, beta = m["par"], m["beta"]
+    k = resources(overs, 0, 45) if overs < 45 else 1.0
+    par, beta = m["par"] * k, m["beta"] / max(k, 0.05)
     if len(inns) == 1:
         i = inns[0]
-        f = resources(overs - _balls(i["o"]) / 6, i.get("w") or 0, overs)
+        f = 0.0 if first_done else resources(overs - _balls(i["o"]) / 6, i.get("w") or 0, overs)
         projected = i["r"] + par * f + 1
         return 1 - _sig(beta / math.sqrt(1 + f) * (par - projected))
     first, chase = inns[0], inns[1]
@@ -89,7 +91,7 @@ def chance(m, overs, inns, first_batting="h"):
         return 0.0
     f = resources(overs - _balls(chase["o"]) / 6, chase.get("w") or 0, overs)
     if f <= 0:
-        return 1.0
+        return 0.5 if need == 1 else 1.0     # level at the end: a tie
     return 1 - _sig(beta / math.sqrt(f) * (par * f - need))
 
 

@@ -85,6 +85,6 @@ function _lgcDraw() {
   var back = _LGC.back ? '<button type="button" class="lgc-back" onclick="lgOpenPlayer(\'' + _LGC.back.id + '\')">' + _stIco('<path d="M15 6l-6 6 6 6"/>', 16) + 'Back to ' + _esc(_LGC.back.name) + '</button>' : '';
   d.innerHTML = '<div class="lgc-sheet">' + back + '<div class="lgc-head"><button type="button" class="lgc-x" aria-label="Close scorecard" onclick="lgCloseCard()">' + _stIco('<path d="M6 6l12 12M18 6 6 18"/>', 18) + '</button>' +
     '<div class="lgc-vs">' + _lgBadge(T[g.h] || '') + '<span>v</span>' + _lgBadge(T[g.a] || '') + '</div><p class="lgc-meta">' + _esc(_lgDay(g.d)) + div + ' · at ' + hd + '</p><h2>' + title + '</h2><p class="lgc-res' + (r.win ? ' won' : '') + '">' + sub + '</p></div>' +
-    (lv && typeof wcLeagueBar === 'function' ? wcLeagueBar(lv, true) + wcLeagueChart(lv) + wcNote(lv.wcn) : '') +
+    (_LGC.live && typeof wcLeagueBar === 'function' && (lv || (_LGC.live.wch || []).length > 1) ? (lv ? wcLeagueBar(lv, true) : '') + wcLeagueChart(_LGC.live) + wcNote(_LGC.live.wcn) : '') +   // a finished game keeps its WinCast chart
     tabs + '<div class="lgc-body">' + body + mc + '</div></div>';
 }

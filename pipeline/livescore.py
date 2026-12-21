@@ -243,7 +243,8 @@ def add_wincast(r, m, old_wch=None):
     if not m or r.get("status") not in ("live", "innings break") or not inns:
         return r
     import wincast
-    p = wincast.chance(m, r.get("max_overs") or 45, [{"r": i["runs"], "w": i["wkts"], "o": i["overs"]} for i in inns])
+    p = wincast.chance(m, r.get("max_overs"), [{"r": i["runs"], "w": i["wkts"], "o": i["overs"]} for i in inns],
+                       first_done=r.get("status") == "innings break")
     if p is None:
         return r
     us = int(round((p if inns[0]["us"] else 1 - p) * 100))
@@ -252,7 +253,8 @@ def add_wincast(r, m, old_wch=None):
     hist = list(old_wch or [])
     if not hist or hist[-1][1] != us or hist[-1][0] != at:
         hist = [h for h in hist if h[0] < at] + [[at, us]]
-    r["wch"], r["wcn"] = hist[-60:], m["n"]
+    from league_live import _thin
+    r["wch"], r["wcn"] = _thin(hist), m["n"]
     return r
 
 
