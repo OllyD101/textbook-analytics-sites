@@ -1,0 +1,72 @@
+"""League section, Task 1: reading the league files (club names, results, form, totals)."""
+from conftest import open_site
+from league_fixtures import serve_league
+
+
+def _site(browser, site_url, which="full"):
+    page, errors = open_site(browser, site_url)
+    serve_league(page, which)
+    return page, errors
+
+
+def _file(page, season="2026", xi="1st"):
+    return f"lgFile('{season}', '{xi}')"
+
+
+def test_club_and_xi_from_team_name(browser, site_url):
+    page, _ = _site(browser, site_url)
+    assert page.evaluate("() => [lgClubOf('Hull Strikers – 2nd XI'), lgXiOf('Hull Strikers – 2nd XI'), lgClubOf('A – B – 1st XI'), lgXiOf('Hessle CC'), lgClubOf('Hessle CC')]") == \
+        ["Hull Strikers", "2nd", "A – B", "", "Hessle CC"]
+    assert page.evaluate("() => [lgIsHessle('Hessle CC – 2nd XI'), lgIsHessle('Hessle Town – 1st XI'), lgIsHessle('Cottingham CC – 1st XI')]") == [True, False, False]
+
+
+EXPECT = {  # game id: (winner side, home side's letter)
+    1: ("h", "W"), 2: ("h", "W"), 3: ("a", "L"), 4: (None, "D"), 5: (None, "A"), 6: (None, "D"), 7: ("h", "W"),
+    8: ("a", "L"), 9: (None, "A"), 10: ("h", "W"), 11: (None, None), 12: ("h", "W"),
+}
+
+
+def test_result_wordings(browser, site_url):
+    page, errors = _site(browser, site_url)
+    got = page.evaluate("async () => { const f = await lgFile('2026', '1st'); const o = {}; f.games.forEach(g => { const r = lgResult(g, f.teams); o[g.id] = [r.win, r.kind, r.margin]; }); return o; }")
+    for gid, (win, kind) in EXPECT.items():
+        assert got[str(gid)][:2] == [win, kind], gid
+    assert got["1"][2] == "by 5 wickets" and got["2"][2] == "by 83 runs" and got["11"][2] == ""
+    assert errors == []
+
+
+def test_two_sides_same_club_result(browser, site_url):
+    page, _ = _site(browser, site_url)
+    assert page.evaluate("async () => { const f = await lgFile('2026', '2nd'); const r = lgResult(f.games[0], f.teams); return [r.win, r.kind]; }") == ["a", "L"]
+
+
+def test_totals_check_matches_pipeline(browser, site_url):
+    page, _ = _site(browser, site_url)
+    bad = page.evaluate("async () => (await lgFile('2026', '1st')).games.filter(g => !lgTotalsOk(g)).map(g => g.id)")
+    assert bad == [12]
+
+
+def test_form_last_five(browser, site_url):
+    page, _ = _site(browser, site_url)
+    assert page.evaluate("async () => lgForm(await lgFile('2026', '1st'), 'Hessle CC', '1st')") == ["W", "D", "A", "D", "W"]
+    assert page.evaluate("async () => lgForm(await lgFile('2026', '1st'), 'Cottingham CC', '1st')") == ["A", "A", "W"]
+    assert page.evaluate("async () => lgForm(await lgFile('2026', '1st'), 'Nobody CC', '1st')") == []
+
+
+def test_seasons_with_files(browser, site_url):
+    page, _ = _site(browser, site_url)
+    assert page.evaluate("async () => lgSeasonsWithFiles(await lgLoadIndex(), '1st')") == ["2026", "2025"]
+
+
+def test_missing_index_is_null(browser, site_url):
+    page, errors = _site(browser, site_url, "none")
+    assert page.evaluate("async () => [await lgLoadIndex(), await lgFile('2026', '1st')]") == [None, None]
+    assert errors == []
+
+
+def test_failed_file_is_not_cached(browser, site_url):
+    page, _ = _site(browser, site_url, "broken")
+    assert page.evaluate("async () => await lgFile('2026', '1st')") is None
+    page.unroute("**/league/*.json*")
+    serve_league(page)
+    assert page.evaluate("async () => (await lgFile('2026', '1st')).games.length") == 12
