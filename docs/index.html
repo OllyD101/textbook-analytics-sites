@@ -2522,6 +2522,10 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lgl-watch{margin:22px 0 8px}.lgl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.lgl-head h2{margin:0;font-size:1.05rem}
 .lgl-div{margin:8px 0 2px;font-size:.78rem;color:var(--muted)}.lgl-today{display:flex;align-items:center;gap:8px}.lgl-today .lgl-live{margin:0}
 .lgc-in{color:var(--green)!important}.lgc-head h2 .lgl-live{margin:0 0 0 6px}
+.lgl-proj{margin-top:18px;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface)}.lgl-proj h3{margin:0 0 6px;font-size:.95rem}.lgl-proj p{margin:8px 0 0;font-size:.74rem;color:var(--muted)}
+.lgl-pr{display:grid;grid-template-columns:20px 22px minmax(0,1fr) 34px 34px 30px;gap:8px;align-items:center;padding:7px 4px;border-top:1px solid rgba(255,255,255,.06);border-radius:8px;font-size:.85rem}.lgl-pr:first-child{border-top:0}
+.lgl-pr.me{background:rgba(229,72,77,.16);box-shadow:inset 3px 0 0 #e5484d;font-weight:700}.lgl-pp{color:var(--muted);font-size:.78rem}.lgl-pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgl-pr b{text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.05rem}.lgl-pplus{text-align:right;font-size:.72rem;color:var(--green)}.lgl-pplus:empty{visibility:hidden}.lgl-pm{text-align:right;font-size:.7rem;font-weight:700}.lgl-pm.up{color:var(--green)}.lgl-pm.down{color:var(--red)}
 .lgr-clubs{display:flex;gap:8px;overflow-x:auto;margin:0 0 4px;padding-bottom:2px}
 .lgr-clubs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}
 .lgr-clubs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.lgr-clubs .lg-cr .crest,.lgr-clubs .lg-nocr{width:18px;height:18px}
@@ -16433,7 +16437,8 @@ function _lgWatchHTML() {
   return '<section class="lgl-watch" aria-label="Around the league"><div class="lgl-head"><h2>Around the league</h2><button type="button" class="lgx-all" onclick="lgLiveToResults()">All results</button></div>' +
     '<div class="lgx-xis" role="group" aria-label="Division">' + xis.map(function(x) { var n = LG_LIVE.filter(function(g) { return g.xi === x && !(lgIsHessle(g.teams[g.h]) || lgIsHessle(g.teams[g.a])); }).length; return '<button type="button" class="' + (x === LGL.xi ? 'on' : '') + '" aria-pressed="' + (x === LGL.xi) + '" onclick="LGL.xi=\'' + x + '\';renderLeagueLive()">' + x + ' XI · ' + n + '</button>'; }).join('') + '</div>' +
     '<p class="lgl-div">' + _esc(div) + (div ? ' · ' : '') + others.length + ' other game' + (others.length === 1 ? '' : 's') + ' today</p>' +
-    (others.length ? others.map(_lgLiveCard).join('') : '<div class="lgx-empty"><p>No other games in this division today.</p></div>') + '</section>';
+    (others.length ? others.map(_lgLiveCard).join('') : '<div class="lgx-empty"><p>No other games in this division today.</p></div>') +
+    (typeof _lgProjHTML === 'function' ? _lgProjHTML(LGL.xi) : '') + '</section>';
 }
 function lgLiveToResults() { LG.y = String(new Date().getFullYear()); LG.m = LGL.xi || LG.m; LG.club = ''; LG.picked = true; showPage('league'); lgSetTab('results'); window.scrollTo(0, 0); }
 // League › Results: today's games for the chosen XI (and club), above the rest
@@ -16462,6 +16467,68 @@ function renderLeagueLive() {
   }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(loadLeagueLive, 1800); }); else setTimeout(loadLeagueLive, 1800);
+// ════ League live: "If it finished now" — the division's table with today's games added, by the league's points rules ════
+// Win 10, tie 5. The losing side gets a bonus: batting second, 4 for 90%+ of the first innings score, 2 for 75–90%;
+// bowling second, 4 for taking 8–9 wickets, 2 for 6–7. Weather (abandoned, cancelled): 4 each. Conceded: the other
+// side gets 10 if at least two other games in the division were completed that day, else 4; the side conceding 0.
+var LG_PTS = { win: 10, tie: 5, wash: 4 };
+function _lgBonus(g, loser) {
+  var inn = (g.inn || []).filter(function(i) { return i.r != null; }); if (inn.length < 2) return 0;
+  if (inn[1].t === loser) { var p = inn[0].r ? inn[1].r / inn[0].r : 0; return p >= 0.9 ? 4 : p >= 0.75 ? 2 : 0; }   // batted second
+  var w = inn[1].w || 0; return w >= 8 ? 4 : w >= 6 ? 2 : 0;                                                       // bowled second
+}
+// {teamId: {pts, k}} for one game, or null when it can't be called yet (not started, first innings still going)
+function lgGamePoints(g, others) {
+  var T = g.teams, out = {}, G = _lgLiveG(g), set = function(id, pts, k) { out[id] = { pts: pts, k: k }; };
+  if (g.status === 'result') {
+    var r = lgResult(G, T);
+    if (r.con) {
+      var done = (others || []).filter(function(o) { if (o.key === g.key || o.status !== 'result') return false; var q = lgResult(_lgLiveG(o), o.teams); return !q.con && (q.kind === 'W' || q.kind === 'L' || /\btie/i.test(o.res)); }).length;
+      set(g[r.win], done >= 2 ? LG_PTS.win : LG_PTS.wash, 'W'); set(g[r.con], 0, 'L'); return out;
+    }
+    if (r.win) { var lose = r.win === 'h' ? 'a' : 'h'; set(g[r.win], LG_PTS.win, 'W'); set(g[lose], _lgBonus(G, g[lose]), 'L'); return out; }
+    if (/\btie/i.test(g.res)) { set(g.h, LG_PTS.tie, 'T'); set(g.a, LG_PTS.tie, 'T'); return out; }
+    if (r.kind === 'A' || r.kind === 'D') { set(g.h, LG_PTS.wash, 'A'); set(g.a, LG_PTS.wash, 'A'); return out; }
+    return null;
+  }
+  if (g.status === 'live' && g.chase && (g.inn || []).length === 2) {   // as it stands, the side batting first is ahead
+    var chasing = g.chase.batting, first = chasing === g.h ? g.a : g.h;
+    set(first, LG_PTS.win, 'W'); set(chasing, _lgBonus(G, chasing), 'L'); return out;
+  }
+  return null;
+}
+// The table row for a league-file team name: same club and (when the row names one) the same XI; one match or none
+function _lgRowFor(rows, name) {
+  var k = _crestKey(lgClubOf(name)), x = lgXiOf(name);
+  var m = rows.filter(function(r) { var rx = _lgTeamXi(r); return _crestKey(_lgTeamClub(r)) === k && (!rx || !x || rx === x); });
+  return m.length === 1 ? m[0] : null;
+}
+function lgProjected(xi) {
+  var y = _lgToday().slice(0, 4), rows = _lgRows(xi, y);
+  if (!rows.length) return null;
+  var gs = LG_LIVE.filter(function(g) { return g.xi === xi; }), add = {}, any = false;
+  var tableAt = Date.parse(String(window._leagueUpdated || '').replace(' UTC', 'Z').replace(' ', 'T')) || 0;
+  gs.forEach(function(g) {
+    if (g.status === 'result' && tableAt && Date.parse(g.updated) < tableAt) return;   // finished before the table was last fetched: already in it
+    var pts = lgGamePoints(g, gs); if (!pts) return;
+    var rs = {}; Object.keys(pts).forEach(function(id) { rs[id] = _lgRowFor(rows, g.teams[id]); });
+    if (Object.keys(rs).some(function(id) { return !rs[id]; })) return;   // a side not found in the table: leave the game out, never guess
+    Object.keys(pts).forEach(function(id) { var r = rs[id]; (add[r.pos + r.team] = add[r.pos + r.team] || []).push(pts[id]); any = true; });
+  });
+  if (!any) return null;
+  var out = rows.map(function(r) { var a = add[r.pos + r.team] || []; return { r: r, old: r.pos, pts: r.pts + a.reduce(function(s, q) { return s + q.pts; }, 0), plus: a.reduce(function(s, q) { return s + q.pts; }, 0), playing: a.length > 0 }; });
+  out.sort(function(a, b) { return (b.pts - a.pts) || (a.old - b.old); });
+  out.forEach(function(o, i) { o.pos = i + 1; });
+  return out;
+}
+function _lgProjHTML(xi) {
+  var p = lgProjected(xi); if (!p) return '';
+  return '<section class="lgl-proj" aria-label="If it finished now"><h3>If it finished now</h3><div class="lgl-pt">' + p.map(function(o) {
+    var mv = o.old - o.pos, r = o.r;
+    return '<div class="lgl-pr' + (r.isHessle ? ' me' : '') + '"><span class="lgl-pp">' + o.pos + '</span>' + _lgCrest(r) + '<span class="lgl-pn">' + _esc(_lgName(r)) + '</span>' +
+      '<span class="lgl-pplus">' + (o.playing ? '+' + o.plus : '') + '</span><b>' + o.pts + '</b><span class="lgl-pm ' + (mv > 0 ? 'up' : mv < 0 ? 'down' : '') + '">' + (mv > 0 ? '▲' + mv : mv < 0 ? '▼' + (-mv) : '') + '</span></div>';
+  }).join('') + '</div><p>Win 10, tie 5, a losing bonus of up to 4, rained off 4 each. The table before today plus today’s scores as they stand; it changes as they come in.</p></section>';
+}
 </script>
 </body>
 </html>

@@ -78,7 +78,8 @@ function _lgWatchHTML() {
   return '<section class="lgl-watch" aria-label="Around the league"><div class="lgl-head"><h2>Around the league</h2><button type="button" class="lgx-all" onclick="lgLiveToResults()">All results</button></div>' +
     '<div class="lgx-xis" role="group" aria-label="Division">' + xis.map(function(x) { var n = LG_LIVE.filter(function(g) { return g.xi === x && !(lgIsHessle(g.teams[g.h]) || lgIsHessle(g.teams[g.a])); }).length; return '<button type="button" class="' + (x === LGL.xi ? 'on' : '') + '" aria-pressed="' + (x === LGL.xi) + '" onclick="LGL.xi=\'' + x + '\';renderLeagueLive()">' + x + ' XI · ' + n + '</button>'; }).join('') + '</div>' +
     '<p class="lgl-div">' + _esc(div) + (div ? ' · ' : '') + others.length + ' other game' + (others.length === 1 ? '' : 's') + ' today</p>' +
-    (others.length ? others.map(_lgLiveCard).join('') : '<div class="lgx-empty"><p>No other games in this division today.</p></div>') + '</section>';
+    (others.length ? others.map(_lgLiveCard).join('') : '<div class="lgx-empty"><p>No other games in this division today.</p></div>') +
+    (typeof _lgProjHTML === 'function' ? _lgProjHTML(LGL.xi) : '') + '</section>';
 }
 function lgLiveToResults() { LG.y = String(new Date().getFullYear()); LG.m = LGL.xi || LG.m; LG.club = ''; LG.picked = true; showPage('league'); lgSetTab('results'); window.scrollTo(0, 0); }
 // League › Results: today's games for the chosen XI (and club), above the rest
