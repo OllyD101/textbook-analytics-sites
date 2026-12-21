@@ -15452,7 +15452,8 @@ function _lgSideIn(txt, g, teams) {
   var t = String(txt || ''), whole = _lgNorm(t);
   var exact = ['h', 'a'].filter(function(s) { return _lgNorm(teams[g[s]]) === whole; });
   if (exact.length === 1) return exact[0];
-  var k = _crestKey(t.replace(/\s+-\s+\d+(?:st|nd|rd|th)\s+xi\b.*$/i, '')), xm = /\b(\d+(?:st|nd|rd|th))\s+xi\b/i.exec(t), x = xm ? xm[1].toLowerCase() : '';
+  var k = _crestKey(t.replace(/\s+-\s+(?:\d+(?:st|nd|rd|th)|[a-z]+)\s+xi\b.*$/i, '')),   // '- 2nd XI', and older results' '- An XI' or '- Sunday XI'
+      xm = /\b(\d+(?:st|nd|rd|th))\s+xi\b/i.exec(t), x = xm ? xm[1].toLowerCase() : '';
   var hit = ['h', 'a'].filter(function(s) { var n = teams[g[s]] || ''; return _crestKey(lgClubOf(n)) === k && (!x || !lgXiOf(n) || lgXiOf(n) === x); });
   return hit.length === 1 ? hit[0] : null;
 }
