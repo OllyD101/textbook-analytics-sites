@@ -53,3 +53,15 @@ def test_closed_until_asked(browser, site_url):
     assert page.locator("#op-league .sc-deep[open]").count() == 0
     assert page.locator("#op-league .sd-play").count() == 0
     assert errors == []
+
+
+def test_failed_load_says_so_and_can_retry(browser, site_url):
+    page, errors = open_site(browser, site_url, width=390)
+    serve_league(page, which="broken")
+    page.evaluate("() => openOppDetail('Cottingham CC')")
+    page.wait_for_selector("#op-league .sc-xi", timeout=15000)
+    card = page.locator("#op-league .sc-xi").first
+    card.locator(".sc-deep summary").click()
+    page.wait_for_function("() => /Couldn/.test(document.querySelector('#op-league .sd-body').textContent)", timeout=15000)
+    assert card.locator(".sc-deep").get_attribute("data-done") == ""
+    assert card.locator(".sd-body").get_attribute("aria-live") == "polite"
