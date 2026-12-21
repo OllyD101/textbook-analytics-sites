@@ -12,14 +12,14 @@ function _lgcDialog() {
   document.body.appendChild(d);
   return d;
 }
-function lgOpenCard(id, btn, season) {
+function lgOpenCard(id, btn, season, xiIn) {   // xiIn: the division's XI when opened from outside the League page
   _LGC.live = null;
-  var y = season || LG.y, xi = LG.m;
+  var y = season || LG.y, xi = xiIn || LG.m;
   lgFile(y, xi).then(function(f) {
     var g = f && f.games.filter(function(q) { return q.id === id; })[0];
     if (!g) return;
     var d0 = document.getElementById('lgc');
-    _LGC.g = g; _LGC.f = f; _LGC.i = 0;
+    _LGC.g = g; _LGC.f = f; _LGC.i = 0; _LGC.xi = xi;
     var inside = !!(d0 && d0.open && btn && d0.contains(btn));
     if (!inside) _LGC.from = btn || document.activeElement;   // opened from inside the sheet: focus goes back to the first opener
     _LGC.back = inside && _LGP.cur ? _LGP.cur : null;   // opened from a player's card: offer the way back
@@ -78,7 +78,7 @@ function _lgcDraw() {
   var mc = '';
   var hx = lgIsHessle(T[g.h] || '') ? g.h : lgIsHessle(T[g.a] || '') ? g.a : '';
   if (hx) {
-    var xi = lgXiOf(T[hx]) || LG.m, m = (CRICKET_DATA.matches || []).filter(function(q) { return q.Date === g.d && q.Team === xi; })[0];
+    var xi = lgXiOf(T[hx]) || _LGC.xi || LG.m, m = (CRICKET_DATA.matches || []).filter(function(q) { return q.Date === g.d && q.Team === xi; })[0];
     if (m) mc = '<button type="button" class="lgc-mc" onclick="lgCloseCard();openMatchCentre(\'' + m.Date + '\',\'' + m.Team + '\',\'' + _stQ(m.Opponent) + '\')">Open Hessle’s full match centre</button>';
   }
   var div = f.division_name ? ' · ' + _esc(f.division_name) : '';

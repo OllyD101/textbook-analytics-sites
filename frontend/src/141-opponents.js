@@ -4,7 +4,7 @@ function _opGames(name) { return getFiltered(CRICKET_DATA.matches).filter(functi
 function _opRec(ms) { var r = { n: ms.length, W: 0, L: 0, D: 0 }; ms.forEach(function(m) { if (m.Result === 'W') r.W++; else if (m.Result === 'L') r.L++; else r.D++; }); r.pct = r.n ? Math.round(100 * r.W / r.n) : 0; return r; }
 function _opDot(res) { return '<span class="op-dot op-' + res + '" title="' + ({ W: 'Won', L: 'Lost', D: 'Drawn', T: 'Tied' })[res] + '"></span>'; }
 function _opCrest(n) { return crestHTML(n, 'op-crest') || '<span class="op-crest op-ini" aria-hidden="true">' + _esc(n.replace(/\s+(CC|C\.C\.)$/i, '').split(/\s+/).slice(0, 2).map(function(w) { return w[0]; }).join('').toUpperCase()) + '</span>'; }
-function _opOpen(name) { OP.sel = name; OP.all = false; renderOpponents(); window.scrollTo(0, 0); }
+function _opOpen(name, xi) { if (typeof SC !== 'undefined') SC.xi = xi || ''; OP.sel = name; OP.all = false; renderOpponents(); window.scrollTo(0, 0); }
 function _opTone(p) { return p >= 50 ? 'good' : p < 35 ? 'bad' : 'mid'; }
 
 function renderOpponents() {
@@ -39,7 +39,7 @@ function _opScore(r, w) { return _fxNum(r) ? r + (w < 10 ? '/' + w : '') : '–'
 function renderOppTeam() {
   var name = OP.sel, ms = _opGames(name), el = document.getElementById('op-detail');
   var back = '<a href="#" class="op-back">‹ All opponents</a>';
-  if (!ms.length) { el.innerHTML = back + '<p class="fx-empty">No games against ' + _esc(name) + ' with these filters.</p>'; el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); OP.sel = null; renderOpponents(); }; return; }
+  if (!ms.length) { el.innerHTML = back + '<p class="fx-empty">No games against ' + _esc(name) + ' with these filters.</p><div id="op-league"></div>'; scoutLeague(name, document.getElementById('op-league')); el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); OP.sel = null; renderOpponents(); }; return; }
   var r = _opRec(ms), first = ms[0].Date, last = ms[ms.length - 1], keys = {}; ms.forEach(function(m) { keys[m.Date + '|' + m.Team] = 1; });
   var avg = function(f) { var v = ms.map(function(m) { return m[f]; }).filter(_fxNum); return v.length ? Math.round(v.reduce(function(a, b) { return a + b; }, 0) / v.length) : null; };
   var lastTxt = (last.Result === 'W' ? 'won' : last.Result === 'L' ? 'lost' : 'drawn') + (_mcMargin(last) ? ' ' + _mcMargin(last) : '');
@@ -111,16 +111,17 @@ function renderOppTeam() {
     '<header class="op-mast">' + _opCrest(name) + '<div class="op-mast-t"><small>SCOUTING REPORT' + (r.n >= 20 ? ' · A REGULAR RIVAL' : '') + '</small><h1>' + _esc(name) + '</h1><p>' + r.n + ' game' + (r.n === 1 ? '' : 's') + ' since ' + _shortDate(first) + ' · last met ' + _shortDate(last.Date) + ', ' + _esc(lastTxt) + '</p></div>' +
     '<div class="op-mast-n"><div><b><span class="up">' + r.W + '</span>–<span class="dn">' + r.L + '</span></b><small>won–lost' + (r.D ? ' · ' + r.D + ' drawn' : '') + '</small></div><div><b>' + r.pct + '%</b><small>win rate</small></div>' +
     '<div><b>' + (avg('Runs Scored') || '–') + '</b><small>our avg score</small></div><div><b>' + (avg('Runs Conceded') || '–') + '</b><small>their avg score</small></div></div></header>' +
-    sb + '<div class="op-two">' + chart + factBox + '</div>' + leaders + games +
+    sb + '<div id="op-league"></div><div class="op-two">' + chart + factBox + '</div>' + leaders + games +
     '<details class="op-card op-their"><summary>All their players against us</summary><div id="opp-players-content"></div></details>';
   el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); OP.sel = null; renderOpponents(); window.scrollTo(0, 0); };
   var more = el.querySelector('.op-more'); if (more) more.onclick = function() { OP.all = !OP.all; renderOppTeam(); };
+  scoutLeague(name, document.getElementById('op-league'));
   window._opForce = name;
   var det = el.querySelector('.op-their'); det.ontoggle = function() { if (det.open) { try { renderOppPlayers(); } catch (e) {} } };
   el.onclick = function(e) { var t = e.target.closest('[data-mc]'); if (t && !e.target.closest('a')) { var q = t.dataset.mc.split('|'); openMatchCentre(q[0], q[1], q[2]); } };
 }
 // links from elsewhere (search, Match Centre, profiles) open the club's page
-openOppDetail = function(name) { var ap = document.querySelector('.page.active'); if (!ap || ap.id !== 'page-opponents') showPage('opponents', null); _opOpen(name); };
+openOppDetail = function(name, xi) { var ap = document.querySelector('.page.active'); if (!ap || ap.id !== 'page-opponents') showPage('opponents', null); _opOpen(name, xi); };
 closeOppDetail = function() { OP.sel = null; renderOpponents(); };
 filterOppSearch = function(q) { OP.q = q || ''; renderOpponents(); };
 
