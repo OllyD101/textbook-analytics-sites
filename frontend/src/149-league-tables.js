@@ -45,12 +45,13 @@ function renderLg() {
   if (!renderLg.done) {
     renderLg.done = 1;
     var q = getURLParam('lgxi'), t = getURLParam('lgt'), s = getURLParam('lgs'), x = getURLParam('lgx');
-    if (['tables', 'results', 'leaders'].indexOf(t) !== -1) LG.t = t;
+    if (['tables', 'results', 'leaders', 'preview'].indexOf(t) !== -1) LG.t = t;
     if (s && _lgYears().indexOf(s) !== -1) { LG.y = s; LG.picked = true; }
     if (x && _lgXIs().indexOf(x) !== -1) LG.m = x;
     if (q && _lgXIs().indexOf(q) !== -1) LG.xi = q;
   }
   if (LG.xi) return _lgFinishes(el);
+  if (LG.t === 'preview' && !lgPreviewYear()) LG.t = 'tables';
   var y = LG.y, xis = _lgXIs().filter(function(x) { return _lgRows(x, y).length; });
   if (xis.indexOf(LG.m) === -1) LG.m = xis[0] || '1st';
   var req = ++LG.req;
@@ -58,10 +59,11 @@ function renderLg() {
   var yr = el.querySelector('.lgx-years'), on = yr && yr.querySelector('.on');
   if (on) yr.scrollLeft = Math.max(0, on.offsetLeft - yr.offsetLeft - (yr.clientWidth - on.offsetWidth) / 2);
   var body = document.getElementById('lg-body');
-  if (LG.t === 'results' && typeof _lgResults === 'function') _lgResults(body, req);
+  if (LG.t === 'preview') _lgPreview(body, req);
+  else if (LG.t === 'results' && typeof _lgResults === 'function') _lgResults(body, req);
   else if (LG.t === 'leaders' && typeof _lgLeaders === 'function') _lgLeaders(body, req);
   else _lgTables(body, req);
-  if (LG.t !== 'tables') _lgSide(req);
+  if (LG.t !== 'tables' && LG.t !== 'preview') _lgSide(req);
 }
 // A season whose table has a team on fewer than three games has barely begun: the page opens on the one before
 function _lgEarly(y) {   // by the 1st XI's table (or the first XI that has one); the middle team's games, so one withdrawn side doesn't hold it back
@@ -89,12 +91,14 @@ function _lgHeader(xis) {
   var b = function(on, label, call, extra) { return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" onclick="' + call + '"' + (extra || '') + '>' + label + '</button>'; };
   var years = '<div class="lgx-yrow"><div class="lgx-years st-seg hs" role="group" aria-label="Season">' + ys.map(function(v) { return b(v === y, v, "lgSetY('" + v + "')"); }).join('') + '</div></div>';
   var xb = '<div class="lgx-xis" role="group" aria-label="XI">' + xis.map(function(x) { return b(x === xi, x + ' XI', "lgPick('" + x + "')"); }).join('') + '</div>';
-  var tabs = '<div class="lgx-tabs" role="tablist" aria-label="League">' + [['tables', 'Tables'], ['results', 'Results'], ['leaders', 'Leaders']].map(function(t) {
+  var pv = lgPreviewYear(), tl = [['tables', 'Tables'], ['results', 'Results'], ['leaders', 'Leaders']].concat(pv ? [['preview', pv + ' preview']] : []);
+  var tabs = '<div class="lgx-tabs" role="tablist" aria-label="League">' + tl.map(function(t) {
     return '<button type="button" role="tab" id="lgtab-' + t[0] + '" aria-controls="lg-body" aria-selected="' + (LG.t === t[0]) + '" class="' + (LG.t === t[0] ? 'on' : '') + '" onclick="lgSetTab(\'' + t[0] + '\')">' + t[1] + '</button>';
   }).join('') + '</div>';
   var d = _lgDiv(xi, y), what = LG.t === 'results' ? 'Every game in the division, newest first' : LG.t === 'leaders' ? 'The best players in the division' :
     (_lgLive(xi, y) && !/^Final/.test(leagueSeasonLabel(xi)) ? y + ' standings' : y + ' final standings');
   if (LG.t === 'tables' && _lgPre(xi, y)) what = y + ' · season not started';
+  if (LG.t === 'preview') return '<p class="lgx-sub">The ' + _esc(pv) + ' season: every division before a ball is bowled</p>' + tabs;   // one page for every division: no season or XI pickers
   return '<p class="lgx-sub">' + what + (d ? ' · ' + _esc(d) : '') + '</p>' + _lgNote() + '<div class="lgx-pick">' + years + xb + '</div>' + tabs;
 }
 // The league file for this season and XI, or null when there isn't one (yet)
