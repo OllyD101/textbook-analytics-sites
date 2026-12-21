@@ -4,7 +4,7 @@ from conftest import open_site
 from league_fixtures import serve_league
 from test_league_section import open_league
 
-NEXT = """(p) => { const rows = LEAGUE_HISTORY['2026']['1st'].rows.map((r, i) => Object.assign({}, r, {P: p, W: 0, L: 0, pts: 0, pos: i + 1}));
+NEXT = """(p) => { const rows = LEAGUE_HISTORY['2026']['1st'].rows.map((r, i) => Object.assign({}, r, {P: i === 11 ? Math.min(p, 2) : p, W: 0, L: 0, pts: 0, pos: i + 1}));
     LEAGUE_HISTORY['2027'] = {'1st': {division_name: 'Division 1 Holderness', columns_missing: [], rows: rows}}; LG.y = ''; LG.picked = false; }"""
 
 
@@ -52,7 +52,6 @@ def test_after_three_games_each_page_opens_on_new_season(browser, site_url):
 def test_show_fifty_more(browser, site_url):
     page, _ = open_league(browser, site_url, query="lgt=leaders")
     page.wait_for_selector("#lg-body .lgl-more")
-    assert "Show 50 more" not in page.inner_text("#lg-body .lgl-more") or True
     n = page.evaluate("() => _lgRank(lgLeaderStats(_LGP.files), 'bat', {k: 'runs', dir: 0}).length")
     assert page.inner_text("#lg-body .lgl-more").strip() == f"Show {min(50, n - 10)} more ({n - 10} left)"
     page.click("#lg-body .lgl-more")
@@ -112,4 +111,21 @@ def test_head_to_head_strip(browser, site_url):
     page.click("#lg-body .lgr-clubs button:has-text('Hessle')")
     page.wait_for_timeout(300)
     assert page.locator("#lg-body .lgr-h2h").count() == 0
+    assert errors == []
+
+
+def test_one_team_behind_does_not_hold_the_page_back(browser, site_url):
+    """Review: a team on 2 games (a withdrawal) while the rest have played 5 doesn't keep the page on last season."""
+    page, _ = _with_2027(browser, site_url, played=5)
+    assert page.inner_text("#lg .lgx-years .on") == "2027" and page.locator("#lg .lgx-note").count() == 0
+
+
+def test_preseason_is_not_a_finish(browser, site_url):
+    """Review: the pre-season table (Hessle listed 4th by Play-Cricket's order) isn't a finish in the history chart."""
+    page, errors = _with_2027(browser, site_url)
+    assert "2006–2026" in page.inner_text("#lg .lgt-hist")
+    page.evaluate("() => lgOpen('1st')")
+    page.wait_for_selector("#lg .lg-back")
+    bars = page.evaluate("() => [...document.querySelectorAll('#lg .lg-hist .lg-hb small')].map(s => s.textContent)")
+    assert "27" not in bars
     assert errors == []

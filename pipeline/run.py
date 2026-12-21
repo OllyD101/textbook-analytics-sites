@@ -346,11 +346,17 @@ def site_names(data, aliases, state_players):
     return Names({m["Opponent"] for m in g("matches")}, players, aliases, state_players)
 
 
-def upcoming_tables(client, cfg, league, report, data, today, league_dir):
+def _preseason(t):
+    """A table where no team has played: a coming season's, or a season an XI never got going in."""
+    return bool((t or {}).get("rows")) and all(not r.get("P") for r in t["rows"])
+
+
+def upcoming_tables(client, cfg, league, report, data, today, league_dir, mem):
     """The coming season's tables, before any game is played: for this year and next, when newer than the season of
     Hessle's latest game. Hessle's divisions come from the league's division list (competitions) and each division's
-    teams; once found they're kept in league.json, so later runs fetch only the tables. Missing ones are looked for at
-    most once a week. Tables go in history[season][xi], where the site already reads past seasons."""
+    teams; once found they're kept in mem (state.json), so later runs fetch only the tables. Missing ones are looked for
+    at most once a week. Tables go in history[season][xi], where the site already reads past seasons.
+    Returns True when a saved table changed (so league.json is written)."""
     cur = max((m["Date"][:4] for m in data.get("matches") or []), default=today[:4])
     idx = load_json(os.path.join(league_dir, "index.json"), {"files": []})
     ids = []
@@ -359,7 +365,8 @@ def upcoming_tables(client, cfg, league, report, data, today, league_dir):
         if lid and lid not in ids and str(f.get("season")) == cur:
             ids.append(lid)
     xis = sorted(set(cfg["teams"].values()))
-    known, checked = league.setdefault("upcoming_divisions", {}), league.setdefault("upcoming_checked", {})
+    known, checked = mem.setdefault("divisions", {}), mem.setdefault("checked", {})
+    changed = False
     for s in sorted({today[:4], str(int(today[:4]) + 1)}):
         if s <= cur:
             continue
@@ -373,12 +380,12 @@ def upcoming_tables(client, cfg, league, report, data, today, league_dir):
                     for comp in client.competitions(lid, s):
                         if len(divs) == len(xis):
                             break
-                        for t in client.competition_teams(comp.get("id")):
+                        for t in client.competition_teams(comp["id"]):
                             if cfg["club_name_match"].lower() in (t.get("club_name") or "").lower():
                                 xi = cfg["teams"].get((t.get("team_name") or "").strip())
                                 if xi and xi not in divs:
-                                    divs[xi] = str(comp.get("id"))
-            except PlayCricketError as e:
+                                    divs[xi] = str(comp["id"])
+            except Exception as e:   # PlayCricketError or an answer of an unexpected shape: never stops the update
                 report["warnings"].append(f"{s} league divisions: {e}")
         if not divs:
             known.pop(s, None)
@@ -387,14 +394,18 @@ def upcoming_tables(client, cfg, league, report, data, today, league_dir):
         for xi, div in sorted(divs.items()):
             try:
                 lt = client.league_table(div)
-            except PlayCricketError as e:
+                parsed = parse_league(lt, xi) if lt else None
+            except Exception as e:
                 report["warnings"].append(f"{s} {xi} XI table: {e}"); continue
-            parsed = parse_league(lt, xi) if lt else None
             if not parsed or parsed["columns_missing"] or not any(r["isHessle"] for r in parsed["rows"]):
                 report["league_history"].append(f"{s} {xi} XI: table for division {div} not usable yet")
                 continue
-            league.setdefault("history", {}).setdefault(s, {})[xi] = parsed
-            report["league_history"].append(f"{s} {xi} XI: next season's table saved ({parsed.get('division_name') or div}, {len(parsed['rows'])} teams)")
+            hist = league.setdefault("history", {}).setdefault(s, {})
+            if hist.get(xi) != parsed:
+                hist[xi] = parsed
+                changed = True
+            report["league_history"].append(f"{s} {xi} XI: next season's table ({parsed.get('division_name') or div}, {len(parsed['rows'])} teams)")
+    return changed
 
 
 def league_history(client, league, seasons, candidates, known_divs, report, current_year):
@@ -402,7 +413,7 @@ def league_history(client, league, seasons, candidates, known_divs, report, curr
     (season -> XI -> table). The division comes from a league match's details when this run didn't already see one."""
     hist = league.setdefault("history", {})
     for (season, team) in sorted(candidates):
-        if season >= current_year or team in hist.get(season, {}):
+        if season >= current_year or (team in hist.get(season, {}) and not _preseason(hist[season][team])):
             continue                                  # the current season comes from the weekly table
         div = known_divs.get((season, team))
         for mid in candidates[(season, team)][:4]:    # otherwise look at a few of that season's matches
@@ -706,7 +717,7 @@ def main():
     names = site_names(data, aliases, state.setdefault("players", {}))
     report = {"mode": mode, "added": [], "amended": [], "unchanged": [], "identical": [], "compared_ok": [], "compared_diff": {},
               "skipped": [], "filtered": [], "removed": [], "would_remove": [], "kept": [], "league_history": [], "enriched": [], "warnings": [], "errors": [], "league": {}, "bonus": []}
-    divisions = {}
+    divisions, league_changed = {}, False
     keep_site = load_keep_site()
 
     site_keys = {(x["Date"], x["Team"]) for x in data["matches"] + data["abandoned"]}
@@ -831,7 +842,11 @@ def main():
     if mode == "publish":
         this_year = (os.environ.get("PIPELINE_TODAY") or date.today().isoformat())[:4]
         league_history(client, league, seasons, hist_candidates, hist_divs, report, this_year)
-        upcoming_tables(client, cfg, league, report, data, os.environ.get("PIPELINE_TODAY") or date.today().isoformat(), os.path.join(ROOT, "docs", "league"))
+        try:   # next season's tables: optional, never stops the update
+            league_changed = upcoming_tables(client, cfg, league, report, data, os.environ.get("PIPELINE_TODAY") or date.today().isoformat(),
+                                             os.path.join(ROOT, "docs", "league"), state.setdefault("upcoming_league", {}))
+        except Exception as e:
+            report["warnings"].append(f"Next season's league tables not checked ({e})")
 
     if report["errors"] and not (report["added"] or report["amended"] or report["compared_ok"] or report["compared_diff"]):
         write_report(report, names)
@@ -863,7 +878,7 @@ def main():
             write_json(os.path.join(os.path.dirname(data_path), "fantasy-form.json"), fantasy_form(data))
         except Exception as e:   # never stops the update
             report["warnings"].append(f"fantasy-form.json not written ({e})")
-        if report["league"] or any(": saved" in x for x in report["league_history"]):
+        if report["league"] or league_changed or any(": saved" in x for x in report["league_history"]):
             league["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
             write_json(league_path, league, compact=False)
         state["last_run"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

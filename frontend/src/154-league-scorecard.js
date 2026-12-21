@@ -6,7 +6,7 @@ function _lgcDialog() {
   d = document.createElement('dialog');
   d.id = 'lgc'; d.className = 'lgc'; d.setAttribute('aria-label', 'Scorecard');
   d.addEventListener('click', function(e) { if (e.target === d) lgCloseCard(); });   // a tap outside the sheet
-  d.addEventListener('close', function() { var b = _LGC.from; _LGC.from = null; if (b && document.contains(b)) b.focus(); });
+  d.addEventListener('close', function() { var b = _LGC.from; _LGC.from = null; _LGP.cur = null; if (b && document.contains(b)) b.focus(); });
   document.body.appendChild(d);
   return d;
 }
@@ -41,7 +41,10 @@ function lgProfileName(n) {   // the site's profile name for a Hessle player, or
   var k = String(n || '').toLowerCase().replace(/\s+/g, ' ').trim(), m = o.filter(function(x) { return x.toLowerCase().replace(/\s+/g, ' ').trim() === k; });
   return m.length === 1 ? m[0] : '';
 }
-function lgProfile(n) { lgCloseCard(); sdOpenProfile(n); }
+function lgProfile(n) {
+  _LGC.from = null; lgCloseCard(); sdOpenProfile(n);
+  var h = document.querySelector('#page-profiles h1, #page-profiles h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }   // focus moves with the page
+}
 function _lgcName(n, me) {
   var pn = me ? lgProfileName(n) : '';
   return pn ? '<button type="button" class="lgc-prof" data-p="' + _esc(pn) + '" onclick="lgProfile(this.dataset.p)">' + _esc(n) + '</button>' : _esc(n);

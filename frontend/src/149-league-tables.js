@@ -84,7 +84,12 @@ function renderLg() {
   if (LG.t !== 'tables') _lgSide(req);
 }
 // A season whose table has a team on fewer than three games has barely begun: the page opens on the one before
-function _lgEarly(y) { var any = false, early = false; _lgXIs().forEach(function(x) { var r = _lgRows(x, y); if (r.length) { any = true; if (r.some(function(q) { return (q.P || 0) < 3; })) early = true; } }); return any && early; }
+function _lgEarly(y) {   // by the 1st XI's table (or the first XI that has one); the middle team's games, so one withdrawn side doesn't hold it back
+  var xi = _lgXIs().filter(function(x) { return _lgRows(x, y).length; })[0]; if (!xi) return false;
+  var ps = _lgRows(xi, y).map(function(q) { return q.P || 0; }).sort(function(a, b) { return a - b; });
+  return ps[Math.floor(ps.length / 2)] < 3;
+}
+function _lgFinished(y) { return _lgXIs().some(function(x) { return _lgRows(x, y).length && !_lgPre(x, y); }); }   // a season with games played
 function _lgPre(xi, y) { var r = _lgRows(xi, y); return !!r.length && r.every(function(q) { return !q.P; }); }
 function _lgStartY() {
   var ys = _lgYears(), s = ys[0]; LG.fb = '';
@@ -146,7 +151,7 @@ function _lgTables(body, req) {
       return _lgLines(xi, y, r, n, true) + '<div class="lgt-r' + (r.isHessle ? ' me' : '') + '"' + (file ? _lgTap(_crestKey(_lgTeamClub(r)), _lgName(r)) : '') + '><b class="lg-pos ' + _lgZone(xi, y, r.pos, n) + '">' + (pre ? '–' : r.pos) + '</b><span class="lgt-team">' + _lgCrest(r) + '<span>' + _esc(_lgName(r)) + '</span></span><span>' + r.P + '</span><span>' + r.W + '</span>' +
         (hasF ? _lgFormBoxes(forms[r.pos + r.team]) : '') + '<b class="lgt-pts">' + r.pts + '</b></div>';
     }).join('');
-    var hy = Object.keys(LEAGUE_HISTORY).sort();
+    var hy = Object.keys(LEAGUE_HISTORY).sort().filter(_lgFinished);
     body.innerHTML = card + '<section class="st-card lgt' + (hasF ? '' : ' nf') + '">' + head + trs + (_lgPPG(rows) ? '<div class="lg-note">Ranked on points per game: sides played different numbers of games.</div>' : '') + '</section>' +
       (hy.length ? '<button type="button" class="lgt-hist" onclick="lgOpen(\'' + xi + '\')"><span>Where we’ve finished, ' + hy[0] + '–' + hy[hy.length - 1] + '</span>' + _stIco('<path d="m9 6 6 6-6 6"/>', 18) + '</button>' : '');
     _lgSideDraw(file);
@@ -194,7 +199,7 @@ function _lgGameCard(g, f) {
     (lgHasCard(g) ? '<button type="button" class="lgr-sc" onclick="lgOpenCard(' + g.id + ',this)">Scorecard</button>' : '') + '</div></div>';
 }
 function _lgHistory(xi) {
-  var ys = Object.keys(LEAGUE_HISTORY).sort(), pts = [];
+  var ys = Object.keys(LEAGUE_HISTORY).sort().filter(function(y) { return !_lgPre(xi, y); }), pts = [];
   ys.forEach(function(y) { var t = LEAGUE_HISTORY[y][xi], h = t && t.rows && t.rows.find(function(r) { return r.isHessle; }); pts.push(h ? { y: y, p: h.pos, n: t.rows.length } : { y: y }); });
   var have = pts.filter(function(p) { return p.p; }); if (!have.length) return '';
   var mx = Math.max.apply(null, have.map(function(p) { return p.n; }));
@@ -212,7 +217,7 @@ function _lgDetail(el) {
   if (!n) { y = LG.y = leagueCurrentYear(xi); rows = _lgRows(xi, y); n = rows.length; }
   var h = rows.find(function(r) { return r.isHessle; }) || {}, i = rows.indexOf(h), hh = _lgH2H(xi, y), mx = rows.length ? rows[0].pts : 1;
   rows.forEach(function(r) { if (r.pts > mx) mx = r.pts; });
-  var tabs = '<div class="lg-tabs">' + _lgXIs().map(function(x) { var r = _lgRows(x, y).find(function(q) { return q.isHessle; }); return '<button type="button" class="' + (x === xi ? 'on' : '') + '" onclick="lgOpen(\'' + x + '\')">' + x + ' XI' + (r ? ' <span>· ' + _lgOrd(r.pos) + '</span>' : '') + '</button>'; }).join('') + '</div>';
+  var tabs = '<div class="lg-tabs">' + _lgXIs().map(function(x) { var r = _lgPre(x, y) ? null : _lgRows(x, y).find(function(q) { return q.isHessle; }); return '<button type="button" class="' + (x === xi ? 'on' : '') + '" onclick="lgOpen(\'' + x + '\')">' + x + ' XI' + (r ? ' <span>· ' + _lgOrd(r.pos) + '</span>' : '') + '</button>'; }).join('') + '</div>';
   var title, sub = '';
   if (h.pos === 1) title = 'Champions, ' + _stWord(rows[1] ? h.pts - rows[1].pts : 0).toLowerCase() + ' points clear';
   else if (h.pos && h.pos <= _lgPromo(xi) && _lgLive(xi, y)) title = _lgOrd(h.pos) + ' of ' + n + ', a promotion place';

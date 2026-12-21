@@ -52,43 +52,65 @@ def _setup(tmp_path):
 
 def test_next_season_tables_saved_in_history(tmp_path):
     fx, lg_dir, data = _setup(tmp_path)
-    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
-    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir))
+    league, report, mem = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}, {}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir), mem)
     assert set(league["history"]["2027"]) == {"1st", "2nd"}
     assert league["history"]["2027"]["1st"]["rows"][1]["isHessle"] and league["history"]["2027"]["1st"]["rows"][1]["P"] == 0
-    assert league["upcoming_divisions"]["2027"] == {"1st": "501", "2nd": "503"}
+    assert mem["divisions"]["2027"] == {"1st": "501", "2nd": "503"} and "upcoming_divisions" not in league
     assert any("2027 1st XI" in s for s in report["league_history"])
     assert "2026" not in league["history"]          # the current season is left to the normal update
 
 
 def test_known_divisions_fetch_only_tables(tmp_path):
     fx, lg_dir, data = _setup(tmp_path)
-    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
-    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir))
+    league, report, mem = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}, {}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir), mem)
     c = Counting(fx)
-    run.upcoming_tables(c, CFG, league, report, data, "2026-12-22", str(lg_dir))   # the 3rd XI is still missing, but it was looked for this week
+    run.upcoming_tables(c, CFG, league, report, data, "2026-12-22", str(lg_dir), mem)   # the 3rd XI is still missing, but it was looked for this week
     assert [x[0] for x in c.calls] == ["table", "table"]
 
 
 def test_missing_xi_looked_for_again_after_a_week(tmp_path):
     fx, lg_dir, data = _setup(tmp_path)
-    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
-    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir))
+    league, report, mem = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}, {}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir), mem)
     c = Counting(fx)
-    run.upcoming_tables(c, CFG, league, report, data, "2026-12-29", str(lg_dir))
+    run.upcoming_tables(c, CFG, league, report, data, "2026-12-29", str(lg_dir), mem)
     assert ("competitions", "8240", "2027") in c.calls
 
 
 def test_nothing_published_yet_is_a_note_not_an_error(tmp_path):
     fx, lg_dir, data = _setup(tmp_path)
     os.remove(os.path.join(str(fx), "competitions_8240_2027.json"))
-    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
-    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir))
+    league, report, mem = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}, {}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir), mem)
     assert "2027" not in league["history"] and any("2027" in s for s in report["league_history"])
 
 
 def test_in_january_this_year_is_upcoming_too(tmp_path):
     fx, lg_dir, data = _setup(tmp_path)
-    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
-    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2027-01-10", str(lg_dir))
+    league, report, mem = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}, {}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2027-01-10", str(lg_dir), mem)
     assert "2027" in league["history"]
+
+
+def test_reports_whether_tables_changed(tmp_path):
+    """The run writes league.json only when a table changed (review: off-season runs never saved them)."""
+    fx, lg_dir, data = _setup(tmp_path)
+    league, report, mem = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}, {}
+    assert run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir), mem) is True
+    assert run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-22", str(lg_dir), mem) is False
+
+
+def test_bad_answer_is_a_warning_not_a_crash(tmp_path):
+    fx, lg_dir, data = _setup(tmp_path)
+    _w(fx, "competitions_8240_2027.json", {"competitions": ["not a division"]})
+    league, report, mem = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}, {}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir), mem)
+    assert report["warnings"] and "2027" not in league["history"]
+
+
+def test_preseason_entry_does_not_block_the_final_table():
+    """An XI that never played its season keeps an all-zero entry; league_history must still fetch the real one."""
+    zero = {"rows": [{"P": 0, "isHessle": True}]}
+    assert run._preseason(zero) and not run._preseason({"rows": [{"P": 3, "isHessle": True}]})
