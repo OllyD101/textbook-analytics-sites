@@ -48,7 +48,7 @@ def test_old_lgxi_link_opens_detail(browser, site_url):
     page.goto(site_url + "/index.html?page=league&lgxi=1st")
     page.wait_for_function(READY, timeout=30000)
     page.wait_for_selector("#lg .lg-back", timeout=15000)
-    assert page.locator("#lg .lg-h2h").count() > 0
+    assert page.locator("#lg .lgf-r").count() > 10 and page.locator("#lg .lg-full, #lg .lg-h2h").count() == 0   # the new finishes view, not the old table page
     assert errors == []
 
 
@@ -175,3 +175,19 @@ def test_rows_not_tappable_without_results(browser, site_url):
 def test_tappable_rows_keep_their_figures_for_screen_readers(browser, site_url):
     page, _ = open_league(browser, site_url)
     assert page.locator("#lg .lgt-r[role=button][aria-label], #lg .lgt-card[aria-label]").count() == 0
+
+
+
+def test_where_weve_finished_is_the_new_view(browser, site_url):
+    """Fixed: the button opened the old table page; it now shows the finishes chart and season list, and a season opens its table."""
+    page, errors = open_league(browser, site_url)
+    page.click("#lg .lgt-hist")
+    page.wait_for_selector("#lg .lgf-list")
+    assert page.locator("#lg .lg-full, #lg .lg-h2h, #lg .lg-hero").count() == 0
+    first = page.evaluate("() => [...document.querySelectorAll('#lg .lgf-y')].map(y => y.textContent)")
+    assert first[0] > first[-1]                                     # newest first
+    page.click("#lg .lgf-r:has-text('2015')")
+    page.wait_for_selector("#lg .lgx-tabs")
+    assert page.inner_text("#lg .lgx-years .on").strip() == "2015"
+    assert page.evaluate("() => document.querySelector('#lg [role=tab][aria-selected=true]').textContent.trim()") == "Tables"
+    assert errors == []

@@ -12,7 +12,6 @@ function _lgZone(xi, y, pos, n) { if (!_lgLive(xi, y)) return ''; if (pos <= _lg
 function _lgName(r) { return r.isHessle ? 'Hessle' : (r.short || r.team); }
 function _lgCrest(r) { return '<span class="lg-cr">' + (r.isHessle ? '<span class="crest"><img src="logo.png" alt=""></span>' : (crestHTML(r.team) || '<span class="lg-nocr"></span>')) + '</span>'; }
 function _lgOrd(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-function _lgNrr(v) { return v == null ? '–' : (v >= 0 ? '+' : '') + Number(v).toFixed(2); }
 function _lgPts(g) { return g + ' pt' + (g === 1 ? '' : 's'); }
 function _lgSub(xi, rows) {
   var h = rows.find(function(r) { return r.isHessle; }); if (!h) return '';
@@ -25,20 +24,6 @@ function _lgSub(xi, rows) {
   return s;
 }
 function _lgPPG(rows) { return rows.some(function(r, i) { return i && r.pts > rows[i - 1].pts; }); }
-function _lgKey(n) { return String(n || '').toLowerCase().replace(/sutton-on-hull/, 'sutton').replace(/\s+cc$/, '').replace(/[^a-z0-9]/g, ''); }
-function _lgH2H(xi, y) {   // this XI's results that season, by opponent
-  var o = {};
-  CRICKET_DATA.matches.filter(function(m) { return m.Team === xi && String(m.Date).slice(0, 4) === y; }).sort(function(a, b) { return a.Date < b.Date ? -1 : 1; })
-    .forEach(function(m) { (o[_lgKey(m.Opponent)] = o[_lgKey(m.Opponent)] || []).push(m); });
-  return o;
-}
-function _lgChips(ms) {
-  if (!ms || !ms.length) return '<span class="lg-none">–</span>';
-  return '<span class="lg-chips">' + ms.map(function(m) {
-    var r = m.Result === 'W' ? 'W' : m.Result === 'L' ? 'L' : 'D';
-    return '<button type="button" class="lg-chip ' + r + '" title="' + _esc(_shortDate(m.Date) + ' · ' + m['Home/Away'] + ' · ' + _mcMargin(m)) + '" onclick="event.stopPropagation();openMatchCentre(\'' + m.Date + '\',\'' + m.Team + '\',\'' + _stQ(m.Opponent) + '\')">' + r + '</button>';
-  }).join('') + '</span>';
-}
 function _lgLines(xi, y, r, n, compact) {
   if (!_lgLive(xi, y)) return '';
   if (r.pos === _lgPromo(xi) + 1) return '<div class="lg-line up"><span></span>' + (compact ? 'PROMOTION' : 'PROMOTION PLACES ABOVE') + '<span></span></div>';
@@ -54,11 +39,6 @@ function _lgYears() {
   Object.keys(LEAGUE_HISTORY).forEach(function(y) { ys[y] = 1; });
   return Object.keys(ys).sort().reverse();
 }
-function _lgYearCtl() {
-  var ys = _lgYears(), y = LG.y, top = ys.slice(0, 3);
-  return '<div class="lg-years"><div class="st-seg">' + top.map(function(v) { return '<button type="button" class="' + (v === y ? 'on' : '') + '" onclick="lgSetY(\'' + v + '\')">' + v + '</button>'; }).join('') + '</div>' +
-    (ys.length > 3 ? '<select class="st-sel" aria-label="Earlier seasons" onchange="lgSetY(this.value)"><option value="">Earlier</option>' + ys.slice(3).map(function(v) { return '<option' + (v === y ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select>' : '') + '</div>';
-}
 function renderLg() {
   var el = document.getElementById('lg'); if (!el) return;
   if (!LG.y) LG.y = _lgStartY();
@@ -70,7 +50,7 @@ function renderLg() {
     if (x && _lgXIs().indexOf(x) !== -1) LG.m = x;
     if (q && _lgXIs().indexOf(q) !== -1) LG.xi = q;
   }
-  if (LG.xi) return _lgDetail(el);
+  if (LG.xi) return _lgFinishes(el);
   var y = LG.y, xis = _lgXIs().filter(function(x) { return _lgRows(x, y).length; });
   if (xis.indexOf(LG.m) === -1) LG.m = xis[0] || '1st';
   var req = ++LG.req;
@@ -213,38 +193,19 @@ function _lgHistory(xi) {
   return '<section class="st-card"><h3>Where we finished, ' + pts[0].y + '–' + pts[pts.length - 1].y + '</h3><div class="lg-hist">' + bars + '</div><div class="lg-key"><span><i class="up"></i>Top two</span>' + (xi === '1st' ? '<span><i class="down"></i>Bottom two</span>' : '') + '<span>Taller = higher finish · tap a season</span></div>' +
     '<div class="lg-best"><span class="st-logo"><img src="logo.png" alt=""></span><span><small>Best finish</small><b>' + _lgOrd(best.p) + ' of ' + best.n + ' in ' + best.y + '</b></span></div></section>';
 }
-function _lgDetail(el) {
-  var xi = LG.xi, y = LG.y, rows = _lgRows(xi, y), n = rows.length;
-  if (!n) { y = LG.y = leagueCurrentYear(xi); rows = _lgRows(xi, y); n = rows.length; }
-  var h = rows.find(function(r) { return r.isHessle; }) || {}, i = rows.indexOf(h), hh = _lgH2H(xi, y), mx = rows.length ? rows[0].pts : 1;
-  rows.forEach(function(r) { if (r.pts > mx) mx = r.pts; });
-  var tabs = '<div class="lg-tabs">' + _lgXIs().map(function(x) { var r = _lgPre(x, y) ? null : _lgRows(x, y).find(function(q) { return q.isHessle; }); return '<button type="button" class="' + (x === xi ? 'on' : '') + '" onclick="lgOpen(\'' + x + '\')">' + x + ' XI' + (r ? ' <span>· ' + _lgOrd(r.pos) + '</span>' : '') + '</button>'; }).join('') + '</div>';
-  var title, sub = '';
-  if (h.pos === 1) title = 'Champions, ' + _stWord(rows[1] ? h.pts - rows[1].pts : 0).toLowerCase() + ' points clear';
-  else if (h.pos && h.pos <= _lgPromo(xi) && _lgLive(xi, y)) title = _lgOrd(h.pos) + ' of ' + n + ', a promotion place';
-  else if (h.pos) { var g = rows[i - 1].pts - h.pts; title = _lgOrd(h.pos) + ' of ' + n + ', ' + _stWord(g).toLowerCase() + ' point' + (g === 1 ? '' : 's') + ' off ' + (h.pos - 1 === 3 ? 'the podium' : _lgOrd(h.pos - 1)); }
-  else title = 'No table for this season';
-  var beat = [], lost = [];
-  rows.slice(0, Math.max(i, 0)).forEach(function(r) { var ms = hh[_lgKey(r.team)]; if (!ms || !ms.length) return; if (ms.every(function(m) { return m.Result === 'W'; })) beat.push(r); if (ms.every(function(m) { return m.Result === 'L'; })) lost.push(r); });
-  var names = function(a) { return a.map(function(r) { return _esc(_lgName(r)); }).join(a.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1'); };
-  var places = function(a) { return a.map(function(r) { return _lgOrd(r.pos); }).join(a.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1'); };
-  if (beat.length) sub += 'Won every game against ' + names(beat) + ', ' + (beat.length > 1 ? 'the sides in ' : 'who finished ') + places(beat) + '. ';
-  if (lost.length) sub += names(lost) + (lost.length > 1 ? ' won' : ' won') + ' every game against us. ';
-  if (!sub && h.W != null) sub = h.W + ' won, ' + h.L + ' lost' + (h.T ? ', ' + h.T + ' tied' : '') + '. ';
-  var nrrRank = rows.filter(function(r) { return (r.nrr || 0) > (h.nrr || 0); }).length + 1;
-  var gapK = h.pos > 1 ? _stKpi('Behind ' + _lgOrd(h.pos - 1), _lgPts(rows[i - 1].pts - h.pts), _esc(_lgName(rows[i - 1]))) : (rows[1] ? _stKpi('Clear at the top', _lgPts(h.pts - rows[1].pts), 'over ' + _esc(_lgName(rows[1]))) : '');
-  var hero = '<section class="st-hero lg-hero"><div class="st-hero-l"><div class="st-eye">' + xi.toUpperCase() + ' XI · ' + (_lgLive(xi, y) ? _esc(leagueSeasonLabel(xi).replace(/^Final Standing, /, 'Final standings ')).toUpperCase() : 'FINAL STANDINGS ' + y) + '</div><h2>' + title + '</h2><p>' + sub + '</p></div>' +
-    (h.pos ? '<div class="st-hero-r"><div class="st-kpis k3">' + _stKpi('Points', h.pts, h.W + ' won · ' + h.L + ' lost') + _stKpi('Net run rate', _lgNrr(h.nrr), _lgOrd(nrrRank) + ' best in the league') + gapK + '</div></div>' : '') + '</section>';
-  var trs = rows.map(function(r) {
-    var z = _lgZone(xi, y, r.pos, n);
-    return _lgLines(xi, y, r, n, false) + '<div class="lg-r lg-full' + (r.isHessle ? ' me' : '') + '"><b class="lg-pos ' + z + '">' + r.pos + '</b><span class="lg-team">' + _lgCrest(r) + '<span><b>' + _esc(r.isHessle ? 'Hessle ' + xi + ' XI' : _lgName(r)) + '</b><small>' + r.W + 'W ' + r.L + 'L · NRR ' + _lgNrr(r.nrr) + '</small></span></span>' +
-      '<span class="lg-d">' + r.P + '</span><span class="lg-d">' + r.W + '</span><span class="lg-d mu">' + (r.T || 0) + '</span><span class="lg-d">' + r.L + '</span><span class="lg-bar lg-d"><i style="width:' + (r.pts / mx * 100).toFixed(1) + '%"></i></span>' +
-      '<b class="lg-pts">' + r.pts + '</b><span class="lg-d lg-nrr ' + ((r.nrr || 0) >= 0 ? 'pos' : 'neg') + '">' + _lgNrr(r.nrr) + '</span><span class="lg-h2h">' + (r.isHessle ? '<small class="lg-us">us</small>' : _lgChips(hh[_lgKey(r.team)])) + '</span></div>';
+// "Where we've finished": every season's finish for one XI, as a chart and a list (newest first); a season opens its table
+function _lgFinishes(el) {
+  var xi = LG.xi, xis = _lgXIs().filter(function(x) { return Object.keys(LEAGUE_HISTORY).some(function(y) { return _lgRows(x, y).some(function(r) { return r.isHessle; }); }); });
+  var ys = Object.keys(LEAGUE_HISTORY).sort().reverse().filter(function(y) { return !_lgPre(xi, y); });
+  var rows = ys.map(function(y) {
+    var t = _lgRows(xi, y), h = t.filter(function(r) { return r.isHessle; })[0]; if (!h) return '';
+    var n = t.length, tag = h.pos === 1 ? '<span class="lgf-tag champ">Champions</span>' : h.pos <= 2 ? '<span class="lgf-tag up">Top two</span>' : (xi === '1st' && h.pos > n - 2) ? '<span class="lgf-tag down">Bottom two</span>' : '';
+    return '<button type="button" class="lgf-r' + (y === LG.y ? ' on' : '') + '" onclick="lgFinishSeason(\'' + y + '\')"><span class="lgf-y">' + y + '</span><span class="lgf-d"><b>' + _lgOrd(h.pos) + '</b> of ' + n + tag +
+      '<small>' + _esc(_lgDiv(xi, y) || '') + '</small></span><span class="lgf-p"><b>' + h.pts + '</b><small>pts</small></span></button>';
   }).join('');
-  var table = '<section class="st-card lg-tbl"><h3>' + (_lgLive(xi, y) && !/^Final/.test(leagueSeasonLabel(xi)) ? 'Table' : 'Final table') + ' <small>Tap a result to open the match</small></h3><div class="lg-r lg-full lg-h"><span>#</span><span>Team</span><span class="lg-d">P</span><span class="lg-d">W</span><span class="lg-d">T</span><span class="lg-d">L</span><span class="lg-d"></span><span>Pts</span><span class="lg-d">NRR</span><span>Our results</span></div>' + trs +
-    (_lgPPG(rows) ? '<div class="lg-note">Ranked on points per game: sides played different numbers of games.</div>' : '') + '</section>';
-  el.innerHTML = '<div class="lg-head"><button type="button" class="lg-back" onclick="lgBack()">' + _stIco('<path d="M15 6l-6 6 6 6"/>', 16) + 'Back to the table</button>' + _lgYearCtl() + '</div>' + tabs + hero +
-    '<div class="lg-split">' + table + '<div>' + _lgHistory(xi) + '</div></div>';
+  el.innerHTML = '<button type="button" class="lg-back" onclick="lgBack()">' + _stIco('<path d="M15 6l-6 6 6 6"/>', 16) + 'Back to the table</button>' +
+    '<p class="lgx-sub">Where Hessle ' + xi + ' XI have finished</p>' +
+    '<div class="lgx-xis" role="group" aria-label="XI">' + xis.map(function(x) { return '<button type="button" class="' + (x === xi ? 'on' : '') + '" aria-pressed="' + (x === xi) + '" onclick="lgOpen(\'' + x + '\')">' + x + ' XI</button>'; }).join('') + '</div>' +
+    _lgHistory(xi) + (rows ? '<section class="st-card lgf-list"><h3>Season by season</h3>' + rows + '</section>' : '');
 }
-
-
+function lgFinishSeason(y) { LG.xi = ''; lgSetY(y); lgSetTab('tables'); window.scrollTo(0, 0); }

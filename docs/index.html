@@ -2401,36 +2401,17 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 /* ── League tables ── */
 #page-league{position:relative;isolation:isolate}
 #page-league::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.16),transparent) 0 0/70% 100% no-repeat,radial-gradient(closest-side,rgba(61,127,224,.09),transparent) 100% 0/60% 90% no-repeat}
-.lg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 0 16px}.lg-head p{margin:0;color:var(--muted);font-size:.9rem}
 .lg-years{display:flex;gap:8px;align-items:center}.lg-years .st-sel{height:40px}
-.lg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
-.lg-col{background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 14px;min-width:0}
-.lg-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;width:100%;background:none;border:0;padding:0 4px;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.lg-top:hover .lg-big .st-big{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.lg-big{display:flex;align-items:baseline;gap:8px}.lg-big .st-big{font-size:3.4rem}.lg-big small,.lg-top-r small{font-size:.85rem;color:#a8b3bd}
-.lg-top-r{text-align:right}.lg-top-r .st-big{display:block;font-size:1.9rem}.lg-top-r small{font-size:.7rem;color:#8b949e}
-.lg-sub{font-size:.82rem;color:#a8b3bd;margin:6px 4px 12px}.lg-sub.up{color:#6fd394}
-.lg-r{display:grid;grid-template-columns:24px minmax(0,1fr) 26px 26px 26px 40px;gap:8px;align-items:center;padding:7px 8px;border-top:1px solid rgba(255,255,255,.06);border-radius:8px;font-size:.82rem}
-.lg-r>span:nth-child(n+3){text-align:right}.lg-r.lg-h{border-top:0;font-size:.7rem;color:#8b949e;font-weight:600;padding-bottom:6px}
-.lg-r.me{background:rgba(229,72,77,.16);box-shadow:inset 3px 0 0 #e5484d}.lg-r.me .lg-team span{font-weight:800}
 .lg-pos{color:#8b949e}.lg-pos.up{color:#3fb06a}.lg-pos.down{color:#ff8a8e}
-.lg-team{display:flex;align-items:center;gap:9px;min-width:0;text-align:left!important}.lg-team>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lg-cr .crest{width:22px;height:22px}.lg-nocr{display:block;width:22px;height:22px;border-radius:50%;background:#262c36}
-.lg-pts{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;text-align:right;font-variant-numeric:tabular-nums}
 .lg-line{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:.62rem;font-weight:700;letter-spacing:.04em}.lg-line span{border-top:1px dashed}
 .lg-line span:first-child{flex:1}.lg-line span:last-child{width:10px}.lg-line.up{color:#3fb06a}.lg-line.up span{border-color:rgba(63,176,106,.6)}.lg-line.down{color:#ff8a8e}.lg-line.down span{border-color:rgba(229,72,77,.6)}
-.lg-note{font-size:.74rem;color:#8b949e;margin:10px 4px 0}.lg-foot{margin:12px 4px 0}
-.lg-cards{display:none}
+.lg-note{font-size:.74rem;color:#8b949e;margin:10px 4px 0}
 .lg-back{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--text);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
 .lg-back svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lg-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .lg-tabs button{padding:9px 16px;border-radius:10px;border:0;background:rgba(255,255,255,.06);color:#a8b3bd;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
 .lg-tabs button span{font-weight:500;opacity:.75}.lg-tabs button.on{background:#e6edf3;color:#0d1117}
-.lg-hero{min-height:0;align-items:center}
-.lg-split{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
-.lg-r.lg-full{grid-template-columns:28px minmax(0,1.4fr) 30px 30px 30px 30px minmax(40px,.9fr) 46px 56px 92px;padding:9px 8px;font-size:.85rem}
-.lg-full .lg-team small{display:none}.lg-full .lg-team b{font-weight:500}.lg-full.me .lg-team b{font-weight:800}
-.lg-full .lg-pts{font-size:1.3rem}
 /* League section: pickers, tabs, one table, results, scorecard, leaders */
 .lgx-sub{margin:-8px 0 12px;color:var(--muted);font-size:.88rem}
 .lgx-pick{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
@@ -2533,6 +2514,15 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .wcc{margin:8px 0 0}.wcc svg{display:block;width:100%;height:110px;border-radius:8px;background:var(--surface2)}.wcc-line{fill:none;stroke:#58a6ff;stroke-width:2;vector-effect:non-scaling-stroke}
 .wcc-mid{stroke:#30363d;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}.wcc-inn{stroke:#21262d;vector-effect:non-scaling-stroke}
 .wcc{position:relative}.wcc figcaption span{position:absolute;left:8px;font-size:.66rem;color:var(--muted)}.wcc figcaption .t{top:5px}.wcc figcaption .b{bottom:5px}.wc-note{margin:6px 0 0;font-size:.7rem;color:var(--muted)}
+.lg-back{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--text);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.lg-back svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lg-back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:6px 0;border:0;background:none;color:#58a6ff;font:inherit;font-weight:600;cursor:pointer}.lg-back svg{fill:none;stroke:currentColor;stroke-width:2}
+.lgf-list{margin-top:14px;padding:12px 10px}.lgf-list h3{margin:0 4px 6px}
+.lgf-r{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 6px;border:0;border-top:1px solid rgba(255,255,255,.06);border-radius:8px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.lgf-r:first-of-type{border-top:0}.lgf-r.on{background:rgba(229,72,77,.14)}@media (hover:hover){.lgf-r:hover{background:rgba(255,255,255,.04)}}
+.lgf-y{font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;color:var(--muted)}.lgf-d b{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem}.lgf-d small{display:block;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgf-p{text-align:right}.lgf-p b{font-family:'Barlow Condensed',sans-serif;font-size:1.1rem}.lgf-p small{display:block;font-size:.66rem;color:var(--muted)}
+.lgf-tag{margin-left:8px;padding:1px 6px;border-radius:5px;font-size:.62rem;font-weight:800;letter-spacing:.04em;vertical-align:middle}.lgf-tag.up{color:var(--green);border:1px solid rgba(63,176,106,.5)}.lgf-tag.champ{color:#e0b84a;border:1px solid rgba(224,184,74,.55)}.lgf-tag.down{color:var(--red);border:1px solid rgba(229,72,77,.5)}
 .lgr-clubs{display:flex;gap:8px;overflow-x:auto;margin:0 0 4px;padding-bottom:2px}
 .lgr-clubs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}
 .lgr-clubs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.lgr-clubs .lg-cr .crest,.lgr-clubs .lg-nocr{width:18px;height:18px}
@@ -2540,12 +2530,6 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lgx-empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px}.lgx-empty p{margin:0 0 10px}.lgx-empty p:last-child{margin:0}
 .lgr-g.tap{cursor:pointer}@media (hover:hover){.lgr-g.tap:hover{border-color:#58a6ff66}}
 .lgr-sc{border:0;background:none;color:#58a6ff;font:inherit;font-size:.8rem;cursor:pointer;padding:6px 0 6px 8px;white-space:nowrap}
-.lg-d.mu{color:#8b949e}.lg-nrr.pos{color:#3fb06a}.lg-nrr.neg{color:#ff8a8e}
-.lg-bar{height:8px;border-radius:4px;background:#1c222b;align-self:center}.lg-bar i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.22)}.lg-full.me .lg-bar i{background:#e5484d}
-.lg-h2h{text-align:left!important}.lg-chips{display:inline-flex;gap:3px}
-.lg-chip{width:20px;height:20px;border-radius:6px;border:0;padding:0;font:inherit;font-size:.66rem;font-weight:800;cursor:pointer}
-.lg-chip.W{background:#183524;color:#6fd394}.lg-chip.L{background:#3a1d22;color:#ff8a8e}.lg-chip.D{background:#262c36;color:#c9d1d9}
-.lg-none,.lg-us{font-size:.72rem;color:#6e7681}
 .lg-hist{display:flex;align-items:flex-end;gap:2px;height:180px}
 .lg-hb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 .lg-hb span{font-size:.62rem;color:#a8b3bd;font-weight:700}.lg-hb small{font-size:.6rem;color:#8b949e}
@@ -2553,19 +2537,9 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lg-hb:hover i{filter:brightness(1.3)}
 .lg-key{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.72rem;color:#a8b3bd}.lg-key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}.lg-key i.up{background:#3fb06a}.lg-key i.down{background:#e5484d}
 .lg-best{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)}.lg-best .st-logo{width:40px;height:40px}.lg-best small{display:block;font-size:.72rem;color:#8b949e}.lg-best b{font-size:1rem}
-@media(max-width:1100px){.lg-split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
-  .lg-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
-  .lg-pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:14px;background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;text-align:left}
-  .lg-pick.on{background:rgba(229,72,77,.14);border-color:rgba(229,72,77,.5)}.lg-pick .st-big{font-size:1.9rem}.lg-pick small{font-size:.7rem;color:#8b949e}
-  .lg-grid{grid-template-columns:minmax(0,1fr)}.lg-col{display:none}.lg-col.on{display:block}
 }
 @media(max-width:640px){
-  .lg-head{margin-top:0}.lg-big .st-big{font-size:2.6rem}
-  .lg-r.lg-full{grid-template-columns:22px minmax(0,1fr) auto 40px;gap:9px}
-  .lg-full .lg-d{display:none}.lg-full .lg-team small{display:block;font-size:.7rem;color:#8b949e}.lg-full .lg-team b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lg-full .lg-h2h{order:3}.lg-full .lg-pts{order:4}.lg-r.lg-full.lg-h{display:none}
-  .lg-chip{width:18px;height:18px}.lg-hero .st-kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
 /* ── Season ── */
@@ -3989,42 +3963,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <div id="page-league" class="page">
   <header class="pg-head"><h1>League</h1></header>
   <div id="lg" class="st"></div>
-  <div hidden>
-  <div id="league-xi-picker" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:45vh;gap:20px;text-align:center;padding:30px 20px">
-    <div style="font-size:1.6rem;font-weight:800;color:var(--text)">Which XI would you like to view?</div>
-    <div id="league-xi-buttons" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:8px">
-      <button class="btn-primary" onclick="selectLeagueXI('1st')" style="font-size:1rem;padding:14px 36px">1st XI</button>
-      <button class="btn-primary" onclick="selectLeagueXI('2nd')" style="font-size:1rem;padding:14px 36px">2nd XI</button>
-    </div>
-  </div>
-  <div id="league-main" style="display:none">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-      <div id="league-xi-label" style="font-size:0.8rem;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase"></div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <label for="leagueSeason" class="filter-label">Season</label>
-        <select id="leagueSeason" onchange="selectLeagueSeason(this.value)"></select>
-        <button onclick="resetLeagueXI()" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:4px 12px;font-size:0.78rem;cursor:pointer">Change XI</button>
-      </div>
-    </div>
-    <div class="kpi-row" id="league-kpis"></div>
-    <div class="table-card">
-      <div class="table-header">
-        <div class="table-title" id="leagueTitle">Final Standings</div>
-        <div id="leagueLegend" style="font-size:0.75rem;color:var(--muted);padding:4px 0">
-          <span style="display:inline-block;width:10px;height:10px;background:rgba(63,185,80,0.4);border-radius:2px;margin-right:4px;vertical-align:middle"></span>Promoted&nbsp;&nbsp;
-          <span style="display:inline-block;width:10px;height:10px;background:rgba(88,166,255,0.25);border-radius:2px;margin-right:4px;vertical-align:middle"></span>Hessle&nbsp;&nbsp;
-          <span style="display:inline-block;width:10px;height:10px;background:rgba(248,81,73,0.18);border-radius:2px;margin-right:4px;vertical-align:middle"></span>Relegated
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table id="tblLeague">
-          <thead><tr><th>Pos</th><th>Team</th><th>P</th><th>W</th><th>T</th><th>L</th><th>Pts</th><th>NRR</th></tr></thead>
-          <tbody id="league-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  </div>
+  
 </div>
 
 </main><!-- /main -->
@@ -4292,7 +4231,7 @@ function extendXiSelects(root) {   // every XI dropdown gets each XI in the data
 function initDashboard() {
   try {
   normaliseCricketData();
-  computeTeams(); extendXiSelects(); buildLeagueButtons();
+  computeTeams(); extendXiSelects();
   initTheme();
   syncHeaderHeight();
   // Re-measure on resize (orientation change, keyboard show/hide, font
@@ -9928,95 +9867,19 @@ var LEAGUE_TABLE_2ND = [
   {pos:13, team:'Eastrington CC',        short:'Eastrington',   P:18, W:4,  T:0, L:12, pts:56,  nrr:-1.44, isHessle:false, rem:0},
 ];
 
-// Unused since the season ended and the live-odds engine was removed —
-// left in place harmlessly rather than risk disturbing nearby declarations.
-var MC_PROMO_2ND = [99.1, 81.7, 18.8, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-var MC_RELG_2ND  = [0.0,  0.0,  0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-var SCENARIO_ODDS_2ND = {3: 100.0, 2: 90.3, 1: 58.4, 0: 4.3};
-var TOTAL_SEASON_2ND = 17;
 var PROMO_SPOTS_2ND = 2;
 var LEAGUE_DIVS = {};   // division names of the current tables, by XI
 var LEAGUE_TABLES = {};   // tables for other XIs (e.g. the 3rd XI), from league.json
 // Past seasons' final tables (league.json "history": season -> XI -> table), kept by the automation
 var LEAGUE_HISTORY = {};
-function leaguePast(xi) {   // the chosen past season's table for this XI, or null for the current one
-  var y = window._leagueSeason; return y && LEAGUE_HISTORY[y] && LEAGUE_HISTORY[y][xi] ? LEAGUE_HISTORY[y][xi] : null;
-}
-function leagueTable(xi) {
-  var past = leaguePast(xi); if (past) return past.rows;
-  return xi === '1st' ? LEAGUE_TABLE : xi === '2nd' ? LEAGUE_TABLE_2ND : (LEAGUE_TABLES[xi] || []);
-}
 function leagueCurrentYear(xi) {
   var last = CRICKET_DATA.matches.filter(function(m) { return m.Team === xi; }).reduce(function(a, m) { return m.Date > a ? m.Date : a; }, '');
   return last.slice(0, 4);
 }
-function selectLeagueSeason(y) {
-  var xi = window._leagueXI || '1st';
-  window._leagueSeason = y === leagueCurrentYear(xi) ? '' : y;
-  document.getElementById('league-xi-label').textContent = xi + ' XI — ' + (leaguePast(xi) ? 'Final Standing, ' + y : leagueSeasonLabel(xi));
-  renderLeague(xi);
-}
-function buildLeagueButtons() {
-  var box = document.getElementById('league-xi-buttons'); if (!box) return;
-  var xis = ['1st', '2nd'].concat(Object.keys(LEAGUE_TABLES).sort(function(a, b) { return ((XI_ORDER.indexOf(a) + 1) || 99) - ((XI_ORDER.indexOf(b) + 1) || 99); }));
-  box.innerHTML = xis.map(function(x) { return '<button class="btn-primary" onclick="selectLeagueXI(\'' + x + '\')" style="font-size:1rem;padding:14px 36px">' + x + ' XI</button>'; }).join('');
-}
 
-// 2nd XI remaining fixtures
-// (South Cave & Brantingham CC already played — removed from list; PPG-based odds, 11 Aug 2026)
-// This league is decided by Points Per Game (PPG), not raw points total — teams play
-// uneven numbers of games, so promotion odds are simulated on final PPG, not final points.
-// (Eastrington CC won 29 Aug, Old Hymerians CC won 5 Sep, Swanland CC won 12 Sep — all removed.
-// Hessle's 2nd XI season is now complete — no fixtures remaining.)
-var HESSLE_REMAINING_2ND = [
-];
-var FIXTURE_ODDS_2ND = {
-};
-
-var TOTAL_SEASON_GAMES = 22;
 var PROMO_SPOTS = 2;
 var RELG_SPOTS  = 2;
 
-
-// ════════════════════════════════════════════════════════════════════════
-// LIVE PROMOTION/RELEGATION SIMULATOR
-// Runs a Monte Carlo simulation of the rest of the season directly in the
-// browser, using each team's current season win-rate (from LEAGUE_TABLE /
-// LEAGUE_TABLE_2ND) as its strength — no separately-maintained "form" data,
-// so this recalculates itself automatically every time the table is updated.
-//
-// TO KEEP THIS ACCURATE EACH WEEK, UPDATE:
-//   1. LEAGUE_TABLE / LEAGUE_TABLE_2ND — points, W/L, pos (as before)
-//   2. HESSLE_REMAINING / HESSLE_REMAINING_2ND — remove Hessle's played games
-//   3. LEAGUE_FIXTURES_REMAINING / LEAGUE_FIXTURES_REMAINING_2ND below —
-//      remove OTHER teams' played games (Hessle's own games are already
-//      covered by HESSLE_REMAINING and should NOT also appear here)
-// Unused since the season ended and the live-odds engine was removed —
-// MC_PROMO, MC_RELG, SCENARIO_ODDS and FIXTURE_ODDS (and their _2ND
-// versions) are left in place harmlessly rather than risk disturbing
-// nearby declarations still in use.
-// ════════════════════════════════════════════════════════════════════════
-
-// All-team remaining fixtures (excluding Hessle's own — those live in
-// HESSLE_REMAINING already and are simulated alongside these).
-var LEAGUE_FIXTURES_REMAINING = [
-  ["Brandesburton CC","Cottingham CC"],
-  ["Driffield Town CC","North Ferriby CC"],
-  ["Kirkella CC","Hull Strikers CC"],
-  ["Walkington CC","Sutton-on-Hull CC"],
-  ["Welton CC","Cherry Burton CC"]
-];
-var LEAGUE_FIXTURES_REMAINING_2ND = [
-  ["Dalton Holme CC","Beverley Town CC"],
-  ["Eastrington CC","Humbleton CC"],
-  ["South Cave & Brantingham CC","Hutton Cranswick CC"],
-  ["South Holderness CC","Kirkella CC"],
-  ["Swanland CC","Londesborough Park CC"]
-];
-
-// Full remaining-fixture list for a league, combining the "other teams"
-// list above with Hessle's own remaining games — built on demand (not as a
-// top-level constant) since HESSLE_REMAINING is declared further down.
 // "Final Standing, 2026" once that XI's season is over; "Standing, 2027 · after 15 May" while it's on
 // (the table follows the latest league game the automation fetched, so the year follows the data)
 function leagueSeasonLabel(xi) {
@@ -10027,101 +9890,8 @@ function leagueSeasonLabel(xi) {
   return over ? 'Final Standing, ' + year : 'Standing, ' + year + ' \u00b7 after ' + _isoDay(last).getDate() + ' ' + _MONTHS[_isoDay(last).getMonth()];
 }
 
-function selectLeagueXI(xi) {
-  window._leagueXI = xi; // persist so re-renders after toggle picks use correct xi
-  window._leagueSeason = '';
-  var cur = leagueCurrentYear(xi);
-  var years = [cur].concat(Object.keys(LEAGUE_HISTORY).filter(function(y) { return LEAGUE_HISTORY[y][xi] && y !== cur; })).filter(Boolean).sort().reverse();
-  var ls = document.getElementById('leagueSeason');
-  ls.innerHTML = years.map(function(y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
-  ls.value = cur; ls.disabled = years.length < 2;
-  document.getElementById('league-xi-picker').style.display = 'none';
-  document.getElementById('league-main').style.display = 'block';
-  document.getElementById('league-xi-label').textContent = xi + ' XI — ' + leagueSeasonLabel(xi);
-  renderLeague(xi);
-}
 
-function resetLeagueXI() {
-  document.getElementById('league-xi-picker').style.display = 'flex';
-  document.getElementById('league-main').style.display = 'none';
-  if (window._leaguePtsChart) { window._leaguePtsChart.destroy(); window._leaguePtsChart = null; }
-}
 
-function renderLeague(xi) {
-  xi = xi || '1st';
-  var is2nd    = xi !== '1st';   // XIs below the 1st use the 2nd XI's rules: promotion places, no relegation
-  var tbl      = leagueTable(xi);
-  var past     = leaguePast(xi);   // a finished past season: no promotion/relegation claims (the rules varied)
-  var titleEl = document.getElementById('leagueTitle'), legendEl = document.getElementById('leagueLegend');
-  if (titleEl) titleEl.textContent = past ? 'Final Standings — ' + window._leagueSeason + (past.division_name ? ' · ' + past.division_name : '')
-                                          : leagueSeasonLabel(xi).replace(/^Final Standing/, 'Final Standings').replace(/^Standing/, 'Standings');
-  if (legendEl) legendEl.style.display = past ? 'none' : '';
-
-  var hessleIdx = tbl.findIndex(function(t){ return t.isHessle; });
-  var hessle   = tbl[hessleIdx];
-  var hPts     = hessle.pts;
-  var hPos     = hessle.pos;
-  var promoSpots = is2nd ? PROMO_SPOTS_2ND : PROMO_SPOTS;
-
-  // ── KPI row — season is complete, so this shows the final result, not odds ──
-  var promoted  = hPos <= promoSpots;
-  var relegated = !is2nd && hPos > tbl.length - RELG_SPOTS;
-  var resultLabel = promoted ? 'Promoted' : relegated ? 'Relegated' : 'Mid-table finish';
-  var resultClass = promoted ? 'green' : relegated ? 'red' : 'blue';
-
-  // Gap to the nearest thing that mattered: promotion line if missed it,
-  // or margin secured above the drop/3rd place if it was achieved.
-  var gapLabel, gapVal;
-  if (promoted) {
-    var next = tbl[promoSpots] || null; // first team outside the promotion spots
-    gapVal = next ? hPts - next.pts : 0;
-    gapLabel = 'Clear of 3rd by';
-  } else {
-    var lastPromo = tbl[promoSpots - 1];
-    gapVal = lastPromo ? lastPromo.pts - hPts : 0;
-    gapLabel = 'Missed promotion by';
-  }
-
-  var ordinal = function(n) { var s=['th','st','nd','rd'],v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); };
-
-  var kpisEl = document.getElementById('league-kpis');
-  if (kpisEl && past) {
-    kpisEl.innerHTML =
-      '<div class="kpi blue"><div class="kpi-val">' + hPts + '</div><div class="kpi-label">Final Points</div></div>' +
-      '<div class="kpi"><div class="kpi-val">' + ordinal(hPos) + '</div><div class="kpi-label">Final Position (of ' + tbl.length + ')</div></div>' +
-      '<div class="kpi"><div class="kpi-val">' + hessle.W + '–' + hessle.L + (hessle.T ? '–' + hessle.T : '') + '</div><div class="kpi-label">Won–Lost' + (hessle.T ? '–Tied' : '') + '</div></div>';
-  } else if (kpisEl) kpisEl.innerHTML =
-    '<div class="kpi blue"><div class="kpi-val">' + hPts + '</div><div class="kpi-label">Final Points</div></div>' +
-    '<div class="kpi"><div class="kpi-val">' + ordinal(hPos) + '</div><div class="kpi-label">Final Position</div></div>' +
-    '<div class="kpi amber"><div class="kpi-val">' + gapVal + ' pts</div><div class="kpi-label">' + gapLabel + '</div></div>' +
-    '<div class="kpi ' + resultClass + '"><div class="kpi-val">' + resultLabel + '</div><div class="kpi-label">Result</div></div>';
-
-  // ── League table ──────────────────────────────────────────
-  var tbody = document.getElementById('league-tbody');
-  if (tbody) {
-    tbody.innerHTML = '';
-    tbl.forEach(function(team) {
-      var rowStyle = '';
-      if (team.isHessle)       rowStyle = 'background:rgba(88,166,255,0.10);font-weight:600;';
-      else if (past)           rowStyle = '';
-      else if (team.pos <= promoSpots)  rowStyle = 'background:rgba(63,185,80,0.10);';
-      else if (!is2nd && team.pos > tbl.length - RELG_SPOTS) rowStyle = 'background:rgba(248,81,73,0.10);';
-
-      tbody.innerHTML +=
-        '<tr style="' + rowStyle + '">' +
-        '<td>' + team.pos + '</td>' +
-        '<td>' + (team.isHessle ? '<span class="crest crest-xs"><img src="logo.png" alt=""></span>' : crestHTML(team.team, 'crest-xs')) + team.team + '</td>' +
-        '<td>' + team.P + '</td>' +
-        '<td>' + team.W + '</td>' +
-        '<td>' + team.T + '</td>' +
-        '<td>' + team.L + '</td>' +
-        '<td><strong>' + team.pts + '</strong></td>' +
-        '<td style="color:' + (team.nrr >= 0 ? 'var(--green)' : 'var(--red)') + '">' +
-          (team.nrr >= 0 ? '+' : '') + team.nrr.toFixed(2) + '</td>' +
-        '</tr>';
-    });
-  }
-}
 
 // ============================================================
 // SEASON AWARDS — a season's trophy cabinet: Team of the Season plus
@@ -15437,7 +15207,6 @@ function _lgZone(xi, y, pos, n) { if (!_lgLive(xi, y)) return ''; if (pos <= _lg
 function _lgName(r) { return r.isHessle ? 'Hessle' : (r.short || r.team); }
 function _lgCrest(r) { return '<span class="lg-cr">' + (r.isHessle ? '<span class="crest"><img src="logo.png" alt=""></span>' : (crestHTML(r.team) || '<span class="lg-nocr"></span>')) + '</span>'; }
 function _lgOrd(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
-function _lgNrr(v) { return v == null ? '–' : (v >= 0 ? '+' : '') + Number(v).toFixed(2); }
 function _lgPts(g) { return g + ' pt' + (g === 1 ? '' : 's'); }
 function _lgSub(xi, rows) {
   var h = rows.find(function(r) { return r.isHessle; }); if (!h) return '';
@@ -15450,20 +15219,6 @@ function _lgSub(xi, rows) {
   return s;
 }
 function _lgPPG(rows) { return rows.some(function(r, i) { return i && r.pts > rows[i - 1].pts; }); }
-function _lgKey(n) { return String(n || '').toLowerCase().replace(/sutton-on-hull/, 'sutton').replace(/\s+cc$/, '').replace(/[^a-z0-9]/g, ''); }
-function _lgH2H(xi, y) {   // this XI's results that season, by opponent
-  var o = {};
-  CRICKET_DATA.matches.filter(function(m) { return m.Team === xi && String(m.Date).slice(0, 4) === y; }).sort(function(a, b) { return a.Date < b.Date ? -1 : 1; })
-    .forEach(function(m) { (o[_lgKey(m.Opponent)] = o[_lgKey(m.Opponent)] || []).push(m); });
-  return o;
-}
-function _lgChips(ms) {
-  if (!ms || !ms.length) return '<span class="lg-none">–</span>';
-  return '<span class="lg-chips">' + ms.map(function(m) {
-    var r = m.Result === 'W' ? 'W' : m.Result === 'L' ? 'L' : 'D';
-    return '<button type="button" class="lg-chip ' + r + '" title="' + _esc(_shortDate(m.Date) + ' · ' + m['Home/Away'] + ' · ' + _mcMargin(m)) + '" onclick="event.stopPropagation();openMatchCentre(\'' + m.Date + '\',\'' + m.Team + '\',\'' + _stQ(m.Opponent) + '\')">' + r + '</button>';
-  }).join('') + '</span>';
-}
 function _lgLines(xi, y, r, n, compact) {
   if (!_lgLive(xi, y)) return '';
   if (r.pos === _lgPromo(xi) + 1) return '<div class="lg-line up"><span></span>' + (compact ? 'PROMOTION' : 'PROMOTION PLACES ABOVE') + '<span></span></div>';
@@ -15479,11 +15234,6 @@ function _lgYears() {
   Object.keys(LEAGUE_HISTORY).forEach(function(y) { ys[y] = 1; });
   return Object.keys(ys).sort().reverse();
 }
-function _lgYearCtl() {
-  var ys = _lgYears(), y = LG.y, top = ys.slice(0, 3);
-  return '<div class="lg-years"><div class="st-seg">' + top.map(function(v) { return '<button type="button" class="' + (v === y ? 'on' : '') + '" onclick="lgSetY(\'' + v + '\')">' + v + '</button>'; }).join('') + '</div>' +
-    (ys.length > 3 ? '<select class="st-sel" aria-label="Earlier seasons" onchange="lgSetY(this.value)"><option value="">Earlier</option>' + ys.slice(3).map(function(v) { return '<option' + (v === y ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select>' : '') + '</div>';
-}
 function renderLg() {
   var el = document.getElementById('lg'); if (!el) return;
   if (!LG.y) LG.y = _lgStartY();
@@ -15495,7 +15245,7 @@ function renderLg() {
     if (x && _lgXIs().indexOf(x) !== -1) LG.m = x;
     if (q && _lgXIs().indexOf(q) !== -1) LG.xi = q;
   }
-  if (LG.xi) return _lgDetail(el);
+  if (LG.xi) return _lgFinishes(el);
   var y = LG.y, xis = _lgXIs().filter(function(x) { return _lgRows(x, y).length; });
   if (xis.indexOf(LG.m) === -1) LG.m = xis[0] || '1st';
   var req = ++LG.req;
@@ -15638,41 +15388,22 @@ function _lgHistory(xi) {
   return '<section class="st-card"><h3>Where we finished, ' + pts[0].y + '–' + pts[pts.length - 1].y + '</h3><div class="lg-hist">' + bars + '</div><div class="lg-key"><span><i class="up"></i>Top two</span>' + (xi === '1st' ? '<span><i class="down"></i>Bottom two</span>' : '') + '<span>Taller = higher finish · tap a season</span></div>' +
     '<div class="lg-best"><span class="st-logo"><img src="logo.png" alt=""></span><span><small>Best finish</small><b>' + _lgOrd(best.p) + ' of ' + best.n + ' in ' + best.y + '</b></span></div></section>';
 }
-function _lgDetail(el) {
-  var xi = LG.xi, y = LG.y, rows = _lgRows(xi, y), n = rows.length;
-  if (!n) { y = LG.y = leagueCurrentYear(xi); rows = _lgRows(xi, y); n = rows.length; }
-  var h = rows.find(function(r) { return r.isHessle; }) || {}, i = rows.indexOf(h), hh = _lgH2H(xi, y), mx = rows.length ? rows[0].pts : 1;
-  rows.forEach(function(r) { if (r.pts > mx) mx = r.pts; });
-  var tabs = '<div class="lg-tabs">' + _lgXIs().map(function(x) { var r = _lgPre(x, y) ? null : _lgRows(x, y).find(function(q) { return q.isHessle; }); return '<button type="button" class="' + (x === xi ? 'on' : '') + '" onclick="lgOpen(\'' + x + '\')">' + x + ' XI' + (r ? ' <span>· ' + _lgOrd(r.pos) + '</span>' : '') + '</button>'; }).join('') + '</div>';
-  var title, sub = '';
-  if (h.pos === 1) title = 'Champions, ' + _stWord(rows[1] ? h.pts - rows[1].pts : 0).toLowerCase() + ' points clear';
-  else if (h.pos && h.pos <= _lgPromo(xi) && _lgLive(xi, y)) title = _lgOrd(h.pos) + ' of ' + n + ', a promotion place';
-  else if (h.pos) { var g = rows[i - 1].pts - h.pts; title = _lgOrd(h.pos) + ' of ' + n + ', ' + _stWord(g).toLowerCase() + ' point' + (g === 1 ? '' : 's') + ' off ' + (h.pos - 1 === 3 ? 'the podium' : _lgOrd(h.pos - 1)); }
-  else title = 'No table for this season';
-  var beat = [], lost = [];
-  rows.slice(0, Math.max(i, 0)).forEach(function(r) { var ms = hh[_lgKey(r.team)]; if (!ms || !ms.length) return; if (ms.every(function(m) { return m.Result === 'W'; })) beat.push(r); if (ms.every(function(m) { return m.Result === 'L'; })) lost.push(r); });
-  var names = function(a) { return a.map(function(r) { return _esc(_lgName(r)); }).join(a.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1'); };
-  var places = function(a) { return a.map(function(r) { return _lgOrd(r.pos); }).join(a.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1'); };
-  if (beat.length) sub += 'Won every game against ' + names(beat) + ', ' + (beat.length > 1 ? 'the sides in ' : 'who finished ') + places(beat) + '. ';
-  if (lost.length) sub += names(lost) + (lost.length > 1 ? ' won' : ' won') + ' every game against us. ';
-  if (!sub && h.W != null) sub = h.W + ' won, ' + h.L + ' lost' + (h.T ? ', ' + h.T + ' tied' : '') + '. ';
-  var nrrRank = rows.filter(function(r) { return (r.nrr || 0) > (h.nrr || 0); }).length + 1;
-  var gapK = h.pos > 1 ? _stKpi('Behind ' + _lgOrd(h.pos - 1), _lgPts(rows[i - 1].pts - h.pts), _esc(_lgName(rows[i - 1]))) : (rows[1] ? _stKpi('Clear at the top', _lgPts(h.pts - rows[1].pts), 'over ' + _esc(_lgName(rows[1]))) : '');
-  var hero = '<section class="st-hero lg-hero"><div class="st-hero-l"><div class="st-eye">' + xi.toUpperCase() + ' XI · ' + (_lgLive(xi, y) ? _esc(leagueSeasonLabel(xi).replace(/^Final Standing, /, 'Final standings ')).toUpperCase() : 'FINAL STANDINGS ' + y) + '</div><h2>' + title + '</h2><p>' + sub + '</p></div>' +
-    (h.pos ? '<div class="st-hero-r"><div class="st-kpis k3">' + _stKpi('Points', h.pts, h.W + ' won · ' + h.L + ' lost') + _stKpi('Net run rate', _lgNrr(h.nrr), _lgOrd(nrrRank) + ' best in the league') + gapK + '</div></div>' : '') + '</section>';
-  var trs = rows.map(function(r) {
-    var z = _lgZone(xi, y, r.pos, n);
-    return _lgLines(xi, y, r, n, false) + '<div class="lg-r lg-full' + (r.isHessle ? ' me' : '') + '"><b class="lg-pos ' + z + '">' + r.pos + '</b><span class="lg-team">' + _lgCrest(r) + '<span><b>' + _esc(r.isHessle ? 'Hessle ' + xi + ' XI' : _lgName(r)) + '</b><small>' + r.W + 'W ' + r.L + 'L · NRR ' + _lgNrr(r.nrr) + '</small></span></span>' +
-      '<span class="lg-d">' + r.P + '</span><span class="lg-d">' + r.W + '</span><span class="lg-d mu">' + (r.T || 0) + '</span><span class="lg-d">' + r.L + '</span><span class="lg-bar lg-d"><i style="width:' + (r.pts / mx * 100).toFixed(1) + '%"></i></span>' +
-      '<b class="lg-pts">' + r.pts + '</b><span class="lg-d lg-nrr ' + ((r.nrr || 0) >= 0 ? 'pos' : 'neg') + '">' + _lgNrr(r.nrr) + '</span><span class="lg-h2h">' + (r.isHessle ? '<small class="lg-us">us</small>' : _lgChips(hh[_lgKey(r.team)])) + '</span></div>';
+// "Where we've finished": every season's finish for one XI, as a chart and a list (newest first); a season opens its table
+function _lgFinishes(el) {
+  var xi = LG.xi, xis = _lgXIs().filter(function(x) { return Object.keys(LEAGUE_HISTORY).some(function(y) { return _lgRows(x, y).some(function(r) { return r.isHessle; }); }); });
+  var ys = Object.keys(LEAGUE_HISTORY).sort().reverse().filter(function(y) { return !_lgPre(xi, y); });
+  var rows = ys.map(function(y) {
+    var t = _lgRows(xi, y), h = t.filter(function(r) { return r.isHessle; })[0]; if (!h) return '';
+    var n = t.length, tag = h.pos === 1 ? '<span class="lgf-tag champ">Champions</span>' : h.pos <= 2 ? '<span class="lgf-tag up">Top two</span>' : (xi === '1st' && h.pos > n - 2) ? '<span class="lgf-tag down">Bottom two</span>' : '';
+    return '<button type="button" class="lgf-r' + (y === LG.y ? ' on' : '') + '" onclick="lgFinishSeason(\'' + y + '\')"><span class="lgf-y">' + y + '</span><span class="lgf-d"><b>' + _lgOrd(h.pos) + '</b> of ' + n + tag +
+      '<small>' + _esc(_lgDiv(xi, y) || '') + '</small></span><span class="lgf-p"><b>' + h.pts + '</b><small>pts</small></span></button>';
   }).join('');
-  var table = '<section class="st-card lg-tbl"><h3>' + (_lgLive(xi, y) && !/^Final/.test(leagueSeasonLabel(xi)) ? 'Table' : 'Final table') + ' <small>Tap a result to open the match</small></h3><div class="lg-r lg-full lg-h"><span>#</span><span>Team</span><span class="lg-d">P</span><span class="lg-d">W</span><span class="lg-d">T</span><span class="lg-d">L</span><span class="lg-d"></span><span>Pts</span><span class="lg-d">NRR</span><span>Our results</span></div>' + trs +
-    (_lgPPG(rows) ? '<div class="lg-note">Ranked on points per game: sides played different numbers of games.</div>' : '') + '</section>';
-  el.innerHTML = '<div class="lg-head"><button type="button" class="lg-back" onclick="lgBack()">' + _stIco('<path d="M15 6l-6 6 6 6"/>', 16) + 'Back to the table</button>' + _lgYearCtl() + '</div>' + tabs + hero +
-    '<div class="lg-split">' + table + '<div>' + _lgHistory(xi) + '</div></div>';
+  el.innerHTML = '<button type="button" class="lg-back" onclick="lgBack()">' + _stIco('<path d="M15 6l-6 6 6 6"/>', 16) + 'Back to the table</button>' +
+    '<p class="lgx-sub">Where Hessle ' + xi + ' XI have finished</p>' +
+    '<div class="lgx-xis" role="group" aria-label="XI">' + xis.map(function(x) { return '<button type="button" class="' + (x === xi ? 'on' : '') + '" aria-pressed="' + (x === xi) + '" onclick="lgOpen(\'' + x + '\')">' + x + ' XI</button>'; }).join('') + '</div>' +
+    _lgHistory(xi) + (rows ? '<section class="st-card lgf-list"><h3>Season by season</h3>' + rows + '</section>' : '');
 }
-
-
+function lgFinishSeason(y) { LG.xi = ''; lgSetY(y); lgSetTab('tables'); window.scrollTo(0, 0); }
 // ════ Season: one XI's season — Player of the Season, the supporting cast, the season in stretches, leaderboards ════
 var SS = { y: '', xi: '1st' };
 function _ssYears() { var o = {}; CRICKET_DATA.matches.forEach(function(m) { o[String(m.Date).slice(0, 4)] = 1; }); return Object.keys(o).sort().reverse(); }
