@@ -88,3 +88,9 @@ Today the site keeps only Hessle's games. It also already knows each XI's divisi
   - A game whose totals don't match its scorecard is still shown. It is listed in the pipeline report and left out of the leaderboards.
 - **Team identity.** The league files store Play-Cricket's team ids. The pipeline matches Hessle's fixtures to them by id where the fixture has one, otherwise by club-name matching (reusing `aliases.json` style). Unmatched names appear in the report.
 - **Live rows.** No Supabase schema change. `live_scores.data` is JSON, so a league game is a row with `"hessle": false` inside `data` and a `game_key` prefixed `lg-`. Alerts read only Hessle rows. On a Saturday that's about 18 extra rows, upserted every 5 minutes, well within free-tier limits.
+
+## Olly's answers (21 Dec)
+- **Names:** shown exactly as Play-Cricket shows them publicly. If Play-Cricket hides or abbreviates a name (e.g. a junior), it is shown the same way here. Olly mentions it to the league before the pages go live. League data never feeds Hessle's stats.
+- **Order:** plan and build only piece 1 (the access probe, then the league data) now. Pieces 2–5 are planned once the probe has answered.
+  - If the key is refused, the options are: a club officer asks the league or Play-Cricket for access, or a reduced version is built from what is reachable.
+- The settled calls above are approved.
