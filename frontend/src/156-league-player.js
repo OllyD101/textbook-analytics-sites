@@ -33,6 +33,7 @@ function lgOpenPlayer(id, btn) {
   }).join('') + '</div>';
   var d = _lgcDialog();
   if (!d.open) _LGC.from = btn || document.activeElement;
+  _LGC.live = null;
   _LGP.cur = { id: String(id).replace(/[^0-9a-z]/gi, ''), name: p.name };
   var pn = lgIsHessle(p.team) ? lgProfileName(p.name) : '';
   d.innerHTML = '<div class="lgc-sheet"><div class="lgc-head"><button type="button" class="lgc-x" aria-label="Close" onclick="lgCloseCard()">' + _stIco('<path d="M6 6l12 12M18 6 6 18"/>', 18) + '</button>' +

@@ -4,7 +4,7 @@ function _lgMsg(body, txt, retry) {
 }
 // Shared by Results and Leaders: draws the file for the chosen season and XI, or says why there isn't one
 function _lgWithFile(body, req, y, xi, draw) {
-  if (_lgPre(xi, y)) return _lgMsg(body, 'No ' + y + ' games played yet.');
+  if (_lgPre(xi, y)) return _lgMsg(body, typeof lgLiveGames === 'function' && lgLiveGames(xi).length ? 'The first ' + y + ' results show here once today’s games finish.' : 'No ' + y + ' games played yet.');
   body.innerHTML = '<div class="lgx-empty"><p>Loading…</p></div>';
   lgLoadIndex().then(function(idx) {
     if (req !== LG.req) return;

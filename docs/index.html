@@ -2514,6 +2514,14 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lgp-prof,.lgc-back{display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:0;border:0;background:none;color:#58a6ff;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}.lgc-back{margin:0 0 10px}.lgc-back svg{fill:none;stroke:currentColor;stroke-width:2}
 .lgc-prof{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(88,166,255,.6);text-underline-offset:3px}
 @media (min-width:900px){.lgx-years{max-width:460px}}
+.lgx-main{min-width:0}
+.lgl-live{display:inline-flex;align-items:center;gap:5px;margin-right:8px;padding:2px 7px 2px 6px;border-radius:6px;background:rgba(229,72,77,.16);border:1px solid rgba(229,72,77,.5);font-size:.62rem;font-weight:800;letter-spacing:.06em;color:#ff7b7f;vertical-align:middle}.lgl-live>span{width:6px;height:6px;border-radius:50%;background:#e5484d}
+.lgl-fin{margin-right:8px;font-size:.62rem;font-weight:800;letter-spacing:.06em;color:var(--green)}
+.lgl-bat{display:inline-block;width:6px;height:6px;margin-left:7px;border-radius:50%;background:var(--green);vertical-align:middle}
+.lgl-ago{margin-top:4px;font-size:.72rem;color:#6e7681;text-align:right}.lgl-g .lgr-f span{color:#c9d1d9}
+.lgl-watch{margin:22px 0 8px}.lgl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.lgl-head h2{margin:0;font-size:1.05rem}
+.lgl-div{margin:8px 0 2px;font-size:.78rem;color:var(--muted)}.lgl-today{display:flex;align-items:center;gap:8px}.lgl-today .lgl-live{margin:0}
+.lgc-in{color:var(--green)!important}.lgc-head h2 .lgl-live{margin:0 0 0 6px}
 .lgr-clubs{display:flex;gap:8px;overflow-x:auto;margin:0 0 4px;padding-bottom:2px}
 .lgr-clubs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}
 .lgr-clubs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.lgr-clubs .lg-cr .crest,.lgr-clubs .lg-nocr{width:18px;height:18px}
@@ -2801,6 +2809,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <div id="hl"></div>
   <div id="watch-live"></div>
   <div id="watch-scores"></div>
+  <div id="watch-league"></div>
   <div class="wt-bar"><div class="tabs wt-xis" role="group" aria-label="Show streams for"></div><a class="ov-more" id="wt-channel" href="https://www.youtube.com/@HessleCricketClub" target="_blank" rel="noopener">The club's YouTube channel &rarr;</a></div>
   <div id="watch-grid" class="wt-grid"></div>
   <div id="watch-more"></div>
@@ -11508,7 +11517,7 @@ function _todayStartIso() { var d = new Date(); d.setHours(0, 0, 0, 0); return d
 async function loadLiveScores() {
   if (!SITE_CONFIG.supabaseUrl || !SITE_CONFIG.supabaseKey) return;
   try {
-    var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&order=game_key.asc',
+    var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&game_key=not.like.' + encodeURIComponent('L|*') + '&order=game_key.asc',
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
     if (!r.ok) return;
     var rows = await r.json();
@@ -15479,7 +15488,7 @@ function renderLg() {
   var y = LG.y, xis = _lgXIs().filter(function(x) { return _lgRows(x, y).length; });
   if (xis.indexOf(LG.m) === -1) LG.m = xis[0] || '1st';
   var req = ++LG.req;
-  el.innerHTML = _lgHeader(xis) + '<div class="lgx-wrap"><div id="lg-body" role="tabpanel" aria-labelledby="lgtab-' + LG.t + '"></div><aside id="lg-side" aria-label="Latest results"></aside></div>';
+  el.innerHTML = _lgHeader(xis) + '<div class="lgx-wrap"><div class="lgx-main"><div id="lg-live">' + (typeof _lgResultsLiveHTML === 'function' ? _lgResultsLiveHTML() : '') + '</div><div id="lg-body" role="tabpanel" aria-labelledby="lgtab-' + LG.t + '"></div></div><aside id="lg-side" aria-label="Latest results"></aside></div>';
   var yr = el.querySelector('.lgx-years'), on = yr && yr.querySelector('.on');
   if (on) yr.scrollLeft = Math.max(0, on.offsetLeft - yr.offsetLeft - (yr.clientWidth - on.offsetWidth) / 2);
   var body = document.getElementById('lg-body');
@@ -15986,7 +15995,7 @@ function _lgMsg(body, txt, retry) {
 }
 // Shared by Results and Leaders: draws the file for the chosen season and XI, or says why there isn't one
 function _lgWithFile(body, req, y, xi, draw) {
-  if (_lgPre(xi, y)) return _lgMsg(body, 'No ' + y + ' games played yet.');
+  if (_lgPre(xi, y)) return _lgMsg(body, typeof lgLiveGames === 'function' && lgLiveGames(xi).length ? 'The first ' + y + ' results show here once today’s games finish.' : 'No ' + y + ' games played yet.');
   body.innerHTML = '<div class="lgx-empty"><p>Loading…</p></div>';
   lgLoadIndex().then(function(idx) {
     if (req !== LG.req) return;
@@ -16063,11 +16072,14 @@ function _lgcDialog() {
   d = document.createElement('dialog');
   d.id = 'lgc'; d.className = 'lgc'; d.setAttribute('aria-label', 'Scorecard');
   d.addEventListener('click', function(e) { if (e.target === d) lgCloseCard(); });   // a tap outside the sheet
-  d.addEventListener('close', function() { var b = _LGC.from; _LGC.from = null; _LGP.cur = null; if (b && document.contains(b)) b.focus(); });
+  d.addEventListener('close', function() { var b = _LGC.from, k = _LGC.fromKey; _LGC.from = null; _LGC.fromKey = '';
+    if (b && !document.contains(b) && k) b = document.querySelector('.lgr-sc[onclick*="\'' + k + '\'"]');   // a live list redrawn while the sheet was open
+    _LGP.cur = null; _LGC.live = null; if (b && document.contains(b)) b.focus(); });
   document.body.appendChild(d);
   return d;
 }
 function lgOpenCard(id, btn, season) {
+  _LGC.live = null;
   var y = season || LG.y, xi = LG.m;
   lgFile(y, xi).then(function(f) {
     var g = f && f.games.filter(function(q) { return q.id === id; })[0];
@@ -16110,8 +16122,9 @@ var _LGC_ME = '<span class="crest lgc-me"><img src="logo.png" alt="Hessle"></spa
 function _lgcDraw() {
   var d = _lgcDialog(), g = _LGC.g, f = _LGC.f, T = f.teams, r = lgResult(g, T), sh = function(id) { return _esc(lgShort(T[id] || '', T)); };
   var hd = sh(g.h), aw = sh(g.a);
-  var title = r.win ? sh(g[r.win]) + ' beat ' + sh(g[r.win === 'h' ? 'a' : 'h']) : hd + ' v ' + aw;
-  var sub = r.con ? _esc(lgShort(T[g[r.con]] || '', T)) + ' conceded' : r.win ? (r.margin ? 'Won ' + _esc(r.margin) : 'Won') : _esc(g.res || 'Result to follow');
+  var lv = _LGC.live && _LGC.live.status !== 'result' ? _LGC.live : null;   // a game still being played
+  var title = r.win ? sh(g[r.win]) + ' beat ' + sh(g[r.win === 'h' ? 'a' : 'h']) : hd + ' v ' + aw + (lv ? ' ' + _LGL_TAG : '');
+  var sub = lv ? lgLiveLine(lv) + (lv.updated ? ' · updated ' + _ago(lv.updated) : '') : r.con ? _esc(lgShort(T[g[r.con]] || '', T)) + ' conceded' : r.win ? (r.margin ? 'Won ' + _esc(r.margin) : 'Won') : _esc(g.res || 'Result to follow');
   var inns = (g.inn || []).filter(function(i) { return i.bat && i.bat.length || i.bowl && i.bowl.length; });
   var i = inns[_LGC.i] || inns[0], other = i ? (i.t === g.h ? g.a : g.h) : '';
   var tot = function(q) { return q.r == null ? '–' : q.r + (q.w != null && q.w < 10 ? '/' + q.w : ' all out') + (q.o ? ' · ' + _esc(q.o) + ' ov' : ''); };
@@ -16123,7 +16136,7 @@ function _lgcDraw() {
     var batMe = lgIsHessle(T[i.t] || ''), bowlMe = lgIsHessle(T[other] || '');
     body = '<h3 class="lgc-sh">' + _lgBadge(T[i.t] || '') + sh(i.t) + ' batting</h3><div class="lgc-bat"><div class="lgc-row lgc-hd"><span>Batter</span><span>R</span><span>B</span></div>' +
       i.bat.map(function(b) {
-        return '<div class="lgc-row"><span class="lgc-who"><span class="lgc-nm">' + _lgcName(b[0], batMe) + (batMe ? _LGC_ME : '') + '</span><small>' + _esc(_lgcHow(b)) + '</small></span><b>' + (b[2] == null ? '' : b[2] + (lgNotOut(b[4]) ? '*' : '')) + '</b><span>' + (b[3] == null ? '' : b[3]) + '</span></div>';
+        return '<div class="lgc-row"><span class="lgc-who"><span class="lgc-nm">' + _lgcName(b[0], batMe) + (batMe ? _LGC_ME : '') + '</span><small' + (lv && lgNotOut(b[4]) ? ' class="lgc-in">batting' : '>' + _esc(_lgcHow(b))) + '</small></span><b>' + (b[2] == null ? '' : b[2] + (lgNotOut(b[4]) ? '*' : '')) + '</b><span>' + (b[3] == null ? '' : b[3]) + '</span></div>';
       }).join('') + (i.x != null ? '<div class="lgc-row lgc-x2"><span>Extras</span><b>' + i.x + '</b><span></span></div>' : '') + '</div>' +
       (i.bowl && i.bowl.length ? '<h3 class="lgc-sh">' + _lgBadge(T[other] || '') + sh(other) + ' bowling</h3><div class="lgc-bowl"><div class="lgc-row lgc-hd"><span>Bowler</span><span>O</span><span>M</span><span>R</span><span>W</span></div>' +
         i.bowl.map(function(b) { return '<div class="lgc-row"><span class="lgc-nm">' + _lgcName(b[0], bowlMe) + (bowlMe ? _LGC_ME : '') + '</span><span>' + _esc(b[2]) + '</span><span>' + (b[3] == null ? '' : b[3]) + '</span><span>' + (b[4] == null ? '' : b[4]) + '</span><b>' + (b[5] == null ? '' : b[5]) + '</b></div>'; }).join('') + '</div>' : '');
@@ -16331,6 +16344,7 @@ function lgOpenPlayer(id, btn) {
   }).join('') + '</div>';
   var d = _lgcDialog();
   if (!d.open) _LGC.from = btn || document.activeElement;
+  _LGC.live = null;
   _LGP.cur = { id: String(id).replace(/[^0-9a-z]/gi, ''), name: p.name };
   var pn = lgIsHessle(p.team) ? lgProfileName(p.name) : '';
   d.innerHTML = '<div class="lgc-sheet"><div class="lgc-head"><button type="button" class="lgc-x" aria-label="Close" onclick="lgCloseCard()">' + _stIco('<path d="M6 6l12 12M18 6 6 18"/>', 18) + '</button>' +
@@ -16339,6 +16353,115 @@ function lgOpenPlayer(id, btn) {
   var s = d.querySelector('.lgc-sheet'); if (s) s.scrollTop = 0;
   var x = d.querySelector('.lgc-x'); if (x) x.focus();
 }
+// ════ League live scores: every game in Hessle's divisions on match days (Supabase live_scores, keys "L|<id>", saved
+// every few minutes by pipeline/league_live.py). Shown on Watch › Around the league and at the top of League › Results. ════
+var LG_LIVE = [], _lglTimer = null, LGL = { xi: '' };
+// UK date and time (start times and match days are the league's, whatever the viewer's own time zone)
+function _lgUK() {
+  var p = {}; try { new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function(x) { p[x.type] = x.value; }); } catch (e) {}
+  if (!p.year) { var d = new Date(); p = { year: String(d.getFullYear()), month: ('0' + (d.getMonth() + 1)).slice(-2), day: ('0' + d.getDate()).slice(-2), hour: ('0' + d.getHours()).slice(-2), minute: ('0' + d.getMinutes()).slice(-2) }; }
+  return { date: p.year + '-' + p.month + '-' + p.day, hm: p.hour + ':' + p.minute };
+}
+function _lgToday() { return _lgUK().date; }
+async function loadLeagueLive() {
+  if (!SITE_CONFIG.supabaseUrl || !SITE_CONFIG.supabaseKey) return;
+  try {
+    var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&game_key=like.' + encodeURIComponent('L|*') + '&order=game_key.asc',
+      { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var today = _lgToday();
+    LG_LIVE = (await r.json()).map(function(x) { return x.data; }).filter(function(g) { return g && g.date === today && g.teams && g.key; });
+  } catch (e) { if (LG_LIVE.length) { clearTimeout(_lglTimer); _lglTimer = setTimeout(loadLeagueLive, 60000); } return; }   // a failed check: try again next minute
+  renderLeagueLive();
+  clearTimeout(_lglTimer);   // every minute while a game is unfinished and the page is on screen
+  if (LG_LIVE.some(function(g) { return g.status !== 'result'; })) _lglTimer = setTimeout(function again() { if (document.hidden) { _lglTimer = setTimeout(again, 60000); return; } loadLeagueLive(); }, 60000);
+}
+var _LGL_ORDER = { live: 0, 'innings break': 1, 'not started': 2, result: 3 };
+function lgLiveGames(xi) {
+  return LG_LIVE.filter(function(g) { return !xi || g.xi === xi; }).sort(function(a, b) {
+    var ha = lgIsHessle(a.teams[a.h]) || lgIsHessle(a.teams[a.a]), hb = lgIsHessle(b.teams[b.h]) || lgIsHessle(b.teams[b.a]);
+    return (hb - ha) || ((_LGL_ORDER[a.status] || 0) - (_LGL_ORDER[b.status] || 0)) || ((a.start || '') < (b.start || '') ? -1 : 1);
+  });
+}
+function _lgLiveG(g) { return Object.assign({}, g, { d: g.date }); }   // the league files' game shape, for the shared card and sheet
+function _lgOv(b) { return Math.floor(b / 6) + (b % 6 ? '.' + (b % 6) : ''); }
+// The status line: "Beverley need 117 from 18.2 overs", "Innings break", the result, or the start time
+function lgLiveLine(g) {
+  var T = g.teams, sh = function(id) { return _esc(lgShort(T[id] || '', T)); };
+  if (g.status === 'result') return _lgResLine(_lgLiveG(g), { teams: T }, lgResult(_lgLiveG(g), T));
+  if (g.status === 'innings break') return 'Innings break' + (g.inn[0] && g.inn[0].r != null ? ' · ' + sh(g.inn[0].t === g.h ? g.a : g.h) + ' need ' + (g.inn[0].r + 1) + ' to win' : '');
+  if (g.status === 'live') {
+    if (g.chase) return sh(g.chase.batting) + ' need <b>' + g.chase.need + '</b>' + (g.chase.balls_left != null ? ' from ' + _lgOv(g.chase.balls_left) + ' overs' : '');
+    var cur = g.inn[g.inn.length - 1]; return cur ? sh(cur.t) + ' batting · ' + _esc(String(cur.o || '0').replace(/\.0$/, '')) + ' overs' : 'Under way';
+  }
+  var hm = _lgUK().hm;
+  return g.start && hm < g.start ? 'Starts ' + _esc(g.start) : 'No live score: this game isn’t being scored live on Play-Cricket';
+}
+var _LGL_TAG = '<span class="lgl-live"><span aria-hidden="true"></span>LIVE</span>';
+function _lgLiveTag(g) { return g.status === 'live' || g.status === 'innings break' ? _LGL_TAG : g.status === 'result' ? '<span class="lgl-fin">FINISHED</span>' : ''; }
+function _lgLiveCard(g) {
+  var T = g.teams, G = _lgLiveG(g), r = g.status === 'result' ? lgResult(G, T) : { win: null };
+  var first = (g.inn || [])[0], order = first && first.t === g.a ? ['a', 'h'] : ['h', 'a'];
+  var bat = (g.status === 'live' && g.inn.length) ? g.inn[g.inn.length - 1].t : '';
+  var me = lgIsHessle(T[g.h]) || lgIsHessle(T[g.a]), card = (g.inn || []).length > 0;
+  var row = function(s) {
+    var n = T[g[s]] || '', nm = _esc(lgShort(n, T));
+    return '<div class="lgr-t">' + _lgBadge(n) + '<span class="lgr-n">' + (r.win === s ? '<b>' + nm + '</b>' : nm) + (bat === g[s] ? '<span class="lgl-bat" title="Batting"><span class="sr-only">batting</span></span>' : '') + '</span><b class="lgr-s">' + (card ? _lgScore(G, s) : '') + '</b></div>';
+  };
+  var k = String(g.key).replace(/[^A-Za-z0-9|]/g, '');
+  return '<div class="lgr-g lgl-g' + (me ? ' me' : '') + (card ? ' tap' : '') + '"' + (card ? ' onclick="lgOpenLiveCard(\'' + k + '\',this.querySelector(\'.lgr-sc\'))"' : '') + '>' + row(order[0]) + row(order[1]) +
+    '<div class="lgr-f"><span>' + _lgLiveTag(g) + lgLiveLine(g) + '</span>' + (card ? '<button type="button" class="lgr-sc" onclick="event.stopPropagation();lgOpenLiveCard(\'' + k + '\',this)">Scorecard</button>' : '') + '</div>' +
+    (g.status !== 'result' && g.updated && card ? '<div class="lgl-ago">Updated ' + _ago(g.updated) + '</div>' : '') + '</div>';
+}
+function lgOpenLiveCard(key, btn) {
+  var g = LG_LIVE.filter(function(q) { return q.key === key; })[0]; if (!g) return;
+  var d0 = document.getElementById('lgc'), d = _lgcDialog();
+  if (!(d0 && d0.open)) { _LGC.from = btn || document.activeElement; _LGC.fromKey = key; }
+  _LGC.g = _lgLiveG(g); _LGC.f = { teams: g.teams, division_name: g.div, season: String(g.date).slice(0, 4) }; _LGC.live = g; _LGC.back = null;
+  _LGC.i = Math.max(0, (g.inn || []).length - 1);   // open on the innings in play
+  _lgcDraw();
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  var x = d.querySelector('.lgc-x'); if (x) x.focus();
+}
+// Watch › Around the league: the chosen XI's division, without Hessle's own game (it's shown above)
+function _lgWatchHTML() {
+  if (!LG_LIVE.length) return '';
+  var xis = XI_ORDER.filter(function(x) { return LG_LIVE.some(function(g) { return g.xi === x; }); });
+  if (xis.indexOf(LGL.xi) === -1) LGL.xi = xis[0];
+  var gs = lgLiveGames(LGL.xi), others = gs.filter(function(g) { return !(lgIsHessle(g.teams[g.h]) || lgIsHessle(g.teams[g.a])); });
+  var div = (gs[0] && gs[0].div) || '';
+  return '<section class="lgl-watch" aria-label="Around the league"><div class="lgl-head"><h2>Around the league</h2><button type="button" class="lgx-all" onclick="lgLiveToResults()">All results</button></div>' +
+    '<div class="lgx-xis" role="group" aria-label="Division">' + xis.map(function(x) { var n = LG_LIVE.filter(function(g) { return g.xi === x && !(lgIsHessle(g.teams[g.h]) || lgIsHessle(g.teams[g.a])); }).length; return '<button type="button" class="' + (x === LGL.xi ? 'on' : '') + '" aria-pressed="' + (x === LGL.xi) + '" onclick="LGL.xi=\'' + x + '\';renderLeagueLive()">' + x + ' XI · ' + n + '</button>'; }).join('') + '</div>' +
+    '<p class="lgl-div">' + _esc(div) + (div ? ' · ' : '') + others.length + ' other game' + (others.length === 1 ? '' : 's') + ' today</p>' +
+    (others.length ? others.map(_lgLiveCard).join('') : '<div class="lgx-empty"><p>No other games in this division today.</p></div>') + '</section>';
+}
+function lgLiveToResults() { LG.y = String(new Date().getFullYear()); LG.m = LGL.xi || LG.m; LG.club = ''; LG.picked = true; showPage('league'); lgSetTab('results'); window.scrollTo(0, 0); }
+// League › Results: today's games for the chosen XI (and club), above the rest
+function _lgResultsLiveHTML() {
+  if (LG.t !== 'results' || String(LG.y) !== String(new Date().getFullYear())) return '';
+  var gs = lgLiveGames(LG.m).filter(function(g) { return !LG.club || [g.h, g.a].some(function(id) { return _crestKey(lgClubOf(g.teams[id])) === LG.club; }); });
+  if (!gs.length) return '';
+  var live = gs.some(function(g) { return g.status === 'live' || g.status === 'innings break'; });
+  return '<h3 class="lgr-day lgl-today">Today · ' + _esc(_lgDay(_lgToday())) + (live ? ' ' + _LGL_TAG : '') + '</h3>' + gs.map(_lgLiveCard).join('');
+}
+function renderLeagueLive() {
+  var fa = document.activeElement, fk = fa && fa.closest && fa.closest('#watch-league, #lg-live') ? fa.getAttribute('onclick') : '';   // the minute's refresh keeps keyboard focus
+  var w = document.getElementById('watch-league'); if (w) w.innerHTML = _lgWatchHTML();
+  var r = document.getElementById('lg-live'); if (r) r.innerHTML = _lgResultsLiveHTML();
+  if (fk) { var nb = [].slice.call(document.querySelectorAll('#watch-league [onclick], #lg-live [onclick]')).filter(function(x) { return x.getAttribute('onclick') === fk; })[0]; if (nb) nb.focus(); }
+  var d = document.getElementById('lgc');   // an open live scorecard moves with the score
+  if (d && d.open && _LGC.live) {
+    var g = LG_LIVE.filter(function(q) { return q.key === _LGC.live.key; })[0];
+    if (g) {   // redrawn in place: the reader's scroll position and focus stay where they were
+      var sh = d.querySelector('.lgc-sheet'), top = sh ? sh.scrollTop : 0, af = document.activeElement, fs = '';
+      if (af && d.contains(af)) { var all = [].slice.call(d.querySelectorAll('button')); fs = all.indexOf(af); }
+      var i = _LGC.i; _LGC.g = _lgLiveG(g); _LGC.live = g; _LGC.i = i; _lgcDraw();
+      var ns = d.querySelector('.lgc-sheet'); if (ns) ns.scrollTop = top;
+      if (fs !== '' && fs >= 0) { var nb2 = d.querySelectorAll('button')[fs]; if (nb2) nb2.focus({ preventScroll: true }); }
+    }
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(loadLeagueLive, 1800); }); else setTimeout(loadLeagueLive, 1800);
 </script>
 </body>
 </html>
