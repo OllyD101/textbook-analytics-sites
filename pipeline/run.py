@@ -346,6 +346,57 @@ def site_names(data, aliases, state_players):
     return Names({m["Opponent"] for m in g("matches")}, players, aliases, state_players)
 
 
+def upcoming_tables(client, cfg, league, report, data, today, league_dir):
+    """The coming season's tables, before any game is played: for this year and next, when newer than the season of
+    Hessle's latest game. Hessle's divisions come from the league's division list (competitions) and each division's
+    teams; once found they're kept in league.json, so later runs fetch only the tables. Missing ones are looked for at
+    most once a week. Tables go in history[season][xi], where the site already reads past seasons."""
+    cur = max((m["Date"][:4] for m in data.get("matches") or []), default=today[:4])
+    idx = load_json(os.path.join(league_dir, "index.json"), {"files": []})
+    ids = []
+    for f in idx.get("files") or []:
+        lid = str((load_json(os.path.join(league_dir, f.get("file") or ""), {}) or {}).get("league_id") or "")
+        if lid and lid not in ids and str(f.get("season")) == cur:
+            ids.append(lid)
+    xis = sorted(set(cfg["teams"].values()))
+    known, checked = league.setdefault("upcoming_divisions", {}), league.setdefault("upcoming_checked", {})
+    for s in sorted({today[:4], str(int(today[:4]) + 1)}):
+        if s <= cur:
+            continue
+        divs = known.setdefault(s, {})
+        last = checked.get(s)
+        due = not last or (date.fromisoformat(today) - date.fromisoformat(last)).days >= 7
+        if len(divs) < len(xis) and due and ids:
+            checked[s] = today
+            try:
+                for lid in ids:
+                    for comp in client.competitions(lid, s):
+                        if len(divs) == len(xis):
+                            break
+                        for t in client.competition_teams(comp.get("id")):
+                            if cfg["club_name_match"].lower() in (t.get("club_name") or "").lower():
+                                xi = cfg["teams"].get((t.get("team_name") or "").strip())
+                                if xi and xi not in divs:
+                                    divs[xi] = str(comp.get("id"))
+            except PlayCricketError as e:
+                report["warnings"].append(f"{s} league divisions: {e}")
+        if not divs:
+            known.pop(s, None)
+            report["league_history"].append(f"{s}: Play-Cricket has no divisions with Hessle in them yet")
+            continue
+        for xi, div in sorted(divs.items()):
+            try:
+                lt = client.league_table(div)
+            except PlayCricketError as e:
+                report["warnings"].append(f"{s} {xi} XI table: {e}"); continue
+            parsed = parse_league(lt, xi) if lt else None
+            if not parsed or parsed["columns_missing"] or not any(r["isHessle"] for r in parsed["rows"]):
+                report["league_history"].append(f"{s} {xi} XI: table for division {div} not usable yet")
+                continue
+            league.setdefault("history", {}).setdefault(s, {})[xi] = parsed
+            report["league_history"].append(f"{s} {xi} XI: next season's table saved ({parsed.get('division_name') or div}, {len(parsed['rows'])} teams)")
+
+
 def league_history(client, league, seasons, candidates, known_divs, report, current_year):
     """Final league tables for past seasons, fetched once each and kept in league.json under "history"
     (season -> XI -> table). The division comes from a league match's details when this run didn't already see one."""
@@ -780,6 +831,7 @@ def main():
     if mode == "publish":
         this_year = (os.environ.get("PIPELINE_TODAY") or date.today().isoformat())[:4]
         league_history(client, league, seasons, hist_candidates, hist_divs, report, this_year)
+        upcoming_tables(client, cfg, league, report, data, os.environ.get("PIPELINE_TODAY") or date.today().isoformat(), os.path.join(ROOT, "docs", "league"))
 
     if report["errors"] and not (report["added"] or report["amended"] or report["compared_ok"] or report["compared_diff"]):
         write_report(report, names)

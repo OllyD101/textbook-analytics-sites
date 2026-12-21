@@ -1,0 +1,94 @@
+"""Next season's league tables, brought in before any game is played (competitions + competition_teams + league_table)."""
+import json
+import os
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "pipeline"))
+import run  # noqa: E402
+import pc_api  # noqa: E402
+
+CFG = json.load(open(os.path.join(REPO, "pipeline", "config.json")))
+
+
+def _w(folder, name, obj):
+    json.dump(obj, open(os.path.join(str(folder), name), "w"))
+
+
+def _table(div, hessle_team="1st XI"):
+    return {"league_table": [{"id": div, "name": f"Division {div}", "headings": {"column_1": "Team", "column_2": "P", "column_3": "W", "column_4": "L", "column_5": "PTS"},
+            "values": [{"position": "1", "column_1": "Cottingham CC - 1st XI", "column_2": "0", "column_3": "0", "column_4": "0", "column_5": "0"},
+                       {"position": "2", "column_1": f"Hessle CC - {hessle_team}", "column_2": "0", "column_3": "0", "column_4": "0", "column_5": "0"}]}]}
+
+
+class Counting(pc_api.FixtureClient):
+    def __init__(self, folder):
+        super().__init__(str(folder)); self.calls = []
+
+    def competitions(self, league_id, season):
+        self.calls.append(("competitions", league_id, season)); return super().competitions(league_id, season)
+
+    def competition_teams(self, division_id):
+        self.calls.append(("teams", division_id)); return super().competition_teams(division_id)
+
+    def league_table(self, division_id):
+        self.calls.append(("table", division_id)); return super().league_table(division_id)
+
+
+def _setup(tmp_path):
+    fx = tmp_path / "fx"; fx.mkdir()
+    lg_dir = tmp_path / "league"; lg_dir.mkdir()
+    _w(lg_dir, "index.json", {"files": [{"season": "2026", "xi": "1st", "file": "2026-1st.json"}]})
+    _w(lg_dir, "2026-1st.json", {"season": "2026", "xi": "1st", "league_id": "8240", "games": []})
+    _w(fx, "competitions_8240_2027.json", {"competitions": [{"id": 501, "name": "Division 1"}, {"id": 502, "name": "Division 2"}, {"id": 503, "name": "Division 3"}]})
+    _w(fx, "competition_teams_501.json", {"competition_teams": [{"club_name": "Cottingham CC", "team_name": "1st XI"}, {"club_name": "Hessle CC", "team_name": "1st XI"}]})
+    _w(fx, "competition_teams_502.json", {"competition_teams": [{"club_name": "Welton CC", "team_name": "2nd XI"}]})
+    _w(fx, "competition_teams_503.json", {"competition_teams": [{"club_name": "Hessle CC", "team_name": "2nd XI"}]})
+    _w(fx, "league_501.json", _table(501))
+    _w(fx, "league_503.json", _table(503, "2nd XI"))
+    data = {"matches": [{"Date": "2026-09-12", "Team": "1st"}]}
+    return fx, lg_dir, data
+
+
+def test_next_season_tables_saved_in_history(tmp_path):
+    fx, lg_dir, data = _setup(tmp_path)
+    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir))
+    assert set(league["history"]["2027"]) == {"1st", "2nd"}
+    assert league["history"]["2027"]["1st"]["rows"][1]["isHessle"] and league["history"]["2027"]["1st"]["rows"][1]["P"] == 0
+    assert league["upcoming_divisions"]["2027"] == {"1st": "501", "2nd": "503"}
+    assert any("2027 1st XI" in s for s in report["league_history"])
+    assert "2026" not in league["history"]          # the current season is left to the normal update
+
+
+def test_known_divisions_fetch_only_tables(tmp_path):
+    fx, lg_dir, data = _setup(tmp_path)
+    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir))
+    c = Counting(fx)
+    run.upcoming_tables(c, CFG, league, report, data, "2026-12-22", str(lg_dir))   # the 3rd XI is still missing, but it was looked for this week
+    assert [x[0] for x in c.calls] == ["table", "table"]
+
+
+def test_missing_xi_looked_for_again_after_a_week(tmp_path):
+    fx, lg_dir, data = _setup(tmp_path)
+    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir))
+    c = Counting(fx)
+    run.upcoming_tables(c, CFG, league, report, data, "2026-12-29", str(lg_dir))
+    assert ("competitions", "8240", "2027") in c.calls
+
+
+def test_nothing_published_yet_is_a_note_not_an_error(tmp_path):
+    fx, lg_dir, data = _setup(tmp_path)
+    os.remove(os.path.join(str(fx), "competitions_8240_2027.json"))
+    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir))
+    assert "2027" not in league["history"] and any("2027" in s for s in report["league_history"])
+
+
+def test_in_january_this_year_is_upcoming_too(tmp_path):
+    fx, lg_dir, data = _setup(tmp_path)
+    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2027-01-10", str(lg_dir))
+    assert "2027" in league["history"]
