@@ -29,7 +29,7 @@ def _runs(*files):
 
 
 def _top(page):
-    return page.evaluate("""() => [...document.querySelectorAll('#lg-body .lgl-list:first-of-type .lgl-r:not(.lgl-h)')].map(r => ({
+    return page.evaluate("""() => [...document.querySelectorAll('#lg-body .lgl-list:first-of-type tbody .lgl-r')].map(r => ({
         name: r.querySelector('.lgl-nm').textContent.trim(), v: r.querySelector('.lgl-v').textContent.trim(), me: r.classList.contains('me') }))""")
 
 
@@ -39,8 +39,8 @@ def _measure(page, label):
     return _top(page)
 
 
-def _open(browser, site_url, q="lgt=leaders"):
-    page, errors = open_league(browser, site_url, query=q)
+def _open(browser, site_url, q="lgt=leaders", width=390):
+    page, errors = open_league(browser, site_url, query=q, width=width)
     page.wait_for_selector("#lg-body .lgl-r")
     return page, errors
 
@@ -99,3 +99,85 @@ def test_retired_hurt_not_out_and_absent_skipped(browser, site_url):
         const ps = lgLeaderStats([f]), a = ps.find(p => p.id === "9"), d = ps.find(p => p.id === "7");
         return [a.inns, a.outs, a.hs, a.hsNo, d ? d.inns : 0]; }""")
     assert got == [1, 0, 30, True, 0]
+
+
+
+def _heads(page):
+    return page.evaluate("() => [...document.querySelectorAll('#lg-body .lgl-list:first-of-type thead th')].map(t => t.textContent.replace(/[▲▼]/g, '').trim())")
+
+
+def _batters():
+    t = set()
+    for f, g in _games("2026-1st.json"):
+        for i in g["inn"]:
+            for b in i["bat"]:
+                if "did not bat" not in (b[4] or "") and not (b[4] or "").startswith("absent"):
+                    t.add(b[1])
+    return t
+
+
+def test_batting_table_columns(browser, site_url):
+    page, _ = _open(browser, site_url)
+    assert _heads(page) == ["#", "Player", "Runs", "Inns", "NO", "HS", "Avg", "SR", "50s", "100s"]
+
+
+def test_bowling_table_columns(browser, site_url):
+    page, _ = _open(browser, site_url)
+    _measure(page, "Wickets")
+    assert _heads(page) == ["#", "Player", "Wkts", "Overs", "Mdns", "Runs", "Best", "Avg", "Econ", "5w"]
+
+
+def test_header_tap_sorts_and_reverses(browser, site_url):
+    page, _ = _open(browser, site_url)
+    page.click("#lg-body .lgl-list:first-of-type thead th:has-text('HS')")
+    page.wait_for_timeout(200)
+    assert _heads(page)[2] == "HS"
+    vals = [int(r["v"].rstrip("*")) for r in _top(page)]
+    assert vals == sorted(vals, reverse=True)
+    page.click("#lg-body .lgl-list:first-of-type thead th:has-text('HS')")
+    page.wait_for_timeout(200)
+    vals2 = [int(r["v"].rstrip("*")) for r in _top(page)]
+    assert vals2 == sorted(vals2) and vals2[0] <= vals[-1]
+
+
+def test_show_all_lists_everyone(browser, site_url):
+    page, _ = _open(browser, site_url)
+    assert len(_top(page)) == 10
+    page.click("#lg-body .lgl-more")
+    page.wait_for_timeout(200)
+    assert len(_top(page)) == len(_batters())
+
+
+def test_search_filters_by_player_and_club(browser, site_url):
+    page, _ = _open(browser, site_url)
+    page.fill("#lg-body .lgl-q", "p30")
+    page.wait_for_timeout(300)
+    names = [r["name"] for r in _top(page)]
+    assert names and all(n.startswith("P30") for n in names)
+    page.fill("#lg-body .lgl-q", "welton")
+    page.wait_for_timeout(300)
+    clubs = page.evaluate("() => [...document.querySelectorAll('#lg-body .lgl-list:first-of-type tbody .lgl-r small')].map(s => s.textContent.trim())")
+    assert clubs and set(clubs) == {"Welton"}
+
+
+def test_minimum_only_when_sorting_by_average(browser, site_url):
+    page, _ = _open(browser, site_url)
+    page.click("#lg-body .lgl-more")
+    page.wait_for_timeout(200)
+    assert "P1002" in [r["name"] for r in _top(page)]
+    page.click("#lg-body .lgl-list:first-of-type thead th:has-text('Avg')")
+    page.wait_for_timeout(200)
+    assert "P1002" not in [r["name"] for r in _top(page)]
+
+
+def test_nobody_past_minimum_message(browser, site_url):
+    page, errors = _open(browser, site_url, q="lgt=leaders&lgx=2nd")
+    _measure(page, "Batting avg")
+    assert "Nobody has reached the minimum yet." in page.inner_text("#lg-body")
+    assert errors == []
+
+
+def test_phone_table_scrolls_inside_card(browser, site_url):
+    page, _ = _open(browser, site_url, width=360)
+    assert page.evaluate("() => { const s = document.querySelector('#lg-body .lgl-scroll'); return s.scrollWidth > s.clientWidth; }")
+    assert page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth")

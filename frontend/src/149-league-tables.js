@@ -45,10 +45,10 @@ function _lgLines(xi, y, r, n, compact) {
   if (xi === '1st' && r.pos === n - RELG_SPOTS + 1) return '<div class="lg-line down"><span></span>RELEGATION<span></span></div>';
   return '';
 }
-function lgSetY(y) { LG.y = y; LG.club = ''; if (!LG.xi) _lgURL(); renderLg(); }
+function lgSetY(y) { LG.y = y; LG.club = ''; LG.all = false; LG.q = ''; if (!LG.xi) _lgURL(); renderLg(); }
 function lgOpen(xi) { LG.xi = xi; LG.m = xi; try { updateURL({ lgxi: xi }); } catch (e) {} renderLg(); window.scrollTo(0, 0); }
 function lgBack() { LG.xi = ''; try { updateURL({ lgxi: null }); } catch (e) {} renderLg(); window.scrollTo(0, 0); }
-function lgPick(xi) { LG.m = xi; LG.club = ''; _lgURL(); renderLg(); }
+function lgPick(xi) { LG.m = xi; LG.club = ''; LG.all = false; LG.q = ''; _lgURL(); renderLg(); }
 function _lgYears() {
   var ys = {}; _lgXIs().forEach(function(x) { var c = leagueCurrentYear(x); if (c) ys[c] = 1; });
   Object.keys(LEAGUE_HISTORY).forEach(function(y) { ys[y] = 1; });
