@@ -137,3 +137,48 @@ def test_xi_count_matches_the_cards(browser, site_url):
     page.wait_for_selector("#watch-league .lgl-g")
     label = page.inner_text("#watch-league .lgx-xis button.on")
     assert label == f"1st XI · {page.locator('#watch-league .lgl-g').count()}"
+
+
+PTS = """(c) => {
+  const T = {'1': 'Aaa CC – 1st XI', '2': 'Bbb CC – 1st XI'};
+  const g = (res, inn, status, key) => ({key: key || 'L|1', teams: T, h: '1', a: '2', res: res, status: status || 'result', inn: inn, date: '2026-12-09', chase: null});
+  const I = (t, r, w) => ({t: t, r: r, w: w, o: '40', bat: [], bowl: []});
+  const done = (k) => g('Aaa CC - 1st XI - Won', [I('1', 100, 10), I('2', 50, 10)], 'result', 'L|' + k);
+  const cases = {
+    runs80: lgGamePoints(g('Aaa CC - 1st XI - Won', [I('1', 200, 10), I('2', 160, 10)])),
+    runs92: lgGamePoints(g('Aaa CC - 1st XI - Won', [I('1', 200, 10), I('2', 185, 10)])),
+    runs70: lgGamePoints(g('Aaa CC - 1st XI - Won', [I('1', 200, 10), I('2', 140, 10)])),
+    wkts8: lgGamePoints(g('Aaa CC - 1st XI - Won', [I('2', 150, 10), I('1', 151, 8)])),
+    wkts6: lgGamePoints(g('Aaa CC - 1st XI - Won', [I('2', 150, 10), I('1', 151, 6)])),
+    tie: lgGamePoints(g('Match tied', [I('1', 150, 10), I('2', 150, 10)])),
+    wash: lgGamePoints(g('Abandoned', [])),
+    con2: lgGamePoints(g('Bbb CC - 1st XI - Conceded', []), [done(7), done(8)]),
+    con1: lgGamePoints(g('Bbb CC - 1st XI - Conceded', []), [done(7)]),
+    notyet: lgGamePoints(g('', [I('1', 100, 3)], 'live')),
+  };
+  const out = {}; Object.keys(cases).forEach(k => { const v = cases[k]; out[k] = v ? [v['1'].pts, v['2'].pts] : null; });
+  return out;
+}"""
+
+
+def test_points_rules(browser, site_url):
+    page, _, _ = _site(browser, site_url, rows)
+    got = page.evaluate(PTS, 0)
+    assert got == {"runs80": [10, 2], "runs92": [10, 4], "runs70": [10, 0], "wkts8": [10, 4], "wkts6": [10, 2],
+                   "tie": [5, 5], "wash": [4, 4], "con2": [10, 0], "con1": [4, 0], "notyet": None}
+
+
+def test_if_it_finished_now_table(browser, site_url):
+    page, errors, _ = _site(browser, site_url, rows)
+    page.evaluate("() => showPage('watch')")
+    page.wait_for_selector("#watch-league .lgl-proj")
+    got = page.evaluate("""() => [...document.querySelectorAll('#watch-league .lgl-pr')].map(r => [r.querySelector('.lgl-pn').textContent, r.querySelector('b').textContent, r.querySelector('.lgl-pplus').textContent])""")
+    by = {n: (int(p), plus) for n, p, plus in got}
+    base = page.evaluate("() => Object.fromEntries(LEAGUE_TABLE.map(r => [_lgName(r), r.pts]))")
+    assert by["Cottingham"] == (base["Cottingham"] + 10, "+10")       # ahead in the chase
+    assert by["Beverley Town"] == (base["Beverley Town"], "+0")       # 96 of 212: under 75%
+    assert by["Welton"] == (base["Welton"] + 10, "+10") and by["Hessle"] == (base["Hessle"] + 2, "+2")   # 187 of 231 = 81%
+    assert by["Walkington"] == (base["Walkington"], "")               # finished before the table was fetched: already in it
+    pts = [int(p) for _, p, _ in got]
+    assert pts == sorted(pts, reverse=True)
+    assert errors == []
