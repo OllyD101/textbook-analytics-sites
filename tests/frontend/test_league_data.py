@@ -115,3 +115,12 @@ def test_real_files_all_readable(browser, site_url):
           f.games.forEach(g => { if (/won|conceded/i.test(g.res) && !lgResult(g, f.teams).win) out.push(n + ': ' + g.res); }); }
         return out; }""", names)
     assert bad == []
+
+
+def test_result_naming_a_side_by_another_name(browser, site_url):
+    """Older results name a side 'South Holderness CC - An XI' while the team list says '– 2nd XI'."""
+    page, _ = _site(browser, site_url)
+    got = page.evaluate("""() => { const T = { 1: 'South Holderness CC – 2nd XI', 2: 'Walkington CC – 1st XI' };
+      const r = s => { const x = lgResult({ h: '1', a: '2', res: s }, T); return [x.win, x.kind]; };
+      return [r('South Holderness CC - An XI - Won'), r('South Holderness CC - An XI - Conceded'), r('Walkington CC - Sunday XI - Won')]; }""")
+    assert got == [["h", "W"], ["a", "L"], ["a", "L"]]
