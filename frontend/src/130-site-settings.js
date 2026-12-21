@@ -43,22 +43,6 @@ function _mcAv(name) {
 }
 
 // ── Result alerts link and "new since your last visit" on the latest results
-function addResultExtras() {
-  var card = document.querySelector('#latest-results-card .lr-card'); if (!card) return;
-  var head = card.querySelector('.lr-record');
-  if (head && !head.querySelector('.lr-alerts')) { head.insertAdjacentHTML('afterbegin', '<button type="button" class="lr-alerts" onclick="openAlertSettings()">&#128276; Alert me</button> <button type="button" class="lr-cal" onclick="openCalendar()">&#128197; Fixtures calendar</button> &middot; '); updateAlertButton(); }
-  var seen = null; try { seen = localStorage.getItem('hessle.lastSeenResult'); } catch (e) {}
-  var newest = '';
-  card.querySelectorAll('.lr-row').forEach(function(r) {
-    var d = r.dataset.date; if (d > newest) newest = d;
-    if (seen && d > seen && !r.querySelector('.lr-new')) r.querySelector('.lr-top').insertAdjacentHTML('beforeend', '<span class="lr-new">New</span>');
-  });
-  try { if (newest && (!seen || newest > seen)) localStorage.setItem('hessle.lastSeenResult', newest); } catch (e) {}
-}
-(function() {
-  var _rlr = renderLatestResults;
-  renderLatestResults = function() { var r = _rlr.apply(this, arguments); try { addResultExtras(); } catch (e) {} return r; };
-})();
 
 // ── Result alerts: one tap. The browser asks to allow notifications, and the phone or computer is added to the
 // list the automation sends new results to (Supabase push_subscriptions, via push_subscribe / push_unsubscribe).

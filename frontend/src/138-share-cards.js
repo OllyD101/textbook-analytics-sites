@@ -111,16 +111,6 @@ async function shareProfileCard(player) {
 }
 (function() {
   // result cards open the Match Centre; the old pop-up gets a button to it; profiles get a share button
-  var _ro = renderLatestResults;
-  renderLatestResults = function() {
-    var r = _ro.apply(this, arguments);
-    document.querySelectorAll('#latest-results-card .lr-row').forEach(function(row) {
-      var go = function(e) { if (e.target.closest('button,a')) return; e.stopImmediatePropagation(); openMatchCentre(row.dataset.date, row.dataset.team, row.dataset.opp); };
-      row.addEventListener('click', go, true);
-      row.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); openMatchCentre(row.dataset.date, row.dataset.team, row.dataset.opp); } }, true);
-    });
-    return r;
-  };
   // every game that's clicked anywhere on the site opens in the Match Centre (the old pop-up scorecard is only a fallback)
   var _om = openMatchDetail;
   openMatchDetail = function(date, opponent, team) {

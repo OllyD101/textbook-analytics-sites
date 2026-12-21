@@ -28,7 +28,7 @@ function _cellSortText(c) {
 }
 
 // ── Game lists become cards on phones (labels come from the table's own headings), with a Sort menu in place of the headings
-var M_CARD_TABLES = ['tblSeason', 'tblAllMatches', 'tblOppGames', 'tblMotmLog', 'tblBatInnings', 'tblBowlSpells', 'tblClose', 'tblBestChases', 'tblFailedChases', 'tblDefLost', 'tblBestDef', 'tblWinSpells', 'tblChaseBandDetail', 'tblDefBandDetail'];
+var M_CARD_TABLES = ['tblOppGames', 'tblMotmLog', 'tblBatInnings', 'tblBowlSpells', 'tblClose', 'tblBestChases', 'tblFailedChases', 'tblDefLost', 'tblBestDef', 'tblWinSpells', 'tblChaseBandDetail', 'tblDefBandDetail'];
 function _cardify() {
   M_CARD_TABLES.forEach(function(id) { var t = document.getElementById(id); if (t) t.classList.add('m-cards'); });
   document.querySelectorAll('table.m-cards').forEach(function(t) {

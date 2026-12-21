@@ -874,28 +874,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <div id="overview-summary" class="sub-page active">
     <div id="ov-live"></div><div id="ov-scores"></div>
     <div id="hub"></div>
-    <div hidden>
-    <div id="latest-results-card" style="display:none"></div>
-    <section class="table-card ov-block ov-watch" id="ov-watch" aria-labelledby="ovWatchH" style="display:none"></section>
-    <div class="kpi-row" id="overview-kpis"></div>
-    <div id="on-this-day-card" style="display:none;margin-top:16px"></div>
-    <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Win/Loss by Season</div><div class="chart-wrap"><canvas id="chartWL"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Runs Scored vs Conceded (last 15)</div><div class="chart-wrap"><canvas id="chartRunsComp"></canvas></div></div>
-    </div>
-    <section class="table-card ov-block" id="ov-roundup" aria-label="Latest season round-up" style="display:none"></section>
-    <section class="table-card ov-block" id="ov-fantasy" aria-labelledby="ovFanH" style="display:none"></section>
-    <section class="table-card ov-block" aria-labelledby="ovLeadH">
-      <div class="table-header"><span class="table-title" id="ovLeadH">Leaders</span><span class="ov-scope" id="ovLeadScope"></span></div>
-      <div id="ov-leaders" class="ov-leaders"></div>
-    </section>
-    <section class="table-card ov-block" aria-labelledby="ovMileH">
-      <div class="table-header"><span class="table-title" id="ovMileH">Milestones in reach</span><span class="ov-scope">career totals, current players</span></div>
-      <div id="ov-milestones" class="ov-miles"></div>
-    </section>
-
-  </div>
-  </div>
+      </div>
 
 </div>
 
@@ -1247,51 +1226,13 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <div id="page-compare" class="page">
   <header class="pg-head"><h1>Compare Players</h1><p>Two players side by side across their whole Hessle careers.</p></header>
   <div id="cx" class="st"></div>
-  <div hidden>
-  <!-- Player selectors -->
-  <div class="cmp-top">
-    <div class="player-select-card cmp-player-card">
-      <label>Player 1</label>
-      <select id="cmpPlayer1" onchange="renderCompare()" style="width:100%;font-size:0.95rem;padding:8px 12px;"><option value="">Select player...</option></select>
-      <div id="cmpHead1"></div>
-    </div>
-    <div class="cmp-vs">VS</div>
-    <div class="player-select-card cmp-player-card">
-      <label>Player 2</label>
-      <select id="cmpPlayer2" onchange="renderCompare()" style="width:100%;font-size:0.95rem;padding:8px 12px;"><option value="">Select player...</option></select>
-      <div id="cmpHead2"></div>
-    </div>
   </div>
-
-  <div id="compare-content">
-    <div style="text-align:center;color:var(--muted);padding:40px;font-size:0.9rem;">Select two players above to compare their stats head-to-head</div>
-  </div>
-  </div>
-</div>
 
 <!-- SEASON -->
 <div id="page-season" class="page">
   <header class="pg-head"><h1>Season</h1><p>One XI’s season: the Player of the Season, who backed them up, and how the results ran.</p></header>
   <div id="ss" class="st"></div>
-  <div hidden>
-  <div class="season-header">
-    <div class="season-title" id="season-label">2025 Season</div>
-    <select id="seasonYear" onchange="renderSeason()" style="font-size:1rem;padding:8px 14px;"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option></select>
-    <select id="seasonTeam" onchange="renderSeason()" style="font-size:1rem;padding:8px 14px;"><option value="">Both XI</option><option value="1st">1st XI</option><option value="2nd">2nd XI</option></select>
   </div>
-  <div class="kpi-row" id="season-kpis"></div>
-  <div class="charts-grid">
-    <div class="chart-card"><div class="chart-title">Runs Scored vs Conceded by Match</div><div class="chart-wrap" style="height:240px"><canvas id="chartSeasonRuns"></canvas></div></div>
-    <div class="chart-card"><div class="chart-title">Cumulative Wins</div><div class="chart-wrap"><canvas id="chartSeasonWins"></canvas></div></div>
-  </div>
-  <div class="table-card">
-    <div class="table-header"><span class="table-title">Season Results</span></div>
-    <div class="table-wrap"><table id="tblSeason"><thead><tr>
-      <th>Date</th><th>XI</th><th>Opponent</th><th>H/A</th><th>Result</th><th>Scored</th><th>Conceded</th><th>MoTM</th>
-    </tr></thead><tbody></tbody></table></div>
-  </div>
-</div>
-</div>
 
 <!-- OPPONENTS -->
 <div id="page-opponents" class="page">
@@ -1326,41 +1267,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <div id="page-matches" class="page">
   <header class="pg-head"><h1>Matches</h1><p>The latest weekend up top, then every result before it. Tap a game for its scorecard. <button type="button" class="lr-cal" onclick="openCalendar()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Add the fixtures to your calendar</button></p></header>
   <div id="mt2"></div>
-  <div hidden><div id="match-detail-panel" class="match-detail">
-    <div class="match-detail-header">
-      <div>
-        <div class="match-detail-title" id="md-title"></div>
-        <div class="match-detail-meta" id="md-meta"></div>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-        <div class="match-score-box"><div class="match-score" id="md-score-us"></div><div class="match-score-label">Hessle</div></div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;color:var(--muted)">VS</div>
-        <div class="match-score-box"><div class="match-score" id="md-score-them"></div><div class="match-score-label" id="md-opp-label"></div></div>
-        <div id="md-result-badge"></div>
-        <button class="close-btn" onclick="closeMatchDetail()">✕ Close</button>
-      </div>
-    </div>
-    <div style="margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-      <span id="md-motm-badge"></span>
-      <span id="md-toss"></span>
-    </div>
-    <div class="scorecard-grid">
-      <div>
-        <div class="chart-title" style="margin-bottom:8px">Batting</div>
-        <div class="table-wrap"><table id="md-batting"><thead><tr>
-          <th>Batter</th><th>Pos</th><th>Runs</th><th>Balls</th><th>SR</th><th>4s</th><th>6s</th><th>Dismissal</th>
-        </tr></thead><tbody></tbody></table></div>
-      </div>
-      <div>
-        <div class="chart-title" style="margin-bottom:8px">Bowling</div>
-        <div class="table-wrap"><table id="md-bowling"><thead><tr>
-          <th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th>
-        </tr></thead><tbody></tbody></table></div>
-      </div>
-    </div>
   </div>
-  <div id="streaks-banner"></div><table id="tblAllMatches"><tbody></tbody></table></div>
-</div>
 
 <!-- CHASING -->
 <div id="page-chasing" class="page">

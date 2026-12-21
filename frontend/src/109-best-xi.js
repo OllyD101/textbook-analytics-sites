@@ -220,34 +220,4 @@ function tpCopy() {
   else window.prompt('Copy the team sheet:', text);
 }
 
-function renderSeason() {
-  const yr=document.getElementById('seasonYear').value, tm=document.getElementById('seasonTeam').value;
-  document.getElementById('season-label').textContent=yr+' Season';
-  let rows=CRICKET_DATA.matches.filter(r=>r.Date.slice(0,4)===yr);
-  if(tm) rows=rows.filter(r=>r.Team===tm);
-  rows=rows.sort((a,b)=>a.Date>b.Date?1:-1);
-  const wins=rows.filter(r=>r.Result==='W').length, losses=rows.filter(r=>r.Result==='L').length;
-  const avgRS=rows.length?Math.round(rows.reduce((s,r)=>s+(r['Runs Scored']||0),0)/rows.length):0;
-  const totalWkts=rows.reduce((s,r)=>s+(r['Wickets Taken']||0),0);
-  var seasonWinPct = rows.length?Math.round(wins/rows.length*100):0;
-  // Trend arrows always shown on Season page since a specific year is always selected
-  var prevSeasonYr = (parseInt(yr)-1).toString();
-  var prevSeason = getSeasonStats(prevSeasonYr, tm);
-  document.getElementById('season-kpis').innerHTML=`
-    <div class="kpi"><div class="kpi-val">${rows.length}</div><div class="kpi-label">Matches</div>${prevSeason?kpiTrend(rows.length,prevSeason.played):''}</div>
-    <div class="kpi green"><div class="kpi-val">${wins}</div><div class="kpi-label">Wins</div>${prevSeason?kpiTrend(wins,prevSeason.wins):''}</div>
-    <div class="kpi red"><div class="kpi-val" style="color:var(--red)">${losses}</div><div class="kpi-label">Losses</div>${prevSeason?kpiTrend(losses,prevSeason.played-prevSeason.wins,true):''}</div>
-    <div class="kpi amber"><div class="kpi-val">${rows.length-wins-losses}</div><div class="kpi-label">Draws/NR</div></div>
-    <div class="kpi blue"><div class="kpi-val">${seasonWinPct}%</div><div class="kpi-label">Win Rate</div>${prevSeason?kpiTrend(seasonWinPct,prevSeason.winPct):''}</div>
-    <div class="kpi"><div class="kpi-val">${avgRS}</div><div class="kpi-label">Avg Scored</div>${prevSeason?kpiTrend(avgRS,prevSeason.avgScored):''}</div>
-    <div class="kpi"><div class="kpi-val">${totalWkts}</div><div class="kpi-label">Wkts Taken</div></div>
-  `;
-  makeChart('chartSeasonRuns',{type:'bar',data:{labels:rows.map(r=>r.Opponent.slice(0,10)),datasets:[{label:'Scored',data:rows.map(r=>r['Runs Scored']),backgroundColor:'#c5202fbb'},{label:'Conceded',data:rows.map(r=>r['Runs Conceded']),backgroundColor:'#58a6ff66'}]},options:{...chartOpts(),scales:{x:{ticks:{color:'#8b949e',maxRotation:45},grid:{color:'#21262d'}},y:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}}}}});
-  let cumWins=0;
-  makeChart('chartSeasonWins',{type:'line',data:{labels:rows.map(r=>r.Opponent.slice(0,8)),datasets:[{label:'Cumulative Wins',data:rows.map(r=>{if(r.Result==='W')cumWins++;return cumWins;}),borderColor:'#3fb950',backgroundColor:'rgba(63,185,80,0.1)',fill:true,tension:0.3,pointBackgroundColor:'#3fb950'}]},options:chartOpts()});
-  document.querySelector('#tblSeason tbody').innerHTML=rows.map(r=>{
-    const motm=getMOTM(r.Date,r.Opponent,r.Team);
-    return `<tr><td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td><td>${r.Opponent}</td><td>${r['Home/Away']}</td><td><span class="badge badge-${r.Result==='W'?'w':'l'}">${r.Result}</span></td><td>${r['Runs Scored']}/${r['Wickets Lost']}</td><td>${r['Runs Conceded']}/${r['Wickets Taken']}</td><td>${motm?`<span class="badge badge-motm">⭐ ${motm}</span>`:''}</td></tr>`;
-  }).join('');
-}
 
