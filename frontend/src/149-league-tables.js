@@ -82,7 +82,7 @@ function renderLg() {
   if (LG.t !== 'tables') _lgSide(req);
 }
 function _lgURL() { try { updateURL({ lgt: LG.t, lgs: LG.y, lgx: LG.m, lgxi: null }); } catch (e) {} }
-function lgSetTab(t) { LG.t = t; LG.xi = ''; _lgURL(); renderLg(); }
+function lgSetTab(t) { LG.t = t; LG.xi = ''; _lgURL(); renderLg(); try { syncTabbar('league'); } catch (e) {} }
 function _lgDiv(xi, y) { if (_lgLive(xi, y)) return LEAGUE_DIVS[xi] || ''; var t = (LEAGUE_HISTORY[y] || {})[xi]; return (t && t.division_name) || ''; }
 function _lgHeader(xis) {
   var ys = _lgYears(), y = LG.y, xi = LG.m;

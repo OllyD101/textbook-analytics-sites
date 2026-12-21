@@ -1213,7 +1213,7 @@ document.addEventListener('keydown', function(e) {
 }, true);
 
 // ── Phone tab bar: highlight the tab for the page on show
-var TABBAR_MAP = { overview: 'overview', matches: 'matches', match: 'matches', watch: 'watch', profiles: 'profiles', compare: 'profiles', form: 'profiles', bestxi: 'profiles' };
+var TABBAR_MAP = { overview: 'overview', matches: 'matches', match: 'matches', watch: 'watch', league: 'league' };
 function syncTabbar(name) {
   var t = TABBAR_MAP[name] || 'menu';
   document.querySelectorAll('#tabbar button').forEach(function(b) {
@@ -1222,7 +1222,8 @@ function syncTabbar(name) {
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   document.querySelectorAll('#mobileNavDrawer .mobile-nav-item').forEach(function(b) {
-    b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("showPage('" + name + "'") === 0);
+    var lt = b.getAttribute('data-lgt');   // the League items are one page with three tabs
+    b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("showPage('" + name + "'") === 0 && (!lt || (typeof LG !== 'undefined' && LG.t === lt)));
   });
 }
 (function() {
