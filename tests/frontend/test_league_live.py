@@ -206,3 +206,31 @@ def test_wincast_chart_on_live_scorecard(browser, site_url):
     assert page.evaluate("() => document.querySelector('#lgc .wcc polyline').getAttribute('points').trim().split(' ').length") == 3
     assert "1,382 league games" in page.inner_text("#lgc .wc-note")
     assert errors == []
+
+
+def _bar_colours(page):
+    return page.evaluate("() => [...document.querySelectorAll('#watch-league .wcb-bar i')].map(i => getComputedStyle(i).backgroundColor)")
+
+
+def test_wincast_bar_uses_club_colours(browser, site_url):
+    page, errors, _ = _site(browser, site_url, rows)
+    page.evaluate("() => showPage('watch')")
+    page.wait_for_selector("#watch-league .wcb")
+    want = page.evaluate("() => [clubColour('Cottingham CC'), clubColour('Beverley Town CC')].map(c => { const d = document.createElement('i'); d.style.background = c; document.body.appendChild(d); const v = getComputedStyle(d).backgroundColor; d.remove(); return v; })")
+    assert _bar_colours(page) == want and want[0] != want[1]
+    assert errors == []
+
+
+def test_club_colours_readable_and_distinct(browser, site_url):
+    page, _, _ = _site(browser, site_url, rows)
+    got = page.evaluate("""() => {
+      const lum = h => { const n = parseInt(h.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+      const all = Object.keys(CREST_COLOURS).map(k => clubColour(k.replace(/-/g, ' ')));
+      const pair = wcPair('Welton CC', 'Newport CC');          // both maroon: the second gets its other colour
+      return {dark: all.filter(c => lum(c) < 0.06).length, pair: pair, unknown: clubColour('Nowhere CC'), hessle: clubColour('Hessle CC'),
+              withHessle: wcPair('Welton CC', 'Hessle CC'), welton: clubColour('Welton CC')};
+    }""")
+    assert got["dark"] == 0                                    # every colour shows up on the dark cards
+    assert got["pair"][0] != got["pair"][1]
+    assert got["unknown"] == "#8b949e" and got["hessle"] == "#e5484d"
+    assert got["withHessle"][1] == "#e5484d" and got["withHessle"][0] != got["welton"]   # Hessle keeps red; Welton switches
