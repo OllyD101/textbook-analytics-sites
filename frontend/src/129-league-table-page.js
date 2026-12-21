@@ -36,95 +36,19 @@ var LEAGUE_TABLE_2ND = [
   {pos:13, team:'Eastrington CC',        short:'Eastrington',   P:18, W:4,  T:0, L:12, pts:56,  nrr:-1.44, isHessle:false, rem:0},
 ];
 
-// Unused since the season ended and the live-odds engine was removed —
-// left in place harmlessly rather than risk disturbing nearby declarations.
-var MC_PROMO_2ND = [99.1, 81.7, 18.8, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-var MC_RELG_2ND  = [0.0,  0.0,  0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-var SCENARIO_ODDS_2ND = {3: 100.0, 2: 90.3, 1: 58.4, 0: 4.3};
-var TOTAL_SEASON_2ND = 17;
 var PROMO_SPOTS_2ND = 2;
 var LEAGUE_DIVS = {};   // division names of the current tables, by XI
 var LEAGUE_TABLES = {};   // tables for other XIs (e.g. the 3rd XI), from league.json
 // Past seasons' final tables (league.json "history": season -> XI -> table), kept by the automation
 var LEAGUE_HISTORY = {};
-function leaguePast(xi) {   // the chosen past season's table for this XI, or null for the current one
-  var y = window._leagueSeason; return y && LEAGUE_HISTORY[y] && LEAGUE_HISTORY[y][xi] ? LEAGUE_HISTORY[y][xi] : null;
-}
-function leagueTable(xi) {
-  var past = leaguePast(xi); if (past) return past.rows;
-  return xi === '1st' ? LEAGUE_TABLE : xi === '2nd' ? LEAGUE_TABLE_2ND : (LEAGUE_TABLES[xi] || []);
-}
 function leagueCurrentYear(xi) {
   var last = CRICKET_DATA.matches.filter(function(m) { return m.Team === xi; }).reduce(function(a, m) { return m.Date > a ? m.Date : a; }, '');
   return last.slice(0, 4);
 }
-function selectLeagueSeason(y) {
-  var xi = window._leagueXI || '1st';
-  window._leagueSeason = y === leagueCurrentYear(xi) ? '' : y;
-  document.getElementById('league-xi-label').textContent = xi + ' XI — ' + (leaguePast(xi) ? 'Final Standing, ' + y : leagueSeasonLabel(xi));
-  renderLeague(xi);
-}
-function buildLeagueButtons() {
-  var box = document.getElementById('league-xi-buttons'); if (!box) return;
-  var xis = ['1st', '2nd'].concat(Object.keys(LEAGUE_TABLES).sort(function(a, b) { return ((XI_ORDER.indexOf(a) + 1) || 99) - ((XI_ORDER.indexOf(b) + 1) || 99); }));
-  box.innerHTML = xis.map(function(x) { return '<button class="btn-primary" onclick="selectLeagueXI(\'' + x + '\')" style="font-size:1rem;padding:14px 36px">' + x + ' XI</button>'; }).join('');
-}
 
-// 2nd XI remaining fixtures
-// (South Cave & Brantingham CC already played — removed from list; PPG-based odds, 11 Aug 2026)
-// This league is decided by Points Per Game (PPG), not raw points total — teams play
-// uneven numbers of games, so promotion odds are simulated on final PPG, not final points.
-// (Eastrington CC won 29 Aug, Old Hymerians CC won 5 Sep, Swanland CC won 12 Sep — all removed.
-// Hessle's 2nd XI season is now complete — no fixtures remaining.)
-var HESSLE_REMAINING_2ND = [
-];
-var FIXTURE_ODDS_2ND = {
-};
-
-var TOTAL_SEASON_GAMES = 22;
 var PROMO_SPOTS = 2;
 var RELG_SPOTS  = 2;
 
-
-// ════════════════════════════════════════════════════════════════════════
-// LIVE PROMOTION/RELEGATION SIMULATOR
-// Runs a Monte Carlo simulation of the rest of the season directly in the
-// browser, using each team's current season win-rate (from LEAGUE_TABLE /
-// LEAGUE_TABLE_2ND) as its strength — no separately-maintained "form" data,
-// so this recalculates itself automatically every time the table is updated.
-//
-// TO KEEP THIS ACCURATE EACH WEEK, UPDATE:
-//   1. LEAGUE_TABLE / LEAGUE_TABLE_2ND — points, W/L, pos (as before)
-//   2. HESSLE_REMAINING / HESSLE_REMAINING_2ND — remove Hessle's played games
-//   3. LEAGUE_FIXTURES_REMAINING / LEAGUE_FIXTURES_REMAINING_2ND below —
-//      remove OTHER teams' played games (Hessle's own games are already
-//      covered by HESSLE_REMAINING and should NOT also appear here)
-// Unused since the season ended and the live-odds engine was removed —
-// MC_PROMO, MC_RELG, SCENARIO_ODDS and FIXTURE_ODDS (and their _2ND
-// versions) are left in place harmlessly rather than risk disturbing
-// nearby declarations still in use.
-// ════════════════════════════════════════════════════════════════════════
-
-// All-team remaining fixtures (excluding Hessle's own — those live in
-// HESSLE_REMAINING already and are simulated alongside these).
-var LEAGUE_FIXTURES_REMAINING = [
-  ["Brandesburton CC","Cottingham CC"],
-  ["Driffield Town CC","North Ferriby CC"],
-  ["Kirkella CC","Hull Strikers CC"],
-  ["Walkington CC","Sutton-on-Hull CC"],
-  ["Welton CC","Cherry Burton CC"]
-];
-var LEAGUE_FIXTURES_REMAINING_2ND = [
-  ["Dalton Holme CC","Beverley Town CC"],
-  ["Eastrington CC","Humbleton CC"],
-  ["South Cave & Brantingham CC","Hutton Cranswick CC"],
-  ["South Holderness CC","Kirkella CC"],
-  ["Swanland CC","Londesborough Park CC"]
-];
-
-// Full remaining-fixture list for a league, combining the "other teams"
-// list above with Hessle's own remaining games — built on demand (not as a
-// top-level constant) since HESSLE_REMAINING is declared further down.
 // "Final Standing, 2026" once that XI's season is over; "Standing, 2027 · after 15 May" while it's on
 // (the table follows the latest league game the automation fetched, so the year follows the data)
 function leagueSeasonLabel(xi) {
@@ -135,101 +59,8 @@ function leagueSeasonLabel(xi) {
   return over ? 'Final Standing, ' + year : 'Standing, ' + year + ' \u00b7 after ' + _isoDay(last).getDate() + ' ' + _MONTHS[_isoDay(last).getMonth()];
 }
 
-function selectLeagueXI(xi) {
-  window._leagueXI = xi; // persist so re-renders after toggle picks use correct xi
-  window._leagueSeason = '';
-  var cur = leagueCurrentYear(xi);
-  var years = [cur].concat(Object.keys(LEAGUE_HISTORY).filter(function(y) { return LEAGUE_HISTORY[y][xi] && y !== cur; })).filter(Boolean).sort().reverse();
-  var ls = document.getElementById('leagueSeason');
-  ls.innerHTML = years.map(function(y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
-  ls.value = cur; ls.disabled = years.length < 2;
-  document.getElementById('league-xi-picker').style.display = 'none';
-  document.getElementById('league-main').style.display = 'block';
-  document.getElementById('league-xi-label').textContent = xi + ' XI — ' + leagueSeasonLabel(xi);
-  renderLeague(xi);
-}
 
-function resetLeagueXI() {
-  document.getElementById('league-xi-picker').style.display = 'flex';
-  document.getElementById('league-main').style.display = 'none';
-  if (window._leaguePtsChart) { window._leaguePtsChart.destroy(); window._leaguePtsChart = null; }
-}
 
-function renderLeague(xi) {
-  xi = xi || '1st';
-  var is2nd    = xi !== '1st';   // XIs below the 1st use the 2nd XI's rules: promotion places, no relegation
-  var tbl      = leagueTable(xi);
-  var past     = leaguePast(xi);   // a finished past season: no promotion/relegation claims (the rules varied)
-  var titleEl = document.getElementById('leagueTitle'), legendEl = document.getElementById('leagueLegend');
-  if (titleEl) titleEl.textContent = past ? 'Final Standings — ' + window._leagueSeason + (past.division_name ? ' · ' + past.division_name : '')
-                                          : leagueSeasonLabel(xi).replace(/^Final Standing/, 'Final Standings').replace(/^Standing/, 'Standings');
-  if (legendEl) legendEl.style.display = past ? 'none' : '';
-
-  var hessleIdx = tbl.findIndex(function(t){ return t.isHessle; });
-  var hessle   = tbl[hessleIdx];
-  var hPts     = hessle.pts;
-  var hPos     = hessle.pos;
-  var promoSpots = is2nd ? PROMO_SPOTS_2ND : PROMO_SPOTS;
-
-  // ── KPI row — season is complete, so this shows the final result, not odds ──
-  var promoted  = hPos <= promoSpots;
-  var relegated = !is2nd && hPos > tbl.length - RELG_SPOTS;
-  var resultLabel = promoted ? 'Promoted' : relegated ? 'Relegated' : 'Mid-table finish';
-  var resultClass = promoted ? 'green' : relegated ? 'red' : 'blue';
-
-  // Gap to the nearest thing that mattered: promotion line if missed it,
-  // or margin secured above the drop/3rd place if it was achieved.
-  var gapLabel, gapVal;
-  if (promoted) {
-    var next = tbl[promoSpots] || null; // first team outside the promotion spots
-    gapVal = next ? hPts - next.pts : 0;
-    gapLabel = 'Clear of 3rd by';
-  } else {
-    var lastPromo = tbl[promoSpots - 1];
-    gapVal = lastPromo ? lastPromo.pts - hPts : 0;
-    gapLabel = 'Missed promotion by';
-  }
-
-  var ordinal = function(n) { var s=['th','st','nd','rd'],v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); };
-
-  var kpisEl = document.getElementById('league-kpis');
-  if (kpisEl && past) {
-    kpisEl.innerHTML =
-      '<div class="kpi blue"><div class="kpi-val">' + hPts + '</div><div class="kpi-label">Final Points</div></div>' +
-      '<div class="kpi"><div class="kpi-val">' + ordinal(hPos) + '</div><div class="kpi-label">Final Position (of ' + tbl.length + ')</div></div>' +
-      '<div class="kpi"><div class="kpi-val">' + hessle.W + '–' + hessle.L + (hessle.T ? '–' + hessle.T : '') + '</div><div class="kpi-label">Won–Lost' + (hessle.T ? '–Tied' : '') + '</div></div>';
-  } else if (kpisEl) kpisEl.innerHTML =
-    '<div class="kpi blue"><div class="kpi-val">' + hPts + '</div><div class="kpi-label">Final Points</div></div>' +
-    '<div class="kpi"><div class="kpi-val">' + ordinal(hPos) + '</div><div class="kpi-label">Final Position</div></div>' +
-    '<div class="kpi amber"><div class="kpi-val">' + gapVal + ' pts</div><div class="kpi-label">' + gapLabel + '</div></div>' +
-    '<div class="kpi ' + resultClass + '"><div class="kpi-val">' + resultLabel + '</div><div class="kpi-label">Result</div></div>';
-
-  // ── League table ──────────────────────────────────────────
-  var tbody = document.getElementById('league-tbody');
-  if (tbody) {
-    tbody.innerHTML = '';
-    tbl.forEach(function(team) {
-      var rowStyle = '';
-      if (team.isHessle)       rowStyle = 'background:rgba(88,166,255,0.10);font-weight:600;';
-      else if (past)           rowStyle = '';
-      else if (team.pos <= promoSpots)  rowStyle = 'background:rgba(63,185,80,0.10);';
-      else if (!is2nd && team.pos > tbl.length - RELG_SPOTS) rowStyle = 'background:rgba(248,81,73,0.10);';
-
-      tbody.innerHTML +=
-        '<tr style="' + rowStyle + '">' +
-        '<td>' + team.pos + '</td>' +
-        '<td>' + (team.isHessle ? '<span class="crest crest-xs"><img src="logo.png" alt=""></span>' : crestHTML(team.team, 'crest-xs')) + team.team + '</td>' +
-        '<td>' + team.P + '</td>' +
-        '<td>' + team.W + '</td>' +
-        '<td>' + team.T + '</td>' +
-        '<td>' + team.L + '</td>' +
-        '<td><strong>' + team.pts + '</strong></td>' +
-        '<td style="color:' + (team.nrr >= 0 ? 'var(--green)' : 'var(--red)') + '">' +
-          (team.nrr >= 0 ? '+' : '') + team.nrr.toFixed(2) + '</td>' +
-        '</tr>';
-    });
-  }
-}
 
 // ============================================================
 // SEASON AWARDS — a season's trophy cabinet: Team of the Season plus

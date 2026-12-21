@@ -137,7 +137,7 @@ function extendXiSelects(root) {   // every XI dropdown gets each XI in the data
 function initDashboard() {
   try {
   normaliseCricketData();
-  computeTeams(); extendXiSelects(); buildLeagueButtons();
+  computeTeams(); extendXiSelects();
   initTheme();
   syncHeaderHeight();
   // Re-measure on resize (orientation change, keyboard show/hide, font
