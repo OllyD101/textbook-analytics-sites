@@ -6,11 +6,14 @@ function _lgcDialog() {
   d = document.createElement('dialog');
   d.id = 'lgc'; d.className = 'lgc'; d.setAttribute('aria-label', 'Scorecard');
   d.addEventListener('click', function(e) { if (e.target === d) lgCloseCard(); });   // a tap outside the sheet
-  d.addEventListener('close', function() { var b = _LGC.from; _LGC.from = null; _LGP.cur = null; if (b && document.contains(b)) b.focus(); });
+  d.addEventListener('close', function() { var b = _LGC.from, k = _LGC.fromKey; _LGC.from = null; _LGC.fromKey = '';
+    if (b && !document.contains(b) && k) b = document.querySelector('.lgr-sc[onclick*="\'' + k + '\'"]');   // a live list redrawn while the sheet was open
+    _LGP.cur = null; _LGC.live = null; if (b && document.contains(b)) b.focus(); });
   document.body.appendChild(d);
   return d;
 }
 function lgOpenCard(id, btn, season) {
+  _LGC.live = null;
   var y = season || LG.y, xi = LG.m;
   lgFile(y, xi).then(function(f) {
     var g = f && f.games.filter(function(q) { return q.id === id; })[0];
@@ -53,8 +56,9 @@ var _LGC_ME = '<span class="crest lgc-me"><img src="logo.png" alt="Hessle"></spa
 function _lgcDraw() {
   var d = _lgcDialog(), g = _LGC.g, f = _LGC.f, T = f.teams, r = lgResult(g, T), sh = function(id) { return _esc(lgShort(T[id] || '', T)); };
   var hd = sh(g.h), aw = sh(g.a);
-  var title = r.win ? sh(g[r.win]) + ' beat ' + sh(g[r.win === 'h' ? 'a' : 'h']) : hd + ' v ' + aw;
-  var sub = r.con ? _esc(lgShort(T[g[r.con]] || '', T)) + ' conceded' : r.win ? (r.margin ? 'Won ' + _esc(r.margin) : 'Won') : _esc(g.res || 'Result to follow');
+  var lv = _LGC.live && _LGC.live.status !== 'result' ? _LGC.live : null;   // a game still being played
+  var title = r.win ? sh(g[r.win]) + ' beat ' + sh(g[r.win === 'h' ? 'a' : 'h']) : hd + ' v ' + aw + (lv ? ' ' + _LGL_TAG : '');
+  var sub = lv ? lgLiveLine(lv) + (lv.updated ? ' · updated ' + _ago(lv.updated) : '') : r.con ? _esc(lgShort(T[g[r.con]] || '', T)) + ' conceded' : r.win ? (r.margin ? 'Won ' + _esc(r.margin) : 'Won') : _esc(g.res || 'Result to follow');
   var inns = (g.inn || []).filter(function(i) { return i.bat && i.bat.length || i.bowl && i.bowl.length; });
   var i = inns[_LGC.i] || inns[0], other = i ? (i.t === g.h ? g.a : g.h) : '';
   var tot = function(q) { return q.r == null ? '–' : q.r + (q.w != null && q.w < 10 ? '/' + q.w : ' all out') + (q.o ? ' · ' + _esc(q.o) + ' ov' : ''); };
@@ -66,7 +70,7 @@ function _lgcDraw() {
     var batMe = lgIsHessle(T[i.t] || ''), bowlMe = lgIsHessle(T[other] || '');
     body = '<h3 class="lgc-sh">' + _lgBadge(T[i.t] || '') + sh(i.t) + ' batting</h3><div class="lgc-bat"><div class="lgc-row lgc-hd"><span>Batter</span><span>R</span><span>B</span></div>' +
       i.bat.map(function(b) {
-        return '<div class="lgc-row"><span class="lgc-who"><span class="lgc-nm">' + _lgcName(b[0], batMe) + (batMe ? _LGC_ME : '') + '</span><small>' + _esc(_lgcHow(b)) + '</small></span><b>' + (b[2] == null ? '' : b[2] + (lgNotOut(b[4]) ? '*' : '')) + '</b><span>' + (b[3] == null ? '' : b[3]) + '</span></div>';
+        return '<div class="lgc-row"><span class="lgc-who"><span class="lgc-nm">' + _lgcName(b[0], batMe) + (batMe ? _LGC_ME : '') + '</span><small' + (lv && lgNotOut(b[4]) ? ' class="lgc-in">batting' : '>' + _esc(_lgcHow(b))) + '</small></span><b>' + (b[2] == null ? '' : b[2] + (lgNotOut(b[4]) ? '*' : '')) + '</b><span>' + (b[3] == null ? '' : b[3]) + '</span></div>';
       }).join('') + (i.x != null ? '<div class="lgc-row lgc-x2"><span>Extras</span><b>' + i.x + '</b><span></span></div>' : '') + '</div>' +
       (i.bowl && i.bowl.length ? '<h3 class="lgc-sh">' + _lgBadge(T[other] || '') + sh(other) + ' bowling</h3><div class="lgc-bowl"><div class="lgc-row lgc-hd"><span>Bowler</span><span>O</span><span>M</span><span>R</span><span>W</span></div>' +
         i.bowl.map(function(b) { return '<div class="lgc-row"><span class="lgc-nm">' + _lgcName(b[0], bowlMe) + (bowlMe ? _LGC_ME : '') + '</span><span>' + _esc(b[2]) + '</span><span>' + (b[3] == null ? '' : b[3]) + '</span><span>' + (b[4] == null ? '' : b[4]) + '</span><b>' + (b[5] == null ? '' : b[5]) + '</b></div>'; }).join('') + '</div>' : '');

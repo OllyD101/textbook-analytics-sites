@@ -62,7 +62,7 @@ function _todayStartIso() { var d = new Date(); d.setHours(0, 0, 0, 0); return d
 async function loadLiveScores() {
   if (!SITE_CONFIG.supabaseUrl || !SITE_CONFIG.supabaseKey) return;
   try {
-    var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&order=game_key.asc',
+    var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&game_key=not.like.' + encodeURIComponent('L|*') + '&order=game_key.asc',
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
     if (!r.ok) return;
     var rows = await r.json();

@@ -74,7 +74,7 @@ function renderLg() {
   var y = LG.y, xis = _lgXIs().filter(function(x) { return _lgRows(x, y).length; });
   if (xis.indexOf(LG.m) === -1) LG.m = xis[0] || '1st';
   var req = ++LG.req;
-  el.innerHTML = _lgHeader(xis) + '<div class="lgx-wrap"><div id="lg-body" role="tabpanel" aria-labelledby="lgtab-' + LG.t + '"></div><aside id="lg-side" aria-label="Latest results"></aside></div>';
+  el.innerHTML = _lgHeader(xis) + '<div class="lgx-wrap"><div class="lgx-main"><div id="lg-live">' + (typeof _lgResultsLiveHTML === 'function' ? _lgResultsLiveHTML() : '') + '</div><div id="lg-body" role="tabpanel" aria-labelledby="lgtab-' + LG.t + '"></div></div><aside id="lg-side" aria-label="Latest results"></aside></div>';
   var yr = el.querySelector('.lgx-years'), on = yr && yr.querySelector('.on');
   if (on) yr.scrollLeft = Math.max(0, on.offsetLeft - yr.offsetLeft - (yr.clientWidth - on.offsetWidth) / 2);
   var body = document.getElementById('lg-body');

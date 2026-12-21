@@ -44,6 +44,14 @@ jobs:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: python pipeline/livescore.py
+      - name: League live scores (every game in Hessle's divisions)
+        if: steps.gate.outputs.go == 'yes'
+        continue-on-error: true
+        env:
+          PLAY_CRICKET_API_TOKEN: ${{ secrets.PLAY_CRICKET_API_TOKEN }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python pipeline/league_live.py
       - name: Is the channel live?
         if: steps.gate.outputs.go == 'yes'
         continue-on-error: true
