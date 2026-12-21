@@ -227,3 +227,64 @@ def test_nothing_new_changes_no_file(tmp_path):
     before = {n: open(out / n).read() for n in os.listdir(out)}
     _run(src, out, ["2026"])
     assert {n: open(out / n).read() for n in os.listdir(out)} == before
+
+
+# ── Final review fixes
+
+def test_abandoned_game_is_quiet_and_season_done(tmp_path):
+    src, out = tmp_path / "pc", tmp_path / "league"; src.mkdir()
+    _season(src, "2024", {"1st": "401", "2nd": "402", "3rd": "403"})
+    _w(src, "match_40100.json", {"match_details": [{"id": 40100, "innings": []}]})         # rained off: no scorecard ever
+    _run(src, out, ["2024"])
+    idx = json.load(open(out / "index.json")); idx["updated"] = "earlier"; _w(out, "index.json", idx)
+    before = {n: open(out / n).read() for n in os.listdir(out)}
+    c = Counting(src)
+    lg.run(c, CFG, ["2024"], "publish", str(out), 100, "3349")
+    assert {n: open(out / n).read() for n in os.listdir(out)} == before
+    assert 40100 not in c.details
+    assert "2024" not in lg.default_seasons(CFG, str(out), 2026)
+
+
+def test_empty_answer_keeps_saved_games(tmp_path):
+    src, out = tmp_path / "pc", tmp_path / "league"; src.mkdir()
+    _season(src, "2026", {"1st": "501", "2nd": "502", "3rd": "503"})
+    _run(src, out, ["2026"])
+    _w(src, "result_summary_502_2026.json", {"result_summary": []})
+    rep = _run(src, out, ["2026"])
+    assert len(json.load(open(out / "2026-2nd.json"))["games"]) == 3
+    assert any("2026 2nd XI" in l and "no games" in l for l in rep["lines"])
+    fresh_src, fresh_out = tmp_path / "pc2", tmp_path / "l2"; fresh_src.mkdir()
+    _season(fresh_src, "2024", {"1st": "401", "2nd": "402", "3rd": "403"})
+    _w(fresh_src, "result_summary_402_2024.json", {"result_summary": []})
+    _run(fresh_src, fresh_out, ["2024"])
+    assert "2024-2nd.json" not in os.listdir(fresh_out)          # never an empty file that would mark the season done
+
+
+def test_time_limit_stops_fetching(tmp_path):
+    src, out = tmp_path / "pc", tmp_path / "league"; src.mkdir()
+    _season(src, "2026", {"1st": "501", "2nd": "502", "3rd": "503"})
+    c = Counting(src)
+    rep = lg.run(c, CFG, ["2026"], "publish", str(out), 100, "3349", time_limit=0)
+    assert not [d for d in c.details if d > 50000]                          # no other-club scorecard fetched
+    assert all(not g["inn"] for g in json.load(open(out / "2026-1st.json"))["games"])
+    assert any("time limit" in l for l in rep["lines"])
+
+
+def test_current_season_first(tmp_path):
+    src, out = tmp_path / "pc", tmp_path / "league"; src.mkdir()
+    _season(src, "2025", {"1st": "401", "2nd": "402", "3rd": "403"})
+    _season(src, "2026", {"1st": "501", "2nd": "502", "3rd": "503"})
+    _run(src, out, ["2025", "2026"], cap=9)
+    assert all(g["inn"] for xi in ("1st", "2nd", "3rd") for g in json.load(open(out / f"2026-{xi}.json"))["games"])
+
+
+def test_t20_league_game_not_used_for_division(tmp_path):
+    folder = tmp_path
+    listing = [{"id": 1, "competition_type": "League", "league_id": "77", "home_club_name": "Hessle CC", "home_team_name": "1st XI",
+                "away_club_name": "Welton CC", "away_team_name": "1st XI", "competition_name": "T20 League"},
+               {"id": 2, "competition_type": "League", "league_id": "77", "home_club_name": "Hessle CC", "home_team_name": "1st XI",
+                "away_club_name": "Welton CC", "away_team_name": "1st XI", "competition_name": "Premier Division"}]
+    _w(folder, "matches_2026.json", {"matches": listing})
+    _w(folder, "match_1.json", {"match_details": [{"id": 1, "competition_type": "League", "competition_id": "999", "competition_name": "T20 League"}]})
+    _w(folder, "match_2.json", {"match_details": [{"id": 2, "competition_type": "League", "competition_id": "501", "competition_name": "Premier Division"}]})
+    assert lg.find_divisions(pc_api.FixtureClient(str(folder)), CFG, "2026", "3349")["1st"]["division_id"] == "501"

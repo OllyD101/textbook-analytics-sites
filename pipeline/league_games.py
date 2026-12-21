@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pc_api import PlayCricketError  # noqa: E402
-from run import hessle_xi, no_markup  # noqa: E402
+import time  # noqa: E402
+from run import excluded_reason, hessle_xi, no_markup  # noqa: E402
 
 LOOK = 8          # Hessle matches looked at per XI before giving up on finding a league game
 
@@ -29,13 +30,13 @@ def find_divisions(client, cfg, season, site_id):
         x = out[xi] = {"league_id": None, "division_id": None, "note": None}
         own_error = None
         for m in by_xi.get(xi, [])[:LOOK]:
-            if m.get("competition_type") not in (None, "", "League"):
-                continue
+            if m.get("competition_type") not in (None, "", "League") or excluded_reason(m, cfg):
+                continue                           # friendlies, cups and T20 / 20-over leagues never name the division
             try:
                 md = client.match_detail(m.get("id"))
             except PlayCricketError as e:          # one of Hessle's own scorecards: says nothing about the league site
                 own_error = str(e); continue
-            if md and md.get("competition_type") == "League" and md.get("competition_id"):
+            if md and md.get("competition_type") == "League" and md.get("competition_id") and not excluded_reason(md, cfg):
                 x["division_id"] = str(md["competition_id"])
                 x["league_id"] = str(m.get("league_id") or md.get("league_id") or "") or None
                 break
@@ -90,10 +91,20 @@ def check_game(g):
     return f"Game {g['id']} ({g['d']}): " + "; ".join(off) if off else None
 
 
+class EmptyDivision(PlayCricketError):
+    """Play-Cricket listed no games (or far fewer than are saved): the saved file is kept as it is."""
+
+
 def update_division(client, existing, season, xi, league_id, division_id, budget):
-    """The division's file brought up to date; budget = {"left": n} is shared by all divisions in a run."""
+    """The division's file brought up to date. budget = {"left": n, "until": monotonic time or None} is shared by all
+    divisions in a run; past it, games wait for the next run. A game whose scorecard came back with no innings (rained
+    off, conceded) is marked "nosc" and isn't asked for again until Play-Cricket changes it."""
     rows = client.result_summary(league_id, season, division_id)
     old = {g["id"]: g for g in (existing or {}).get("games", [])}
+    if not rows:
+        raise EmptyDivision(f"Play-Cricket listed no games" + (f" - kept the {len(old)} saved" if old else " - nothing saved"))
+    if old and len(rows) < len(old) / 2:
+        raise EmptyDivision(f"Play-Cricket listed only {len(rows)} of the {len(old)} saved games - kept the saved file")
     teams = dict((existing or {}).get("teams") or {})
     changes = {"added": 0, "updated": 0, "removed": 0, "waiting": 0, "checks": []}
     games, name = [], (existing or {}).get("division_name")
@@ -105,21 +116,29 @@ def update_division(client, existing, season, xi, league_id, division_id, budget
             if tid:
                 teams[tid] = no_markup(f"{r.get(f'{side}_club_name') or ''} – {r.get(f'{side}_team_name') or ''}".strip(" –"))
         prev = old.get(mid)
-        if prev and prev.get("lu") == (r.get("last_updated") or "") and prev.get("inn"):
+        if prev and prev.get("lu") == (r.get("last_updated") or "") and (prev.get("inn") or prev.get("nosc")):
             games.append(prev); continue
         md = None
-        if budget["left"] > 0:
+        out_of_time = budget.get("until") is not None and time.monotonic() >= budget["until"]
+        if out_of_time:
+            budget["timed_out"] = True
+        if budget["left"] > 0 and not out_of_time:
             budget["left"] -= 1
             try:
                 md = client.match_detail(mid)
             except PlayCricketError as e:
                 changes["checks"].append(f"Game {mid}: scorecard not fetched ({e})")
         g = compact_game(r, md)
-        if not g["inn"]:
+        if md is not None and not g["inn"]:
+            g["nosc"] = 1                              # Play-Cricket has no scorecard for it: not waiting
+        elif not g["inn"]:
             changes["waiting"] += 1
             if prev and prev.get("inn"):               # keep the old scorecard (and its date, so it's fetched next time)
                 g["inn"], g["lu"] = prev["inn"], prev.get("lu", "")
-        changes["updated" if prev else "added"] += 1
+        if not prev:
+            changes["added"] += 1
+        elif g != prev:
+            changes["updated"] += 1
         msg = check_game(g)
         if msg:
             changes["checks"].append(msg)
@@ -150,7 +169,7 @@ def default_seasons(cfg, out_dir, year):
     out = []
     for s in range(first, int(year) + 1):
         files = [n for n in names if n.startswith(f"{s}-") and n.endswith(".json")]
-        waiting = any(not g.get("inn") for n in files for g in ((_load(os.path.join(out_dir, n)) or {}).get("games") or []))
+        waiting = any(not g.get("inn") and not g.get("nosc") for n in files for g in ((_load(os.path.join(out_dir, n)) or {}).get("games") or []))
         if s == int(year) or not files or waiting:
             out.append(str(s))
     return out
@@ -178,12 +197,14 @@ def _save(path, obj):
     os.replace(tmp, path)
 
 
-def run(client, cfg, seasons, mode, out_dir, max_details, site_id):
-    """Brings every Hessle division of the given seasons up to date. Writes files only in publish mode."""
+def run(client, cfg, seasons, mode, out_dir, max_details, site_id, time_limit=None):
+    """Brings every Hessle division of the given seasons up to date, newest season first (so this season's games never
+    wait behind a backfill). Writes files only in publish mode. time_limit (seconds) stops fetching scorecards in time
+    for the files to be saved; what's left waits for the next run."""
     rep = {"lines": [], "asked": 0, "failed": 0, "fetched": 0}
-    budget = {"left": int(max_details)}
+    budget = {"left": int(max_details), "until": (time.monotonic() + time_limit) if time_limit is not None else None}
     start = budget["left"]
-    for season in seasons:
+    for season in sorted(seasons, reverse=True):
         try:
             divs = find_divisions(client, cfg, season, site_id)
         except PlayCricketError as e:
@@ -197,6 +218,9 @@ def run(client, cfg, seasons, mode, out_dir, max_details, site_id):
             rep["asked"] += 1
             try:
                 f, ch = update_division(client, _load(path), season, xi, d["league_id"], d["division_id"], budget)
+            except EmptyDivision as e:
+                rep["failed"] += 1
+                rep["lines"].append(f"{label}: no games from Play-Cricket ({e})"); continue
             except PlayCricketError as e:
                 rep["failed"] += 1
                 rep["lines"].append(f"{label}: couldn't read the division ({e})"); continue
@@ -209,6 +233,8 @@ def run(client, cfg, seasons, mode, out_dir, max_details, site_id):
                 _save(path, f)
                 rep["saved"] = rep.get("saved", 0) + 1
     rep["fetched"] = start - budget["left"]
+    if budget.get("timed_out"):
+        rep["lines"].append("Stopped fetching scorecards at the time limit - the rest wait for the next run")
     idx = os.path.join(out_dir, "index.json")
     if mode == "publish" and os.path.isdir(out_dir) and (rep.get("saved") or not os.path.exists(idx)):
         _save(idx, build_index(out_dir))         # only when a file changed: a quiet run commits nothing
@@ -252,7 +278,8 @@ def main():
         client = FixtureClient(a.fixtures) if a.fixtures else PlayCricketClient(os.environ.get("PLAY_CRICKET_API_TOKEN"), cfg.get("pause_seconds", 1.0))
     except PlayCricketError as e:
         print(str(e)); sys.exit(1)
-    rep = run(client, cfg, seasons, mode, a.out, cap, site_id)
+    limit = int(os.environ.get("LEAGUE_TIME_LIMIT") or 3600)      # seconds of fetching, so the files are always saved
+    rep = run(client, cfg, seasons, mode, a.out, cap, site_id, time_limit=limit)
     head = f"League games ({mode}), seasons {', '.join(seasons)}"
     print("\n".join([head] + rep["lines"]))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
