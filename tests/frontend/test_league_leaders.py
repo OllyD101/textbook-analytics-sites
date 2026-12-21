@@ -89,3 +89,13 @@ def test_last_five_combines_files_and_lists_divisions(browser, site_url):
 def test_footnote_copy(browser, site_url):
     page, _ = _open(browser, site_url)
     assert FOOT in page.inner_text("#lg-body")
+
+
+def test_retired_hurt_not_out_and_absent_skipped(browser, site_url):
+    """Review: 'retired hurt' is not out; 'absent' / 'absent hurt' is no innings."""
+    page, _ = _open(browser, site_url)
+    got = page.evaluate("""() => { const f = {teams: {"1": "A CC – 1st XI", "2": "B CC – 1st XI"}, games: [{id: 1, d: "2026-05-01", h: "1", a: "2", res: "",
+        inn: [{t: "1", r: 50, w: 1, o: "20", x: 0, bat: [["A", "9", 30, 40, "retired hurt", ""], ["C", "8", 20, 20, "b", "X"], ["D", "7", 0, null, "absent hurt", ""]], bowl: []}]}]};
+        const ps = lgLeaderStats([f]), a = ps.find(p => p.id === "9"), d = ps.find(p => p.id === "7");
+        return [a.inns, a.outs, a.hs, a.hsNo, d ? d.inns : 0]; }""")
+    assert got == [1, 0, 30, True, 0]

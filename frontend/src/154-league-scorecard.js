@@ -27,7 +27,7 @@ function lgCloseCard() { var d = document.getElementById('lgc'); if (d && d.open
 function lgCardInns(i) { _LGC.i = i; _lgcDraw(); }
 function _lgcHow(b) {
   var how = String(b[4] || ''), bw = b[5] ? String(b[5]) : '';
-  if (!how || /^not out$|^did not bat$|^retired/i.test(how)) return how;
+  if (!how || lgNotOut(how) || lgNoInnings(how) || /^retired/i.test(how)) return how;
   if (/^b$|^bowled$/i.test(how)) return 'b ' + bw;
   return how + (bw && !/run out/i.test(how) ? ' · b ' + bw : '');
 }
@@ -48,7 +48,7 @@ function _lgcDraw() {
     var batMe = lgIsHessle(T[i.t] || ''), bowlMe = lgIsHessle(T[other] || '');
     body = '<h3 class="lgc-sh">' + _lgBadge(T[i.t] || '') + sh(i.t) + ' batting</h3><div class="lgc-bat"><div class="lgc-row lgc-hd"><span>Batter</span><span>R</span><span>B</span></div>' +
       i.bat.map(function(b) {
-        return '<div class="lgc-row"><span class="lgc-who"><span class="lgc-nm">' + _esc(b[0]) + (batMe ? _LGC_ME : '') + '</span><small>' + _esc(_lgcHow(b)) + '</small></span><b>' + (b[2] == null ? '' : b[2] + (/not out/i.test(b[4] || '') ? '*' : '')) + '</b><span>' + (b[3] == null ? '' : b[3]) + '</span></div>';
+        return '<div class="lgc-row"><span class="lgc-who"><span class="lgc-nm">' + _esc(b[0]) + (batMe ? _LGC_ME : '') + '</span><small>' + _esc(_lgcHow(b)) + '</small></span><b>' + (b[2] == null ? '' : b[2] + (lgNotOut(b[4]) ? '*' : '')) + '</b><span>' + (b[3] == null ? '' : b[3]) + '</span></div>';
       }).join('') + (i.x != null ? '<div class="lgc-row lgc-x2"><span>Extras</span><b>' + i.x + '</b><span></span></div>' : '') + '</div>' +
       (i.bowl && i.bowl.length ? '<h3 class="lgc-sh">' + _lgBadge(T[other] || '') + sh(other) + ' bowling</h3><div class="lgc-bowl"><div class="lgc-row lgc-hd"><span>Bowler</span><span>O</span><span>M</span><span>R</span><span>W</span></div>' +
         i.bowl.map(function(b) { return '<div class="lgc-row"><span class="lgc-nm">' + _esc(b[0]) + (bowlMe ? _LGC_ME : '') + '</span><span>' + _esc(b[2]) + '</span><span>' + (b[3] == null ? '' : b[3]) + '</span><span>' + (b[4] == null ? '' : b[4]) + '</span><b>' + (b[5] == null ? '' : b[5]) + '</b></div>'; }).join('') + '</div>' : '');

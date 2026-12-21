@@ -70,3 +70,11 @@ def test_failed_file_is_not_cached(browser, site_url):
     page.unroute("**/league/*.json*")
     serve_league(page)
     assert page.evaluate("async () => (await lgFile('2026', '1st')).games.length") == 12
+
+
+def test_form_for_a_side_from_another_xi(browser, site_url):
+    """Review: in Hessle's 2nd XI division, Humbleton's 1st XI must still get its form; a club with two sides needs the XI."""
+    page, _ = _site(browser, site_url)
+    got = page.evaluate("""async () => { const f = await lgFile('2026', '2nd');
+        return [lgForm(f, 'Humbleton CC', ''), lgForm(f, 'Hull Strikers CC', ''), lgForm(f, 'Hull Strikers CC', '3rd'), lgForm(f, 'Hessle CC', '2nd')]; }""")
+    assert got == [["W"], [], ["W"], ["L", "W"]]

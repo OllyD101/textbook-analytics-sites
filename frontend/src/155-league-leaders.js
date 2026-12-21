@@ -20,8 +20,8 @@ function lgLeaderStats(files) {
       (g.inn || []).forEach(function(i) {
         var bt = f.teams[i.t] || '', ft = f.teams[i.t === g.h ? g.a : g.h] || '';
         (i.bat || []).forEach(function(b) {
-          if (!b[1] || /did not bat/i.test(b[4] || '')) return;
-          var p = who(b[1], b[0], bt, g.d), r = b[2] || 0, no = /not out/i.test(b[4] || '') || /^retired$/i.test(b[4] || '');
+          if (!b[1] || lgNoInnings(b[4])) return;
+          var p = who(b[1], b[0], bt, g.d), r = b[2] || 0, no = lgNotOut(b[4]);
           p.inns++; p.runs += r; if (!no) p.outs++;
           if (typeof b[3] === 'number' && b[3] > 0) { p.rInns++; p.rRuns += r; p.rBalls += b[3]; }
           if (r > p.hs || (r === p.hs && no)) { p.hs = r; p.hsNo = no; }

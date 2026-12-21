@@ -66,12 +66,13 @@ g25 = [
       card("105", 5000, [76], [100], ["b"], 3000, [["10", 0, 76, 1]], x=0)),
 ]
 f25 = dict(f26, season="2025", division_name="Division One", division_id=1, games=g25)
-T2 = {"201": team("Hessle CC", "2nd XI"), "202": team("Hull Strikers CC", "2nd XI"), "203": team("Hull Strikers CC", "3rd XI"), "204": team("Kirkella CC", "2nd XI")}
+T2 = {"205": team("Humbleton CC"), "201": team("Hessle CC", "2nd XI"), "202": team("Hull Strikers CC", "2nd XI"), "203": team("Hull Strikers CC", "3rd XI"), "204": team("Kirkella CC", "2nd XI")}
 g2 = [
  game(31, "2026-09-12", "202", "203", "Hull Strikers CC - 3rd XI won by 2 runs",
       card("202", 8000, [100], [100], ["b"], 9000, [["10", 0, 100, 1]], x=0),
       card("203", 9000, [98], [100], ["b"], 8000, [["10", 0, 98, 1]], x=0)),
  game(32, "2026-09-05", "201", "204", "Hessle CC - 2nd XI won by 30 runs"),
+ game(33, "2026-08-29", "205", "201", "Humbleton CC - 1st XI won by 4 wickets"),   # a club's 1st XI in Hessle's 2nd XI division
 ]
 f2 = dict(f26, xi="2nd", division_id=134467, division_name="Division Two", teams=T2, games=g2)
 files = {"2026-1st.json": f26, "2025-1st.json": f25, "2026-2nd.json": f2}

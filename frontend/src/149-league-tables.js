@@ -102,6 +102,7 @@ function _lgFileFor(y, xi) {
   return lgLoadIndex().then(function(idx) { return idx && lgSeasonsWithFiles(idx, xi).indexOf(String(y)) !== -1 ? lgFile(y, xi) : null; });
 }
 function _lgTeamClub(r) { return r.isHessle ? 'Hessle' : String(r.team || '').replace(/\s+\d+(?:st|nd|rd|th)(?:\s+xi)?$/i, ''); }
+function _lgTeamXi(r) { var m = /\b(\d)(?:st|nd|rd|th)(?:\s+xi)?$/i.exec(String(r.team || '')); return m ? m[1] + ({ 1: 'st', 2: 'nd', 3: 'rd' }[m[1]] || 'th') : ''; }
 function _lgFormBoxes(f) { return '<span class="lgt-f">' + f.map(function(k) { return '<i class="' + k + '">' + k + '</i>'; }).join('') + '</span>'; }
 function _lgRun(f) {
   var k = f[f.length - 1], n = 0; for (var i = f.length - 1; i >= 0 && f[i] === k; i--) n++;
@@ -112,7 +113,7 @@ function _lgTables(body, req) {
   var xi = LG.m, y = LG.y, rows = _lgRows(xi, y), n = rows.length;
   var draw = function(file) {
     var h = rows.find(function(r) { return r.isHessle; }), forms = {};
-    if (file) rows.forEach(function(r) { forms[r.pos + r.team] = lgForm(file, _lgTeamClub(r), xi); });
+    if (file) rows.forEach(function(r) { forms[r.pos + r.team] = lgForm(file, _lgTeamClub(r), r.isHessle ? xi : _lgTeamXi(r)); });
     var hasF = file && rows.some(function(r) { return forms[r.pos + r.team].length; });
     var card = '';
     if (h) {

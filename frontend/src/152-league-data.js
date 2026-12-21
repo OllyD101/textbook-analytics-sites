@@ -53,10 +53,15 @@ function lgTotalsOk(g) {
   });
 }
 // The team's side in a game ('h'/'a'), by club key and XI
+// With no XI given, a club with more than one side in the division matches none (never another side's results)
 function lgSideOf(g, teams, club, xi) {
-  var k = _crestKey(club);
-  return ['h', 'a'].filter(function(s) { var n = teams[g[s]] || ''; return _crestKey(lgClubOf(n)) === k && (!xi || !lgXiOf(n) || lgXiOf(n) === xi); })[0] || null;
+  var k = _crestKey(club), same = function(n) { return _crestKey(lgClubOf(n)) === k; };
+  if (!xi && Object.keys(teams).filter(function(id) { return same(teams[id]); }).length > 1) return null;
+  return ['h', 'a'].filter(function(s) { var n = teams[g[s]] || ''; return same(n) && (!xi || !lgXiOf(n) || lgXiOf(n) === xi); })[0] || null;
 }
+// "not out", "retired hurt", "retired" (but not "retired out")
+function lgNotOut(how) { return /not out|^ret(?:ire)?d?\b(?!\s*out)/i.test(String(how || '').trim()); }
+function lgNoInnings(how) { return /did not bat|^absent/i.test(String(how || '').trim()); }
 function lgForm(file, club, xi) {
   if (!file) return [];
   return file.games.slice().sort(function(a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.id - b.id; }).map(function(g) {
