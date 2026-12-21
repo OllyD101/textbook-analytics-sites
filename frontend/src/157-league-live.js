@@ -1,16 +1,22 @@
 // ════ League live scores: every game in Hessle's divisions on match days (Supabase live_scores, keys "L|<id>", saved
 // every few minutes by pipeline/league_live.py). Shown on Watch › Around the league and at the top of League › Results. ════
 var LG_LIVE = [], _lglTimer = null, LGL = { xi: '' };
-function _lgToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+// UK date and time (start times and match days are the league's, whatever the viewer's own time zone)
+function _lgUK() {
+  var p = {}; try { new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function(x) { p[x.type] = x.value; }); } catch (e) {}
+  if (!p.year) { var d = new Date(); p = { year: String(d.getFullYear()), month: ('0' + (d.getMonth() + 1)).slice(-2), day: ('0' + d.getDate()).slice(-2), hour: ('0' + d.getHours()).slice(-2), minute: ('0' + d.getMinutes()).slice(-2) }; }
+  return { date: p.year + '-' + p.month + '-' + p.day, hm: p.hour + ':' + p.minute };
+}
+function _lgToday() { return _lgUK().date; }
 async function loadLeagueLive() {
   if (!SITE_CONFIG.supabaseUrl || !SITE_CONFIG.supabaseKey) return;
   try {
     var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&game_key=like.' + encodeURIComponent('L|*') + '&order=game_key.asc',
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
-    if (!r.ok) return;
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     var today = _lgToday();
     LG_LIVE = (await r.json()).map(function(x) { return x.data; }).filter(function(g) { return g && g.date === today && g.teams && g.key; });
-  } catch (e) { return; }
+  } catch (e) { if (LG_LIVE.length) { clearTimeout(_lglTimer); _lglTimer = setTimeout(loadLeagueLive, 60000); } return; }   // a failed check: try again next minute
   renderLeagueLive();
   clearTimeout(_lglTimer);   // every minute while a game is unfinished and the page is on screen
   if (LG_LIVE.some(function(g) { return g.status !== 'result'; })) _lglTimer = setTimeout(function again() { if (document.hidden) { _lglTimer = setTimeout(again, 60000); return; } loadLeagueLive(); }, 60000);
@@ -33,7 +39,7 @@ function lgLiveLine(g) {
     if (g.chase) return sh(g.chase.batting) + ' need <b>' + g.chase.need + '</b>' + (g.chase.balls_left != null ? ' from ' + _lgOv(g.chase.balls_left) + ' overs' : '');
     var cur = g.inn[g.inn.length - 1]; return cur ? sh(cur.t) + ' batting · ' + _esc(String(cur.o || '0').replace(/\.0$/, '')) + ' overs' : 'Under way';
   }
-  var now = new Date(), hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+  var hm = _lgUK().hm;
   return g.start && hm < g.start ? 'Starts ' + _esc(g.start) : 'No live score: this game isn’t being scored live on Play-Cricket';
 }
 var _LGL_TAG = '<span class="lgl-live"><span aria-hidden="true"></span>LIVE</span>';
@@ -70,8 +76,8 @@ function _lgWatchHTML() {
   var gs = lgLiveGames(LGL.xi), others = gs.filter(function(g) { return !(lgIsHessle(g.teams[g.h]) || lgIsHessle(g.teams[g.a])); });
   var div = (gs[0] && gs[0].div) || '';
   return '<section class="lgl-watch" aria-label="Around the league"><div class="lgl-head"><h2>Around the league</h2><button type="button" class="lgx-all" onclick="lgLiveToResults()">All results</button></div>' +
-    '<div class="lgx-xis" role="group" aria-label="Division">' + xis.map(function(x) { var n = LG_LIVE.filter(function(g) { return g.xi === x; }).length; return '<button type="button" class="' + (x === LGL.xi ? 'on' : '') + '" aria-pressed="' + (x === LGL.xi) + '" onclick="LGL.xi=\'' + x + '\';renderLeagueLive()">' + x + ' XI · ' + n + '</button>'; }).join('') + '</div>' +
-    '<p class="lgl-div">' + _esc(div) + (div ? ' · ' : '') + gs.length + ' game' + (gs.length === 1 ? '' : 's') + ' today</p>' +
+    '<div class="lgx-xis" role="group" aria-label="Division">' + xis.map(function(x) { var n = LG_LIVE.filter(function(g) { return g.xi === x && !(lgIsHessle(g.teams[g.h]) || lgIsHessle(g.teams[g.a])); }).length; return '<button type="button" class="' + (x === LGL.xi ? 'on' : '') + '" aria-pressed="' + (x === LGL.xi) + '" onclick="LGL.xi=\'' + x + '\';renderLeagueLive()">' + x + ' XI · ' + n + '</button>'; }).join('') + '</div>' +
+    '<p class="lgl-div">' + _esc(div) + (div ? ' · ' : '') + others.length + ' other game' + (others.length === 1 ? '' : 's') + ' today</p>' +
     (others.length ? others.map(_lgLiveCard).join('') : '<div class="lgx-empty"><p>No other games in this division today.</p></div>') + '</section>';
 }
 function lgLiveToResults() { LG.y = String(new Date().getFullYear()); LG.m = LGL.xi || LG.m; LG.club = ''; LG.picked = true; showPage('league'); lgSetTab('results'); window.scrollTo(0, 0); }
@@ -89,6 +95,15 @@ function renderLeagueLive() {
   var r = document.getElementById('lg-live'); if (r) r.innerHTML = _lgResultsLiveHTML();
   if (fk) { var nb = [].slice.call(document.querySelectorAll('#watch-league [onclick], #lg-live [onclick]')).filter(function(x) { return x.getAttribute('onclick') === fk; })[0]; if (nb) nb.focus(); }
   var d = document.getElementById('lgc');   // an open live scorecard moves with the score
-  if (d && d.open && _LGC.live) { var g = LG_LIVE.filter(function(q) { return q.key === _LGC.live.key; })[0]; if (g) { var i = _LGC.i; _LGC.g = _lgLiveG(g); _LGC.live = g; _LGC.i = i; _lgcDraw(); } }
+  if (d && d.open && _LGC.live) {
+    var g = LG_LIVE.filter(function(q) { return q.key === _LGC.live.key; })[0];
+    if (g) {   // redrawn in place: the reader's scroll position and focus stay where they were
+      var sh = d.querySelector('.lgc-sheet'), top = sh ? sh.scrollTop : 0, af = document.activeElement, fs = '';
+      if (af && d.contains(af)) { var all = [].slice.call(d.querySelectorAll('button')); fs = all.indexOf(af); }
+      var i = _LGC.i; _LGC.g = _lgLiveG(g); _LGC.live = g; _LGC.i = i; _lgcDraw();
+      var ns = d.querySelector('.lgc-sheet'); if (ns) ns.scrollTop = top;
+      if (fs !== '' && fs >= 0) { var nb2 = d.querySelectorAll('button')[fs]; if (nb2) nb2.focus({ preventScroll: true }); }
+    }
+  }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(loadLeagueLive, 1800); }); else setTimeout(loadLeagueLive, 1800);

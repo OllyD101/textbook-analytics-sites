@@ -41,8 +41,9 @@ def our_divisions(day, league_dir, state):
         any_league = any_league or str(d.get("league_id") or "")
         if str(f.get("season")) == season and d.get("division_id"):
             out[str(d["division_id"])] = (str(d.get("league_id") or ""), d.get("xi") or f.get("xi"), d.get("division_name") or "")
-    if not out:
-        for xi, div in (((state.get("upcoming_league") or {}).get("divisions") or {}).get(season) or {}).items():
+    have = {v[1] for v in out.values()}   # an XI with no file yet (a later-starting division): the next-season step's division
+    for xi, div in (((state.get("upcoming_league") or {}).get("divisions") or {}).get(season) or {}).items():
+        if xi not in have and str(div) not in out:
             out[str(div)] = (any_league, xi, "")
     return out
 
@@ -52,7 +53,8 @@ def summarise(row, md, xi, div_name, now):
     for side in ("home", "away"):
         tid = str(row.get(f"{side}_team_id") or "")
         teams[tid] = f"{row.get(f'{side}_club_name') or ''} – {row.get(f'{side}_team_name') or ''}".strip(" –")
-    inn = [_innings(i) for i in ((md or {}).get("innings") or []) if i.get("runs") not in (None, "") or i.get("bat")]
+    raw = [i for i in ((md or {}).get("innings") or []) if i.get("runs") not in (None, "") or i.get("bat")]
+    inn = [_innings(i) for i in raw]
     res = ((md or {}).get("result_description") or row.get("result_description") or "").strip()
     max_overs = _int(row.get("no_of_overs") or (md or {}).get("no_of_overs"))
     if res or ((md or {}).get("result") or "").strip() not in ("", "M"):
@@ -61,7 +63,7 @@ def summarise(row, md, xi, div_name, now):
         status = "not started"
     else:
         cur = inn[-1]
-        done = (cur["w"] or 0) >= 10 or (max_overs and _balls(cur["o"]) >= max_overs * 6)
+        done = (cur["w"] or 0) >= 10 or (max_overs and _balls(cur["o"]) >= max_overs * 6) or bool(raw[-1].get("declared"))
         status = "innings break" if len(inn) == 1 and done else "live"
     chase = None
     if len(inn) == 2 and status == "live" and inn[0]["r"] is not None:
@@ -88,7 +90,13 @@ def collect(client, cfg, day, league_dir, prev, state, now=None):
             old = prev.get(key)
             if old and old.get("status") == "result":
                 rows.append(old); continue
-            md = client.match_detail(m["id"])
+            try:
+                md = client.match_detail(m["id"])
+            except Exception as e:   # one broken scorecard: keep its last check (or leave it out), carry on with the rest
+                print(f"League live: game {m.get('id')}: {e}")
+                if old:
+                    rows.append(old)
+                continue
             rows.append(summarise(m, md, divs[div][1], divs[div][2], now))
     return rows
 
@@ -111,7 +119,7 @@ def previous(day):
     url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
     if not url or not key:
         return {}
-    q = urllib.parse.urlencode({"select": "data", "game_key": "like.L|*"})
+    q = urllib.parse.urlencode({"select": "data", "game_key": "like.L|*", "updated_at": f"gte.{day}T00:00:00+01:00"})   # today's rows only
     try:
         with urllib.request.urlopen(_rest(url + "/rest/v1/live_scores?" + q, key), timeout=20) as r:
             return {x["data"]["key"]: x["data"] for x in json.load(r) if (x.get("data") or {}).get("date") == day}

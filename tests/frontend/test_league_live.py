@@ -35,8 +35,8 @@ def rows(need=117):
     ]
 
 
-def _site(browser, site_url, data, width=390):
-    page, errors = open_site(browser, site_url, width=width)
+def _site(browser, site_url, data, width=390, height=900):
+    page, errors = open_site(browser, site_url, width=width, height=height)
     TODAY[0] = page.evaluate("() => _lgToday()")
     seen = []
 
@@ -63,7 +63,7 @@ def test_watch_around_the_league(browser, site_url):
     page.evaluate("() => showPage('watch')")
     page.wait_for_selector("#watch-league .lgl-watch")
     xis = page.evaluate("() => [...document.querySelectorAll('#watch-league .lgx-xis button')].map(b => b.textContent.trim())")
-    assert xis == ["1st XI · 4", "2nd XI · 1"]
+    assert xis == ["1st XI · 3", "2nd XI · 1"]
     t = page.inner_text("#watch-league")
     assert "Hessle" not in [n.strip() for n in page.evaluate("() => [...document.querySelectorAll('#watch-league .lgr-n')].map(n => n.textContent)")]
     assert "Beverley Town need 117 from 23.2 overs" in t and "Starts 23:59" in t and "Cottingham won by 9 wickets" in t
@@ -114,3 +114,26 @@ def test_no_league_games_no_section(browser, site_url):
     page.wait_for_timeout(300)
     assert page.inner_text("#watch-league").strip() == ""
     assert errors == []
+
+
+def test_refresh_keeps_the_sheets_scroll_and_focus(browser, site_url):
+    """Review: the minute's refresh mustn't jump the open scorecard to the top or drop keyboard focus."""
+    page, errors, _ = _site(browser, site_url, rows, width=390, height=420)
+    page.evaluate("() => showPage('watch')")
+    page.wait_for_selector("#watch-league .lgl-g")
+    page.click("#watch-league .lgl-g >> nth=0 >> .lgr-n >> nth=0")
+    page.wait_for_selector("#lgc[open] .lgc-bat")
+    page.evaluate("() => { const s = document.querySelector('#lgc .lgc-sheet'); s.scrollTop = 120; document.querySelector('#lgc .lgc-inns button').focus(); }")
+    page.evaluate("() => loadLeagueLive()")
+    page.wait_for_timeout(300)
+    assert page.evaluate("() => document.querySelector('#lgc .lgc-sheet').scrollTop") >= 100
+    assert page.evaluate("() => document.activeElement.closest('.lgc-inns') !== null")
+    assert errors == []
+
+
+def test_xi_count_matches_the_cards(browser, site_url):
+    page, _, _ = _site(browser, site_url, rows)
+    page.evaluate("() => showPage('watch')")
+    page.wait_for_selector("#watch-league .lgl-g")
+    label = page.inner_text("#watch-league .lgx-xis button.on")
+    assert label == f"1st XI · {page.locator('#watch-league .lgl-g').count()}"

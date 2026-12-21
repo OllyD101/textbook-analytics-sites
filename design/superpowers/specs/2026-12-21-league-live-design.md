@@ -25,3 +25,6 @@ On match days, every game in Hessle's three divisions is checked every five minu
 - **Left out for now: the designs' "If it finished now" table.** The site doesn't know the league's points rules (win, bonus and abandoned points), and a guessed table would mislead. It can come later once the rules are given.
 - **A game with no score after its start time** says "No live score: this game isn't being scored live on Play-Cricket". Before its start time it says "Starts 13:00".
 - **Names are cleaned** with `run.no_markup`, the same as everywhere else.
+
+## Known limit
+- Reduced-overs (rain) games: "need X from Y overs" uses the scheduled overs and the first innings' total, the same as Hessle's own live score. A revised target isn't known until the result is posted.

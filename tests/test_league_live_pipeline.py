@@ -109,3 +109,38 @@ def test_names_have_no_markup(tmp_path):
     _w(fx, "match_1.json", d)
     g = {r["id"]: r for r in ll.collect(Counting(fx), CFG, DAY, str(lg), {}, {})}[1]
     assert "<" not in json.dumps(g)
+
+
+class Failing(Counting):
+    def match_detail(self, mid):
+        if mid == 5:
+            raise pc_api.PlayCricketError("match_detail.json refused (HTTP 500)")
+        return super().match_detail(mid)
+
+
+def test_one_failed_scorecard_keeps_the_rest(tmp_path):
+    """Review: one broken card mustn't throw away every game; the last check's row is kept for it."""
+    fx, lg = _setup(tmp_path)
+    prev = {"L|5": {"key": "L|5", "id": 5, "status": "not started"}}
+    rows = {r["id"]: r for r in ll.collect(Failing(fx), CFG, DAY, str(lg), prev, {})}
+    assert sorted(rows) == [1, 2, 5] and rows[5] == prev["L|5"]
+    assert sorted(r["id"] for r in ll.collect(Failing(fx), CFG, DAY, str(lg), {}, {})) == [1, 2]
+
+
+def test_missing_xi_filled_from_next_season_divisions(tmp_path):
+    """Review: the 1st XI has a file but the 3rd XI doesn't yet: its division still comes from state.json."""
+    fx, lg = _setup(tmp_path)
+    d = json.load(open(os.path.join(str(fx), "matches_2027.json")))
+    d["matches"][2]["competition_id"] = "777"           # game 3 (Other v Welton) is in the 3rd XI's division
+    _w(fx, "matches_2027.json", d)
+    _w(fx, "match_3.json", {"match_details": [{"id": 3, "innings": []}]})
+    rows = ll.collect(Counting(fx), CFG, DAY, str(lg), {}, {"upcoming_league": {"divisions": {"2027": {"1st": "134459", "3rd": "777"}}}})
+    assert {r["id"]: r["xi"] for r in rows}[3] == "3rd"
+
+
+def test_declared_first_innings_is_a_break(tmp_path):
+    fx, lg = _setup(tmp_path)
+    d = json.load(open(os.path.join(str(fx), "match_5.json")))
+    d["match_details"][0]["innings"] = [dict(_inn("14", 200, 6, "40", [("X", 200, 150, "not out")]), declared=True)]
+    _w(fx, "match_5.json", d)
+    assert {r["id"]: r for r in ll.collect(Counting(fx), CFG, DAY, str(lg), {}, {})}[5]["status"] == "innings break"
