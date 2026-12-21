@@ -76,3 +76,18 @@ def test_scores_show_overs_in_brackets(browser, site_url):
     page, _ = _res(browser, site_url)
     s = page.evaluate("() => [...document.querySelectorAll('#lg-body .lgr-g')[0].querySelectorAll('.lgr-s')].map(e => e.textContent.trim())")
     assert s == ["93/4 (45)", "94/1 (40.2)"]
+
+
+def test_tap_anywhere_on_a_result_opens_its_scorecard(browser, site_url):
+    page, errors = _res(browser, site_url)
+    page.click("#lg-body .lgr-g >> nth=0 >> .lgr-n >> nth=0")   # a team name, not the Scorecard link
+    page.wait_for_selector("#lgc[open] .lgc-bat")
+    assert page.inner_text("#lgc .lgc-head h2") == "Hessle beat Beverley Town"
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    assert page.evaluate("() => document.activeElement.classList.contains('lgr-sc')")
+    abandoned = page.locator("#lg-body .lgr-g:has-text('Abandoned')")
+    abandoned.click()                                            # no scorecard: nothing opens
+    page.wait_for_timeout(300)
+    assert not page.evaluate("() => document.getElementById('lgc') && document.getElementById('lgc').open")
+    assert errors == []
