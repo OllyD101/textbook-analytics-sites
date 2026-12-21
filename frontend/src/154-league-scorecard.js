@@ -1,0 +1,66 @@
+// ════ League › a game's scorecard: a sheet from the bottom on phones, a centred panel on laptops ════
+var _LGC = { g: null, f: null, i: 0, from: null };
+function _lgcDialog() {
+  var d = document.getElementById('lgc');
+  if (d) return d;
+  d = document.createElement('dialog');
+  d.id = 'lgc'; d.className = 'lgc'; d.setAttribute('aria-label', 'Scorecard');
+  d.addEventListener('click', function(e) { if (e.target === d) lgCloseCard(); });   // a tap outside the sheet
+  d.addEventListener('close', function() { var b = _LGC.from; _LGC.from = null; if (b && document.contains(b)) b.focus(); });
+  document.body.appendChild(d);
+  return d;
+}
+function lgOpenCard(id, btn) {
+  var y = LG.y, xi = LG.m;
+  lgFile(y, xi).then(function(f) {
+    var g = f && f.games.filter(function(q) { return q.id === id; })[0];
+    if (!g) return;
+    _LGC.g = g; _LGC.f = f; _LGC.i = 0; _LGC.from = btn || document.activeElement;
+    var d = _lgcDialog();
+    _lgcDraw();
+    if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+    var s = d.querySelector('.lgc-sheet'); if (s) s.scrollTop = 0;
+    var x = d.querySelector('.lgc-x'); if (x) x.focus();
+  });
+}
+function lgCloseCard() { var d = document.getElementById('lgc'); if (d && d.open) d.close(); }
+function lgCardInns(i) { _LGC.i = i; _lgcDraw(); }
+function _lgcHow(b) {
+  var how = String(b[4] || ''), bw = b[5] ? String(b[5]) : '';
+  if (!how || /^not out$|^did not bat$|^retired/i.test(how)) return how;
+  if (/^b$|^bowled$/i.test(how)) return 'b ' + bw;
+  return how + (bw && !/run out/i.test(how) ? ' · b ' + bw : '');
+}
+var _LGC_ME = '<span class="crest lgc-me"><img src="logo.png" alt="Hessle"></span>';
+function _lgcDraw() {
+  var d = _lgcDialog(), g = _LGC.g, f = _LGC.f, T = f.teams, r = lgResult(g, T), sh = function(id) { return _esc(lgShort(T[id] || '', T)); };
+  var hd = sh(g.h), aw = sh(g.a);
+  var title = r.win ? sh(g[r.win]) + ' beat ' + sh(g[r.win === 'h' ? 'a' : 'h']) : hd + ' v ' + aw;
+  var sub = r.win ? 'Won ' + _esc(r.margin || '') : _esc(g.res || 'Result to follow');
+  var inns = (g.inn || []).filter(function(i) { return i.bat && i.bat.length || i.bowl && i.bowl.length; });
+  var i = inns[_LGC.i] || inns[0], other = i ? (i.t === g.h ? g.a : g.h) : '';
+  var tot = function(q) { return q.r == null ? '–' : q.r + (q.w != null && q.w < 10 ? '/' + q.w : ' all out') + (q.o ? ' · ' + _esc(q.o) + ' ov' : ''); };
+  var tabs = '<div class="lgc-inns" role="group" aria-label="Innings">' + inns.map(function(q, k) {
+    return '<button type="button" aria-pressed="' + (q === i) + '" class="' + (q === i ? 'on' : '') + '" onclick="lgCardInns(' + k + ')">' + _lgBadge(T[q.t] || '') + '<span><small>' + sh(q.t) + '</small><b>' + tot(q) + '</b></span></button>';
+  }).join('') + '</div>';
+  var body = '';
+  if (i) {
+    var batMe = lgIsHessle(T[i.t] || ''), bowlMe = lgIsHessle(T[other] || '');
+    body = '<h3 class="lgc-sh">' + _lgBadge(T[i.t] || '') + sh(i.t) + ' batting</h3><div class="lgc-bat"><div class="lgc-row lgc-hd"><span>Batter</span><span>R</span><span>B</span></div>' +
+      i.bat.map(function(b) {
+        return '<div class="lgc-row"><span class="lgc-who"><span class="lgc-nm">' + _esc(b[0]) + (batMe ? _LGC_ME : '') + '</span><small>' + _esc(_lgcHow(b)) + '</small></span><b>' + (b[2] == null ? '' : b[2] + (/not out/i.test(b[4] || '') ? '*' : '')) + '</b><span>' + (b[3] == null ? '' : b[3]) + '</span></div>';
+      }).join('') + (i.x != null ? '<div class="lgc-row lgc-x2"><span>Extras</span><b>' + i.x + '</b><span></span></div>' : '') + '</div>' +
+      (i.bowl && i.bowl.length ? '<h3 class="lgc-sh">' + _lgBadge(T[other] || '') + sh(other) + ' bowling</h3><div class="lgc-bowl"><div class="lgc-row lgc-hd"><span>Bowler</span><span>O</span><span>M</span><span>R</span><span>W</span></div>' +
+        i.bowl.map(function(b) { return '<div class="lgc-row"><span class="lgc-nm">' + _esc(b[0]) + (bowlMe ? _LGC_ME : '') + '</span><span>' + _esc(b[2]) + '</span><span>' + (b[3] == null ? '' : b[3]) + '</span><span>' + (b[4] == null ? '' : b[4]) + '</span><b>' + (b[5] == null ? '' : b[5]) + '</b></div>'; }).join('') + '</div>' : '');
+  }
+  var mc = '';
+  var hx = lgIsHessle(T[g.h] || '') ? g.h : lgIsHessle(T[g.a] || '') ? g.a : '';
+  if (hx) {
+    var xi = lgXiOf(T[hx]) || LG.m, m = (CRICKET_DATA.matches || []).filter(function(q) { return q.Date === g.d && q.Team === xi; })[0];
+    if (m) mc = '<button type="button" class="lgc-mc" onclick="lgCloseCard();openMatchCentre(\'' + m.Date + '\',\'' + m.Team + '\',\'' + _stQ(m.Opponent) + '\')">Open Hessle’s full match centre</button>';
+  }
+  var div = f.division_name ? ' · ' + _esc(f.division_name) : '';
+  d.innerHTML = '<div class="lgc-sheet"><div class="lgc-head"><button type="button" class="lgc-x" aria-label="Close scorecard" onclick="lgCloseCard()">' + _stIco('<path d="M6 6l12 12M18 6 6 18"/>', 18) + '</button>' +
+    '<div class="lgc-vs">' + _lgBadge(T[g.h] || '') + '<span>v</span>' + _lgBadge(T[g.a] || '') + '</div><p class="lgc-meta">' + _esc(_lgDay(g.d)) + div + ' · at ' + hd + '</p><h2>' + title + '</h2><p class="lgc-res' + (r.win ? ' won' : '') + '">' + sub + '</p></div>' +
+    tabs + '<div class="lgc-body">' + body + mc + '</div></div>';
+}
