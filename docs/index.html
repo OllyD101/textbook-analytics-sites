@@ -2526,6 +2526,13 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lgl-pr{display:grid;grid-template-columns:20px 22px minmax(0,1fr) 34px 34px 30px;gap:8px;align-items:center;padding:7px 4px;border-top:1px solid rgba(255,255,255,.06);border-radius:8px;font-size:.85rem}.lgl-pr:first-child{border-top:0}
 .lgl-pr.me{background:rgba(229,72,77,.16);box-shadow:inset 3px 0 0 #e5484d;font-weight:700}.lgl-pp{color:var(--muted);font-size:.78rem}.lgl-pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lgl-pr b{text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.05rem}.lgl-pplus{text-align:right;font-size:.72rem;color:var(--green)}.lgl-pplus:empty{visibility:hidden}.lgl-pm{text-align:right;font-size:.7rem;font-weight:700}.lgl-pm.up{color:var(--green)}.lgl-pm.down{color:var(--red)}
+.wcb{margin:8px 0 2px}.wcb-l{display:flex;align-items:baseline;gap:8px;font-size:.74rem;color:#c9d1d9}.wcb-t{font-size:.6rem;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.wcb-n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wcb-n.r{text-align:right}.wcb-n b{font-family:'Barlow Condensed',sans-serif;font-size:.98rem;color:var(--text)}
+.wcb-bar{display:flex;gap:2px;height:6px;margin-top:4px;border-radius:3px;overflow:hidden}.wcb-bar i{display:block;height:100%}.wcb-a{background:#58a6ff}.wcb-b{background:#d6a33a}.wcb-bar i.me{background:#e5484d}
+.wcb.big{margin:12px 0 4px}.wcb.big .wcb-bar{height:10px;border-radius:5px}.wcb.big .wcb-n b{font-size:1.2rem}
+.wcc{margin:8px 0 0}.wcc svg{display:block;width:100%;height:110px;border-radius:8px;background:var(--surface2)}.wcc-line{fill:none;stroke:#58a6ff;stroke-width:2;vector-effect:non-scaling-stroke}
+.wcc-mid{stroke:#30363d;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}.wcc-inn{stroke:#21262d;vector-effect:non-scaling-stroke}
+.wcc{position:relative}.wcc figcaption span{position:absolute;left:8px;font-size:.66rem;color:var(--muted)}.wcc figcaption .t{top:5px}.wcc figcaption .b{bottom:5px}.wc-note{margin:6px 0 0;font-size:.7rem;color:var(--muted)}
 .lgr-clubs{display:flex;gap:8px;overflow-x:auto;margin:0 0 4px;padding-bottom:2px}
 .lgr-clubs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}
 .lgr-clubs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.lgr-clubs .lg-cr .crest,.lgr-clubs .lg-nocr{width:18px;height:18px}
@@ -11551,7 +11558,7 @@ function _lsCard(g) {
   var vid = STREAMS && STREAMS.live && STREAMS.live.live && STREAMS.live.team === g.team;
   return '<div class="ls-card ' + st[1] + '"><div class="lr-top"><span class="badge badge-' + xiClass(g.team) + '">' + g.team + '</span><span>v ' + _esc(g.opponent) + ' &middot; ' + (g.home ? 'Home' : 'Away') + '</span>' +
     '<span class="ls-st">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + st[0] + '</span></div>' +
-    (inns ? '<div class="lr-sc">' + inns + '</div>' : '') + lines.map(function(l) { return '<div class="ls-line">' + l + '</div>'; }).join('') +
+    (inns ? '<div class="lr-sc">' + inns + '</div>' : '') + (g.wc && (g.status === 'live' || g.status === 'innings break') && typeof wcBar === 'function' ? wcBar('Hessle', g.wc.us, g.opponent || 'Opponents', g.wc.them, true, false) : '') + lines.map(function(l) { return '<div class="ls-line">' + l + '</div>'; }).join('') +
     '<div class="ls-foot">Updated ' + _ago(g.updated) + (vid ? ' &middot; <a href="#" onclick="showPage(\'watch\');return false">Watching live &rarr;</a>' : '') +
     (g.status !== 'result' ? '<button type="button" class="ls-follow" onclick="openAlertSettings(\'' + g.team + '\')">&#128276; Follow</button>' : '') + '</div></div>';
 }
@@ -16155,6 +16162,7 @@ function _lgcDraw() {
   var back = _LGC.back ? '<button type="button" class="lgc-back" onclick="lgOpenPlayer(\'' + _LGC.back.id + '\')">' + _stIco('<path d="M15 6l-6 6 6 6"/>', 16) + 'Back to ' + _esc(_LGC.back.name) + '</button>' : '';
   d.innerHTML = '<div class="lgc-sheet">' + back + '<div class="lgc-head"><button type="button" class="lgc-x" aria-label="Close scorecard" onclick="lgCloseCard()">' + _stIco('<path d="M6 6l12 12M18 6 6 18"/>', 18) + '</button>' +
     '<div class="lgc-vs">' + _lgBadge(T[g.h] || '') + '<span>v</span>' + _lgBadge(T[g.a] || '') + '</div><p class="lgc-meta">' + _esc(_lgDay(g.d)) + div + ' · at ' + hd + '</p><h2>' + title + '</h2><p class="lgc-res' + (r.win ? ' won' : '') + '">' + sub + '</p></div>' +
+    (_LGC.live && typeof wcLeagueBar === 'function' && (lv || (_LGC.live.wch || []).length > 1) ? (lv ? wcLeagueBar(lv, true) : '') + wcLeagueChart(_LGC.live) + wcNote(_LGC.live.wcn) : '') +   // a finished game keeps its WinCast chart
     tabs + '<div class="lgc-body">' + body + mc + '</div></div>';
 }
 // ════ League › Leaders: the best batters and bowlers in the division, this season or the last five ════
@@ -16414,6 +16422,7 @@ function _lgLiveCard(g) {
   };
   var k = String(g.key).replace(/[^A-Za-z0-9|]/g, '');
   return '<div class="lgr-g lgl-g' + (me ? ' me' : '') + (card ? ' tap' : '') + '"' + (card ? ' onclick="lgOpenLiveCard(\'' + k + '\',this.querySelector(\'.lgr-sc\'))"' : '') + '>' + row(order[0]) + row(order[1]) +
+    (typeof wcLeagueBar === 'function' ? wcLeagueBar(g) : '') +
     '<div class="lgr-f"><span>' + _lgLiveTag(g) + lgLiveLine(g) + '</span>' + (card ? '<button type="button" class="lgr-sc" onclick="event.stopPropagation();lgOpenLiveCard(\'' + k + '\',this)">Scorecard</button>' : '') + '</div>' +
     (g.status !== 'result' && g.updated && card ? '<div class="lgl-ago">Updated ' + _ago(g.updated) + '</div>' : '') + '</div>';
 }
@@ -16529,6 +16538,38 @@ function _lgProjHTML(xi) {
       '<span class="lgl-pplus">' + (o.playing ? '+' + o.plus : '') + '</span><b>' + o.pts + '</b><span class="lgl-pm ' + (mv > 0 ? 'up' : mv < 0 ? 'down' : '') + '">' + (mv > 0 ? '▲' + mv : mv < 0 ? '▼' + (-mv) : '') + '</span></div>';
   }).join('') + '</div><p>Win 10, tie 5, a losing bonus of up to 4, rained off 4 each. The table before today plus today’s scores as they stand; it changes as they come in.</p></section>';
 }
+// ════ WinCast: each side's chance of winning a live game (worked out by pipeline/wincast.py from the league's own
+// completed games). A two-colour bar on live cards; on a live scorecard, the bar plus how the chance has moved. ════
+function wcBar(nameL, pL, nameR, pR, meL, meR, big) {
+  pL = Math.max(0, Math.min(100, Math.round(pL))); pR = 100 - pL;
+  return '<div class="wcb' + (big ? ' big' : '') + '" role="img" aria-label="WinCast: ' + _esc(nameL) + ' ' + pL + '%, ' + _esc(nameR) + ' ' + pR + '%">' +
+    '<div class="wcb-l" aria-hidden="true"><span class="wcb-t">WinCast</span><span class="wcb-n">' + _esc(nameL) + ' <b>' + pL + '%</b></span><span class="wcb-n r"><b>' + pR + '%</b> ' + _esc(nameR) + '</span></div>' +
+    '<div class="wcb-bar" aria-hidden="true"><i class="wcb-a' + (meL ? ' me' : '') + '" style="width:' + pL + '%"></i><i class="wcb-b' + (meR ? ' me' : '') + '" style="width:' + pR + '%"></i></div></div>';
+}
+// A league live game's bar, sides in the card's order (batting first on the left)
+function wcLeagueBar(g, big) {
+  if (!g || !g.wc || (g.status !== 'live' && g.status !== 'innings break')) return '';
+  var first = (g.inn || [])[0], L = first && first.t === g.a ? g.a : g.h, R = L === g.h ? g.a : g.h, T = g.teams;
+  if (g.wc[L] == null) return '';
+  return wcBar(lgShort(T[L] || '', T), g.wc[L], lgShort(T[R] || '', T), g.wc[R], lgIsHessle(T[L] || ''), lgIsHessle(T[R] || ''), big);
+}
+// How the chance has moved through the game: the home side's line from 100 (top) to 0, over the game's balls
+function wcChart(wch, overs, top, bottom, split) {
+  if (!wch || wch.length < 2) return '';
+  var W = 320, H = 110, max = Math.max((overs || 45) * 12, wch[wch.length - 1][0]);
+  var pts = wch.map(function(p) { return (p[0] / max * W).toFixed(1) + ',' + ((100 - p[1]) / 100 * H).toFixed(1); }).join(' ');
+  return '<figure class="wcc"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="WinCast through the game: ' + _esc(top) + ' ' + wch[wch.length - 1][1] + '% now">' +
+    '<line x1="0" y1="' + H / 2 + '" x2="' + W + '" y2="' + H / 2 + '" class="wcc-mid"/>' + (split ? '<line x1="' + (split / max * W).toFixed(1) + '" y1="0" x2="' + (split / max * W).toFixed(1) + '" y2="' + H + '" class="wcc-inn"/>' : '') +
+    '<polyline points="' + pts + '" class="wcc-line"/></svg><figcaption><span class="t">' + _esc(top) + ' ahead</span><span class="b">' + _esc(bottom) + ' ahead</span></figcaption></figure>';
+}
+// The chart in the bar's terms: the side batting first (the bar's left, blue) from 100 down to 0
+function wcLeagueChart(g) {
+  if (!g || !g.wch) return '';
+  var first = (g.inn || [])[0], L = first && first.t === g.a ? g.a : g.h, R = L === g.h ? g.a : g.h, T = g.teams;
+  var i0 = (g.inn || [])[0], split = (g.inn || []).length > 1 && i0 ? _lgBalls(i0.o) : (g.max_overs || 45) * 6;   // where the chase began
+  return wcChart(g.wch.map(function(p) { return [p[0], L === g.h ? p[1] : 100 - p[1]]; }), g.max_overs, lgShort(T[L] || '', T), lgShort(T[R] || '', T), split);
+}
+function wcNote(n) { return n ? '<p class="wc-note">WinCast: each side’s chance of winning, from ' + Number(n).toLocaleString('en-GB') + ' league games since 2022. It moves with each score update.</p>' : ''; }
 </script>
 </body>
 </html>

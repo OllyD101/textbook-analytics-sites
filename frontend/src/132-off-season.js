@@ -92,7 +92,7 @@ function _lsCard(g) {
   var vid = STREAMS && STREAMS.live && STREAMS.live.live && STREAMS.live.team === g.team;
   return '<div class="ls-card ' + st[1] + '"><div class="lr-top"><span class="badge badge-' + xiClass(g.team) + '">' + g.team + '</span><span>v ' + _esc(g.opponent) + ' &middot; ' + (g.home ? 'Home' : 'Away') + '</span>' +
     '<span class="ls-st">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + st[0] + '</span></div>' +
-    (inns ? '<div class="lr-sc">' + inns + '</div>' : '') + lines.map(function(l) { return '<div class="ls-line">' + l + '</div>'; }).join('') +
+    (inns ? '<div class="lr-sc">' + inns + '</div>' : '') + (g.wc && (g.status === 'live' || g.status === 'innings break') && typeof wcBar === 'function' ? wcBar('Hessle', g.wc.us, g.opponent || 'Opponents', g.wc.them, true, false) : '') + lines.map(function(l) { return '<div class="ls-line">' + l + '</div>'; }).join('') +
     '<div class="ls-foot">Updated ' + _ago(g.updated) + (vid ? ' &middot; <a href="#" onclick="showPage(\'watch\');return false">Watching live &rarr;</a>' : '') +
     (g.status !== 'result' ? '<button type="button" class="ls-follow" onclick="openAlertSettings(\'' + g.team + '\')">&#128276; Follow</button>' : '') + '</div></div>';
 }

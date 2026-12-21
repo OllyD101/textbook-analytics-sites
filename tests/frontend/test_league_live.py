@@ -14,18 +14,18 @@ def _inn(t, r, w, o, bat):
             "bowl": [["B Bowler", "99", "8", 1, 30, 1]]}
 
 
-def _g(mid, h, a, status, inn=(), res="", chase=None, start="13:00", xi="1st"):
+def _g(mid, h, a, status, inn=(), res="", chase=None, start="13:00", xi="1st", wc=None, wch=None):
     sub = {k: T[k] for k in (h, a)}
     return {"key": f"L|{mid}", "id": mid, "date": TODAY[0], "xi": xi, "div": "Division 1 Holderness" if xi == "1st" else "Division 2",
             "start": start, "max_overs": 45, "teams": sub, "h": h, "a": a, "res": res, "status": status, "inn": list(inn), "chase": chase,
-            "updated": "2020-01-01T00:00:00Z"}
+            "updated": "2020-01-01T00:00:00Z", "wc": wc, "wch": wch, "wcn": 1382 if wc else None}
 
 
 def rows(need=117):
     return [
         _g(1, "11", "12", "live", [_inn("11", 212, 4, "40", [("A One", 100, 90, "ct"), ("A Two", 112, 100, "not out")]),
                                    _inn("12", 213 - need, 3, "21.4", [("B One", 40, 50, "b"), ("B Two", 213 - need - 40, 44, "not out")])],
-           chase={"need": need, "balls_left": 140, "batting": "12"}),
+           chase={"need": need, "balls_left": 140, "batting": "12"}, wc={"11": 83, "12": 17}, wch=[[240, 60], [300, 75], [370, 83]]),
         _g(2, "13", "14", "live", [_inn("14", 231, 10, "44.5", [("W One", 231, 200, "b")]), _inn("13", 187, 6, "38.2", [("H One", 187, 150, "not out")])],
            chase={"need": 45, "balls_left": 46, "batting": "13"}),
         _g(3, "15", "16", "not started", start="23:59"),
@@ -181,4 +181,28 @@ def test_if_it_finished_now_table(browser, site_url):
     assert by["Walkington"] == (base["Walkington"], "")               # finished before the table was fetched: already in it
     pts = [int(p) for _, p, _ in got]
     assert pts == sorted(pts, reverse=True)
+    assert errors == []
+
+
+
+def test_wincast_bar_on_live_cards(browser, site_url):
+    page, errors, _ = _site(browser, site_url, rows)
+    page.evaluate("() => showPage('watch')")
+    page.wait_for_selector("#watch-league .wcb")
+    assert page.locator("#watch-league .wcb").count() == 1          # only the game with a WinCast
+    label = page.get_attribute("#watch-league .wcb", "aria-label")
+    assert label == "WinCast: Cottingham 83%, Beverley Town 17%"
+    widths = page.evaluate("() => [...document.querySelectorAll('#watch-league .wcb-bar i')].map(i => i.style.width)")
+    assert widths == ["83%", "17%"]
+    assert errors == []
+
+
+def test_wincast_chart_on_live_scorecard(browser, site_url):
+    page, errors, _ = _site(browser, site_url, rows)
+    page.evaluate("() => showPage('watch')")
+    page.wait_for_selector("#watch-league .lgl-g")
+    page.click("#watch-league .lgl-g >> nth=0 >> .lgr-n >> nth=0")
+    page.wait_for_selector("#lgc[open] .wcc")
+    assert page.evaluate("() => document.querySelector('#lgc .wcc polyline').getAttribute('points').trim().split(' ').length") == 3
+    assert "1,382 league games" in page.inner_text("#lgc .wc-note")
     assert errors == []

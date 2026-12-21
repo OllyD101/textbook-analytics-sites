@@ -231,6 +231,33 @@ def _rest(path, key):
     return req
 
 
+_PREV_WCH = {}   # each game's WinCast history as last saved (previous() fills it)
+
+
+def add_wincast(r, m, old_wch=None):
+    """WinCast on Hessle's live card: wc = {us, them} chances %, wch = [[balls bowled in the game, our %]] across checks."""
+    r["wc"] = None
+    if old_wch:
+        r["wch"], r["wcn"] = old_wch, (m or {}).get("n")
+    inns = r.get("innings") or []
+    if not m or r.get("status") not in ("live", "innings break") or not inns:
+        return r
+    import wincast
+    p = wincast.chance(m, r.get("max_overs"), [{"r": i["runs"], "w": i["wkts"], "o": i["overs"]} for i in inns],
+                       first_done=r.get("status") == "innings break")
+    if p is None:
+        return r
+    us = int(round((p if inns[0]["us"] else 1 - p) * 100))
+    r["wc"] = {"us": us, "them": 100 - us}
+    at = sum(_balls(i["overs"]) for i in inns)
+    hist = list(old_wch or [])
+    if not hist or hist[-1][1] != us or hist[-1][0] != at:
+        hist = [h for h in hist if h[0] < at] + [[at, us]]
+    from league_live import _thin
+    r["wch"], r["wcn"] = _thin(hist), m["n"]
+    return r
+
+
 def previous(keys):
     """The state each game was last alerted on (to see what's changed since); falls back to the saved score."""
     url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
@@ -241,7 +268,9 @@ def previous(keys):
         q = urllib.parse.urlencode({"select": cols, "game_key": flt})
         try:
             with urllib.request.urlopen(_rest(url + "/rest/v1/live_scores?" + q, key), timeout=20) as r:
-                return {x["game_key"]: alert_baseline(x) for x in json.loads(r.read() or b"[]")}
+                got = json.loads(r.read() or b"[]")
+                _PREV_WCH.update({x["game_key"]: (x.get("data") or {}).get("wch") for x in got})
+                return {x["game_key"]: alert_baseline(x) for x in got}
         except Exception:
             continue
     return {}
@@ -336,6 +365,14 @@ def main():
     if a.dry:
         print("Live scores: dry run, nothing saved."); return
     before = previous([r["key"] for r in rows])
+    try:   # WinCast (each side's chance of winning) on our live cards: a nice-to-have, never stops the scores
+        import wincast
+        league_dir = os.path.join(os.path.dirname(HERE), "docs", "league")
+        models = {t: wincast.model(league_dir, t) for t in {r["team"] for r in rows}}
+        for r in rows:
+            add_wincast(r, models.get(r["team"]), _PREV_WCH.get(r["key"]))
+    except Exception as e:
+        print(f"Live scores: WinCast not added ({e})")
     print("Live scores: " + save(rows))
     advance = []
     for r in rows:

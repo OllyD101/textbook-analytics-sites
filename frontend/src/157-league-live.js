@@ -55,6 +55,7 @@ function _lgLiveCard(g) {
   };
   var k = String(g.key).replace(/[^A-Za-z0-9|]/g, '');
   return '<div class="lgr-g lgl-g' + (me ? ' me' : '') + (card ? ' tap' : '') + '"' + (card ? ' onclick="lgOpenLiveCard(\'' + k + '\',this.querySelector(\'.lgr-sc\'))"' : '') + '>' + row(order[0]) + row(order[1]) +
+    (typeof wcLeagueBar === 'function' ? wcLeagueBar(g) : '') +
     '<div class="lgr-f"><span>' + _lgLiveTag(g) + lgLiveLine(g) + '</span>' + (card ? '<button type="button" class="lgr-sc" onclick="event.stopPropagation();lgOpenLiveCard(\'' + k + '\',this)">Scorecard</button>' : '') + '</div>' +
     (g.status !== 'result' && g.updated && card ? '<div class="lgl-ago">Updated ' + _ago(g.updated) + '</div>' : '') + '</div>';
 }
