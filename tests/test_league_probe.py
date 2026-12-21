@@ -122,3 +122,78 @@ def test_http_status_in_error_never_url(monkeypatch):
         assert False, "should raise"
     except pc_api.PlayCricketError as e:
         assert "HTTP 403" in str(e) and "api_token" not in str(e) and "SECRETKEY" not in str(e)
+
+
+# ── Final review fixes
+
+class _Flaky(pc_api.FixtureClient):
+    """Saved answers, except the scorecards and divisions named here fail as Play-Cricket would."""
+    def __init__(self, folder, fail_detail=(), fail_summary=None):
+        super().__init__(folder); self.fail_detail, self.fail_summary = set(fail_detail), fail_summary
+
+    def match_detail(self, match_id):
+        if match_id in self.fail_detail:
+            raise pc_api.PlayCricketError("match_detail.json refused (HTTP 404)" if match_id < 5000 else "match_detail.json refused (HTTP 403)")
+        return super().match_detail(match_id)
+
+    def result_summary(self, site_id, season, division_id):
+        if self.fail_summary:
+            raise pc_api.PlayCricketError(self.fail_summary)
+        return super().result_summary(site_id, season, division_id)
+
+
+def test_hessle_scorecard_error_is_not_a_league_refusal(tmp_path):
+    _world(tmp_path, listing_league=False, detail_league=False)
+    rows = json.load(open(tmp_path / "matches_2026.json"))["matches"]
+    r = league_probe.probe(_Flaky(str(tmp_path), fail_detail={rows[0]["id"]}), CFG, "2026")
+    lines = league_probe.report_lines(r)
+    assert not any("refused" in l and l.startswith("1st XI: league site") for l in lines)
+    assert "CANNOT" not in lines[-1]
+
+
+def test_outage_is_not_cannot(tmp_path):
+    _world(tmp_path)
+    r = league_probe.probe(_Flaky(str(tmp_path), fail_summary="result_summary.json failed after 3 attempts: URLError"), CFG, "2026")
+    lines = league_probe.report_lines(r)
+    assert any(l.startswith("1st XI: couldn't reach the league site") for l in lines)
+    assert "CANNOT" not in lines[-1] and "CAN read" not in lines[-1]
+
+
+def test_zero_results_is_not_can(tmp_path):
+    folder = str(tmp_path); _world(tmp_path)
+    for xi in DIV:
+        _write(folder, f"result_summary_{DIV[xi]}_2026.json", {"result_summary": []})
+    lines = league_probe.report_lines(league_probe.probe(pc_api.FixtureClient(folder), CFG, "2026"))
+    assert any("returned no results" in l for l in lines)
+    assert "CAN read" not in lines[-1] and "UNCLEAR" in lines[-1]
+
+
+def test_scorecards_refused_is_partly(tmp_path):
+    _world(tmp_path)
+    others = {5000 + i for i in range(1, 12)}
+    lines = league_probe.report_lines(league_probe.probe(_Flaky(str(tmp_path), fail_detail=others), CFG, "2026"))
+    assert lines[-1].startswith("Answer: PARTLY")
+
+
+def test_429_is_retried(monkeypatch):
+    calls = []
+    class R:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"result_summary": [{"id": 1}]}'
+    def flaky(req, timeout=60):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {}, None)
+        return R()
+    monkeypatch.setattr(pc_api.urllib.request, "urlopen", flaky)
+    monkeypatch.setattr(pc_api.time, "sleep", lambda s: None)
+    assert pc_api.PlayCricketClient("K", pause_seconds=0).result_summary("77", "2026", "7001") == [{"id": 1}]
+    assert len(calls) == 2
+
+
+def test_season_input_never_pasted_into_the_command():
+    wf = open(os.path.join(REPO, ".github", "workflows", "league-probe.yml")).read()
+    run_lines = [l for l in wf.splitlines() if "league_probe.py" in l]
+    assert run_lines and all("${{" not in l for l in run_lines)
+    assert "SEASON: ${{ inputs.season }}" in wf

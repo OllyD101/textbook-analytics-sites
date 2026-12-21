@@ -31,4 +31,5 @@ jobs:
         env:
           PLAY_CRICKET_API_TOKEN: ${{ secrets.PLAY_CRICKET_API_TOKEN }}
           PLAY_CRICKET_SITE_ID: ${{ vars.PLAY_CRICKET_SITE_ID }}
-        run: python pipeline/league_probe.py --season "${{ inputs.season }}"
+          SEASON: ${{ inputs.season }}       # passed as a variable, never pasted into the command
+        run: python pipeline/league_probe.py --season "$SEASON"

@@ -41,7 +41,7 @@ class PlayCricketClient:
                 return data
             except urllib.error.HTTPError as e:
                 last = e
-                if 400 <= e.code < 500:      # refused or not found: asking again won't change the answer
+                if 400 <= e.code < 500 and e.code not in (408, 429):   # refused or not found: asking again won't change it
                     raise PlayCricketError(f"{endpoint} refused (HTTP {e.code})") from None
                 time.sleep(self.pause * attempt * 3)
             except Exception as e:  # network blips, 5xx, timeouts
