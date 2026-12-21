@@ -78,3 +78,13 @@ Today the site keeps only Hessle's games. It also already knows each XI's divisi
 - Leaderboard minimums.
 - Scouting layout.
 - Where the League page sits in the menu (next to Fixtures).
+
+## Settled after the builder check (my calls, for Olly to check)
+- **Where the fetch runs.** A separate workflow, `update-league.yml`, runs after the regular update. It has its own concurrency group, commits only `docs/league/*`, and follows the same `PIPELINE_MODE` dry-run default. A failure there never touches Hessle's commit. A manual "backfill" input fetches 2022 to 2025 once. Repo growth is acceptable: about 3–4 MB once, then small daily changes in a few files.
+- **"Last 5 seasons" leaderboards** combine the divisions that XI actually played in each season, its league path. The page lists those divisions and seasons above the table, so mixed standards are visible. Per division-season tables stay the main view.
+- **Incomplete scorecards.**
+  - Strike rate counts only innings with real balls, and needs at least 5 such innings.
+  - Bowling averages need a minimum of 10 overs.
+  - A game whose totals don't match its scorecard is still shown. It is listed in the pipeline report and left out of the leaderboards.
+- **Team identity.** The league files store Play-Cricket's team ids. The pipeline matches Hessle's fixtures to them by id where the fixture has one, otherwise by club-name matching (reusing `aliases.json` style). Unmatched names appear in the report.
+- **Live rows.** No Supabase schema change. `live_scores.data` is JSON, so a league game is a row with `"hessle": false` inside `data` and a `game_key` prefixed `lg-`. Alerts read only Hessle rows. On a Saturday that's about 18 extra rows, upserted every 5 minutes, well within free-tier limits.
