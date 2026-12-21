@@ -1,0 +1,115 @@
+"""League section, Task 2: one page with Season and XI pickers, Tables / Results / Leaders tabs, and the Tables tab."""
+from conftest import open_site
+from league_fixtures import serve_league
+
+READY = "typeof CRICKET_DATA !== 'undefined' && CRICKET_DATA && CRICKET_DATA.matches && CRICKET_DATA.matches.length > 0"
+
+
+def open_league(browser, site_url, which="full", query="", width=390, height=900, delay=None):
+    page, errors = open_site(browser, site_url, width=width, height=height)
+    serve_league(page, which, delay)
+    if query:
+        page.goto(site_url + "/index.html?page=league&" + query)
+        page.wait_for_function(READY, timeout=30000)
+    else:
+        page.evaluate("() => showPage('league')")
+    page.wait_for_selector("#lg .lgx-tabs", timeout=15000)
+    page.wait_for_timeout(400)
+    return page, errors
+
+
+def chip(page, group):
+    return page.evaluate(f"() => (document.querySelector('#lg .lgx-{group} .on') || {{}}).textContent")
+
+
+def test_tabs_and_pickers_shared(browser, site_url):
+    page, errors = open_league(browser, site_url)
+    assert page.evaluate("() => [...document.querySelectorAll('#lg [role=tab]')].map(b => b.textContent.trim())") == ["Tables", "Results", "Leaders"]
+    page.click("#lg .lgx-xis button:has-text('2nd XI')")
+    page.click("#lg [role=tab]:has-text('Results')")
+    page.wait_for_timeout(300)
+    assert chip(page, "xis").strip() == "2nd XI"
+    assert page.evaluate("() => document.querySelector('#lg [role=tab][aria-selected=true]').textContent.trim()") == "Results"
+    url = page.url
+    assert "lgt=results" in url and "lgx=2nd" in url
+    assert errors == []
+
+
+def test_deep_link_opens_tab(browser, site_url):
+    page, errors = open_league(browser, site_url, query="lgt=leaders&lgs=2025&lgx=1st")
+    assert page.evaluate("() => document.querySelector('#lg [role=tab][aria-selected=true]').textContent.trim()") == "Leaders"
+    assert chip(page, "years").strip() == "2025" and chip(page, "xis").strip() == "1st XI"
+    assert errors == []
+
+
+def test_old_lgxi_link_opens_detail(browser, site_url):
+    page, errors = open_site(browser, site_url)
+    serve_league(page)
+    page.goto(site_url + "/index.html?page=league&lgxi=1st")
+    page.wait_for_function(READY, timeout=30000)
+    page.wait_for_selector("#lg .lg-back", timeout=15000)
+    assert page.locator("#lg .lg-h2h").count() > 0
+    assert errors == []
+
+
+def _rows(page):
+    return page.evaluate("""() => [...document.querySelectorAll('#lg .lgt-r:not(.lgt-h)')].map(r => ({
+        team: r.querySelector('.lgt-team').textContent.trim(), pts: r.querySelector('.lgt-pts').textContent.trim(),
+        badge: !!r.querySelector('.crest img, .lg-nocr'), form: [...r.querySelectorAll('.lgt-f i')].map(i => i.textContent) }))""")
+
+
+def test_table_has_badges_and_last5(browser, site_url):
+    page, errors = open_league(browser, site_url)
+    rows = _rows(page)
+    assert len(rows) == 12 and all(r["badge"] for r in rows)
+    hes = next(r for r in rows if r["team"] == "Hessle")
+    assert hes["form"] == ["W", "D", "A", "D", "W"]
+    assert page.locator("#lg .lgt-h:has-text('Last 5')").count() == 1
+    assert errors == []
+
+
+def test_table_without_file_is_unchanged(browser, site_url):
+    page, errors = open_league(browser, site_url, which="none")
+    rows = _rows(page)
+    want = page.evaluate("() => LEAGUE_TABLE.map(r => [r.isHessle ? 'Hessle' : (r.short || r.team), String(r.pts)])")
+    assert [[r["team"], r["pts"]] for r in rows] == want
+    assert page.locator("#lg .lgt-h:has-text('Last 5')").count() == 0
+    assert all(r["form"] == [] for r in rows)
+    assert errors == []
+
+
+def test_hessle_card(browser, site_url):
+    page, _ = open_league(browser, site_url)
+    t = page.inner_text("#lg .lgt-card")
+    assert "4th" in t and "of 12" in t and "158" in t
+
+
+def test_where_we_finished_opens_detail(browser, site_url):
+    page, _ = open_league(browser, site_url)
+    page.click("#lg .lgt-hist")
+    page.wait_for_selector("#lg .lg-back")
+    page.click("#lg .lg-back")
+    page.wait_for_selector("#lg .lgx-tabs")
+
+
+def test_latest_results_panel_laptop(browser, site_url):
+    page, errors = open_league(browser, site_url, width=1280)
+    assert page.locator("#lg-side .lgr-g").count() == 5
+    page.click("#lg-side .lgx-all")
+    page.wait_for_timeout(300)
+    assert page.evaluate("() => document.querySelector('#lg [role=tab][aria-selected=true]').textContent.trim()") == "Results"
+    page2, _ = open_league(browser, site_url, width=390)
+    assert page2.locator("#lg-side .lgr-g").count() == 0 or not page2.is_visible("#lg-side")
+    assert errors == []
+
+
+def test_quick_switch_draws_last_choice(browser, site_url):
+    page, errors = open_league(browser, site_url, delay={"2026-1st.json": 900})
+    page.click("#lg .lgx-years button:has-text('2025')")
+    page.click("#lg .lgx-years button:has-text('2026')")
+    page.click("#lg .lgx-years button:has-text('2025')")
+    page.wait_for_timeout(1500)
+    assert chip(page, "years").strip() == "2025"
+    want = page.evaluate("() => LEAGUE_HISTORY['2025']['1st'].rows.map(r => String(r.pts))")
+    assert [r["pts"] for r in _rows(page)] == want
+    assert errors == []

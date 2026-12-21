@@ -545,6 +545,40 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 .lg-r.lg-full{grid-template-columns:28px minmax(0,1.4fr) 30px 30px 30px 30px minmax(40px,.9fr) 46px 56px 92px;padding:9px 8px;font-size:.85rem}
 .lg-full .lg-team small{display:none}.lg-full .lg-team b{font-weight:500}.lg-full.me .lg-team b{font-weight:800}
 .lg-full .lg-pts{font-size:1.3rem}
+/* League section: pickers, tabs, one table, results, scorecard, leaders */
+.lgx-sub{margin:-6px 0 12px;color:var(--muted);font-size:.88rem}
+.lgx-pick{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.lgx-yrow{display:flex;gap:8px;align-items:center;min-width:0}.lgx-years{display:flex;overflow-x:auto;min-width:0;flex:1}.lgx-years button{flex:1 0 auto}.lgx-earlier{height:40px;flex:0 0 auto;max-width:96px}
+.lgx-xis{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.lgx-xis button{height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:.85rem;cursor:pointer}
+.lgx-xis button.on{border-color:var(--accent);background:rgba(200,32,47,.22)}
+.lgx-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px}
+.lgx-tabs button{flex:1;height:44px;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.lgx-tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.lgx-wrap{display:block}#lg-side{display:none}
+@media (min-width:900px){.lgt-r{grid-template-columns:24px minmax(0,1fr) 30px 30px 80px 44px;gap:8px;padding:9px 6px}.lgt.nf .lgt-r{grid-template-columns:24px minmax(0,1fr) 30px 30px 44px}.lgx-pick{flex-direction:row;align-items:center;flex-wrap:wrap}.lgx-years{flex:0 1 auto}.lgx-xis{display:flex}.lgx-xis button{padding:0 18px}.lgx-tabs{justify-content:flex-start}.lgx-tabs button{flex:0 0 auto;padding:0 18px}
+  .lgx-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}#lg-side{display:block}#lg-side:empty{display:none}.lgx-wrap:has(#lg-side:empty){grid-template-columns:minmax(0,1fr)}}
+.lgt-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;margin-bottom:14px;border-radius:14px;border:1px solid rgba(229,72,77,.45);background:linear-gradient(135deg,rgba(200,32,47,.28),rgba(22,27,34,.9))}
+.lgt-card small{font-size:.72rem;font-weight:700;color:#ff8a8e;letter-spacing:.04em;text-transform:uppercase}.lgt-card p{margin:4px 0 0;font-size:.82rem;color:#c9d1d9}
+.lgt-pos{font-size:.9rem;color:var(--muted)}.lgt-pos b,.lgt-cpts b{font-family:'Barlow Condensed',sans-serif;font-size:2.4rem;color:var(--text);line-height:1}
+.lgt-cpts{text-align:right}.lgt-cpts small{display:block;color:var(--muted);text-transform:none;font-weight:500;letter-spacing:0}
+.lgt{padding:6px 6px}.lgt-team{gap:7px!important}
+.lgt-r{display:grid;grid-template-columns:20px minmax(0,1fr) 22px 22px 68px 36px;gap:6px;align-items:center;padding:9px 4px;border-top:1px solid rgba(255,255,255,.06);border-radius:8px;font-size:.88rem}
+.lgt.nf .lgt-r{grid-template-columns:22px minmax(0,1fr) 28px 28px 42px}
+.lgt-r>span:nth-child(n+3),.lgt-r>b:last-child{text-align:right}.lgt-r.lgt-h{border-top:0;font-size:.7rem;color:var(--muted);font-weight:600;padding-bottom:4px}
+.lgt-r .lgt-fh,.lgt-r .lgt-f{text-align:center!important}
+.lgt-r.me{background:rgba(229,72,77,.16);box-shadow:inset 3px 0 0 #e5484d}.lgt-r.me .lgt-team span{font-weight:800}
+.lgt-team{display:flex;align-items:center;gap:9px;min-width:0;text-align:left!important}.lgt-team>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lgt-pts{font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.lgt-f{display:inline-flex;gap:2px}.lgt-f i,.lgr-form i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:3px;font-size:.52rem;font-weight:800;color:#0d1117;background:#8b949e}
+.lgt-f i.W{background:var(--green)}.lgt-f i.L{background:var(--red)}.lgt-f i.D{background:#d6a33a}
+.lgt-hist{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.lgx-latest h3{display:flex;justify-content:space-between;align-items:center}.lgx-all{border:0;background:none;color:#58a6ff;font:inherit;font-size:.8rem;cursor:pointer}
+.lgr-g{padding:10px 12px;margin-top:8px;border-radius:12px;border:1px solid var(--border);background:var(--surface2)}.lgr-g.me{border-color:rgba(229,72,77,.55);background:rgba(200,32,47,.14)}
+.lgr-t{display:flex;align-items:center;gap:9px;padding:3px 0;font-size:.9rem}.lgr-n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9d1d9}.lgr-n b{color:var(--text)}
+.lgr-s{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.lgr-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:.78rem;color:var(--muted)}
+.lgr-sc{border:0;background:none;color:#58a6ff;font:inherit;font-size:.8rem;cursor:pointer;padding:6px 0 6px 8px;white-space:nowrap}
 .lg-d.mu{color:#8b949e}.lg-nrr.pos{color:#3fb06a}.lg-nrr.neg{color:#ff8a8e}
 .lg-bar{height:8px;border-radius:4px;background:#1c222b;align-self:center}.lg-bar i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.22)}.lg-full.me .lg-bar i{background:#e5484d}
 .lg-h2h{text-align:left!important}.lg-chips{display:inline-flex;gap:3px}
@@ -1984,7 +2018,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 
 
 <div id="page-league" class="page">
-  <header class="pg-head"><h1>League tables</h1><p>Where each XI finished, our results against every side, and how we have finished over the years.</p></header>
+  <header class="pg-head"><h1>League</h1><p>Tables, results and the best players in each Hessle division.</p></header>
   <div id="lg" class="st"></div>
   <div hidden>
   <div id="league-xi-picker" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:45vh;gap:20px;text-align:center;padding:30px 20px">

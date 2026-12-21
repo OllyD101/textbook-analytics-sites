@@ -55,7 +55,7 @@ function lgTotalsOk(g) {
 // The team's side in a game ('h'/'a'), by club key and XI
 function lgSideOf(g, teams, club, xi) {
   var k = _crestKey(club);
-  return ['h', 'a'].filter(function(s) { var n = teams[g[s]] || ''; return _crestKey(lgClubOf(n)) === k && (!xi || lgXiOf(n) === xi); })[0] || null;
+  return ['h', 'a'].filter(function(s) { var n = teams[g[s]] || ''; return _crestKey(lgClubOf(n)) === k && (!xi || !lgXiOf(n) || lgXiOf(n) === xi); })[0] || null;
 }
 function lgForm(file, club, xi) {
   if (!file) return [];
