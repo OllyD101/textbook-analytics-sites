@@ -58,5 +58,10 @@
     "_help_removal": "A match already on the site that Play-Cricket shows as one of these is removed on publish (a dry run lists it as 'would be removed')."
   },
   "_help_youtube": "The club YouTube channel (youtube.com/@HessleCricketClub). Streams are matched to games by title, e.g. \"Hessle CC 1st XI v Beverley Town 1st XI\".",
-  "youtube_channel_id": "UCGUWTBZF0ik0Zmt0BNNWrdA"
+  "youtube_channel_id": "UCGUWTBZF0ik0Zmt0BNNWrdA",
+  "league": {
+    "_help": "League games (docs/league/): seasons from first_season on; at most max_details scorecards fetched per run, so a backfill spreads over several runs.",
+    "first_season": 2022,
+    "max_details": 300
+  }
 }
