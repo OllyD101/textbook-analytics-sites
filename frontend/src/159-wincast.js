@@ -2,7 +2,7 @@
 var CREST_COLOURS = {
   'ajax': ['#d22b2b', '#e0c040'], 'barton': ['#e0b84a', '#8a5a9a'], 'beverley-town': ['#4fa3d1', '#8a6ab0'], 'brandesburton': ['#e0952e', '#b0b0b0'],
   'carlton-towers': ['#3c62c0', '#e0b040'], 'cherry-burton': ['#c0392b', '#b0b070'], 'cottingham': ['#3f9a63', '#f0d070'], 'dalton-holme': ['#1e90f0', '#b0b0b0'],
-  'drax': ['#d03535', '#e0b040'], 'driffield-town': ['#e2a94a', '#5a7ad0'], 'eastrington': ['#9aa0a6', '#d0d0d0'], 'gilberdyke': ['#1f9d55', '#e0c040'],
+  'drax': ['#d03535', '#e0b040'], 'driffield-town': ['#4a68b8', '#e2a94a'], 'eastrington': ['#9aa0a6', '#d0d0d0'], 'gilberdyke': ['#1f9d55', '#e0c040'],
   'goole-town': ['#4a78c0', '#b08050'], 'hensall': ['#2f9a6e', '#d0b090'], 'hornsea': ['#4f8a5a', '#d0d0d0'], 'hull-strikers': ['#f0e020', '#d0d0d0'],
   'hull-zingari': ['#9a4fb0', '#e0c040'], 'humbleton': ['#5a5ac0', '#9aa0a6'], 'hutton-cranswick': ['#f0e020', '#1e90f0'], 'kirkella': ['#3f9a63', '#d0b050'],
   'londesborough-park': ['#4f9a8a', '#d0d0d0'], 'middleton-nd': ['#4a5fe0', '#d0b050'], 'ncce': ['#e0405f', '#d0d0d0'], 'newport': ['#b52445', '#f0d010'],
