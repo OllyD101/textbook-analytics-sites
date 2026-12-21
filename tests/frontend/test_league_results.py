@@ -49,7 +49,7 @@ def test_no_scorecard_link_for_nosc_and_abandoned(browser, site_url):
     page, _ = _res(browser, site_url)
     cs = _cards(page)
     noc = [c["line"] for c in cs if not c["card"]]
-    assert noc == ["Abandoned", "Kirkella CC - 1st XI conceded"]
+    assert noc == ["Abandoned", "Cottingham won (Kirkella conceded)"]
 
 
 def test_unreadable_result_not_bold(browser, site_url):
@@ -70,3 +70,9 @@ def test_empty_states(browser, site_url):
     page3.click("#lg-body button:has-text('Try again')")
     page3.wait_for_selector("#lg-body .lgr-g")
     assert errors == []
+
+
+def test_scores_show_overs_in_brackets(browser, site_url):
+    page, _ = _res(browser, site_url)
+    s = page.evaluate("() => [...document.querySelectorAll('#lg-body .lgr-g')[0].querySelectorAll('.lgr-s')].map(e => e.textContent.trim())")
+    assert s == ["93/4 (45)", "94/1 (40.2)"]

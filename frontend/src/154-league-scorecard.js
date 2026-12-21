@@ -10,12 +10,14 @@ function _lgcDialog() {
   document.body.appendChild(d);
   return d;
 }
-function lgOpenCard(id, btn) {
-  var y = LG.y, xi = LG.m;
+function lgOpenCard(id, btn, season) {
+  var y = season || LG.y, xi = LG.m;
   lgFile(y, xi).then(function(f) {
     var g = f && f.games.filter(function(q) { return q.id === id; })[0];
     if (!g) return;
-    _LGC.g = g; _LGC.f = f; _LGC.i = 0; _LGC.from = btn || document.activeElement;
+    var d0 = document.getElementById('lgc');
+    _LGC.g = g; _LGC.f = f; _LGC.i = 0;
+    if (!(d0 && d0.open && btn && d0.contains(btn))) _LGC.from = btn || document.activeElement;   // opened from inside the sheet: focus goes back to the first opener
     var d = _lgcDialog();
     _lgcDraw();
     if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
@@ -36,7 +38,7 @@ function _lgcDraw() {
   var d = _lgcDialog(), g = _LGC.g, f = _LGC.f, T = f.teams, r = lgResult(g, T), sh = function(id) { return _esc(lgShort(T[id] || '', T)); };
   var hd = sh(g.h), aw = sh(g.a);
   var title = r.win ? sh(g[r.win]) + ' beat ' + sh(g[r.win === 'h' ? 'a' : 'h']) : hd + ' v ' + aw;
-  var sub = r.win ? 'Won ' + _esc(r.margin || '') : _esc(g.res || 'Result to follow');
+  var sub = r.con ? _esc(lgShort(T[g[r.con]] || '', T)) + ' conceded' : r.win ? (r.margin ? 'Won ' + _esc(r.margin) : 'Won') : _esc(g.res || 'Result to follow');
   var inns = (g.inn || []).filter(function(i) { return i.bat && i.bat.length || i.bowl && i.bowl.length; });
   var i = inns[_LGC.i] || inns[0], other = i ? (i.t === g.h ? g.a : g.h) : '';
   var tot = function(q) { return q.r == null ? '–' : q.r + (q.w != null && q.w < 10 ? '/' + q.w : ' all out') + (q.o ? ' · ' + _esc(q.o) + ' ov' : ''); };

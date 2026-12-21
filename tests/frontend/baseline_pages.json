@@ -73,11 +73,11 @@
  },
  "league": {
   "active": true,
-  "buttons": 16,
+  "buttons": 37,
   "canvases": 0,
-  "chars": 665,
-  "elements": 223,
-  "sha1": "09dc2b474071"
+  "chars": 1172,
+  "elements": 388,
+  "sha1": "f1b368d0cb1a"
  },
  "matches": {
   "active": true,
