@@ -548,7 +548,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 /* League section: pickers, tabs, one table, results, scorecard, leaders */
 .lgx-sub{margin:-8px 0 12px;color:var(--muted);font-size:.88rem}
 .lgx-pick{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
-.lgx-yrow{display:flex;gap:8px;align-items:center;min-width:0}.lgx-years{display:flex;overflow-x:auto;min-width:0;flex:1}.lgx-years button{flex:1 0 auto}.lgx-earlier{height:40px;flex:0 0 auto;max-width:96px}
+.lgx-yrow{display:flex;gap:8px;align-items:center;min-width:0}.lgx-years{display:flex;overflow-x:auto;min-width:0;flex:1}.lgx-years button{flex:1 0 auto}
 .lgx-xis{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
 .lgx-xis button{height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:.85rem;cursor:pointer}
 .lgx-xis button.on{border-color:var(--accent);background:rgba(200,32,47,.22)}
@@ -607,8 +607,8 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lgl-t th,.lgl-t td{padding:8px 6px;text-align:right;white-space:nowrap;border-top:1px solid rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
 .lgl-t thead th{border-top:0;font-size:.68rem;font-weight:600;color:var(--muted);padding-top:2px;padding-bottom:4px}
 .lgl-t th button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:6px 2px;min-width:28px}.lgl-t th.on{color:var(--text)}
-.lgl-t .lgl-k{text-align:left;width:18px;color:var(--muted);position:sticky;left:0;background:var(--surface);z-index:1}
-.lgl-t .lgl-p{text-align:left;position:sticky;left:24px;background:var(--surface);z-index:1;max-width:150px;min-width:130px;box-shadow:6px 0 6px -6px rgba(0,0,0,.6)}
+.lgl-t .lgl-k{text-align:left;width:36px;min-width:36px;max-width:36px;box-sizing:border-box;padding-right:2px;color:var(--muted);position:sticky;left:0;background:var(--surface);z-index:1}
+.lgl-t .lgl-p{text-align:left;position:sticky;left:36px;background:var(--surface);z-index:1;max-width:150px;min-width:130px;box-shadow:6px 0 6px -6px rgba(0,0,0,.6)}
 .lgl-r.me td{background:#3a1d22}.lgl-r.me .lgl-k{box-shadow:inset 3px 0 0 #e5484d}
 .lgl-who{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;min-width:0}
 .lgl-who>span:last-child{min-width:0}.lgl-who b,.lgl-who small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgl-who b{font-weight:600}.lgl-who small{font-size:.72rem;color:var(--muted)}.lgl-r.me .lgl-who small{color:#ff8a8e}
@@ -620,7 +620,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lgp-figs b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.3rem}.lgp-figs small{font-size:.7rem;color:var(--muted)}
 .lgp-g{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 2px;border-top:1px solid rgba(255,255,255,.06);font-size:.85rem}
 .lgp-d{color:var(--muted);font-size:.76rem}.lgp-o{display:flex;align-items:center;gap:7px;min-width:0}.lgp-o>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lgp-b{text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.02rem;line-height:1.2}.lgp-b small{font-family:Inter,sans-serif;font-size:.7rem;color:var(--muted)}
+.lgp-nc{display:block;font-family:Inter,sans-serif;font-size:.66rem;color:#d6a33a}.lgp-b{text-align:right;font-family:'Barlow Condensed',sans-serif;font-size:1.02rem;line-height:1.2}.lgp-b small{font-family:Inter,sans-serif;font-size:.7rem;color:var(--muted)}
 .lgr-clubs{display:flex;gap:8px;overflow-x:auto;margin:0 0 4px;padding-bottom:2px}
 .lgr-clubs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.82rem;cursor:pointer}
 .lgr-clubs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.lgr-clubs .lg-cr .crest,.lgr-clubs .lg-nocr{width:18px;height:18px}

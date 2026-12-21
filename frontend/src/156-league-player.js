@@ -12,7 +12,7 @@ function lgOpenPlayer(id, btn) {
         (i.bowl || []).forEach(function(b) { if (String(b[1]) === String(id)) { bowl = b; mine = mine || (i.t === g.h ? g.a : g.h); } });
       });
       if (!mine) { (g.inn || []).forEach(function(i) { (i.bat || []).forEach(function(b) { if (String(b[1]) === String(id)) mine = i.t; }); }); }
-      if (mine) rows.push({ g: g, f: f, bat: bat, bowl: bowl, opp: mine === g.h ? g.a : g.h });
+      if (mine && !g.nosc) rows.push({ g: g, f: f, bat: bat, bowl: bowl, opp: mine === g.h ? g.a : g.h });
     });
   });
   rows.sort(function(a, b) { return a.g.d < b.g.d ? 1 : a.g.d > b.g.d ? -1 : 0; });
@@ -24,11 +24,12 @@ function lgOpenPlayer(id, btn) {
     _lgpFig('Avg', _lgAvg(p.bRuns, p.wkts), 'avg') + _lgpFig('Econ', (p.bRuns / p.balls * 6).toFixed(2), 'econ') + _lgpFig('5w', p.fivew, 'fivew') + '</div>' : '';
   var gl = '<h3 class="lgc-sh">Games</h3><div class="lgp-games">' + rows.map(function(o) {
     var T = o.f.teams, b = o.bat, w = o.bowl;
-    var bt = b ? (b[2] == null ? '–' : b[2] + (lgNotOut(b[4]) ? '*' : '')) + (b[3] ? ' <small>(' + b[3] + ')</small>' : '') : '<small>did not bat</small>';
-    var wt = w ? (w[5] || 0) + '/' + (w[4] || 0) + ' <small>(' + _esc(String(w[2] || '').replace(/\.0$/, '')) + ')</small>' : '';
+    var bt = b ? (b[2] == null ? '–' : _esc(String(b[2])) + (lgNotOut(b[4]) ? '*' : '')) + (b[3] ? ' <small>(' + _esc(String(b[3])) + ')</small>' : '') : '<small>did not bat</small>';
+    var wt = w ? _esc(String(w[5] || 0)) + '/' + _esc(String(w[4] || 0)) + ' <small>(' + _esc(String(w[2] || '').replace(/\.0$/, '')) + ')</small>' : '';
+    var nc = !lgTotalsOk(o.g) ? '<small class="lgp-nc" title="The scorecard doesn’t add up to the total">not counted</small>' : '';
     var dt = new Date(o.g.d + 'T12:00:00'), ds = isNaN(dt) ? o.g.d : dt.toLocaleDateString('en-GB', five ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
     return '<div class="lgp-g" data-d="' + _esc(o.g.d) + '"><span class="lgp-d">' + _esc(ds) + '</span><span class="lgp-o">' + _lgBadge(T[o.opp] || '') + '<span>v ' + _esc(lgShort(T[o.opp] || '', T)) + '</span></span>' +
-      '<span class="lgp-b">' + bt + (wt ? '<br>' + wt : '') + '</span>' + (lgHasCard(o.g) ? '<button type="button" class="lgr-sc" onclick="lgOpenCard(' + o.g.id + ',this,\'' + String(o.f.season).replace(/[^0-9]/g, '') + '\')">Scorecard</button>' : '<span></span>') + '</div>';
+      '<span class="lgp-b">' + bt + (wt ? '<br>' + wt : '') + nc + '</span>' + (lgHasCard(o.g) ? '<button type="button" class="lgr-sc" onclick="lgOpenCard(' + o.g.id + ',this,\'' + String(o.f.season).replace(/[^0-9]/g, '') + '\')">Scorecard</button>' : '<span></span>') + '</div>';
   }).join('') + '</div>';
   var d = _lgcDialog();
   _LGC.from = btn || document.activeElement;

@@ -105,7 +105,7 @@ function _lgFileFor(y, xi) {
 function _lgTeamClub(r) { return r.isHessle ? 'Hessle' : String(r.team || '').replace(/\s+\d+(?:st|nd|rd|th)(?:\s+xi)?$/i, ''); }
 function _lgTeamXi(r) { var m = /\b(\d)(?:st|nd|rd|th)(?:\s+xi)?$/i.exec(String(r.team || '')); return m ? m[1] + ({ 1: 'st', 2: 'nd', 3: 'rd' }[m[1]] || 'th') : ''; }
 // A table row or the Hessle card opens Results for that club
-function _lgTap(k, name) { return ' role="button" tabindex="0" aria-label="' + _esc((name || 'Hessle') + ': results') + '" onclick="lgClubResults(\'' + k + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();lgClubResults(\'' + k + '\')}"'; }
+function _lgTap(k) { return ' role="button" tabindex="0" onclick="lgClubResults(\'' + k + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();lgClubResults(\'' + k + '\')}"'; }
 function lgClubResults(k) { LG.club = k; lgSetTab('results'); window.scrollTo(0, 0); }
 function _lgFormBoxes(f) { return '<span class="lgt-f">' + f.map(function(k) { return '<i class="' + k + '">' + k + '</i>'; }).join('') + '</span>'; }
 function _lgRun(f) {

@@ -170,3 +170,8 @@ def test_tap_hessle_card_opens_hessle_results(browser, site_url):
 def test_rows_not_tappable_without_results(browser, site_url):
     page, _ = open_league(browser, site_url, which="none")
     assert page.locator("#lg .lgt-r[role=button]").count() == 0
+
+
+def test_tappable_rows_keep_their_figures_for_screen_readers(browser, site_url):
+    page, _ = open_league(browser, site_url)
+    assert page.locator("#lg .lgt-r[role=button][aria-label], #lg .lgt-card[aria-label]").count() == 0

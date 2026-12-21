@@ -181,3 +181,24 @@ def test_phone_table_scrolls_inside_card(browser, site_url):
     page, _ = _open(browser, site_url, width=360)
     assert page.evaluate("() => { const s = document.querySelector('#lg-body .lgl-scroll'); return s.scrollWidth > s.clientWidth; }")
     assert page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth")
+
+
+def test_search_keeps_focus_while_typing(browser, site_url):
+    """Review: on phones the keyboard must stay open while the list filters."""
+    page, _ = _open(browser, site_url)
+    page.click("#lg-body .lgl-q")
+    page.keyboard.type("p3")
+    page.wait_for_timeout(700)
+    assert page.evaluate("() => document.activeElement.classList.contains('lgl-q')")
+    page.keyboard.type("0")
+    page.wait_for_timeout(700)
+    assert page.evaluate("() => document.activeElement.value") == "p30"
+    names = [r["name"] for r in _top(page)]
+    assert names and all(n.startswith("P30") for n in names)
+
+
+def test_sticky_rank_column_not_covered(browser, site_url):
+    page, _ = _open(browser, site_url, width=360)
+    ok = page.evaluate("""() => { const k = document.querySelector('#lg-body .lgl-t td.lgl-k'), p = document.querySelector('#lg-body .lgl-t td.lgl-p');
+        k.textContent = '916'; return parseFloat(getComputedStyle(p).left) >= k.getBoundingClientRect().width - 0.5 && k.scrollWidth <= k.clientWidth; }""")
+    assert ok

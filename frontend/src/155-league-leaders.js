@@ -75,12 +75,13 @@ function lgSortBy(k) {
 function _lgDir(kind, s) { if (s.dir) return s.dir; var c = _lgCol(kind, s.k); return c && c.low ? 1 : -1; }
 function lgShowAll() { LG.all = true; renderLg(); }
 var _lgQT;
+// Typing in the search box redraws only the rows below it, so the box (and a phone's keyboard) stays put
 function lgSearch(q) {
   LG.q = q; clearTimeout(_lgQT);
   _lgQT = setTimeout(function() {
-    var el = document.getElementById('lg-body'), box = el && el.querySelector('.lgl-q'), pos = box ? box.selectionStart : null;
-    renderLg();
-    var nb = document.querySelector('#lg-body .lgl-q'); if (nb) { nb.focus(); try { nb.setSelectionRange(pos, pos); } catch (e) {} }
+    var L = _LGP.last, box = document.querySelector('#lg-body .lgl-list .lgl-res');
+    if (!L || !box) return renderLg();
+    box.innerHTML = _lgTable(L.ps, L.kind, L.sort, Object.assign({}, L.opts, { q: LG.q, only: true }));
   }, 150);
 }
 // The rows for one table: sorted, minimum applied only for a column that has one
@@ -112,8 +113,10 @@ function _lgTable(ps, kind, sort, opts) {
   }).join('');
   var empty = !all.length ? '<p class="lgl-none">' + (first.min ? 'Nobody has reached the minimum yet.' : 'No one yet.') + '</p>' : (q && !shown.length ? '<p class="lgl-none">No player or club matches “' + _esc(opts.q) + '”.</p>' : '');
   var more = !q && !opts.all && opts.showAll && all.length > opts.n ? '<button type="button" class="lgl-more" onclick="lgShowAll()">Show all ' + all.length + '</button>' : '';
+  var res = (all.length && shown.length ? '<div class="lgl-scroll"><table class="lgl-t">' + th + '<tbody>' + rows + '</tbody></table></div>' : '') + empty + more;
+  if (opts.only) return res;
   return '<section class="st-card lgl-list">' + head + (opts.search ? '<input type="search" class="lgl-q" placeholder="Find a player or club" aria-label="Find a player or club" value="' + _esc(opts.q || '') + '" oninput="lgSearch(this.value)">' : '') +
-    (all.length ? '<div class="lgl-scroll"><table class="lgl-t">' + th + '<tbody>' + rows + '</tbody></table></div>' : '') + empty + more + '</section>';
+    '<div class="lgl-res" aria-live="polite">' + res + '</div></section>';
 }
 function _lgYears2(ss) {   // ["2026","2025","2024"] → "2024–26"
   var ys = ss.map(Number).sort(), runs = [], a = ys[0], b = ys[0];
@@ -140,9 +143,13 @@ function _lgLeaders(body, req) {
         divs = '<p class="lgl-divs">' + Object.keys(by).map(function(n) { return _esc(n) + ' ' + _lgYears2(by[n]); }).join(' · ') + '</p>';
       }
       var title = { runs: 'Most runs', wkts: 'Most wickets', bavg: 'Batting averages', bowlavg: 'Bowling averages', sr: 'Strike rates', econ: 'Economy rates', hs: 'Highest scores', best: 'Best bowling' }[key];
-      body.innerHTML = seg + meas + divs + _lgTable(ps, kind, sort, { n: 10, title: title, all: LG.all, q: LG.q, search: true, sortable: true, showAll: true }) +
+      var mainOpts = { n: 10, title: title, all: LG.all, q: LG.q, search: true, sortable: true, showAll: true };
+      _LGP.last = { ps: ps, kind: kind, sort: sort, opts: mainOpts };
+      var foc = document.activeElement, fk = foc && foc.closest && foc.closest('#lg-body th') ? foc.getAttribute('onclick') : '';
+      body.innerHTML = seg + meas + divs + _lgTable(ps, kind, sort, mainOpts) +
         (key === 'runs' ? _lgTable(ps, 'bowl', { k: 'wkts', dir: 0 }, { n: 5, title: 'Most wickets', more: "lgSetMeas('wkts')" }) : '') +
         '<p class="lgl-foot">Averages need 5 innings or 10 overs. Strike rate counts only innings with balls recorded.</p>';
+      if (fk) { var nb = body.querySelector('th button[onclick="' + fk + '"]'); if (nb) nb.focus(); }   // a heading tapped from the keyboard keeps focus
     });
   });
 }
