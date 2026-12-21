@@ -154,6 +154,17 @@ function _hbLast(sp) {
   var g = sp.xi || sp.club ? ms.slice(0, 1) : ms.filter(function(m) { return wk(m.Date) === k; });
   return _hbCard('LATEST', sp.xi || sp.club ? _hbScope(sp) : 'the last weekend', g.map(function(m) { return _hbGameRow(m); }).join('') + '<p class="hb-note">Tap a game for its scorecard.</p>', _hbBtn('All matches', 'page', 'matches'));
 }
+// fixtures.csv, loaded once and shared (Home's Next up and the search answer)
+function hbFixtures(cb) {
+  if (HBX.fxAsked && HBX.fx) return setTimeout(function() { cb(HBX.fx); }, 0);
+  (HBX.fxWait = HBX.fxWait || []).push(cb);
+  if (HBX.fxAsked) return;
+  HBX.fxAsked = true;
+  fetch('fixtures.csv', { cache: 'no-store' }).then(function(r) { return r.ok ? r.text() : ''; }).then(function(t) {
+    return t.split(/\r?\n/).slice(1).map(function(l) { var c = l.split(','); return c.length >= 3 ? { date: (c[0] || '').trim(), xi: (c[1] || '').trim(), opp: (c[2] || '').trim(), ha: (c[3] || '').trim() } : null; })
+      .filter(function(f) { return f && /^\d{4}-\d\d-\d\d$/.test(f.date); }).sort(function(a, b) { return a.date < b.date ? -1 : 1; });
+  }).catch(function() { return []; }).then(function(fx) { HBX.fx = fx; var w = HBX.fxWait; HBX.fxWait = []; w.forEach(function(f) { f(fx); }); });
+}
 function _hbNext(sp) {
   var paint = function() {
     var el = document.getElementById('hbNext'); if (!el) return;
@@ -161,14 +172,7 @@ function _hbNext(sp) {
     el.innerHTML = fx.length ? fx.map(function(f) { return '<div class="hb-gr"><span class="hb-gd">' + _shortDate(f.date) + '<small style="color:' + (MT_XIC[f.xi] || '#a8b3bd') + '">' + _esc(f.xi) + ' XI</small></span><span class="hb-go2">' + (crestHTML(f.opp, 'crest-xs') || '<span class="mt-nocrest"></span>') + '<span>' + _esc(f.opp) + '</span></span><span class="hb-gs">' + _esc(f.ha) + '</span></div>'; }).join('')
       : '<p class="hb-note">No fixtures to show yet. They appear here once the league publishes them, usually around January.</p>';
   };
-  if (!HBX.fxAsked) {
-    HBX.fxAsked = true;
-    fetch('fixtures.csv', { cache: 'no-store' }).then(function(r) { return r.ok ? r.text() : ''; }).then(function(t) {
-      HBX.fx = t.split(/\r?\n/).slice(1).map(function(l) { var c = l.split(','); return c.length >= 3 ? { date: (c[0] || '').trim(), xi: (c[1] || '').trim(), opp: (c[2] || '').trim(), ha: (c[3] || '').trim() } : null; })
-        .filter(function(f) { return f && /^\d{4}-\d\d-\d\d$/.test(f.date); }).sort(function(a, b) { return a.date < b.date ? -1 : 1; });
-      paint();
-    }).catch(function() { HBX.fx = []; paint(); });
-  } else setTimeout(paint, 0);
+  hbFixtures(paint);
   return _hbCard('NEXT UP', _hbScope(sp).replace(' · all seasons', '').replace('all seasons', ''), '<div id="hbNext"><p class="hb-note">Looking up the fixtures…</p></div>', '<button type="button" class="hb-chip" onclick="openCalendar()">Add fixtures to your calendar</button>');
 }
 function _hbPages(t) {
