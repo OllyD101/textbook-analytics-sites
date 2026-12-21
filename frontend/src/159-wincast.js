@@ -59,4 +59,4 @@ function wcLeagueChart(g) {
   var i0 = (g.inn || [])[0], split = (g.inn || []).length > 1 && i0 ? _lgBalls(i0.o) : (g.max_overs || 45) * 6;   // where the chase began
   return wcChart(g.wch.map(function(p) { return [p[0], L === g.h ? p[1] : 100 - p[1]]; }), g.max_overs, lgShort(T[L] || '', T), lgShort(T[R] || '', T), split, wcPair(T[L] || '', T[R] || '')[0]);
 }
-function wcNote(n) { return n ? '<p class="wc-note">WinCast: each side’s chance of winning, from ' + Number(n).toLocaleString('en-GB') + ' league games since 2022. It moves with each score update.</p>' : ''; }
+function wcNote(n, from) { return n ? '<p class="wc-note">WinCast: each side’s chance of winning, from ' + Number(n).toLocaleString('en-GB') + ' league games' + (from ? ' since ' + _esc(String(from)) : '') + ', recent seasons counting most. It moves with each score update.</p>' : ''; }

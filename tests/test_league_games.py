@@ -179,7 +179,9 @@ def test_publish_writes_files_and_index(tmp_path):
 def test_default_seasons_fill_history(tmp_path):
     out = tmp_path / "league"; out.mkdir()
     _w(out, "2026-1st.json", {}); _w(out, "2024-1st.json", {}); _w(out, "2024-2nd.json", {}); _w(out, "2024-3rd.json", {})
-    assert lg.default_seasons(CFG, str(out), 2026) == ["2022", "2023", "2025", "2026"]
+    cfg = dict(CFG, league=dict(CFG["league"], first_season=2022))   # the test fixes its own start; config.json now starts in 2006
+    assert lg.default_seasons(cfg, str(out), 2026) == ["2022", "2023", "2025", "2026"]
+    assert lg.default_seasons(CFG, str(out), 2026)[0] == "2006"
 
 
 def test_one_division_failing_doesnt_stop_others(tmp_path):

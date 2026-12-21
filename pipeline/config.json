@@ -61,7 +61,7 @@
   "youtube_channel_id": "UCGUWTBZF0ik0Zmt0BNNWrdA",
   "league": {
     "_help": "League games (docs/league/): seasons from first_season on; at most max_details scorecards fetched per run, so a backfill spreads over several runs.",
-    "first_season": 2022,
+    "first_season": 2006,
     "max_details": 300
   }
 }

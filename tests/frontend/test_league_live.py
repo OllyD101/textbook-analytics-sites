@@ -18,7 +18,7 @@ def _g(mid, h, a, status, inn=(), res="", chase=None, start="13:00", xi="1st", w
     sub = {k: T[k] for k in (h, a)}
     return {"key": f"L|{mid}", "id": mid, "date": TODAY[0], "xi": xi, "div": "Division 1 Holderness" if xi == "1st" else "Division 2",
             "start": start, "max_overs": 45, "teams": sub, "h": h, "a": a, "res": res, "status": status, "inn": list(inn), "chase": chase,
-            "updated": "2020-01-01T00:00:00Z", "wc": wc, "wch": wch, "wcn": 1382 if wc else None}
+            "updated": "2020-01-01T00:00:00Z", "wc": wc, "wch": wch, "wcn": 1382 if wc else None, "wcf": 2006 if wc else None}
 
 
 def rows(need=117):
@@ -204,7 +204,7 @@ def test_wincast_chart_on_live_scorecard(browser, site_url):
     page.click("#watch-league .lgl-g >> nth=0 >> .lgr-n >> nth=0")
     page.wait_for_selector("#lgc[open] .wcc")
     assert page.evaluate("() => document.querySelector('#lgc .wcc polyline').getAttribute('points').trim().split(' ').length") == 3
-    assert "1,382 league games" in page.inner_text("#lgc .wc-note")
+    assert "1,382 league games since 2006" in page.inner_text("#lgc .wc-note")
     assert errors == []
 
 

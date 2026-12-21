@@ -105,7 +105,7 @@ def add_wincast(g, m, old):
     hist = list((old or {}).get("wch") or [])
     if not hist or hist[-1][1] != ph or hist[-1][0] != at:
         hist = [h for h in hist if h[0] < at] + [[at, ph]]
-    g["wch"], g["wcn"] = _thin(hist), m["n"]
+    g["wch"], g["wcn"], g["wcf"] = _thin(hist), m["n"], m.get("from")
     return g
 
 
