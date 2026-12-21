@@ -1,0 +1,29 @@
+{
+"updated": "x",
+"files": [
+{
+"season": "2026",
+"xi": "1st",
+"file": "2026-1st.json",
+"division_id": 134459,
+"division_name": "Premier Division",
+"games": 12
+},
+{
+"season": "2026",
+"xi": "2nd",
+"file": "2026-2nd.json",
+"division_id": 134467,
+"division_name": "Division Two",
+"games": 3
+},
+{
+"season": "2025",
+"xi": "1st",
+"file": "2025-1st.json",
+"division_id": 1,
+"division_name": "Division One",
+"games": 2
+}
+]
+}

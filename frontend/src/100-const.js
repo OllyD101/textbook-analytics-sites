@@ -47,6 +47,7 @@ async function _loadCricketData() {
         if (t['2nd'] && t['2nd'].rows && t['2nd'].rows.length) LEAGUE_TABLE_2ND = t['2nd'].rows;
         Object.keys(t).forEach(function(k) { if (k !== '1st' && k !== '2nd' && t[k] && t[k].rows && t[k].rows.length) LEAGUE_TABLES[k] = t[k].rows; });
         window._leagueUpdated = lg.updated || null;
+        Object.keys(t).forEach(function(k) { if (t[k] && t[k].division_name) LEAGUE_DIVS[k] = t[k].division_name; });
         LEAGUE_HISTORY = (lg && lg.history) || {};
       }
     } catch (e) { console.warn('league.json not loaded, using built-in tables', e); }

@@ -43,6 +43,7 @@ var MC_RELG_2ND  = [0.0,  0.0,  0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
 var SCENARIO_ODDS_2ND = {3: 100.0, 2: 90.3, 1: 58.4, 0: 4.3};
 var TOTAL_SEASON_2ND = 17;
 var PROMO_SPOTS_2ND = 2;
+var LEAGUE_DIVS = {};   // division names of the current tables, by XI
 var LEAGUE_TABLES = {};   // tables for other XIs (e.g. the 3rd XI), from league.json
 // Past seasons' final tables (league.json "history": season -> XI -> table), kept by the automation
 var LEAGUE_HISTORY = {};
@@ -1212,7 +1213,7 @@ document.addEventListener('keydown', function(e) {
 }, true);
 
 // ── Phone tab bar: highlight the tab for the page on show
-var TABBAR_MAP = { overview: 'overview', matches: 'matches', match: 'matches', watch: 'watch', profiles: 'profiles', compare: 'profiles', form: 'profiles', bestxi: 'profiles' };
+var TABBAR_MAP = { overview: 'overview', matches: 'matches', match: 'matches', watch: 'watch', league: 'league' };
 function syncTabbar(name) {
   var t = TABBAR_MAP[name] || 'menu';
   document.querySelectorAll('#tabbar button').forEach(function(b) {
@@ -1221,7 +1222,8 @@ function syncTabbar(name) {
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   document.querySelectorAll('#mobileNavDrawer .mobile-nav-item').forEach(function(b) {
-    b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("showPage('" + name + "'") === 0);
+    var lt = b.getAttribute('data-lgt');   // the League items are one page with three tabs
+    b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("showPage('" + name + "'") === 0 && (!lt || (typeof LG !== 'undefined' && LG.t === lt)));
   });
 }
 (function() {

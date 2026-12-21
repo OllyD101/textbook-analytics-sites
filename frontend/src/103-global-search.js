@@ -14,7 +14,7 @@ function _buildGlobalSearchIndex() {
     { label: 'Chase & Defend', page: 'chasing' }, { label: 'Team Trends (bat first, home & away, NRR, close games)', page: 'trends' }, { label: 'Stat Query', page: 'statquery' },
     { label: 'Awards', page: 'awards' }, { label: 'Club Records', page: 'records' },
     { label: 'Team Picker', page: 'bestxi' }, { label: 'Season Awards', page: 'seasonawards' },
-    { label: 'League Table', page: 'league' },
+    { label: 'League (tables, results, leaders)', page: 'league' },
     { label: 'About & Methodology', page: 'methodology' },
     { label: 'Player Fingerprints', page: 'fingerprints' },
     { label: 'Weather', page: 'weather' },

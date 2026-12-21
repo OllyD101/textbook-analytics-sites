@@ -1,0 +1,99 @@
+{
+"season": "2026",
+"xi": "2nd",
+"league_id": 1,
+"division_id": 134467,
+"division_name": "Division Two",
+"updated": "x",
+"teams": {
+"205": "Humbleton CC – 1st XI",
+"201": "Hessle CC – 2nd XI",
+"202": "Hull Strikers CC – 2nd XI",
+"203": "Hull Strikers CC – 3rd XI",
+"204": "Kirkella CC – 2nd XI"
+},
+"games": [
+{
+"id": 31,
+"d": "2026-09-12",
+"h": "202",
+"a": "203",
+"res": "Hull Strikers CC - 3rd XI won by 2 runs",
+"lu": "x",
+"inn": [
+{
+"t": "202",
+"r": 100,
+"w": 1,
+"o": "45.0",
+"x": 0,
+"bat": [
+[
+"P8000",
+"8000",
+100,
+100,
+"b",
+"X Bowler"
+]
+],
+"bowl": [
+[
+"P9000",
+"9000",
+"10",
+0,
+100,
+1
+]
+]
+},
+{
+"t": "203",
+"r": 98,
+"w": 1,
+"o": "45.0",
+"x": 0,
+"bat": [
+[
+"P9000",
+"9000",
+98,
+100,
+"b",
+"X Bowler"
+]
+],
+"bowl": [
+[
+"P8000",
+"8000",
+"10",
+0,
+98,
+1
+]
+]
+}
+]
+},
+{
+"id": 32,
+"d": "2026-09-05",
+"h": "201",
+"a": "204",
+"res": "Hessle CC - 2nd XI won by 30 runs",
+"lu": "x",
+"inn": []
+},
+{
+"id": 33,
+"d": "2026-08-29",
+"h": "205",
+"a": "201",
+"res": "Humbleton CC - 1st XI won by 4 wickets",
+"lu": "x",
+"inn": []
+}
+]
+}

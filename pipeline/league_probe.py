@@ -14,9 +14,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pc_api import FixtureClient, PlayCricketClient, PlayCricketError  # noqa: E402
-from run import hessle_xi  # noqa: E402
+from league_games import find_divisions  # noqa: E402
 
-LOOK = 8          # Hessle matches looked at per XI before giving up on finding a league game
 
 
 def _sample(md):
@@ -37,30 +36,11 @@ def probe(client, cfg, season, site_id=None):
     status: read | partly | hessle_only | empty | refused | unreachable | none (no division could be asked)."""
     club = cfg["club_name_match"].lower()
     out = {"season": str(season), "xis": {}}
-    listing = client.matches(site_id, season)
-    by_xi = {}
-    for m in listing:
-        xi = hessle_xi(m, cfg)
-        if xi:
-            by_xi.setdefault(xi, []).append(m)
-    for xi in sorted(set(cfg["teams"].values())):
-        x = out["xis"][xi] = {"league_id": None, "division_id": None, "results": None, "error": None, "sample": None, "note": None, "status": "none"}
-        own_error = None
-        for m in by_xi.get(xi, [])[:LOOK]:
-            if m.get("competition_type") not in (None, "", "League"):
-                continue
-            try:
-                md = client.match_detail(m.get("id"))
-            except PlayCricketError as e:          # one of Hessle's own scorecards: says nothing about the league site
-                own_error = str(e); continue
-            if md and md.get("competition_type") == "League" and md.get("competition_id"):
-                x["division_id"] = str(md["competition_id"])
-                x["league_id"] = str(m.get("league_id") or md.get("league_id") or "") or None
-                break
-        if not x["division_id"]:
-            x["note"] = "no league division found" + (f" (a Hessle scorecard failed: {own_error})" if own_error else ""); continue
-        if not x["league_id"]:
-            x["note"] = "no league id"; continue
+    for xi, d in find_divisions(client, cfg, season, site_id).items():
+        x = out["xis"][xi] = {"league_id": d["league_id"], "division_id": d["division_id"], "results": None, "error": None,
+                              "sample": None, "note": d["note"], "status": "none"}
+        if d["note"]:
+            continue
         try:
             res = client.result_summary(x["league_id"], season, x["division_id"])
         except PlayCricketError as e:
