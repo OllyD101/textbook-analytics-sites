@@ -27,7 +27,7 @@ g26 = [
  game(1, "2026-09-12", "101", "103", "Hessle CC - 1st XI won by 5 wickets",
       card("103", 3000, [40, 30, 20, 0], [50, 40, 30, 1], ["b", "caught", "b", "b"], 1000, [["12", 5, 34, 3], ["12", 0, 39, 1]], x=3),
       card("101", 1000, [60, 30, 4], [70, 45, None], ["caught", "not out", "not out"], 3000, [["10", 1, 50, 1], ["8", 0, 40, 0]], o="40.2", x=0)),
- game(2, "2026-09-12", "102", "106", "Cottingham CC - 1st XI - Won by 83 runs",
+ game(2, "2026-09-12", "102", "106", "Cottingham CC - 1st XI - Won",
       card("102", 2000, [120, 80, 36], [100, 90, 40], ["caught", "not out", "b"], 6000, [["10", 0, 120, 1], ["9.5", 0, 100, 1]], x=5),
       card("106", 6000, [50, 50, 50], [60, 60, 60], ["b", "b", "b"], 2000, [["12", 2, 70, 2], ["12", 1, 80, 1]], x=8)),
  game(3, "2026-09-05", "105", "104", "Driffield Town CC - 1st XI won by 6 wickets",
@@ -46,7 +46,7 @@ g26 = [
  game(8, "2026-08-08", "106", "101", "Hessle CC - 1st XI won by 3 wickets",
       card("106", 6000, [70, 40], [80, 45], ["b", "b"], 1000, [["15", 3, 50, 2]], x=10),   # 120 total
       card("101", 1000, [60, 61], [60, 61], ["not out", "not out"], 6000, [["15", 0, 70, 0]], o="30.0", x=0)),
- game(9, "2026-08-01", "102", "107", "Kirkella CC - 1st XI conceded", nosc=True),
+ game(9, "2026-08-01", "102", "107", "Kirkella CC - 1st XI - Conceded", nosc=True),
  game(10, "2026-07-25", "105", "101", "Welton CC - 1st XI won by 10 runs",
       card("105", 5000, [100, 50], [110, 50], ["b", "b"], 1000, [["20", 2, 80, 1]], x=0),
       card("101", 1000, [70, 70], [80, None], ["b", "b"], 5000, [["20", 1, 70, 2]], x=0)),
@@ -66,13 +66,19 @@ g25 = [
       card("105", 5000, [76], [100], ["b"], 3000, [["10", 0, 76, 1]], x=0)),
 ]
 f25 = dict(f26, season="2025", division_name="Division One", division_id=1, games=g25)
-T2 = {"205": team("Humbleton CC"), "201": team("Hessle CC", "2nd XI"), "202": team("Hull Strikers CC", "2nd XI"), "203": team("Hull Strikers CC", "3rd XI"), "204": team("Kirkella CC", "2nd XI")}
+T2 = {"206": team("Kirkella CC", "Sunday XI"), "205": team("Humbleton CC"), "201": team("Hessle CC", "2nd XI"), "202": team("Hull Strikers CC", "2nd XI"), "203": team("Hull Strikers CC", "3rd XI"), "204": team("Kirkella CC", "2nd XI")}
 g2 = [
  game(31, "2026-09-12", "202", "203", "Hull Strikers CC - 3rd XI won by 2 runs",
       card("202", 8000, [100], [100], ["b"], 9000, [["10", 0, 100, 1]], x=0),
       card("203", 9000, [98], [100], ["b"], 8000, [["10", 0, 98, 1]], x=0)),
  game(32, "2026-09-05", "201", "204", "Hessle CC - 2nd XI won by 30 runs"),
  game(33, "2026-08-29", "205", "201", "Humbleton CC - 1st XI won by 4 wickets"),   # a club's 1st XI in Hessle's 2nd XI division
+ game(34, "2026-08-22", "206", "204", "Kirkella CC - Sunday XI - Won",   # two Kirkella sides; the winner is named in full
+      card("204", 9500, [149], [150], ["b"], 9600, [["10", 0, 149, 1]], x=0),
+      card("206", 9600, [150], [140], ["not out"], 9500, [["10", 0, 150, 0]], o="38.1", x=0)),
+ game(35, "2026-08-15", "202", "201", "Hull Strikers CC - 2nd XI - Won",   # scores don't support a margin (a reduced-overs result)
+      card("202", 8000, [100], [100], ["b"], 9700, [["10", 0, 100, 1]], x=0),
+      card("201", 9700, [120], [100], ["b"], 8000, [["10", 0, 120, 1]], x=0)),
 ]
 f2 = dict(f26, xi="2nd", division_id=134467, division_name="Division Two", teams=T2, games=g2)
 files = {"2026-1st.json": f26, "2025-1st.json": f25, "2026-2nd.json": f2}

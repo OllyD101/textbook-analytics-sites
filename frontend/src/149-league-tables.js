@@ -159,10 +159,11 @@ function lgHasCard(g) { return !g.nosc && (g.inn || []).some(function(i) { retur
 function _lgScore(g, side) {
   var i = (g.inn || []).filter(function(q) { return q.t === g[side]; })[0];
   if (!i || i.r == null) return '–';
-  return i.r + (i.w != null && i.w < 10 ? '/' + i.w : '');
+  var ov = String(i.o || '').replace(/\.0$/, '');
+  return i.r + (i.w != null && i.w < 10 ? '/' + i.w : '') + (ov ? ' <small>(' + _esc(ov) + ')</small>' : '');
 }
 function _lgResLine(g, f, r) {
-  if (r.win) return _esc(lgShort(f.teams[g[r.win]], f.teams)) + ' won' + (r.margin ? ' ' + _esc(r.margin) : '');
+  if (r.win) return _esc(lgShort(f.teams[g[r.win]], f.teams)) + ' won' + (r.margin ? ' ' + _esc(r.margin) : '') + (r.con ? ' (' + _esc(lgShort(f.teams[g[r.con]], f.teams)) + ' conceded)' : '');
   return _esc(g.res || 'Result to follow');
 }
 function _lgGameCard(g, f) {

@@ -22,7 +22,7 @@ def test_club_and_xi_from_team_name(browser, site_url):
 
 EXPECT = {  # game id: (winner side, home side's letter)
     1: ("h", "W"), 2: ("h", "W"), 3: ("a", "L"), 4: (None, "D"), 5: (None, "A"), 6: (None, "D"), 7: ("h", "W"),
-    8: ("a", "L"), 9: (None, "A"), 10: ("h", "W"), 11: (None, None), 12: ("h", "W"),
+    8: ("a", "L"), 9: ("h", "W"), 10: ("h", "W"), 11: (None, None), 12: ("h", "W"),
 }
 
 
@@ -49,7 +49,7 @@ def test_totals_check_matches_pipeline(browser, site_url):
 def test_form_last_five(browser, site_url):
     page, _ = _site(browser, site_url)
     assert page.evaluate("async () => lgForm(await lgFile('2026', '1st'), 'Hessle CC', '1st')") == ["W", "D", "A", "D", "W"]
-    assert page.evaluate("async () => lgForm(await lgFile('2026', '1st'), 'Cottingham CC', '1st')") == ["A", "A", "W"]
+    assert page.evaluate("async () => lgForm(await lgFile('2026', '1st'), 'Cottingham CC', '1st')") == ["W", "A", "W"]
     assert page.evaluate("async () => lgForm(await lgFile('2026', '1st'), 'Nobody CC', '1st')") == []
 
 
@@ -77,4 +77,41 @@ def test_form_for_a_side_from_another_xi(browser, site_url):
     page, _ = _site(browser, site_url)
     got = page.evaluate("""async () => { const f = await lgFile('2026', '2nd');
         return [lgForm(f, 'Humbleton CC', ''), lgForm(f, 'Hull Strikers CC', ''), lgForm(f, 'Hull Strikers CC', '3rd'), lgForm(f, 'Hessle CC', '2nd')]; }""")
-    assert got == [["W"], [], ["W"], ["L", "W"]]
+    assert got == [["W"], [], ["W"], ["L", "L", "W"]]
+
+
+def _r(page, season, xi, gid):
+    return page.evaluate("""async ([s, x, id]) => { const f = await lgFile(s, x); const r = lgResult(f.games.find(g => g.id === id), f.teams); return [r.win, r.kind, r.margin, r.con]; }""", [season, xi, gid])
+
+
+def test_won_without_margin_gets_margin_from_scores(browser, site_url):
+    page, _ = _site(browser, site_url)
+    assert _r(page, "2026", "1st", 2) == ["h", "W", "by 83 runs", None]
+    assert _r(page, "2026", "2nd", 34)[:3] == ["h", "W", "by 10 wickets"]
+
+
+def test_conceded_named_side_loses(browser, site_url):
+    page, _ = _site(browser, site_url)
+    assert _r(page, "2026", "1st", 9) == ["h", "W", "", "a"]
+
+
+def test_sunday_xi_team_name_read(browser, site_url):
+    page, _ = _site(browser, site_url)
+    assert _r(page, "2026", "2nd", 34)[0] == "h"
+
+
+def test_margin_not_invented(browser, site_url):
+    page, _ = _site(browser, site_url)
+    assert _r(page, "2026", "2nd", 35) == ["h", "W", "", None]
+
+
+def test_real_files_all_readable(browser, site_url):
+    """Every won or conceded game in the site's own league files has a side named (none left unread)."""
+    import json, pathlib
+    page, _ = open_site(browser, site_url)
+    names = [f["file"] for f in json.loads((pathlib.Path(__file__).resolve().parents[2] / "docs/league/index.json").read_text())["files"]]
+    bad = page.evaluate("""async (names) => { const out = [];
+        for (const n of names) { const f = await (await fetch('league/' + n)).json();
+          f.games.forEach(g => { if (/won|conceded/i.test(g.res) && !lgResult(g, f.teams).win) out.push(n + ': ' + g.res); }); }
+        return out; }""", names)
+    assert bad == []

@@ -119,5 +119,5 @@ def test_table_form_for_opponents_from_other_xis(browser, site_url):
     """Review: the 2nd XI table's Humbleton row (a 1st XI side) shows its form, not blank boxes."""
     page, errors = open_league(browser, site_url, query="lgs=2026&lgx=2nd")
     rows = {r["team"]: r["form"] for r in _rows(page)}
-    assert rows["Humbleton"] == ["W"] and rows["Hessle"] == ["L", "W"]
+    assert rows["Humbleton"] == ["W"] and rows["Hessle"] == ["L", "L", "W"]
     assert errors == []
