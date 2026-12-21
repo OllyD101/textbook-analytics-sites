@@ -1,0 +1,67 @@
+"""WinCast: each side's chance of winning a live game, fitted on the league's own completed games."""
+import os
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(REPO, "pipeline"))
+import wincast as wc  # noqa: E402
+
+# A made-up history: chases of under 150 succeed, over 200 fail, between is mixed
+HIST = [(t, t < 150 or (t < 200 and t % 2 == 0)) for t in range(60, 300, 3)] * 3
+
+
+def test_fit_gives_a_falling_curve():
+    m = wc.fit(HIST)
+    assert 150 < m["par"] < 200 and m["beta"] > 0 and m["n"] == len(HIST)
+    assert wc.chase_chance(m, 100) > 0.9 > 0.1 > wc.chase_chance(m, 260)
+
+
+def test_start_of_chase_matches_the_curve():
+    m = wc.fit(HIST)
+    p = wc.chance(m, 45, [{"r": 180, "w": 10, "o": "44"}, {"r": 0, "w": 0, "o": "0"}], first_batting="h")
+    assert abs((1 - p) - wc.chase_chance(m, 181)) < 0.02          # p is the side batting first's chance
+
+
+def test_chase_closes_to_certain():
+    m = wc.fit(HIST)
+    near = wc.chance(m, 45, [{"r": 180, "w": 10, "o": "44"}, {"r": 178, "w": 3, "o": "43"}], "h")
+    gone = wc.chance(m, 45, [{"r": 180, "w": 10, "o": "44"}, {"r": 120, "w": 9, "o": "44.4"}], "h")
+    assert near < 0.1 and gone > 0.95
+
+
+def test_first_innings_projection():
+    m = wc.fit(HIST)
+    flying = wc.chance(m, 45, [{"r": 150, "w": 1, "o": "25"}], "h")   # on course for well over par
+    crawling = wc.chance(m, 45, [{"r": 60, "w": 7, "o": "30"}], "h")  # heading for a small total
+    assert flying > 0.7 and crawling < 0.25
+
+
+def test_nothing_before_a_ball_or_when_unknown():
+    m = wc.fit(HIST)
+    assert wc.chance(m, 45, [], "h") is None and wc.chance(m, None, [{"r": 50, "w": 1, "o": "10"}], "h") is None
+
+
+def test_history_from_league_files(tmp_path):
+    import json
+    lg = tmp_path / "league"; lg.mkdir()
+    g = lambda i, a, b, res: {"id": i, "d": "2025-06-01", "h": "1", "a": "2", "res": res, "inn": [{"t": "1", "r": a, "w": 10, "o": "45"}, {"t": "2", "r": b, "w": 5, "o": "40"}]}
+    json.dump({"xi": "1st", "games": [g(1, 150, 151, "x - Won"), g(2, 220, 180, "x - Won"), g(3, 100, 0, "Abandoned")]}, open(lg / "2025-1st.json", "w"))
+    json.dump({"files": [{"season": "2025", "xi": "1st", "file": "2025-1st.json"}]}, open(lg / "index.json", "w"))
+    assert sorted(wc.history(str(lg), "1st")) == [(150, True), (220, False)]
+
+
+def test_hessle_live_card_gets_wincast():
+    import livescore
+    m = wc.fit(HIST)
+    row = {"status": "live", "innings": [{"us": False, "runs": 231, "wkts": 10, "overs": "44.5"}, {"us": True, "runs": 187, "wkts": 6, "overs": "38.2"}]}
+    livescore.add_wincast(row, m, [[200, 40]])
+    assert row["wc"]["us"] + row["wc"]["them"] == 100
+    assert row["wch"][0] == [200, 40] and row["wch"][-1] == [_b("44.5") + _b("38.2"), row["wc"]["us"]] and row["wcn"] == len(HIST)
+    done = {"status": "result", "innings": row["innings"]}
+    livescore.add_wincast(done, m, row["wch"])
+    assert done["wc"] is None and done["wch"] == row["wch"]       # the chart keeps the game's story once it's over
+
+
+def _b(o):
+    a, _, b = o.partition(".")
+    return int(a) * 6 + int(b or 0)

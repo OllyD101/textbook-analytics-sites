@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from league_games import _innings, _int  # noqa: E402
 from run import load_json, no_markup  # noqa: E402
+import wincast  # noqa: E402
 
 
 def _balls(o):
@@ -76,10 +77,35 @@ def summarise(row, md, xi, div_name, now):
     return no_markup(g)
 
 
+def add_wincast(g, m, old):
+    """WinCast on a live game: wc = {team id: chance %}, wch = [[balls bowled in the game, home... first-listed side %]]
+    kept across checks (a point added when the chance moves), wcn = games the curve was fitted on."""
+    g["wc"] = None
+    if (old or {}).get("wch"):
+        g["wch"], g["wcn"] = old["wch"], old.get("wcn")     # a finished game keeps its chart
+    if not m or g["status"] not in ("live", "innings break") or not g["inn"]:
+        return g
+    p = wincast.chance(m, g.get("max_overs"), g["inn"])
+    if p is None:
+        return g
+    first = g["inn"][0]["t"]
+    other = g["a"] if first == g["h"] else g["h"]
+    pf = int(round(p * 100))
+    g["wc"] = {first: pf, other: 100 - pf}
+    ph = g["wc"].get(g["h"], 50)
+    at = sum(_balls(i["o"]) for i in g["inn"])
+    hist = list((old or {}).get("wch") or [])
+    if not hist or hist[-1][1] != ph or hist[-1][0] != at:
+        hist = [h for h in hist if h[0] < at] + [[at, ph]]
+    g["wch"], g["wcn"] = hist[-60:], m["n"]
+    return g
+
+
 def collect(client, cfg, day, league_dir, prev, state, now=None):
     """Today's rows. prev: {key: row} from the last check (finished games are reused, not fetched again)."""
     now = now or datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     divs = our_divisions(day, league_dir, state)
+    models = {}
     rows, ddmm = [], datetime.strptime(day, "%Y-%m-%d").strftime("%d/%m/%Y")
     for lid in sorted({v[0] for v in divs.values() if v[0]}):
         for m in client.matches(lid, int(day[:4])):
@@ -97,7 +123,13 @@ def collect(client, cfg, day, league_dir, prev, state, now=None):
                 if old:
                     rows.append(old)
                 continue
-            rows.append(summarise(m, md, divs[div][1], divs[div][2], now))
+            xi = divs[div][1]
+            if xi not in models:
+                try:
+                    models[xi] = wincast.model(league_dir, xi)
+                except Exception as e:   # WinCast is a nice-to-have: the score still saves without it
+                    print(f"League live: WinCast not available ({e})"); models[xi] = None
+            rows.append(add_wincast(summarise(m, md, xi, divs[div][2], now), models[xi], old))
     return rows
 
 

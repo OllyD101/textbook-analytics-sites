@@ -144,3 +144,32 @@ def test_declared_first_innings_is_a_break(tmp_path):
     d["match_details"][0]["innings"] = [dict(_inn("14", 200, 6, "40", [("X", 200, 150, "not out")]), declared=True)]
     _w(fx, "match_5.json", d)
     assert {r["id"]: r for r in ll.collect(Counting(fx), CFG, DAY, str(lg), {}, {})}[5]["status"] == "innings break"
+
+
+def _model_dir(lg):
+    """Enough finished games in the league folder for WinCast to fit a curve."""
+    games = [{"id": i, "d": "2026-06-01", "h": "1", "a": "2", "res": "x - Won",
+              "inn": [{"t": "1", "r": t, "w": 10, "o": "45"}, {"t": "2", "r": t + (5 if t < 170 else -20), "w": 5, "o": "40"}]} for i, t in enumerate(range(80, 280, 2))]
+    json.dump({"season": "2026", "xi": "1st", "league_id": "8240", "division_id": "1", "games": games}, open(os.path.join(str(lg), "2026-1st.json"), "w"))
+    idx = json.load(open(os.path.join(str(lg), "index.json")))
+    idx["files"].append({"season": "2026", "xi": "1st", "file": "2026-1st.json"})
+    json.dump(idx, open(os.path.join(str(lg), "index.json"), "w"))
+
+
+def test_wincast_on_live_games(tmp_path):
+    fx, lg = _setup(tmp_path)
+    _model_dir(lg)
+    g = {r["id"]: r for r in ll.collect(Counting(fx), CFG, DAY, str(lg), {}, {})}
+    live = g[1]                                   # Cottingham 212/4, Beverley 96/3 after 21.4 chasing
+    assert live["wc"]["11"] + live["wc"]["12"] == 100 and live["wc"]["11"] > 50
+    assert live["wch"] == [[370, live["wc"]["11"]]] and live["wcn"] == 100
+    assert "wc" not in g[5] or g[5]["wc"] is None   # not started: nothing to show
+
+
+def test_wincast_history_grows_with_each_change(tmp_path):
+    fx, lg = _setup(tmp_path)
+    _model_dir(lg)
+    first = {r["key"]: r for r in ll.collect(Counting(fx), CFG, DAY, str(lg), {}, {})}
+    first["L|1"]["wch"] = [[300, 60]]
+    again = {r["id"]: r for r in ll.collect(Counting(fx), CFG, DAY, str(lg), first, {})}
+    assert again[1]["wch"][0] == [300, 60] and again[1]["wch"][-1][0] == 370 and len(again[1]["wch"]) == 2
