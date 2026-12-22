@@ -7,10 +7,11 @@ When a season's fixtures are in the file, they decide:
 For a season with no fixtures in the file, the usual rule applies: Monday, or Tuesday after a bank holiday.
 
 The file (it opens in Excel; save it as CSV):
-    Date,XI,Opponent,Home/Away
-    03/04/2027,1st,Walkington CC,H
-    04/04/2027,3rd,Cottingham CC,A
-Date as DD/MM/YYYY (or YYYY-MM-DD); XI as 1st, 2nd, 3rd (or "1st XI"). Opponent and Home/Away are optional.
+    Date,XI,Opponent,Home/Away,Time
+    03/04/2027,1st,Walkington CC,H,13:00
+    04/04/2027,3rd,Cottingham CC,A,
+Date as DD/MM/YYYY (or YYYY-MM-DD); XI as 1st, 2nd, 3rd (or "1st XI"). Opponent, Home/Away and Time (24-hour,
+like 13:00; it goes in the match-day notification) are optional.
 Blank rows and rows starting with # are ignored. Rearranged games: change the date in the file.
 
     python pipeline/fixtures.py                     # check the file and list each weekend
@@ -18,6 +19,7 @@ Blank rows and rows starting with # are ignored. Rearranged games: change the da
 """
 import csv
 import os
+import re
 import sys
 from datetime import date, datetime, timedelta
 
@@ -38,7 +40,7 @@ def _date(s):
 
 
 def load(path=None):
-    """(games, problems). games: [{'date': date, 'xi': '1st', 'opponent': str, 'venue': str}]."""
+    """(games, problems). games: [{'date': date, 'xi': '1st', 'opponent': str, 'venue': str, 'time': 'HH:MM' or ''}]."""
     path = path or PATH
     try:
         mtime = os.path.getmtime(path)
@@ -52,6 +54,7 @@ def load(path=None):
     head = [h.strip().lower() for h in (rows[0] if rows else [])]
     col = lambda *names: next((head.index(n) for n in names if n in head), None)
     c_date, c_xi, c_opp, c_ven = col('date'), col('xi', 'team'), col('opponent', 'opposition', 'v'), col('home/away', 'venue', 'h/a')
+    c_time = col('time', 'start')
     if c_date is None or c_xi is None:
         problems.append('docs/fixtures.csv needs a header row with at least Date and XI columns')
         return [], problems
@@ -66,7 +69,11 @@ def load(path=None):
         if xi not in XIS:
             problems.append(f'fixtures.csv row {n}: XI "{get(c_xi)}" should be 1st, 2nd or 3rd')
             continue
-        games.append({'date': d, 'xi': xi, 'opponent': get(c_opp), 'venue': get(c_ven).upper()[:1]})
+        tm = re.fullmatch(r'(\d{1,2})[:.](\d{2})', get(c_time))
+        if get(c_time) and not tm:
+            problems.append(f'fixtures.csv row {n}: time "{get(c_time)}" not understood (use 24-hour, like 13:00)')
+        games.append({'date': d, 'xi': xi, 'opponent': get(c_opp), 'venue': get(c_ven).upper()[:1],
+                      'time': f'{int(tm.group(1)):02d}:{tm.group(2)}' if tm else ''})
     games.sort(key=lambda g: (g['date'], g['xi']))
     _cache[path] = (mtime, (games, problems))
     return games, problems

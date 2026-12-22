@@ -29,14 +29,16 @@ function openCalendar() {
 }
 
 // ════ Notification choices: which teams, and which kinds of notification ════
-var ALERT_DEFAULTS = { xis: ['1st', '2nd', '3rd'], results: true, stream: true, breaks: true, milestones: true, wickets: false, overs: false };
+var ALERT_DEFAULTS = { xis: ['1st', '2nd', '3rd'], gameday: true, results: true, stream: true, breaks: true, milestones: true, wickets: false, overs: false, news: true };
 var ALERT_KINDS = [
+  ['gameday', 'Match day', 'The morning of a game: who we’re playing, where, and a link to their scouting report'],
   ['results', 'Results round-up', 'After the weekend’s games: the result, margin, score and Man of the Match'],
   ['stream', 'Stream starting', '“Live now” when a home game’s stream begins'],
   ['breaks', 'Innings breaks, tight finishes and the final score', 'The target at the break, a close chase, and the result as it happens'],
   ['milestones', 'Milestones', '50s, 100s and five-wicket hauls, ours and theirs'],
   ['wickets', 'Every wicket', 'Who’s out, how, and the score'],
-  ['overs', 'Score every 10 overs', 'A quick update as the game goes on']
+  ['overs', 'Score every 10 overs', 'A quick update as the game goes on'],
+  ['news', 'Club news', 'Now and then, out of season too: the season preview, fixtures out, the first game coming']
 ];
 function _alertPrefs() {
   var p = JSON.parse(JSON.stringify(ALERT_DEFAULTS));
@@ -74,6 +76,10 @@ async function _drawAlertSettings() {
   var on = false; try { on = !!(await _withTimeout(_alertSub(), 4000, 'Checking')) && Notification.permission === 'granted' && _alertsSaved(); } catch (e) {}
   var needsHome = _isIOS() && !_isInstalled(), focus = m._focus;
   body.innerHTML =
+    (needsHome ? '<div class="al-ios"><b>On iPhone, add Hessle CC to your Home Screen first</b><ol>' +
+      '<li>In Safari, tap the <b>Share</b> button</li><li>Choose <b>Add to Home Screen</b></li>' +
+      '<li>Open Hessle CC from your Home Screen and tap the bell again to turn notifications on</li></ol>' +
+      '<small>Pick your teams below now and they’ll be ready.</small></div>' : '') +
     '<p>' + (on ? '<b class="al-on">Notifications are on</b> for this ' + (_isIOS() || /Android/i.test(navigator.userAgent) ? 'phone' : 'browser') + '. Changes save as you make them.'
                : 'Choose the teams and the notifications you want, then turn them on.') + '</p>' +
     (focus && p.xis.indexOf(focus) < 0 ? '<p class="al-hint">Tick the <b>' + focus + ' XI</b> below to follow its games.</p>' : '') +
@@ -84,7 +90,7 @@ async function _drawAlertSettings() {
       return '<label class="al-row"><input type="checkbox" data-k="' + k[0] + '"' + (p[k[0]] ? ' checked' : '') + '><span><b>' + k[1] + '</b><small>' + k[2] + '</small></span></label>';
     }).join('') + '</div>' +
     '<p class="cal-note">Live updates for a game share one notification, headed with the latest score. Live scores need the scorers to be using the Play-Cricket app.</p>' +
-    (needsHome ? '<div class="al-ios"><b>On iPhone:</b> tap the Share button, then <b>Add to Home Screen</b>. Open Hessle CC from your home screen and come back here to turn notifications on.</div>'
+    (needsHome ? ''
       : on ? '<button type="button" class="cal-btn ghost" id="alOff">Turn off all notifications</button>'
            : '<button type="button" class="cal-btn" id="alOn">Turn on notifications</button>');
   body.querySelectorAll('.al-xi').forEach(function(b) {

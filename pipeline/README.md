@@ -170,8 +170,20 @@ Set up once:
      if you ever make a new pair, change both)
    - Variable `SITE_URL`: the dashboard's address
    (`SUPABASE_URL` and `SUPABASE_SERVICE_KEY` are the ones already used by fantasy.)
-3. To check it works: tap Alert me on your phone, then Actions > "Send a test result alert" > Run workflow.
+3. To check it works: tap Alert me on your phone, then Actions > "Send a test notification" > Run workflow.
    The run's log says how many phones it was sent to.
+
+The bell is on the home page, the Watch page and at the top of the phone menu ("Notifications").
+
+**Match day:** every morning April to September (07:41 UK), `.github/workflows/gameday-alert.yml` looks for today's
+games in `docs/fixtures.csv` and sends "Match day: 1st XI v Kirkella CC · Home, 1pm start" to the people following
+that XI, linking to the opponent's page (their scouting report). Several games make one notification with a line
+each, and the first game of a season says "Season starts today". Add a `Time` column (24-hour, like `13:00`) to the
+fixtures file for start times; with no fixtures for today, nothing is sent.
+
+**Club news:** Actions > "Send club news" > Run workflow, with a title, a message and the page it opens (like
+`?page=league`). Leave "Send it" unticked first: the run's log shows the message without sending it. Links have to
+be pages on the site. It goes to everyone with "Club news" ticked (on unless they untick it).
 
 ## YouTube streams
 
