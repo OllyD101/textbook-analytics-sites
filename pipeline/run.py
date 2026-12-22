@@ -366,11 +366,13 @@ def upcoming_tables(client, cfg, league, report, data, today, league_dir, mem):
             ids.append(lid)
     xis = sorted(set(cfg["teams"].values()))
     known, checked = mem.setdefault("divisions", {}), mem.setdefault("checked", {})
+    names_by = mem.setdefault("division_names", {})   # the league's own names ("Division 1 Holderness"), as the division list gives them
     changed = False
     for s in sorted({today[:4], str(int(today[:4]) + 1)}):
         if s <= cur:
             continue
         divs = known.setdefault(s, {})
+        names = names_by.setdefault(s, {})
         last = checked.get(s)
         due = not last or (date.fromisoformat(today) - date.fromisoformat(last)).days >= 7
         if len(divs) < len(xis) and due and ids:
@@ -385,8 +387,20 @@ def upcoming_tables(client, cfg, league, report, data, today, league_dir, mem):
                                 xi = cfg["teams"].get((t.get("team_name") or "").strip())
                                 if xi and xi not in divs:
                                     divs[xi] = str(comp["id"])
+                                    if comp.get("name"):
+                                        names[xi] = str(comp["name"]).strip()
             except Exception as e:   # PlayCricketError or an answer of an unexpected shape: never stops the update
                 report["warnings"].append(f"{s} league divisions: {e}")
+        if divs and ids and any(xi not in names for xi in divs) and not mem.get("names_looked", {}).get(s):
+            mem.setdefault("names_looked", {})[s] = today   # divisions found before their names were kept: look them up once
+            try:
+                for lid in ids:
+                    for comp in client.competitions(lid, s):
+                        for xi, div in divs.items():
+                            if str(comp.get("id")) == div and comp.get("name"):
+                                names[xi] = str(comp["name"]).strip()
+            except Exception as e:
+                report["warnings"].append(f"{s} league division names: {e}")
         if not divs:
             known.pop(s, None)
             report["league_history"].append(f"{s}: Play-Cricket has no divisions with Hessle in them yet")
@@ -397,6 +411,8 @@ def upcoming_tables(client, cfg, league, report, data, today, league_dir, mem):
                 parsed = parse_league(lt, xi) if lt else None
             except Exception as e:
                 report["warnings"].append(f"{s} {xi} XI table: {e}"); continue
+            if parsed and names.get(xi):
+                parsed["division_name"] = names[xi]   # the division list's name is the league's own
             if not parsed or parsed["columns_missing"] or not any(r["isHessle"] for r in parsed["rows"]):
                 report["league_history"].append(f"{s} {xi} XI: table for division {div} not usable yet")
                 continue
@@ -405,6 +421,22 @@ def upcoming_tables(client, cfg, league, report, data, today, league_dir, mem):
                 hist[xi] = parsed
                 changed = True
             report["league_history"].append(f"{s} {xi} XI: next season's table ({parsed.get('division_name') or div}, {len(parsed['rows'])} teams)")
+    return changed
+
+
+def fill_division_names(league, league_dir, current):
+    """Tables without a division name take it from the league files' index (each season's file knows its division):
+    the current tables from this season's files, each past season from its own. Returns True when a name was added."""
+    idx = load_json(os.path.join(league_dir, "index.json"), {"files": []})
+    by = {(str(f.get("season")), f.get("xi")): (f.get("division_name") or "").strip() for f in idx.get("files") or []}
+    changed = False
+    for xi, t in (league.get("tables") or {}).items():
+        if isinstance(t, dict) and not t.get("division_name") and by.get((str(current), xi)):
+            t["division_name"] = by[(str(current), xi)]; changed = True
+    for season, tabs in (league.get("history") or {}).items():
+        for xi, t in (tabs or {}).items():
+            if isinstance(t, dict) and not t.get("division_name") and by.get((str(season), xi)):
+                t["division_name"] = by[(str(season), xi)]; changed = True
     return changed
 
 
@@ -677,7 +709,7 @@ def parse_league(lt, team_label):
             row["tid"] = str(v.get("team_id")).strip()
         rows.append(row)
     missing = [k for k in ("team", "P", "W", "L", "pts") if not c[k]]
-    return {"division_name": lt.get("division_name"), "columns_missing": missing, "rows": rows}
+    return {"division_name": lt.get("division_name") or lt.get("name"), "columns_missing": missing, "rows": rows}
 
 
 # ---------------------------------------------------------------- main
@@ -852,6 +884,11 @@ def main():
                                              os.path.join(ROOT, "docs", "league"), state.setdefault("upcoming_league", {}))
         except Exception as e:
             report["warnings"].append(f"Next season's league tables not checked ({e})")
+        try:   # division names the tables came without (the league's own names, from the league files)
+            cur_season = max((m["Date"][:4] for m in data.get("matches") or []), default=this_year)
+            league_changed = fill_division_names(league, os.path.join(ROOT, "docs", "league"), cur_season) or league_changed
+        except Exception as e:
+            report["warnings"].append(f"League division names not filled in ({e})")
 
     if report["errors"] and not (report["added"] or report["amended"] or report["compared_ok"] or report["compared_diff"]):
         write_report(report, names)

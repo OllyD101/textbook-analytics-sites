@@ -44,12 +44,12 @@ function _lpvLast(r, xi, Y, py, F) {
   });
   return hit;
 }
-function _lpvDivName(xi, y) { return _lgDiv(xi, y) || 'the ' + xi + ' XI division'; }
+function _lpvDivName(xi, y) { return _lgDiv(xi, y) || 'our ' + xi + ' XI division'; }
 function _lgPreview(body, req) {
   var Y = lgPreviewYear(), py = String(+Y - 1), xis = _lgXIs().filter(function(x) { return _lgPre(x, Y); });
   if (!Y) { body.innerHTML = '<p class="fx-empty">Next season’s divisions aren’t out yet. They appear here once the league publishes them.</p>'; return; }
   body.innerHTML = '<p class="fx-empty">Looking up last season…</p>';
-  Promise.all(_lgXIs().map(function(x) { return _lgFileFor(py, x).catch(function() { return null; }); })).then(function(files) {
+  Promise.all(_lgXIs().map(function(x) { return _lgFileFor(py, x).catch(function() { return null; }); }).concat([lgLoadIndex().catch(function() { return null; })])).then(function(files) {
     if (req !== LG.req) return;
     var F = {}; _lgXIs().forEach(function(x, i) { F[x] = files[i] && { f: files[i], ps: lgLeaderStats([files[i]]) }; });   // each file's players worked out once
     body.innerHTML = '<p class="lpv-intro">Who’s in each division for ' + _esc(Y) + ', where they finished in ' + _esc(py) + ', and the players to watch. Tap a team for its scouting report.</p>' +
@@ -62,7 +62,7 @@ function _lpvDivision(xi, Y, py, F) {
   rows.sort(function(a, b) { return rank(a) - rank(b); });
   var fresh = rows.filter(function(t) { return !t.last || t.last.xi !== xi; }).length;
   var twins = {}; rows.forEach(function(t) { var k = _lpvKey(t.r); twins[k] = (twins[k] || 0) + 1; });
-  return '<section class="op-card lpv-div"><div class="op-card-h"><h3>' + xi + ' XI · ' + _esc(_lpvDivName(xi, Y)) + '</h3><small>' + rows.length + ' teams' + (fresh ? ' · ' + fresh + ' new to it' : '') + '</small></div>' +
+  return '<section class="op-card lpv-div"><div class="op-card-h"><h3>' + xi + ' XI' + (_lgDiv(xi, Y) ? ' · ' + _esc(_lgDiv(xi, Y)) : '') + '</h3><small>' + rows.length + ' teams' + (fresh ? ' · ' + fresh + ' new to it' : '') + '</small></div>' +
     rows.map(function(t) { return _lpvTeam(t, xi, py, F, twins[_lpvKey(t.r)] > 1); }).join('') + '</section>';
 }
 function _lpvTeam(t, xi, py, F, twin) {

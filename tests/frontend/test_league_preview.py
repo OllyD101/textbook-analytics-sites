@@ -43,7 +43,7 @@ def test_each_team_with_last_seasons_finish(browser, site_url):
     assert "Premier Division" in page.inner_text(".lpv-div")
     assert "1st last season" in _row(page, "Cottingham")
     assert "12th last season" in _row(page, "Brandesburton")
-    assert "7th in the 2nd XI division" in _row(page, "Swanland")      # came from another of our divisions
+    assert "7th in Division Two" in _row(page, "Swanland")             # came from another of our divisions, named as the league names it
     assert "New" in _row(page, "Zeta")
     second = page.locator(".lpv-div").nth(1)
     welton2 = second.locator(".lpv-t", has_text="Welton").inner_text()
@@ -108,4 +108,26 @@ def test_a_clubs_other_xi_is_not_last_seasons_team(browser, site_url):
     assert "Beverley Town 2nd XI" in bev and "New" in bev and "last season" not in bev
     cot = page.locator(".lpv-t", has_text="Cottingham").first.inner_text()
     assert "1st last season" in cot and "P2000" in cot
+    assert errors == []
+
+
+def test_division_headers_use_the_leagues_own_names(browser, site_url):
+    """Olly: the header said '1st XI · The 1st XI division'. It shows the league's name; with none known, just the XI."""
+    page, errors = _preview(browser, site_url)
+    heads = page.locator(".lpv-div h3").all_inner_texts()
+    assert heads[0] == "1st XI · Premier Division" and heads[1] == "2nd XI · Division Two"
+    page.evaluate("() => { delete LEAGUE_HISTORY['2027']['1st'].division_name; LG.req = (LG.req || 0) + 1; renderLg(); }")
+    page.wait_for_selector(".lpv-div .lpv-t", timeout=15000)
+    heads = page.locator(".lpv-div h3").all_inner_texts()
+    assert heads[0] == "1st XI" and "division" not in heads[0].lower()
+    assert errors == []
+
+
+def test_last_seasons_division_named_from_the_league_files(browser, site_url):
+    """A team that was in another of our divisions says which, by name, even when league.json lacks the names."""
+    page, errors = _preview(browser, site_url)
+    page.evaluate("() => { Object.values(LEAGUE_HISTORY).forEach(s => Object.values(s).forEach(t => { if (t) t.division_name = null; })); renderLg(); }")
+    page.wait_for_selector(".lpv-div .lpv-t", timeout=15000)
+    assert page.evaluate("() => [_lpvDivName('1st', '2026'), _lpvDivName('2nd', '2026'), _lgDiv('1st', '2025')]") == ["Premier Division", "Division Two", "Division One"]
+    assert page.locator(".lpv-div h3").all_inner_texts()[0] == "1st XI"
     assert errors == []
