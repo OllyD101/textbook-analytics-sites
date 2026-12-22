@@ -114,7 +114,7 @@ function askParse(text) {
   var vs = t.match(/\b(?:v|vs|versus|against)\.? /);
   if (vs) { var asked = q.suggest.length; q.opponent = findOpp('(?:v|vs|versus|against)\\.? '); if (!q.opponent && q.suggest.length === asked) { var after = t.slice(t.indexOf(vs[0]) + vs[0].length).trim().split(' ')[0];
       if (after) { var near = opps.filter(function(x) { return askLev(x.k.split(' ')[0], after) <= 2; }).slice(0, 3);
-        q.notes.push('I don’t know an opponent called “' + after + '”.'); if (near.length) q.suggest.push({ label: 'Did you mean', options: near.map(function(x) { return x.o; }), replace: after }); t = t.replace(after, ' '); }
+        q.notes.push('I don’t know an opponent called “' + after + '”.'); q.dropped = (q.dropped || []).concat(after); if (near.length) q.suggest.push({ label: 'Did you mean', options: near.map(function(x) { return x.o; }), replace: after }); t = t.replace(after, ' '); }
       t = t.replace(/\b(?:v|vs|versus|against)\.? /, ' '); } }
   // --- player: full name, initial + surname, or a surname only one player has
   var players = sqAllPlayers(), lowered = players.map(function(p) { return p.toLowerCase(); });
@@ -201,6 +201,11 @@ function askParse(text) {
   }
   if (meas && q.threshold !== undefined && q.view === 'list' && meas.field === 'Runs' && q.measure === 'highscore') q.measure = 'runs';
   q.meas = meas;
+  // a year before the records begin ("most runs 1990"): say so, rather than drop it and answer for every season
+  if ((m = take(/\b(1[89]\d\d)\b/))) { q.notes.push('There\u2019s no data for ' + m[1] + ': the records run ' + years[0] + '\u2013' + last + '.'); q.blocked = true; q.dropped = (q.dropped || []).concat(m[1]); }
+  // catches can't be split by who kept wicket: say so, rather than count every fielder's catches
+  if (q.category === 'fielding' && q.measure === 'catches' && /\b(?:keeper|keepers|keeping|wicketkeepers?|wicket keepers?)\b/.test(askNorm(text))) {
+    q.notes.push('Catches can\u2019t be split by who kept wicket yet, so I can\u2019t answer that one.'); q.blocked = true; q.dropped = (q.dropped || []).concat('kept wicket'); }
   // leftover words: what wasn't understood (and close spellings of player names)
   var left = t.trim().split(' ').filter(function(w) { return w && w.length > 1 && !ASK_STOP.has(w) && !/^\d+$/.test(w); });
   q.unknown = left;

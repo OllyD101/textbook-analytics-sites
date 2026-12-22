@@ -110,16 +110,37 @@ function hbAnswer() {
   out.classList.add('on');
   var q = null; try { q = askParse(v); } catch (e) {}
   var html = '', intent = '';
-  try { intent = _hbIntent(v, q); } catch (e) { console.warn('hub intent', e); }
-  if (intent) html = intent;
+  var which = q && q.suggest ? q.suggest.filter(function(x) { return /^Which /.test(x.label) && x.replace; })[0] : null;
+  // a question with a part it couldn't use: say which part, and give no answer rather than a wrong one
+  var missed = q && q.meas ? [].concat(q.unknown || [], q.dropped || []) : [];
+  if (which) html = _hbWhich(which, v);
+  else if (q && q.meas && (missed.length || q.blocked)) html = _hbMissed(q, missed);
+  else { try { intent = _hbIntent(v, q); } catch (e) { console.warn('hub intent', e); } }
+  if (html) {}
+  else if (intent) html = intent;
   else if (q && q.meas && !q.suggest.length && !q.blocked) html = _hbStatAnswer(q, v);
   else if (q && q.meas) html = '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">ALMOST THERE</span></div><p class="hb-note">I’m not sure which you mean. <button type="button" class="hb-chip" onclick="hbGo()">Open the question page</button></p>' + (askHelpHtml(q) || '') + '</div>';
-  var finds = intent && /data-go="profile"|HEAD TO HEAD/.test(intent) ? '' : _hbFind(v);
+  var finds = (intent && /data-go="profile"|HEAD TO HEAD/.test(intent)) || which || missed.length ? '' : _hbFind(v);
   if (finds) html += finds;
   if (!html) html = '<div class="hb-card"><p class="hb-note">Nothing found for “' + _esc(v) + '”. Try a player’s name, a club, or a question like “most wickets in 2025”.</p></div>';
   out.innerHTML = html;
   out.querySelectorAll('[data-go]').forEach(function(b) { b.onclick = function() { _hbOpen(b.dataset.go, b.dataset.v); }; });
+  out.querySelectorAll('[data-which]').forEach(function(b) { b.onclick = function() { box.value = b.dataset.which; hbAnswer(); box.focus(); }; });
   out.querySelectorAll('[data-mc]').forEach(function(b) { b.onclick = function() { var a = b.dataset.mc.split('|'); openMatchCentre(a[0], a[1], a.slice(2).join('|')); }; });
+}
+// "Callis v Driffield" with two Callises: ask which, and fill the whole name in
+function _hbWhich(s, v) {
+  var re = new RegExp('\\b' + s.replace.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+  return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">' + _esc(s.label) + '</span></div><div class="hb-chipline">' +
+    s.options.map(function(o) { return '<button type="button" class="hb-chip" data-which="' + _esc(v.replace(re, o)) + '">' + _esc(o) + '</button>'; }).join('') + '</div></div>';
+}
+// a stats question with a part we couldn't use ("in May", "for the 4th XI", "v Atlantis", "1990")
+function _hbMissed(q, missed) {
+  var notes = (q.notes || []).filter(function(n) { return /no data|don\u2019t know|can\u2019t/.test(n); });
+  return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">NOT SURE</span></div>' +
+    (missed.length ? '<p class="hb-note">I didn\u2019t understand: ' + missed.map(function(w) { return '<b>' + _esc(w) + '</b>'; }).join(', ') + '. So I haven\u2019t answered, rather than guess.</p>' : '') +
+    notes.map(function(n) { return '<p class="hb-note">' + _esc(n) + '</p>'; }).join('') +
+    '<p class="hb-note">Try it without that part, or open it in Stat Query to change it.</p><div class="hb-foot"><button type="button" class="hb-chip strong" data-go="full">Open in Stat Query ' + _hbIco(HB_I.arrow) + '</button></div></div>';
 }
 function _hbOpen(kind, v) {
   if (kind === 'player') sdOpenProfile(v);
