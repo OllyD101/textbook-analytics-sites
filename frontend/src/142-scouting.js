@@ -34,19 +34,42 @@ function scoutLeague(name, el, done, xi) {   // done(html): told what was drawn 
     return s.twins ? [null, null] : Promise.all([_lgFileFor(y, s.xi), early ? _lgFileFor(prev, s.xi) : null]).catch(function() { return [null, null]; });
   })).then(function(files) {
     if (req !== SC.req || !document.body.contains(el)) return;
-    el.innerHTML = spots.map(function(s, i) { return _scCard(name, s, y, files[i][0], early ? files[i][1] : null); }).join('');
+    // one XI at a time: their team in the division we're asked about first, the others behind a switcher
+    var pick = spots.length > 1 ? '<div class="sc-pick" role="group" aria-label="Their XI">' + spots.map(function(s, i) {
+      return '<button type="button" data-sc-pick="' + i + '" aria-pressed="' + (i === 0) + '"' + (i === 0 ? ' class="on"' : '') + '>' + _esc(_scPickLabel(name, s, files[i][0])) + '</button>'; }).join('') + '</div>' : '';
+    el.innerHTML = '<h2 class="sc-h2">Their side' + (spots.length > 1 ? 's' : '') + ' in ' + _esc(y) + '</h2>' + pick +
+      spots.map(function(s, i) { return _scCard(name, s, y, files[i][0], early ? files[i][1] : null, i); }).join('');
+    sdStart(el.querySelector('.sc-xi'));
     if (done) done(el.innerHTML);
   }).catch(function() { if (req === SC.req) el.innerHTML = ''; });
 }
-function _scCard(name, s, y, file, last) {
-  var r = s.row, div = _lgDiv(s.xi, y), side = function(g, f) { return lgSideOf(g, f.teams, name, s.theirXi); };
-  var label = _esc(String(name).replace(/\s+c\.?c\.?$/i, '')) + (s.theirXi ? ' ' + s.theirXi + ' XI' : '');
-  if (file && !s.theirXi) {   // the file names their XI when the table doesn't
-    var g0 = file.games.filter(function(g) { return side(g, file); })[0];
-    if (g0) { var xi0 = lgXiOf(file.teams[g0[side(g0, file)]]); if (xi0) label += ' ' + xi0 + ' XI'; }
+// "Kirkella 1st XI": the club and its XI, from the table row or, when that hasn't one, the season's file
+function _scTeamLabel(name, s, file) {
+  var label = String(name).replace(/\s+c\.?c\.?$/i, '') + (s.theirXi ? ' ' + s.theirXi + ' XI' : '');
+  if (file && !s.theirXi) {
+    var side = function(g) { return lgSideOf(g, file.teams, name, s.theirXi); }, g0 = file.games.filter(side)[0];
+    if (g0) { var xi0 = lgXiOf(file.teams[g0[side(g0)]]); if (xi0) label += ' ' + xi0 + ' XI'; }
   }
+  return label;
+}
+// the switcher's short name: their XI ("2nd XI"), or which of our XIs they play when the XI isn't known
+function _scPickLabel(name, s, file) {
+  var club = String(name).replace(/\s+c\.?c\.?$/i, ''), rest = _scTeamLabel(name, s, file).slice(club.length).trim();
+  return rest || 'v our ' + s.xi + ' XI';
+}
+document.addEventListener('click', function(e) {
+  var b = e.target.closest && e.target.closest('[data-sc-pick]'); if (!b) return;
+  var box = b.closest('.sc-pick').parentNode, i = +b.dataset.scPick;
+  [].forEach.call(box.querySelectorAll('[data-sc-pick]'), function(x) { var on = +x.dataset.scPick === i; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+  [].forEach.call(box.querySelectorAll('.sc-xi'), function(c) { c.hidden = +c.dataset.scI !== i; });
+  sdStart(box.querySelector('.sc-xi[data-sc-i="' + i + '"]'));
+});
+function _scCard(name, s, y, file, last, i) {
+  var r = s.row, div = _lgDiv(s.xi, y), side = function(g, f) { return lgSideOf(g, f.teams, name, s.theirXi); };
+  var label = _esc(_scTeamLabel(name, s, file));
   var form = lgForm(file, name, s.theirXi);
-  var pos = r.P ? '<p class="sc-pos"><b>' + _lgOrd(r.pos || 0) + ' of ' + s.n + '</b><span>' + _lgPts(r.pts || 0) + ' · played ' + r.P + ', won ' + (r.W || 0) + ', lost ' + (r.L || 0) + '</span>' + (form.length ? _lgFormBoxes(form) : '') + '</p>'
+  var pos = r.P ? '<p class="sc-pos"><b>' + _lgOrd(r.pos || 0) + '</b><span>of ' + s.n + ' · ' + _lgPts(r.pts || 0) + '</span>' + (form.length ? _lgFormBoxes(form) : '') + '</p>' +
+      '<p class="sc-played">Played ' + r.P + ', won ' + (r.W || 0) + ', lost ' + (r.L || 0) + '</p>'
     : '<p class="sc-pos"><span>No games played yet.</span></p>';
   // their last three games, against anyone
   var games = file ? file.games.filter(function(g) { return side(g, file); }).sort(function(a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id; }).slice(0, 3) : [];
@@ -64,10 +87,11 @@ function _scCard(name, s, y, file, last) {
   var bat = top(ps.filter(function(p) { return p.inns; }), function(a, b) { return b.runs - a.runs; }, function(p) { return p.runs + ' runs <small>' + p.inns + ' inns · HS ' + p.hs + (p.hsNo ? '*' : '') + '</small>'; });
   var bowl = top(ps.filter(function(p) { return p.wkts; }), function(a, b) { return b.wkts - a.wkts || a.bRuns - b.bRuns; }, function(p) { return p.wkts + ' wkt' + (p.wkts === 1 ? '' : 's') + ' <small>best ' + p.bw + '-' + p.br + '</small>'; });
   var twinNote = s.twins ? '<p class="fx-empty">They have two teams in this division, so their games and players aren’t shown here.</p>' : '';
-  return '<section class="op-card sc-xi"><div class="op-card-h"><h3>' + label + ' in the league</h3><small>' + _esc(div ? div + ', ' : '') + y + '</small></div>' + pos + twinNote +
+  return '<section class="op-card sc-xi" data-sc-i="' + (i || 0) + '"' + (i ? ' hidden' : '') + ' aria-label="' + label + ' in the league">' +
+    '<div class="sc-head"><p class="sc-eye">' + label + (div ? ' · ' + _esc(div) : '') + '</p>' + pos + '</div>' + twinNote +
+    (s.twins ? '' : _sdDeepHTML(name, s.xi, s.theirXi, y)) +
     (gHTML ? '<h4>Their last games</h4><div class="sc-games">' + gHTML + '</div>' : '') +
     (bat || bowl ? '<div class="sc-two"><div class="sc-bat"><h4>Top batters, ' + tag + '</h4>' + (bat || '<p class="fx-empty">None yet.</p>') + '</div><div class="sc-bowl"><h4>Top bowlers, ' + tag + '</h4>' + (bowl || '<p class="fx-empty">None yet.</p>') + '</div></div>' : '') +
-    (s.twins ? '' : _sdDeepHTML(name, s.xi, s.theirXi, y)) +
     '</section>';
 }
 
