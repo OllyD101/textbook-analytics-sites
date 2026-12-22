@@ -5143,7 +5143,17 @@ function _shortDate(iso, withDay) {
   var d = _isoDay(iso);
   return (withDay ? _DAYS[d.getDay()] + ' ' : '') + ('0' + d.getDate()).slice(-2) + ' ' + _MONTHS[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2);
 }
-function _esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function _esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+// A value as one argument in inline click code: onclick="goToPlayer(' + _jsArg(name) + ')". _esc alone isn't enough
+// there, because the browser turns &#39; back into ' before the code runs; JSON quotes it, then _esc makes it safe in "...".
+function _jsArg(v) { return _esc(JSON.stringify(v == null ? '' : String(v))); }
+// Live-score rows come from the database: no markup, and curly quotes for straight ones (O'Neill still reads right)
+function _liveClean(v) {
+  if (typeof v === 'string') return v.replace(/[<>]/g, '').replace(/'/g, '\u2019').replace(/"/g, '\u201d');
+  if (Array.isArray(v)) return v.map(_liveClean);
+  if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function(k) { o[k] = _liveClean(v[k]); }); return o; }
+  return v;
+}
 function _latestMatchDate() {
   return CRICKET_DATA.matches.reduce(function(a, m) { return m.Date > a ? m.Date : a; }, '');
 }
@@ -9350,7 +9360,7 @@ function renderStatQueryWar(cat, measure) {
     (results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.playerOnly}')">${r.name}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.playerOnly)})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -9494,7 +9504,7 @@ function renderStatQueryGames(measure, groupBy) {
   document.querySelector('#tblStatQuery tbody').innerHTML = results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.name.split(' \u2014')[0]}')">${r.name}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.name.split(' \u2014')[0])})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -9654,7 +9664,7 @@ function runStatQueryLeaderboard(cat) {
   document.querySelector('#tblStatQuery tbody').innerHTML = results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.name.split(' \u2014')[0]}')">${r.name}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.name.split(' \u2014')[0])})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -9718,7 +9728,7 @@ function runStatQueryList(cat) {
       '<th>Date</th><th>Team</th><th>Player</th><th>Opponent</th><th>Pos</th><th>Runs</th><th>Balls</th><th>SR</th><th>Dismissal</th><th>Result</th>';
     tbody.innerHTML = rows.map(r => `<tr>
       <td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team}</span></td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.Batter}')">${r.Batter}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.Batter)})">${r.Batter}</td>
       <td>${r.Opponent}</td><td>${r.Pos||'-'}</td>
       <td class="highlight">${r.Runs}${r.Dismissal==='Not Out'?'*':''}</td>
       <td>${r.Balls||'-'}</td><td>${typeof r.SR==='number'?r.SR.toFixed(1):'-'}</td>
@@ -9729,7 +9739,7 @@ function runStatQueryList(cat) {
       '<th>Date</th><th>Team</th><th>Player</th><th>Opponent</th><th>Overs</th><th>Runs</th><th>Wickets</th><th>Econ</th><th>Result</th>';
     tbody.innerHTML = rows.map(r => `<tr>
       <td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team}</span></td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.Bowler}')">${r.Bowler}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.Bowler)})">${r.Bowler}</td>
       <td>${r.Opponent}</td><td>${r.Overs}</td><td>${r.Runs||0}</td>
       <td class="highlight">${r.Wickets||0}</td><td>${typeof r.Economy==='number'?r.Economy.toFixed(2):'-'}</td>
       <td><span class="badge badge-${r['W/L']==='W'?'w':'l'}">${r['W/L']}</span></td>
@@ -9743,7 +9753,7 @@ function runStatQueryList(cat) {
       const resBadge = res ? '<span class="badge badge-' + (res==='W'?'w':'l') + '">' + res + '</span>' : '-';
       return '<tr>' +
         '<td>' + r.Date + '</td><td><span class="badge badge-' + xiClass(r.Team) + '">' + r.Team + '</span></td>' +
-        '<td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(\'' + r.Fielder + '\')">' + r.Fielder + '</td>' +
+        '<td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(' + _jsArg(r.Fielder) + ')">' + _esc(r.Fielder) + '</td>' +
         '<td>' + r.Opponent + '</td><td>' + r.Dismissal + '</td><td>' + (r.Bowler||'-') + '</td>' +
         '<td>' + resBadge + '</td>' +
       '</tr>';
@@ -11155,7 +11165,7 @@ async function loadLiveScores() {
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
     if (!r.ok) return;
     var rows = await r.json();
-    LIVE_SCORES = rows.map(function(x) { return x.data; }).sort(function(a, b) { return XI_ORDER.indexOf(a.team) - XI_ORDER.indexOf(b.team); });
+    LIVE_SCORES = rows.map(function(x) { return _liveClean(x.data); }).sort(function(a, b) { return XI_ORDER.indexOf(a.team) - XI_ORDER.indexOf(b.team); });
   } catch (e) { return; }
   renderLiveScores();
   // keep refreshing every minute while any of today's games is still going (and the page is on screen)
@@ -11183,7 +11193,7 @@ function _lsCard(g) {
     '<span class="ls-st">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + st[0] + '</span></div>' +
     (inns ? '<div class="lr-sc">' + inns + '</div>' : '') + (g.wc && (g.status === 'live' || g.status === 'innings break') && typeof wcBar === 'function' ? wcBar('Hessle', g.wc.us, g.opponent || 'Opponents', g.wc.them, true, false) : '') + lines.map(function(l) { return '<div class="ls-line">' + l + '</div>'; }).join('') +
     '<div class="ls-foot">Updated ' + _ago(g.updated) + (vid ? ' &middot; <a href="#" onclick="showPage(\'watch\');return false">Watching live &rarr;</a>' : '') +
-    (g.status !== 'result' ? '<button type="button" class="ls-follow" onclick="openAlertSettings(\'' + g.team + '\')">&#128276; Follow</button>' : '') + '</div></div>';
+    (g.status !== 'result' ? '<button type="button" class="ls-follow" onclick="openAlertSettings(' + _jsArg(g.team) + ')">&#128276; Follow</button>' : '') + '</div></div>';
 }
 function renderLiveScores() {
   var html = LIVE_SCORES.length ? '<section class="ov-block ls-wrap" aria-label="Today’s scores"><div class="lr-head"><span class="lr-title">Today’s scores</span><span class="lr-record">From the scorers’ app, refreshed every minute</span></div><div class="lr-grid">' + LIVE_SCORES.map(_lsCard).join('') + '</div></section>' : '';
@@ -14389,7 +14399,7 @@ function sqxPaint() {
   else if (player && rows.length === 1) {
     var r0 = rows[0];
     body = '<section class="sqx-card sqx-solo"><b>' + _esc(r0.value) + '</b><span>' + _esc(m ? m.label.replace(/^Total /, '') : '') + '</span><small>' + _esc(r0.count) + ' ' + _esc(count.toLowerCase()) + '</small>' +
-      '<div class="sqx-solo-go"><button type="button" class="sqx-copy" data-mode="season">See it by season</button><button type="button" class="sqx-copy" data-mode="opponent">By opponent</button>' + (player.indexOf(' & ') === -1 ? '<button type="button" class="sqx-copy" onclick="sdOpenProfile(\'' + _esc(player).replace(/'/g, "\\'") + '\')">Open profile</button>' : '') + '</div></section>';
+      '<div class="sqx-solo-go"><button type="button" class="sqx-copy" data-mode="season">See it by season</button><button type="button" class="sqx-copy" data-mode="opponent">By opponent</button>' + (player.indexOf(' & ') === -1 ? '<button type="button" class="sqx-copy" onclick="sdOpenProfile(' + _jsArg(player) + ')">Open profile</button>' : '') + '</div></section>';
   } else {
     var own = !SQX.sort || (SQX.sort.col === 'value' && SQX.sort.dir === (_sqxLowBest(m) ? 1 : -1));   // ranked by its own measure
     body = '<section class="sqx-card">' + _sqxTable(rows, m, count, true, own && rows.length >= 3) + '</section>' +
@@ -14455,7 +14465,7 @@ function _stFace(n, cls) { return _hbFace(n, 'st-face ' + (cls || '')); }
 function _stCut(n) { var p = photoFor(n); return p ? '<img class="st-cut" src="' + p + '" alt="">' : ''; }
 function _stCrest(o) { return '<span class="st-cr">' + (crestHTML(o) || '') + '</span>'; }
 function _stShort(o) { return String(o || '').replace(/ CC$/, ''); }
-function _stQ(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+function _stQ(s) { return _esc(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }   // inside onclick="f('...')": JS-escaped, then safe in "..." 
 function _stMC(r) { return 'openMatchCentre(\'' + r.Date + '\',\'' + r.Team + '\',\'' + _stQ(r.Opponent) + '\')'; }
 function _stProf(n) { return 'sdOpenProfile(\'' + _stQ(n) + '\')'; }
 
@@ -14781,7 +14791,7 @@ function renderStAwards() {
   var lb = function(o) { return Object.keys(o).map(function(n) { return { name: n, v: o[n], d: o[n], c: 0 }; }).sort(function(p, q) { return q.v - p.v; }); };
   hub.innerHTML = '<section class="st-hero st-aw"><div class="st-aw-h"><div><div class="st-eye">PLAYERS OF THE SEASON · ' + yr + '</div><h2>One for each XI</h2></div>' + sel + '</div><div class="st-pos-row">' + pc + '</div></section>' +
     (potm.length ? '<div class="st-sec"><h2>Player of the Month · ' + yr + '</h2>' + _stLink('Every month', 'stAwTab(\'potm\')') + '</div><div class="st-potm">' + potm.map(function(p) {
-      return '<button type="button" class="st-potm-c" onclick="stAwTab(\'potm\');stPotm(\'' + p[1] + '\')"><b>' + p[1].split(' ')[0].toUpperCase() + '</b>' + _stFace(p[2], 'lg') + '<span>' + _esc(p[2]) + '</span></button>'; }).join('') + '</div>' : '') +
+      return '<button type="button" class="st-potm-c" onclick="stAwTab(\'potm\');stPotm(' + _jsArg(p[1]) + ')"><b>' + p[1].split(' ')[0].toUpperCase() + '</b>' + _stFace(p[2], 'lg') + '<span>' + _esc(p[2]) + '</span></button>'; }).join('') + '</div>' : '') +
     '<div class="st-grid2">' + _stCard('Man of the Match · ' + yr, lb(mm), '', 'stAwTab(\'motm\')', 6, 'Every Man of the Match') + _stCard('Man of the Match · all time', lb(mmA), '', 'stAwTab(\'leaderboard\')', 6, 'Full leaderboard') + '</div>';
   renderStPOS(pos, years); renderStPotmCal();
 }
@@ -16369,7 +16379,7 @@ async function loadLeagueLive() {
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     var today = _lgToday();
-    LG_LIVE = (await r.json()).map(function(x) { return x.data; }).filter(function(g) { return g && g.date === today && g.teams && g.key; });
+    LG_LIVE = (await r.json()).map(function(x) { return _liveClean(x.data); }).filter(function(g) { return g && g.date === today && g.teams && g.key; });
   } catch (e) { if (LG_LIVE.length) { clearTimeout(_lglTimer); _lglTimer = setTimeout(loadLeagueLive, 60000); } return; }   // a failed check: try again next minute
   renderLeagueLive();
   clearTimeout(_lglTimer);   // every minute while a game is unfinished and the page is on screen

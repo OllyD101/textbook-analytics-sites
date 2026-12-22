@@ -15,7 +15,7 @@ async function loadLeagueLive() {
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     var today = _lgToday();
-    LG_LIVE = (await r.json()).map(function(x) { return x.data; }).filter(function(g) { return g && g.date === today && g.teams && g.key; });
+    LG_LIVE = (await r.json()).map(function(x) { return _liveClean(x.data); }).filter(function(g) { return g && g.date === today && g.teams && g.key; });
   } catch (e) { if (LG_LIVE.length) { clearTimeout(_lglTimer); _lglTimer = setTimeout(loadLeagueLive, 60000); } return; }   // a failed check: try again next minute
   renderLeagueLive();
   clearTimeout(_lglTimer);   // every minute while a game is unfinished and the page is on screen

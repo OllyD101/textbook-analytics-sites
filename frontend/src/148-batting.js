@@ -16,7 +16,7 @@ function _stFace(n, cls) { return _hbFace(n, 'st-face ' + (cls || '')); }
 function _stCut(n) { var p = photoFor(n); return p ? '<img class="st-cut" src="' + p + '" alt="">' : ''; }
 function _stCrest(o) { return '<span class="st-cr">' + (crestHTML(o) || '') + '</span>'; }
 function _stShort(o) { return String(o || '').replace(/ CC$/, ''); }
-function _stQ(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+function _stQ(s) { return _esc(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }   // inside onclick="f('...')": JS-escaped, then safe in "..." 
 function _stMC(r) { return 'openMatchCentre(\'' + r.Date + '\',\'' + r.Team + '\',\'' + _stQ(r.Opponent) + '\')'; }
 function _stProf(n) { return 'sdOpenProfile(\'' + _stQ(n) + '\')'; }
 
@@ -342,7 +342,7 @@ function renderStAwards() {
   var lb = function(o) { return Object.keys(o).map(function(n) { return { name: n, v: o[n], d: o[n], c: 0 }; }).sort(function(p, q) { return q.v - p.v; }); };
   hub.innerHTML = '<section class="st-hero st-aw"><div class="st-aw-h"><div><div class="st-eye">PLAYERS OF THE SEASON · ' + yr + '</div><h2>One for each XI</h2></div>' + sel + '</div><div class="st-pos-row">' + pc + '</div></section>' +
     (potm.length ? '<div class="st-sec"><h2>Player of the Month · ' + yr + '</h2>' + _stLink('Every month', 'stAwTab(\'potm\')') + '</div><div class="st-potm">' + potm.map(function(p) {
-      return '<button type="button" class="st-potm-c" onclick="stAwTab(\'potm\');stPotm(\'' + p[1] + '\')"><b>' + p[1].split(' ')[0].toUpperCase() + '</b>' + _stFace(p[2], 'lg') + '<span>' + _esc(p[2]) + '</span></button>'; }).join('') + '</div>' : '') +
+      return '<button type="button" class="st-potm-c" onclick="stAwTab(\'potm\');stPotm(' + _jsArg(p[1]) + ')"><b>' + p[1].split(' ')[0].toUpperCase() + '</b>' + _stFace(p[2], 'lg') + '<span>' + _esc(p[2]) + '</span></button>'; }).join('') + '</div>' : '') +
     '<div class="st-grid2">' + _stCard('Man of the Match · ' + yr, lb(mm), '', 'stAwTab(\'motm\')', 6, 'Every Man of the Match') + _stCard('Man of the Match · all time', lb(mmA), '', 'stAwTab(\'leaderboard\')', 6, 'Full leaderboard') + '</div>';
   renderStPOS(pos, years); renderStPotmCal();
 }

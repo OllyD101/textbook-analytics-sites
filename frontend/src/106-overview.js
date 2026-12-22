@@ -21,7 +21,17 @@ function _shortDate(iso, withDay) {
   var d = _isoDay(iso);
   return (withDay ? _DAYS[d.getDay()] + ' ' : '') + ('0' + d.getDate()).slice(-2) + ' ' + _MONTHS[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2);
 }
-function _esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function _esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+// A value as one argument in inline click code: onclick="goToPlayer(' + _jsArg(name) + ')". _esc alone isn't enough
+// there, because the browser turns &#39; back into ' before the code runs; JSON quotes it, then _esc makes it safe in "...".
+function _jsArg(v) { return _esc(JSON.stringify(v == null ? '' : String(v))); }
+// Live-score rows come from the database: no markup, and curly quotes for straight ones (O'Neill still reads right)
+function _liveClean(v) {
+  if (typeof v === 'string') return v.replace(/[<>]/g, '').replace(/'/g, '\u2019').replace(/"/g, '\u201d');
+  if (Array.isArray(v)) return v.map(_liveClean);
+  if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function(k) { o[k] = _liveClean(v[k]); }); return o; }
+  return v;
+}
 function _latestMatchDate() {
   return CRICKET_DATA.matches.reduce(function(a, m) { return m.Date > a ? m.Date : a; }, '');
 }
