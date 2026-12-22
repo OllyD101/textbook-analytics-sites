@@ -20,6 +20,9 @@ function lgSeasonsWithFiles(idx, xi) {
 var _LG_DASH = ' – ';
 function lgClubOf(n) { n = String(n || ''); var i = n.lastIndexOf(_LG_DASH); return i === -1 ? n : n.slice(0, i); }
 function lgXiOf(n) { n = String(n || ''); var i = n.lastIndexOf(_LG_DASH); if (i === -1) return ''; var m = /\b(\d+)(?:st|nd|rd|th)\b/i.exec(n.slice(i + 3)); return m ? m[1] + ({ 1: 'st', 2: 'nd', 3: 'rd' }[m[1]] || 'th') : ''; }
+// which of a club's teams a name is: '3rd', 'sunday' ('Beverley Town CC – 3rd XI', a table row's xi '3rd XI'); '' when not given
+function lgTeamLabel(n) { n = String(n || ''); var i = n.lastIndexOf(_LG_DASH), t = (i === -1 ? n : n.slice(i + 3)).replace(/\s*xi\s*$/i, '').trim().toLowerCase(); return i === -1 && !/\bxi\s*$/i.test(n) ? '' : t; }
+function lgRowLabel(r) { return r && r.xi ? lgTeamLabel(r.xi) : ''; }
 function lgIsHessle(n) { return _crestKey(lgClubOf(n)) === 'hessle'; }
 // Play-Cricket's result text: "<club> - <team> - Won", "<club> - <team> won by …", "<club> - <team> - Conceded" (that side gave the game
 // up), "Match tied", "Match drawn", "Abandoned", "Cancelled". Unreadable text gives nothing, never a guess.

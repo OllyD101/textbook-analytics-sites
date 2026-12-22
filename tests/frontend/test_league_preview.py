@@ -89,3 +89,23 @@ def test_no_preview_once_some_divisions_have_started(browser, site_url):
     page.evaluate("() => { LEAGUE_HISTORY['2027']['1st'].rows[0].P = 3; renderLg(); }")
     assert page.locator("#lgtab-preview").count() == 0
     assert errors == []
+
+
+def test_a_clubs_other_xi_is_not_last_seasons_team(browser, site_url):
+    """Olly: Beverley's 3rd XI went up and their 4th XI came into our division; the preview showed the 4ths as the 3rds.
+    Rows now say which XI they are; one that wasn't in any of our divisions last season is new, whatever its club did."""
+    page, errors = open_site(browser, site_url, width=390)
+    serve_league(page)
+    page.evaluate("() => showPage('league')")
+    page.evaluate("""() => {
+      const row = (t, xi, isH) => ({ pos: 0, team: t, short: t.replace(/ CC$/, ''), xi: xi, P: 0, W: 0, T: 0, L: 0, pts: 0, nrr: 0, isHessle: !!isH, rem: 0 });
+      LEAGUE_HISTORY['2027'] = { '1st': { division_name: 'Premier Division', rows: [
+        row('Cottingham CC', '1st XI'), row('Hessle CC', '1st XI', true), row('Beverley Town CC', '2nd XI')] } };
+      renderLg.done = 0; lgSetTab('preview');
+    }""")
+    page.wait_for_selector(".lpv-div .lpv-t", timeout=15000)
+    bev = page.locator(".lpv-t", has_text="Beverley").first.inner_text()
+    assert "Beverley Town 2nd XI" in bev and "New" in bev and "last season" not in bev
+    cot = page.locator(".lpv-t", has_text="Cottingham").first.inner_text()
+    assert "1st last season" in cot and "P2000" in cot
+    assert errors == []

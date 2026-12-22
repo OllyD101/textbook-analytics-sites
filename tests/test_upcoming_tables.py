@@ -114,3 +114,15 @@ def test_preseason_entry_does_not_block_the_final_table():
     """An XI that never played its season keeps an all-zero entry; league_history must still fetch the real one."""
     zero = {"rows": [{"P": 0, "isHessle": True}]}
     assert run._preseason(zero) and not run._preseason({"rows": [{"P": 3, "isHessle": True}]})
+
+
+def test_table_rows_keep_which_xi_each_team_is():
+    """Olly: Beverley's 3rd XI went up and their 4th XI came into our division. A row has to say which XI it is."""
+    lt = {"headings": {"column_1": "Team", "column_2": "P", "column_3": "W", "column_4": "L", "column_5": "PTS"},
+          "values": [{"position": "1", "team_id": "77", "column_1": "Beverley Town CC - 4th XI", "column_2": "0", "column_3": "0", "column_4": "0", "column_5": "0"},
+                     {"position": "2", "column_1": "Cottingham CC - Sunday XI", "column_2": "0", "column_3": "0", "column_4": "0", "column_5": "0"},
+                     {"position": "3", "column_1": "Hessle CC - 2nd XI", "column_2": "0", "column_3": "0", "column_4": "0", "column_5": "0"},
+                     {"position": "4", "column_1": "Welton CC", "column_2": "0", "column_3": "0", "column_4": "0", "column_5": "0"}]}
+    rows = run.parse_league(lt, "2nd")["rows"]
+    assert [(r["team"], r["xi"]) for r in rows] == [("Beverley Town CC", "4th XI"), ("Cottingham CC", "Sunday XI"), ("Hessle CC 2nd XI", "2nd XI"), ("Welton CC", "")]
+    assert rows[0]["tid"] == "77" and "tid" not in rows[1]
