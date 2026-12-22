@@ -2022,3 +2022,12 @@ html{touch-action:manipulation}
 .mn-alerts span{flex:1;display:flex;flex-direction:column;gap:1px;}
 .mn-alerts b{font-size:0.98rem;}
 .mn-alerts small{font-size:0.78rem;color:var(--muted);}
+
+/* iPhone edges: viewport-fit=cover (000-head.html) makes iOS report the notch and the home-bar area, so the
+   env(safe-area-inset-*) spacing used through this file takes effect. Turned sideways, keep content clear of the notch. */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+@media(max-width:768px){
+  .tabbar{left:max(14px,calc(env(safe-area-inset-left) + 8px));right:max(14px,calc(env(safe-area-inset-right) + 8px));}
+  .tabbar.tb-small{left:max(64px,calc(env(safe-area-inset-left) + 48px));right:max(64px,calc(env(safe-area-inset-right) + 48px));}
+  .a2hs{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));}
+}
