@@ -125,7 +125,8 @@ function renderOppTeam() {
   el.onclick = function(e) { var t = e.target.closest('[data-mc]'); if (t && !e.target.closest('a')) { var q = t.dataset.mc.split('|'); openMatchCentre(q[0], q[1], q[2]); } };
 }
 // links from elsewhere (search, Match Centre, profiles) open the club's page
-openOppDetail = function(name, xi) { var ap = document.querySelector('.page.active'); if (!ap || ap.id !== 'page-opponents') showPage('opponents', null); _opOpen(name, xi); };
-closeOppDetail = function() { OP.sel = null; renderOpponents(); };
+// the club goes in the address (?page=opponents&opponent=...), so its page can be shared, reloaded and gone back from
+openOppDetail = function(name, xi) { var ap = document.querySelector('.page.active'); if (!ap || ap.id !== 'page-opponents') showPage('opponents', null); _opOpen(name, xi); updateURL({ page: 'opponents', opponent: name }); };
+closeOppDetail = function() { OP.sel = null; renderOpponents(); updateURL({ page: 'opponents', opponent: null }); };
 filterOppSearch = function(q) { OP.q = q || ''; renderOpponents(); };
 
