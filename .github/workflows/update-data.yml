@@ -107,8 +107,7 @@ jobs:
             echo "Nothing new to publish."
           else
             git commit -m "Update data from Play-Cricket ($(date -u +'%Y-%m-%d %H:%M') UTC)"
-            git pull --rebase --autostash   # the live-stream check may have saved docs/live.json meanwhile
-            git push
+            bash pipeline/push_retry.sh   # another job may have saved a moment earlier: pull, rebase, try again
           fi
 
       - name: Send result alerts

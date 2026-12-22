@@ -70,13 +70,12 @@ jobs:
         run: |
           git config user.name "dashboard-bot"
           git config user.email "dashboard-bot@users.noreply.github.com"
-          for f in docs/live.json docs/videos.json; do
+          for f in docs/live.json; do   # videos.json belongs to the results update (one writer per file, so saves never clash)
             if [ -e "$f" ]; then git add "$f"; fi
           done
           if git diff --cached --quiet; then
             echo "No change."
           else
             git commit -m "Live stream status ($(date -u +'%H:%M') UTC)"
-            git pull --rebase --autostash
-            git push
+            bash pipeline/push_retry.sh   # another job may have saved a moment earlier: pull, rebase, try again
           fi

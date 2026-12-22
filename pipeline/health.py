@@ -1,0 +1,102 @@
+"""The daily health check (.github/workflows/health-check.yml): notices when something has quietly stopped.
+
+- A game in docs/fixtures.csv more than 3 days ago with no result on the site (the results update is failing).
+- Yesterday was a match day but no live scores were saved (the live-score job is failing quietly).
+- Notification sign-ups unused for 12 months are cleared out (docs/privacy.html promises it).
+- After 50 days with no commits (the off season), it says so, so the workflow can make a keep-alive commit:
+  GitHub switches off a public repository's scheduled jobs after 60 days without one.
+
+Prints one line per problem and writes them to health.txt (empty when all's well). Never fails the run itself.
+    python pipeline/health.py
+"""
+import json
+import os
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+
+def _d(d):
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+def missing_results(fixtures, matches, today, grace_days=3):
+    have = {(m["Date"], m["Team"]) for m in matches}
+    out = []
+    for g in fixtures:
+        if today - timedelta(days=21) <= g["date"] <= today - timedelta(days=grace_days) and (g["date"].isoformat(), g["xi"]) not in have:
+            out.append(f"No result on the site for the {g['xi']} XI game on {_d(g['date'])}" + (f" (v {g['opponent']})." if g.get("opponent") else "."))
+    return out
+
+
+def missing_live(fixtures, live_rows, today):
+    y = today - timedelta(days=1)
+    if not any(g["date"] == y for g in fixtures):
+        return []
+    if any((r.get("updated_at") or "")[:10] == y.isoformat() for r in live_rows):
+        return []
+    return [f"No live scores were saved on {_d(y)}, a match day."]
+
+
+def needs_keep_alive(last_commit, today, days=50):
+    return (today - last_commit).days >= days
+
+
+def _supabase(method, path):
+    url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
+    if not url or not key:
+        return None
+    req = urllib.request.Request(f"{url}/rest/v1/{path}", method=method)
+    req.add_header("apikey", key); req.add_header("Authorization", "Bearer " + key)
+    with urllib.request.urlopen(req, timeout=20) as r:
+        body = r.read()
+        return json.loads(body) if body else []
+
+
+def main():
+    sys.path.insert(0, HERE)
+    import fixtures
+    from run import load_json, load_site_data
+    today = datetime.now(timezone.utc).date()
+    problems, notes = [], []
+    games, _ = fixtures.load()
+    fwd = load_json(os.path.join(HERE, "key_map.json"))
+    cfg = load_json(os.path.join(HERE, "config.json"))
+    data = load_site_data(os.path.join(ROOT, cfg["data_path"]), {v: k for k, v in fwd.items()})
+    problems += missing_results(games, data["matches"], today)
+    try:
+        since = (today - timedelta(days=2)).isoformat()
+        rows = _supabase("GET", "live_scores?" + urllib.parse.urlencode({"select": "updated_at", "updated_at": "gte." + since}))
+        if rows is not None:
+            problems += missing_live(games, rows, today)
+    except Exception as e:
+        problems.append(f"Couldn't read live scores from Supabase ({e}). If it's been idle a week, Supabase may have paused it.")
+    try:
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=365)).isoformat()
+        if _supabase("DELETE", "push_subscriptions?" + urllib.parse.urlencode({"last_seen": "lt." + cutoff})) is not None:
+            notes.append("Cleared notification sign-ups unused for 12 months.")
+    except Exception as e:
+        notes.append(f"Didn't clear old notification sign-ups ({e}); has alerts/push_setup.sql been run again?")
+    try:
+        last = subprocess.run(["git", "log", "-1", "--format=%cs"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        if last and needs_keep_alive(date.fromisoformat(last), today):
+            print("KEEP_ALIVE=1")
+    except Exception:
+        pass
+    for line in notes:
+        print("Note: " + line)
+    for line in problems:
+        print("Problem: " + line)
+    with open(os.path.join(ROOT, "health.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(problems))
+    if not problems:
+        print("All's well.")
+
+
+if __name__ == "__main__":
+    main()
