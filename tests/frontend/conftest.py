@@ -1,11 +1,20 @@
 """Shared set-up for the front-end tests: serve docs/ locally and open it in headless Chromium.
 
-The clock is frozen and every outside request is blocked (Chart.js is served from node_modules), so
-the same code always produces the same page. Run `npm install` once first, for Chart.js.
+The clock is frozen, every outside request is blocked (Chart.js is served from node_modules), and the data files
+(docs/*.json, docs/league/*.json) come from a frozen snapshot, frozen-data.tar.xz: so the same code always produces
+the same page, and a results update doesn't break open pull requests. freeze_data.py takes a new snapshot.
+Run `npm install` once first, for Chart.js.
 """
+import atexit
 import functools
 import http.server
+import io
+import lzma
+import os
 import pathlib
+import shutil
+import tarfile
+import tempfile
 import threading
 
 import pytest
@@ -17,9 +26,34 @@ CHART_JS = ROOT / "node_modules" / "chart.js" / "dist" / "chart.umd.js"
 FROZEN_NOW = "2026-12-09T12:00:00"
 
 
+def _unfreeze():
+    """The frozen data, unpacked once per test run into a temporary folder."""
+    out = pathlib.Path(tempfile.mkdtemp(prefix="hessle-frozen-"))
+    atexit.register(shutil.rmtree, out, True)
+    raw = lzma.decompress((pathlib.Path(__file__).with_name("frozen-data.tar.xz")).read_bytes())
+    with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
+        tar.extractall(out, filter="data")
+    return out
+
+
+FROZEN = _unfreeze()
+
+
+def data_file(rel):
+    """A data file as the tests see it: the frozen copy if there is one, else the live docs/ file."""
+    p = FROZEN / rel
+    return p if p.exists() else DOCS / rel
+
+
 class _Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
+
+    def translate_path(self, path):
+        real = super().translate_path(path)
+        rel = os.path.relpath(real, str(DOCS))
+        frozen = FROZEN / rel
+        return str(frozen) if not rel.startswith("..") and frozen.is_file() else real
 
 
 @pytest.fixture(scope="session")

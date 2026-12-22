@@ -2,7 +2,7 @@
 import pathlib
 import re
 
-from conftest import open_site
+from conftest import data_file, open_site
 
 SHOTS = pathlib.Path(__file__).parent / "_shots"
 
@@ -430,7 +430,7 @@ sys.path.insert(0, str(REPO / "pipeline"))
 def _site_data():
     from run import expand
     km = json.load(open(REPO / "pipeline" / "key_map.json"))
-    return expand(json.load(open(REPO / "docs" / "data.json")), {v: k for k, v in km.items()})
+    return expand(json.load(open(data_file("data.json"))), {v: k for k, v in km.items()})
 
 
 def _live_row(d, date, team):

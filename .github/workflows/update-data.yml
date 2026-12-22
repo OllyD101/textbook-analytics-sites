@@ -121,3 +121,20 @@ jobs:
         run: |
           pip install --quiet pywebpush==2.0.3 || true
           python pipeline/notify.py
+
+      # The data checker (pipeline/check_data.py): anything new goes in this run's summary page.
+      # It never stops the update; accepted findings live in pipeline/manual/data_checks_accepted.json.
+      - name: Data checks
+        if: success() && steps.gate.outputs.go == 'yes'
+        continue-on-error: true
+        run: |
+          python pipeline/check_data.py > check.txt 2>&1 || true
+          {
+            echo "## Data checks"
+            grep -E '^New issues:' check.txt || echo "The checker didn't finish: see this step's log."
+            echo
+            echo '```'
+            sed -n '/^## /,$p' check.txt | head -60
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^New issues:' check.txt || true

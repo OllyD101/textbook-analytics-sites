@@ -13,6 +13,12 @@ sys.path.insert(0, HERE)
 from run import load_site_data, load_json
 _fwd = load_json(os.path.join(HERE, 'key_map.json'))
 _path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), 'docs', 'data.json')
+
+
+def _placeholder(n):
+    """A name a scorer writes when they don't know who it was ("Unsure", "TBC", "sub"): reported once, under Placeholder names."""
+    return not n or bool(re.search(r'unsure|unknown|^\?|sub\b|^tbc', n, re.I))
+
 d = load_site_data(_path, {v: k for k, v in _fwd.items()})
 F = defaultdict(list)
 key = lambda r: (r['Date'], r['Team'])
@@ -64,14 +70,14 @@ for m in d['matches']:
     xi = {r['Batter'] for r in bat}
     for r in fld + kp:
         p = r.get('Fielder') or r.get('Keeper')
-        if xi and p not in xi and p not in names_bowl: F['Fielder not in the team sheet'].append(f"{L}: {p}")
+        if xi and p not in xi and p not in names_bowl and not _placeholder(p): F['Fielder not in the team sheet'].append(f"{L}: {p}")
     for r in bowl:
-        if xi and r['Bowler'] not in xi: F['Bowler not in the team sheet'].append(f"{L}: {r['Bowler']}")
+        if xi and r['Bowler'] not in xi and not _placeholder(r['Bowler']): F['Bowler not in the team sheet'].append(f"{L}: {r['Bowler']}")
     if len({r['Keeper'] for r in kp}) > 1: F['More than one keeper'].append(f"{L}: {sorted({r['Keeper'] for r in kp})}")
     for nm, c in Counter(r['Batter'] for r in bat).items():
-        if c > 1: F['Player listed twice'].append(f"{L}: batter {nm}")
+        if c > 1 and not _placeholder(nm): F['Player listed twice'].append(f"{L}: batter {nm}")
     for nm, c in Counter(r['Bowler'] for r in bowl).items():
-        if c > 1: F['Player listed twice'].append(f"{L}: bowler {nm}")
+        if c > 1 and not _placeholder(nm): F['Player listed twice'].append(f"{L}: bowler {nm}")
     pos = [r['Pos'] for r in bat if r['Pos'] is not None]
     if len(pos) != len(set(pos)): F['Batting positions repeated'].append(f"{L}: {sorted(pos)}")
 for r in d['batting']:
@@ -102,7 +108,7 @@ for ds, c in (('batting', 'Batter'), ('bowling', 'Bowler'), ('fielding', 'Fielde
     for r in d[ds]:
         if r[c] is not None or c != 'Bowler': people[r[c]] += 1
 for n in people:
-    if not n or re.search(r'unsure|unknown|^\?|sub\b|^tbc', n or '', re.I): F['Placeholder names'].append(f"{n!r} ({people[n]} rows)")
+    if _placeholder(n): F['Placeholder names'].append(f"{n!r} ({people[n]} rows)")
     elif n != n.strip() or '  ' in n: F['Stray spaces in names'].append(repr(n))
 lower = defaultdict(list)
 for n in people: lower[re.sub(r'\W', '', (n or '').lower())].append(n)

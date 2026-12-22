@@ -1,5 +1,5 @@
 """League section, Task 1: reading the league files (club names, results, form, totals)."""
-from conftest import open_site
+from conftest import data_file, open_site
 from league_fixtures import serve_league
 
 
@@ -109,7 +109,7 @@ def test_real_files_all_readable(browser, site_url):
     """Every won or conceded game in the site's own league files has a side named (none left unread)."""
     import json, pathlib
     page, _ = open_site(browser, site_url)
-    names = [f["file"] for f in json.loads((pathlib.Path(__file__).resolve().parents[2] / "docs/league/index.json").read_text())["files"]]
+    names = [f["file"] for f in json.loads(data_file("league/index.json").read_text())["files"]]
     bad = page.evaluate("""async (names) => { const out = [];
         for (const n of names) { const f = await (await fetch('league/' + n)).json();
           f.games.forEach(g => { if (/won|conceded/i.test(g.res) && !lgResult(g, f.teams).win) out.push(n + ': ' + g.res); }); }
