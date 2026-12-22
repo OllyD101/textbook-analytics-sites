@@ -142,8 +142,45 @@ def test_score_history_and_fall_of_wickets():
     row2 = {"status": "live", "innings": [row["innings"][0], {"us": True, "runs": 91, "wkts": 3, "overs": "25.0", "card": card({"A", "B", "C"})}]}
     livescore.add_history(row2, prev)
     assert [f["n"] for f in row2["fow"]] == ["A", "B", "C"]
-    assert row2["fow"][1]["r0"] == 58 and row2["fow"][1]["r"] == 91 and row2["fow"][2]["w"] == 3
+    assert row2["fow"][1]["r"] is None and row2["fow"][2]["r"] == 91 and row2["fow"][2]["r0"] == 58 and row2["fow"][2]["w"] == 3   # two in one check: only the newest has a score
     assert len(row2["sh"]) == 2
     row3 = {"status": "live", "innings": row2["innings"]}
     livescore.add_history(row3, {"sh": row2["sh"], "fow": row2["fow"]})
     assert len(row3["sh"]) == 2 and len(row3["fow"]) == 3                      # nothing changed, nothing added
+
+
+def _row(runs, wkts, overs, outs, retired=()):
+    names = ("A", "B", "C", "D", "E")
+    card = [{"n": n, "r": 10, "out": n in outs or n in retired, "ho": "retired" if n in retired else ("ct" if n in outs else "")} for n in names]
+    return {"status": "live", "innings": [{"us": True, "runs": runs, "wkts": wkts, "overs": overs, "card": card}]}
+
+
+def test_fow_names_come_from_who_is_newly_out():
+    """Review: a retired batter isn't a wicket, and the names follow who changed to out since the last check."""
+    import livescore
+    r1 = livescore.add_history(_row(40, 1, "10.0", {"B"}, retired={"A"}), None)
+    assert [f["n"] for f in r1["fow"]] == ["B"]
+    r2 = livescore.add_history(_row(60, 2, "14.0", {"B", "D"}, retired={"A"}), r1)
+    assert [f["n"] for f in r2["fow"]] == ["B", "D"]
+
+
+def test_first_sight_of_several_wickets_has_no_made_up_scores():
+    import livescore
+    r = livescore.add_history(_row(91, 3, "25.0", {"A", "B", "C"}), None)
+    assert [f["r"] for f in r["fow"]] == [None, None, 91]
+
+
+def test_corrected_wicket_is_taken_back():
+    import livescore
+    r1 = livescore.add_history(_row(91, 3, "25.0", {"A", "B", "C"}), None)
+    r2 = livescore.add_history(_row(92, 2, "25.2", {"A", "B"}), r1)
+    assert len(r2["fow"]) == 2
+    r3 = livescore.add_history(_row(99, 3, "27.0", {"A", "B", "E"}), r2)
+    assert r3["fow"][-1]["n"] == "E" and r3["fow"][-1]["r"] == 99
+
+
+def test_scoreless_check_moves_the_history_on():
+    import livescore
+    r1 = livescore.add_history(_row(40, 1, "10.0", {"B"}), None)
+    r2 = livescore.add_history(_row(40, 1, "12.0", {"B"}), r1)
+    assert r2["sh"][-1][0] == 72 and len(r2["sh"]) == 1

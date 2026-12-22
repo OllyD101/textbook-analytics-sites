@@ -1821,7 +1821,7 @@ ul.hl-tiles li.hl-card.us{border-top-color:var(--accent);} ul.hl-tiles li.hl-car
 .hl-demo{font-size:.7rem;font-weight:600;color:var(--muted);border:1px dashed var(--border);border-radius:999px;padding:2px 9px;}
 .hl-demo-stream{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--muted);font-size:.9rem;text-align:center;padding:16px;} .hl-demo-stream p{margin:0;}
 
-@media(min-width:1000px){.hl-cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:'stream head' 'stream panel';align-items:start;} .hl-cols>#hl-head{grid-area:head;} .hl-cols>#hl-stream{grid-area:stream;} .hl-cols>#hl-panel{grid-area:panel;} .hl-cols.hl-nostream{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'panel';} .hl-cols.hl-nostream>#hl-stream{display:none;}}
+@media(min-width:1000px){.hl-cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:'stream head' 'stream panel';align-items:start;} .hl-cols>#hl-head{grid-area:head;} .hl-cols>#hl-stream{grid-area:stream;} .hl-cols>#hl-panel{grid-area:panel;} .hl-cols.hl-nostream{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'stream' 'panel';}}
 /* Phones: a box under 16px makes iPhone zoom in when it's tapped (and stay zoomed), so every box is 16px on touch screens and narrow windows.
    No double-tap zoom (taps also stop waiting to see if a second tap is coming); pinch-to-zoom still works. */
 html{touch-action:manipulation}

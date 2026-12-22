@@ -250,15 +250,25 @@ def add_history(r, old=None):
         runs, wk = cur.get("runs") or 0, cur.get("wkts") or 0
         sh = [h for h in sh if h[0] <= at]
         before = [h for h in sh if h[1] == k]
-        if not sh or sh[-1][1:] != [k, runs, wk]:
+        if sh and sh[-1][1:] == [k, runs, wk]:
+            sh[-1] = [at, k, runs, wk]              # nothing scored or lost since: the same point, further on
+        else:
             sh = [h for h in sh if h[0] < at] + [[at, k, runs, wk]]
+        fow = [f for f in fow if f["i"] != k or f["w"] <= wk]   # a wicket the scorer took back
         have = [f for f in fow if f["i"] == k]
         if wk > len(have):
             named = {f["n"] for f in have}
-            outs = [b.get("n") for b in cur.get("card") or [] if b.get("out") and b.get("n") not in named]
+            retired = lambda b: str(b.get("ho") or b.get("how") or "").lower().startswith("retired")
+            old_inns = old.get("innings") or []
+            was = {b.get("n"): b.get("out") for b in (old_inns[k].get("card") or [])} if len(old_inns) > k else {}   # out at the last check
+            outs = [b.get("n") for b in cur.get("card") or []
+                    if b.get("out") and not retired(b) and b.get("n") not in named and not was.get(b.get("n"))]
             r0 = before[-1][2] if before else None
             for j in range(len(have), wk):
-                fow.append({"i": k, "w": j + 1, "r": runs, "r0": r0, "o": str(cur.get("overs") or ""), "n": outs.pop(0) if outs else ""})
+                last = j == wk - 1
+                # only the newest wicket of a check has a known score (the one seen now); earlier ones fell somewhere before it
+                fow.append({"i": k, "w": j + 1, "r": runs if last else None, "r0": r0 if last else None,
+                            "o": str(cur.get("overs") or "") if last else "", "n": outs.pop(0) if outs else ""})
     r["sh"], r["fow"] = sh[-80:], fow
     return r
 

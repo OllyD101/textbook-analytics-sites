@@ -93,3 +93,21 @@ def test_page_heading_hidden_and_replays_set_apart_while_live(browser, site_url)
     page.evaluate("() => { LIVE_SCORES = []; renderWatch(); }")
     assert page.locator("#page-watch > .pg-head").is_visible()
     assert errors == []
+
+
+def test_turning_a_phone_never_folds_a_playing_stream(browser, site_url):
+    stream = {"live": True, "id": "abc123", "team": "1st", "opponent": "North Ferriby"}
+    page, errors = open_site(browser, site_url, width=932, height=430)      # a phone on its side
+    setup(page, CHASE, stream)
+    page.evaluate("() => document.querySelector('#hl iframe').dataset.mark = 'x'")
+    page.set_viewport_size({"width": 430, "height": 932})
+    page.evaluate("() => hlRender()")
+    assert page.evaluate("() => document.querySelector('#hl iframe') && document.querySelector('#hl iframe').dataset.mark") == "x"
+    assert errors == []
+
+
+def test_game_card_badge_is_the_batting_sides(browser, site_url):
+    page, errors = open_site(browser, site_url, width=390)
+    setup(page, CHASE)
+    assert page.locator(".hl-chips .hl-game").nth(1).locator("img.hl-crest[src='logo.png']").count() == 1   # Hessle batting at Welton
+    assert errors == []

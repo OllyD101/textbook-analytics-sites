@@ -15,8 +15,8 @@ document.addEventListener('click', function(e) {
 });
 
 // fills el with one card per division the club has a team in this season (nothing when it has none)
-function scoutLeague(name, el, done) {   // done(html): told what was drawn ('' when the club isn't in our tables)
-  var key = _crestKey(name), y = _lgCur(), req = ++SC.req, first = SC.xi;
+function scoutLeague(name, el, done, xi) {   // done(html): told what was drawn ('' when the club isn't in our tables); xi: our XI to put first
+  var key = _crestKey(name), y = _lgCur(), req = ++SC.req, first = xi != null ? xi : SC.xi;
   if (!el || !key || !y) { if (done) done(''); return; }
   var spots = [];
   _lgXIs().forEach(function(x) {

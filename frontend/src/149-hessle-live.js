@@ -151,7 +151,10 @@ function hlRender() {
   if (!el.querySelector('.hl-cols')) el.innerHTML = '<section class="hl" aria-label="Hessle Live"><div id="hl-chips"></div><div class="hl-cols"><div id="hl-head" class="hl-card-head"></div><div id="hl-stream" class="hl-stream"></div><div id="hl-panel" class="hl-panel"></div></div></section>';
   document.getElementById('hl-chips').innerHTML = games.length > 1 ? '<div class="hl-chips" role="group" aria-label="Today’s games">' + games.map(hlGameCard.bind(null, g)).join('') + '</div>' : '';
   document.getElementById('hl-head').innerHTML = hlHead(g);
-  var box = document.getElementById('hl-stream'), demo = !s && g.demo && g.home !== false, fold = (s || demo) && !HL.watch && hlPhone();
+  var box = document.getElementById('hl-stream'), demo = !s && g.demo && g.home !== false;
+  // folded only until the video first shows: turning a phone round must never swap a playing stream for the button
+  var fold = (s || demo) && !HL.watch && hlPhone() && !box.querySelector('iframe');
+  if (s && !fold) HL.watch = true;
   var away = !s && g.home === false && g.status !== 'result';
   var sig = fold ? 'fold|' + (s ? s.id : 'demo') : s ? s.id : demo ? 'demo' : away ? 'away' : '';
   if (box.getAttribute('data-sig') !== sig) {
@@ -161,7 +164,7 @@ function hlRender() {
       : demo ? '<div class="live-card hl-demo-stream"><p>On a matchday the live stream plays here.</p></div>'
       : away ? '<p class="hl-awaynote">No stream: away games aren’t filmed. Scores update every few minutes.</p>' : '';
   }
-  el.querySelector('.hl-cols').classList.toggle('hl-nostream', !s && !demo && !away);
+  el.querySelector('.hl-cols').classList.toggle('hl-nostream', !s && !demo);
   document.getElementById('hl-panel').innerHTML = hlPanel(g);
   hlPageMode(true);
   return true;
@@ -173,7 +176,7 @@ function hlGameCard(sel, x) {
   var inns = x.innings || [], cur = inns[inns.length - 1], on = x.team === sel.team;
   var st = { live: 'LIVE', 'innings break': 'Innings break', result: 'Result', 'not started': 'Starts soon' }[x.status] || x.status || '';
   return '<button type="button" class="hl-game' + (on ? ' active' : '') + '" aria-pressed="' + on + '" onclick="hlTeam(' + _esc(JSON.stringify(x.team)) + ')">' +
-    '<span class="hl-g-t">' + _esc(x.team) + ' XI · ' + _esc(st) + '</span><span class="hl-g-s">' + hlCrest(x.opponent || '', false) +
+    '<span class="hl-g-t">' + _esc(x.team) + ' XI · ' + _esc(st) + '</span><span class="hl-g-s">' + (cur ? hlCrest(cur.us ? '' : (x.opponent || ''), cur.us) : hlCrest(x.opponent || '', false)) +
     (cur ? '<b>' + hlScore(cur) + '</b>' : '') + '<span>' + (x.home === false ? 'at ' : 'v ') + _esc(x.opponent || '') + '</span>' +
     (x.wc && (x.status === 'live' || x.status === 'innings break') ? '<em>' + x.wc.us + '%</em>' : '') + '</span></button>';
 }
@@ -364,11 +367,13 @@ function hlWickets(g) {
   var card = i.card || [], byName = {}; card.forEach(function(b) { byName[b.n] = b; });
   var f = (g.fow || []).filter(function(x) { return x.i === k; });
   if (f.length) return f.map(function(x) { return { w: x.w, r: x.r, r0: x.r0, o: x.o, b: byName[x.n] || { n: x.n } }; });
-  return card.filter(function(b) { return b.out; }).map(function(b, j) { return { w: j + 1, r: null, b: b }; });
+  var outs = card.filter(function(b) { return b.out && !/^retired/i.test(String(b.ho || b.how || '')); });
+  return outs.length === 1 ? [{ w: 1, r: null, b: outs[0] }] : [];   // the card's order isn't the order they fell: only a lone wicket is sure
 }
 function hlLastWicket(g) {
   var ws = hlWickets(g), x = ws[ws.length - 1]; if (!x || g.status !== 'live') return '';
   var b = x.b, i = (g.innings || [])[(g.innings || []).length - 1], nm = (i.us && hlSite(b)) || b.n || '';
+  if (!nm) return '';
   return '<section class="hl-blk hl-lastw"><p class="hl-lw-t">Latest wicket' + (x.o ? ' · over ' + _esc(String(Math.ceil(Number(x.o) || 0) || x.o)) : '') + '</p>' +
     '<p class="hl-lw-n"><b>' + _esc(nm) + ' ' + hlCell(b.r) + '</b>' + (hlNum(b.b) != null ? ' <small>(' + b.b + ')</small>' : '') + '</p>' +
     '<p class="hl-lw-h">' + _esc(b.how || '') + (x.r != null ? (b.how ? ' · ' : '') + _esc(i.side) + ' were ' + x.r + '/' + x.w : '') + '</p></section>';
@@ -388,8 +393,7 @@ function hlScout(g) {
   if (HL_SCOUT[opp] != null) return '<div id="hl-scout">' + HL_SCOUT[opp] + '</div>';
   setTimeout(function() {
     var el = document.getElementById('hl-scout'); if (!el || typeof scoutLeague !== 'function') return;
-    SC.xi = g.team;
-    scoutLeague(opp, el, function(html) { HL_SCOUT[opp] = html || '<p class="hl-note">' + _esc(opp) + ' aren’t in any of the league tables we follow.</p>'; if (!html) el.innerHTML = HL_SCOUT[opp]; });
+    scoutLeague(opp, el, function(html) { HL_SCOUT[opp] = html || '<p class="hl-note">' + _esc(opp) + ' aren’t in any of the league tables we follow.</p>'; if (!html) el.innerHTML = HL_SCOUT[opp]; }, g.team);
   }, 0);
   return '<div id="hl-scout"><p class="hl-note">Looking up their league season…</p></div>';
 }
