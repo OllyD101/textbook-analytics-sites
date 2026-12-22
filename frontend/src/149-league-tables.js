@@ -98,7 +98,11 @@ function _lgHeader(xis) {
   var d = _lgDiv(xi, y), what = LG.t === 'results' ? 'Every game in the division, newest first' : LG.t === 'leaders' ? 'The best players in the division' :
     (_lgLive(xi, y) && !/^Final/.test(leagueSeasonLabel(xi)) ? y + ' standings' : y + ' final standings');
   if (LG.t === 'tables' && _lgPre(xi, y)) what = y + ' · season not started';
-  if (LG.t === 'preview') return '<p class="lgx-sub">The ' + _esc(pv) + ' season: every division before a ball is bowled</p>' + tabs;   // one page for every division: no season or XI pickers
+  if (LG.t === 'preview') {   // one division at a time, from the XIs that have one next season; no season picker
+    var pxi = _lgXIs().filter(function(x) { return _lgPre(x, pv); }), cur = pxi.indexOf(LG.m) !== -1 ? LG.m : pxi[0];
+    return '<p class="lgx-sub">The ' + _esc(pv) + ' season, before a ball is bowled</p><div class="lgx-pick"><div class="lgx-xis" role="group" aria-label="XI">' +
+      pxi.map(function(x) { return b(x === cur, x + ' XI', "lgPick('" + x + "')"); }).join('') + '</div></div>' + tabs;
+  }
   return '<p class="lgx-sub">' + what + (d ? ' · ' + _esc(d) : '') + '</p>' + _lgNote() + '<div class="lgx-pick">' + years + xb + '</div>' + tabs;
 }
 // The league file for this season and XI, or null when there isn't one (yet)

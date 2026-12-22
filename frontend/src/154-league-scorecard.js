@@ -23,7 +23,7 @@ function lgOpenCard(id, btn, season, xiIn) {   // xiIn: the division's XI when o
     var inside = !!(d0 && d0.open && btn && d0.contains(btn));
     if (!inside) _LGC.from = btn || document.activeElement;   // opened from inside the sheet: focus goes back to the first opener
     _LGC.back = inside && _LGP.cur ? _LGP.cur : null;   // opened from a player's card: offer the way back
-    var d = _lgcDialog();
+    var d = _lgcDialog(); d.setAttribute('aria-label', 'Scorecard');   // the sheet is shared (a club's preview names itself)
     _lgcDraw();
     if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
     var s = d.querySelector('.lgc-sheet'); if (s) s.scrollTop = 0;

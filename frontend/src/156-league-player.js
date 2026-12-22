@@ -31,7 +31,7 @@ function lgOpenPlayer(id, btn) {
     return '<div class="lgp-g" data-d="' + _esc(o.g.d) + '"><span class="lgp-d">' + _esc(ds) + '</span><span class="lgp-o">' + _lgBadge(T[o.opp] || '') + '<span>v ' + _esc(lgShort(T[o.opp] || '', T)) + '</span></span>' +
       '<span class="lgp-b">' + bt + (wt ? '<br>' + wt : '') + nc + '</span>' + (lgHasCard(o.g) ? '<button type="button" class="lgr-sc" onclick="lgOpenCard(' + o.g.id + ',this,\'' + String(o.f.season).replace(/[^0-9]/g, '') + '\',\'' + String(o.f.xi || '').replace(/[^0-9a-z]/gi, '') + '\')">Scorecard</button>' : '<span></span>') + '</div>';
   }).join('') + '</div>';
-  var d = _lgcDialog();
+  var d = _lgcDialog(); d.setAttribute('aria-label', 'Scorecard');
   if (!d.open) _LGC.from = btn || document.activeElement;
   _LGC.live = null;
   _LGP.cur = { id: String(id).replace(/[^0-9a-z]/gi, ''), name: p.name };
