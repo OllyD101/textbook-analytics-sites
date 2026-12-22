@@ -61,6 +61,17 @@ function _alertsRpc(fn, body) {
     headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey, 'Content-Type': 'application/json' },
     body: JSON.stringify(body) }).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); });
 }
+// Once a month, a phone with notifications on tells the list it's still in use: sign-ups unused for 12 months are
+// cleared out (privacy.html; the daily health check does it), and this keeps active ones off that list.
+function _alertsStillHere(sub) {
+  try {
+    var last = +(localStorage.getItem('hessle.alertsSeen') || 0);
+    if (Date.now() - last < 30 * 864e5) return;
+    var j = sub.toJSON(); if (!j || !j.endpoint || !j.keys) return;
+    _alertsRpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth })
+      .then(function() { try { localStorage.setItem('hessle.alertsSeen', String(Date.now())); } catch (e) {} }).catch(function() {});
+  } catch (e) {}
+}
 function siteToast(msg, ms) {
   var t = document.getElementById('siteToast');
   if (!t) { t = document.createElement('div'); t.id = 'siteToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
@@ -90,7 +101,8 @@ function _alertsSaved(v) {
 }
 async function updateAlertButton() {
   var bs = document.querySelectorAll('.lr-alerts'); if (!bs.length) return;   // the home page's and the Watch page's
-  var on = false; try { on = !!(await _withTimeout(_alertSub(), 5000, 'Checking')) && Notification.permission === 'granted' && _alertsSaved(); } catch (e) {}
+  var on = false, sub = null; try { sub = await _withTimeout(_alertSub(), 5000, 'Checking'); on = !!sub && Notification.permission === 'granted' && _alertsSaved(); } catch (e) {}
+  if (on) _alertsStillHere(sub);
   bs.forEach(function(b) {
     b.classList.toggle('on', on);
     var ico = b.querySelector('svg');   // the drawn bell stays; elsewhere the emoji

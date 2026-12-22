@@ -222,4 +222,4 @@ The bell ("Alert me" / "Alerts on") opens a panel where each person picks their 
 they hear about: results round-up, stream starting, innings breaks / tight finishes / final score, milestones
 (50s, 100s, five-fors), every wicket, and the score every 10 overs. Live updates for a game share one notification
 headed with the score. Choices are saved with their sign-up; `pipeline/notify.py` sends each person only their picks.
-Set up once: Supabase > SQL Editor > paste `alerts/notification_choices.sql` > Run. (Until then everyone gets the defaults.)
+The choices are part of `alerts/push_setup.sql` (run it again if your project was set up before they existed; until then everyone gets the defaults).

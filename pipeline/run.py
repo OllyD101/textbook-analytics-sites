@@ -13,6 +13,7 @@ publish : add new / amended matches to docs/data.json, refresh docs/league.json,
 import argparse
 import csv
 import json
+import re
 import os
 import sys
 from collections import Counter, defaultdict
@@ -149,12 +150,38 @@ def write_new_results(data, report, days=7):
     write_json(os.path.join(HERE, "new_results.json"), out, compact=False)
 
 
+def _hidden_rules(people):
+    """(pattern, replacement) for each person in pipeline/manual/hidden_people.json: their full name, as whole words."""
+    out = []
+    for i, p in enumerate(people or [], 1):
+        name = (p.get("name") or "").strip()
+        if name:
+            out.append((re.compile(r"(?<![\w])" + re.escape(name) + r"(?![\w])"), (p.get("show_as") or f"Name withheld {i}").strip()))
+    return out
+
+
+def _load_hidden():
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "manual", "hidden_people.json"), encoding="utf-8") as f:
+            return _hidden_rules(json.load(f).get("people"))
+    except (OSError, ValueError):
+        return []
+
+
+HIDDEN = _load_hidden()   # people who asked to be removed (pipeline/manual/PRIVACY.md)
+
+
 def no_markup(obj):
-    """A copy of obj with < and > taken out of every text. Names come from Play-Cricket, where any club's scorer can
-    type them, and some older parts of the site show a name as it is: without these two characters it can't become
-    markup there. Real names and results never contain them."""
+    """A copy of obj with < and > taken out of every text, and anyone in hidden_people.json replaced. Names come
+    from Play-Cricket, where any club's scorer can type them, and some older parts of the site show a name as it
+    is: without these two characters it can't become markup there. Real names and results never contain them.
+    Every file the pipeline publishes goes through here, so a hidden name is gone from all of them."""
     if isinstance(obj, str):
-        return obj.replace("<", "").replace(">", "") if ("<" in obj or ">" in obj) else obj
+        s = obj.replace("<", "").replace(">", "") if ("<" in obj or ">" in obj) else obj
+        for pat, rep in HIDDEN:
+            if pat.pattern and pat.search(s):
+                s = pat.sub(rep, s)
+        return s
     if isinstance(obj, dict):
         return {k: no_markup(v) for k, v in obj.items()}
     if isinstance(obj, list):

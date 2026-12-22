@@ -289,7 +289,7 @@ def push_all(title, body, url, tag="hessle-results", build=None):
     try:
         subs = _supabase("GET", "push_subscriptions?select=endpoint,p256dh,auth,prefs") or []
     except Exception:
-        try:   # alerts/notification_choices.sql not run yet: everyone gets the defaults
+        try:   # no prefs column yet (an old alerts/push_setup.sql): everyone gets the defaults
             subs = _supabase("GET", "push_subscriptions?select=endpoint,p256dh,auth") or []
         except Exception as e:
             return f"couldn't read the sign-up list ({e}). Has alerts/push_setup.sql been run?"

@@ -1,0 +1,4 @@
+{
+  "_help": "People who asked to be removed from the site (see pipeline/manual/PRIVACY.md). Each full name is replaced, as whole words, in every file the pipeline publishes, from the next update on. show_as is optional; without it they become 'Name withheld 1', 'Name withheld 2'... in list order, so keep the order. Example: {\"name\": \"Sam Example\", \"show_as\": \"Player A\"}",
+  "people": []
+}
