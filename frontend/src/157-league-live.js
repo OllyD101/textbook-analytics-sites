@@ -61,7 +61,7 @@ function _lgLiveCard(g) {
 }
 function lgOpenLiveCard(key, btn) {
   var g = LG_LIVE.filter(function(q) { return q.key === key; })[0]; if (!g) return;
-  var d0 = document.getElementById('lgc'), d = _lgcDialog();
+  var d0 = document.getElementById('lgc'), d = _lgcDialog(); d.setAttribute('aria-label', 'Scorecard');
   if (!(d0 && d0.open)) { _LGC.from = btn || document.activeElement; _LGC.fromKey = key; }
   _LGC.g = _lgLiveG(g); _LGC.f = { teams: g.teams, division_name: g.div, season: String(g.date).slice(0, 4) }; _LGC.live = g; _LGC.back = null;
   _LGC.i = Math.max(0, (g.inn || []).length - 1);   // open on the innings in play
