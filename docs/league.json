@@ -474,7 +474,7 @@
       ]
     }
   },
-  "updated": "2026-12-22 02:34 UTC",
+  "updated": "2026-12-22 12:28 UTC",
   "history": {
     "2026": {
       "1st": {
@@ -9085,7 +9085,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "4th XI",
+            "tid": "17448"
           },
           {
             "pos": 2,
@@ -9098,7 +9100,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "111370"
           },
           {
             "pos": 3,
@@ -9111,7 +9115,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "54356"
           },
           {
             "pos": 4,
@@ -9124,7 +9130,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": true,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "41465"
           },
           {
             "pos": 5,
@@ -9137,7 +9145,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "206343"
           },
           {
             "pos": 6,
@@ -9150,7 +9160,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "3rd XI",
+            "tid": "65936"
           },
           {
             "pos": 7,
@@ -9163,7 +9175,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "68586"
           },
           {
             "pos": 8,
@@ -9176,7 +9190,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "67798"
           },
           {
             "pos": 9,
@@ -9189,7 +9205,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "94782"
           },
           {
             "pos": 10,
@@ -9202,7 +9220,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "67949"
           },
           {
             "pos": 11,
@@ -9215,7 +9235,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "95044"
           },
           {
             "pos": 12,
@@ -9228,7 +9250,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "79888"
           }
         ]
       },
@@ -9247,7 +9271,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "88811"
           },
           {
             "pos": 2,
@@ -9260,7 +9286,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "41479"
           },
           {
             "pos": 3,
@@ -9273,7 +9301,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "4th XI",
+            "tid": "33141"
           },
           {
             "pos": 4,
@@ -9286,7 +9316,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "91469"
           },
           {
             "pos": 5,
@@ -9299,7 +9331,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": true,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "41466"
           },
           {
             "pos": 6,
@@ -9312,7 +9346,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "35199"
           },
           {
             "pos": 7,
@@ -9325,7 +9361,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "77260"
           },
           {
             "pos": 8,
@@ -9338,7 +9376,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "105293"
           },
           {
             "pos": 9,
@@ -9351,7 +9391,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "215131"
           },
           {
             "pos": 10,
@@ -9364,7 +9406,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "67796"
           },
           {
             "pos": 11,
@@ -9377,7 +9421,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "25800"
           },
           {
             "pos": 12,
@@ -9390,7 +9436,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "1st XI",
+            "tid": "41464"
           }
         ]
       },
@@ -9409,7 +9457,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "Beeford & Brandesburton",
+            "tid": "357977"
           },
           {
             "pos": 2,
@@ -9422,7 +9472,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "Sunday 2nd XI",
+            "tid": "426900"
           },
           {
             "pos": 3,
@@ -9435,7 +9487,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "92686"
           },
           {
             "pos": 4,
@@ -9448,7 +9502,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "3rd XI",
+            "tid": "194029"
           },
           {
             "pos": 5,
@@ -9461,7 +9517,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": true,
-            "rem": 0
+            "rem": 0,
+            "xi": "3rd XI",
+            "tid": "41467"
           },
           {
             "pos": 6,
@@ -9474,7 +9532,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "Sunday XI",
+            "tid": "300385"
           },
           {
             "pos": 7,
@@ -9487,7 +9547,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "2nd XI",
+            "tid": "355362"
           },
           {
             "pos": 8,
@@ -9500,7 +9562,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "3rd XI",
+            "tid": "91841"
           },
           {
             "pos": 9,
@@ -9513,7 +9577,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "Sunday 1st XI",
+            "tid": "355364"
           },
           {
             "pos": 10,
@@ -9526,7 +9592,9 @@
             "pts": 0,
             "nrr": 0.0,
             "isHessle": false,
-            "rem": 0
+            "rem": 0,
+            "xi": "Academy",
+            "tid": "326069"
           }
         ]
       }
