@@ -20,12 +20,12 @@ function _loadStreams() {
     try { renderLiveCard(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {}
   });
 }
-// ── Phone bar: the Watch button pulses with a LIVE tag while a home game is streaming; live.json is re-checked every 2 minutes
+// ── Phone bar: the Matches button shows a LIVE tag (and opens Watch) while a home game is streaming; live.json is re-checked every 2 minutes
 function syncWatchLive() {
-  var b = document.querySelector('#tabbar .tb-ctr'); if (!b) return;
+  var b = document.querySelector('#tabbar [data-page=matches]'); if (!b) return;
   var on = !!(STREAMS.live && STREAMS.live.live);
   b.classList.toggle('live', on);
-  b.setAttribute('aria-label', on ? 'Watch: live now' : 'Watch');
+  b.setAttribute('aria-label', on ? 'Matches: live now, opens Watch' : 'Matches');
 }
 setInterval(function() {
   if (document.hidden || !STREAMS.ready) return;

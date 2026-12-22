@@ -123,7 +123,9 @@ function hbAnswer() {
 }
 function _hbOpen(kind, v) {
   if (kind === 'player') sdOpenProfile(v);
-  else if (kind === 'club') { showPage('opponents'); setTimeout(function() { if (typeof _opOpen === 'function') _opOpen(v); }, 60); }
+  else if (kind === 'club') openOppDetail(v);
+  else if (kind === 'lgplayer') gsOpenLeaguePlayer(v);
+  else if (kind === 'season') { showPage('season'); ssSetY(v); window.scrollTo(0, 0); }
   else if (kind === 'page') { showPage(v); window.scrollTo(0, 0); }
   else if (kind === 'full') hbGo();
   else if (kind === 'profile') sdOpenProfile(v);
@@ -173,12 +175,16 @@ function _hbFind(v) {
   // a name that starts with what was typed first, then the players with the most games
   hit.sort(function(a, b) { var sa = a.label.toLowerCase().indexOf(s) === 0 || a.label.toLowerCase().indexOf(' ' + s) !== -1 ? 0 : 1, sb = b.label.toLowerCase().indexOf(s) === 0 || b.label.toLowerCase().indexOf(' ' + s) !== -1 ? 0 : 1; return sa - sb || (HB.apps[b.label] || 0) - (HB.apps[a.label] || 0) || a.label.length - b.label.length; });
   var by = function(t) { return hit.filter(function(x) { return x.type === t; }); };
-  var pl = by('Player').slice(0, 5), cl = by('Opponent').slice(0, 3), pg = by('Page').slice(0, 3), extra = _hbPages(_hbNorm(v));
-  if (!pl.length && !cl.length && !pg.length && !extra) return '';
+  var pl = by('Player').slice(0, 5), cl = by('Opponent').concat(by('Club')).slice(0, 3), pg = by('Page').slice(0, 3), extra = _hbPages(_hbNorm(v));
+  var lp = by('League player').slice(0, 4), ss = by('Season').slice(0, 2);
+  if (typeof gsLeagueLoad === 'function' && !(_gsLeague && _gsLeague.ready)) gsLeagueLoad(function() { if (HB.last === v) hbAnswer(); });   // league players arrive a moment later
+  if (!pl.length && !cl.length && !pg.length && !extra && !lp.length && !ss.length) return '';
   var sec = function(t, items) { return items.length ? '<div class="hb-sec">' + t + '</div>' + items.join('') : ''; };
   return '<div class="hb-card hb-finds">' +
     sec('PLAYERS', pl.map(function(x) { return '<button type="button" class="hb-find" data-go="player" data-v="' + _esc(x.label) + '">' + _hbFace(x.label) + '<span>' + _esc(x.label) + '</span>' + _hbIco(HB_I.arrow) + '</button>'; })) +
     sec('CLUBS', cl.map(function(x) { return '<button type="button" class="hb-find" data-go="club" data-v="' + _esc(x.label) + '">' + (crestHTML(x.label, 'crest-xs') || '<span class="mt-nocrest"></span>') + '<span>' + _esc(x.label) + '</span>' + _hbIco(HB_I.arrow) + '</button>'; })) +
+    sec('IN THE LEAGUE', lp.map(function(x) { return '<button type="button" class="hb-find" data-go="lgplayer" data-v="' + _esc(x.id) + '"><span class="hb-ti sm">' + _hbIco(HB_I.users) + '</span><span>' + _esc(x.label) + ' <small>' + _esc(x.team) + '</small></span>' + _hbIco(HB_I.arrow) + '</button>'; })) +
+    sec('SEASONS', ss.map(function(x) { return '<button type="button" class="hb-find" data-go="season" data-v="' + _esc(x.year) + '"><span class="hb-ti sm">' + _hbIco(HB_I.cal) + '</span><span>' + _esc(x.label) + '</span>' + _hbIco(HB_I.arrow) + '</button>'; })) +
     (extra ? '<div class="hb-sec">GO TO</div>' + extra : '') +
     sec('PAGES', pg.map(function(x) { return '<button type="button" class="hb-find" data-go="page" data-v="' + _esc(x.page) + '"><span class="hb-ti sm">' + _hbIco(HB_I.arrow) + '</span><span>' + _esc(x.label) + '</span>' + _hbIco(HB_I.arrow) + '</button>'; })) + '</div>';
 }

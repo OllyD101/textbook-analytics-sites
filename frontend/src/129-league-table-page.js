@@ -1036,9 +1036,9 @@ document.addEventListener('keydown', function(e) {
 }, true);
 
 // ── Phone tab bar: highlight the tab for the page on show
-var TABBAR_MAP = { overview: 'overview', matches: 'matches', match: 'matches', watch: 'watch', league: 'league' };
+var TABBAR_ON = ['overview', 'matches', 'players', 'league'];   // the bottom bar's sections; anything else lights Menu (unlit)
 function syncTabbar(name) {
-  var t = TABBAR_MAP[name] || 'menu';
+  var t = TABBAR_ON.indexOf(navSectionOf(name)) !== -1 ? navSectionOf(name) : 'menu';
   document.querySelectorAll('#tabbar button').forEach(function(b) {
     var on = b.dataset.page === t && t !== 'menu';
     b.classList.toggle('active', on);

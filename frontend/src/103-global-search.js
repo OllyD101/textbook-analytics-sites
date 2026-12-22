@@ -5,23 +5,11 @@ var _globalSearchIndex = null;
 var _globalSearchSelected = -1;
 
 function _buildGlobalSearchIndex() {
-  var pages = [
-    { label: 'Overview', page: 'overview' }, { label: 'Batting', page: 'batting' },
-    { label: 'Bowling', page: 'bowling' }, { label: 'Player Profiles', page: 'profiles' },
-    { label: 'Matches', page: 'matches' }, { label: 'Watch (live streams & replays)', page: 'watch' }, { label: 'Fielding', page: 'fielding' },
-    { label: 'Compare Players', page: 'compare' }, { label: 'Season', page: 'season' },
-    { label: 'Opponents', page: 'opponents' }, { label: 'Form', page: 'form' },
-    { label: 'Chase & Defend', page: 'chasing' }, { label: 'Team Trends (bat first, home & away, NRR, close games)', page: 'trends' }, { label: 'Stat Query', page: 'statquery' },
-    { label: 'Awards', page: 'awards' }, { label: 'Club Records', page: 'records' },
-    { label: 'Team Picker', page: 'bestxi' }, { label: 'Season Awards', page: 'seasonawards' },
-    { label: 'League (tables, results, leaders)', page: 'league' },
-    { label: 'About & Methodology', page: 'methodology' },
-    { label: 'Player Fingerprints', page: 'fingerprints' },
-    { label: 'Weather', page: 'weather' },
-    { label: 'Club Network', page: 'network' },
-    { label: 'Streaks & Ever-presents', page: 'streaks' },
-    { label: 'WAR Leaderboard', page: 'warleaderboard' },
-  ];
+  // every page by its section ("Stats › Bowling"), with a few words people search for
+  var pages = [], more = { trends: ' (bat first, home & away, NRR, close games)', watch: ' (live streams & replays)', league: ' (tables, results, leaders)' };
+  NAV_SECTIONS.forEach(function(sec) { sec.pages.forEach(function(p, i) {
+    pages.push({ label: sec.pages.length > 1 ? sec.label + ' \u203a ' + sec.names[i] + (more[p] || '') : sec.label + (more[p] || ''), page: p });
+  }); });
   var playerNames = Array.from(new Set(
     CRICKET_DATA.batting.map(function(r) { return r.Batter; })
       .concat(CRICKET_DATA.bowling.map(function(r) { return r.Bowler; }))
@@ -33,11 +21,44 @@ function _buildGlobalSearchIndex() {
   pages.forEach(function(p) { items.push({ type: 'Page', label: p.label, page: p.page }); });
   playerNames.forEach(function(n) { items.push({ type: 'Player', label: n }); });
   opponentNames.forEach(function(n) { items.push({ type: 'Opponent', label: n }); });
+  var seen = {}; opponentNames.forEach(function(n) { seen[_crestKey(n)] = 1; });
+  _gsTableClubs().forEach(function(n) { var k = _crestKey(n); if (k && !seen[k]) { seen[k] = 1; items.push({ type: 'Club', label: n }); } });   // clubs in our divisions we've never played
+  Array.from(new Set(CRICKET_DATA.matches.map(function(m) { return String(m.Date).slice(0, 4); }))).sort().reverse()
+    .forEach(function(y) { items.push({ type: 'Season', label: y + ' season', year: y }); });
   return items;
 }
 
+// clubs in the league tables we follow (this season's and last season's)
+function _gsTableClubs() {
+  var out = [], add = function(rows) { (rows || []).forEach(function(r) { if (!r.isHessle) out.push(String(r.team || '').replace(/\s+\d+(?:st|nd|rd|th)(?:\s+xi)?$/i, '')); }); };
+  try {
+    _lgXIs().forEach(function(x) { add(_lgRows(x, leagueCurrentYear(x) || _lgCur())); });
+    var ys = Object.keys(LEAGUE_HISTORY || {}).sort().reverse().slice(0, 2); ys.forEach(function(y) { Object.keys(LEAGUE_HISTORY[y]).forEach(function(x) { add(LEAGUE_HISTORY[y][x].rows); }); });
+  } catch (e) {}
+  return out;
+}
+// league players: read from this season's and last season's league files the first time anyone searches, then added to the index
+var _gsLeague = null;
+function gsLeagueLoad(done) {
+  if (_gsLeague) { if (_gsLeague.ready) { if (done) done(); } else if (done) _gsLeague.wait.push(done); return; }
+  _gsLeague = { ready: false, wait: done ? [done] : [], files: [] };
+  lgLoadIndex().then(function(idx) {
+    if (!idx) return [];
+    var ys = Array.from(new Set(idx.files.map(function(f) { return String(f.season); }))).sort().reverse().slice(0, 2);
+    return Promise.all(idx.files.filter(function(f) { return ys.indexOf(String(f.season)) !== -1; }).map(function(f) { return lgFile(f.season, f.xi); }));
+  }).catch(function() { return []; }).then(function(fs) {
+    fs = (fs || []).filter(Boolean); _gsLeague.files = fs;
+    var mine = {}; (_globalSearchIndex || []).forEach(function(x) { if (x.type === 'Player') mine[x.label.toLowerCase()] = 1; });
+    var add = lgLeaderStats(fs).filter(function(p) { return p.name && !lgIsHessle(p.team) && !mine[String(p.name).toLowerCase()]; })
+      .map(function(p) { return { type: 'League player', label: p.name, id: p.id, team: lgShort(p.team, {}) + (lgXiOf(p.team) ? ' ' + lgXiOf(p.team) + ' XI' : '') }; });
+    if (!_globalSearchIndex) _globalSearchIndex = _buildGlobalSearchIndex();
+    Array.prototype.push.apply(_globalSearchIndex, add);
+    _gsLeague.ready = true; var w = _gsLeague.wait; _gsLeague.wait = []; w.forEach(function(f) { try { f(); } catch (e) {} });
+  });
+}
 function openGlobalSearch() {
   if (!_globalSearchIndex) _globalSearchIndex = _buildGlobalSearchIndex();
+  gsLeagueLoad(function() { var gi = document.getElementById('globalSearchInput'); if (document.getElementById('globalSearchOverlay').style.display === 'flex' && gi.value.trim()) renderGlobalSearchResults(gi.value); });
   var overlay = document.getElementById('globalSearchOverlay');
   overlay.style.display = 'flex';
   var input = document.getElementById('globalSearchInput');
@@ -75,8 +96,8 @@ function renderGlobalSearchResults(query) {
   container.innerHTML = results.map(function(r, i) {
     return '<div class="gs-result" data-idx="' + i + '" onclick="selectGlobalSearchResult(' + i + ')" ' +
       'style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer">' +
-      '<span>' + r.label + '</span>' +
-      '<span style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">' + r.type + '</span>' +
+      '<span>' + _esc(r.label) + (r.team ? ' <small style="color:var(--muted)">' + _esc(r.team) + '</small>' : '') + '</span>' +
+      '<span style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">' + _esc(r.type) + '</span>' +
     '</div>';
   }).join('');
   container._results = results;
@@ -122,9 +143,12 @@ function selectGlobalSearchResult(idx) {
       var sel = document.getElementById('profileSelect');
       if (sel) { sel.value = r.label; renderProfile(); }
     }, 100);
-  } else if (r.type === 'Opponent') {
-    showPage('opponents', null);
-    setTimeout(function() { openOppDetail(r.label); }, 150);
+  } else if (r.type === 'Opponent' || r.type === 'Club') {
+    openOppDetail(r.label);
+  } else if (r.type === 'Season') {
+    showPage('season', null); if (typeof ssSetY === 'function') ssSetY(r.year);
+  } else if (r.type === 'League player') {
+    gsOpenLeaguePlayer(r.id);
   }
 }
 
@@ -212,3 +236,7 @@ function showTab(page, tab, btn) {
   if(btn && window.innerWidth <= 768) btn.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
 }
 
+
+function gsOpenLeaguePlayer(id) {   // a league player's card (the League › Leaders card), from anywhere
+  gsLeagueLoad(function() { _LGP.files = _gsLeague.files.slice(); lgOpenPlayer(id); });
+}
