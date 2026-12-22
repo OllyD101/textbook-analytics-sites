@@ -1,0 +1,39 @@
+name: Retry a failed Netlify preview
+
+# Netlify sometimes starts a pull request's preview a few seconds before GitHub has the pull request's code ready,
+# and the preview fails with "git ref pull/N/head does not exist". When Netlify reports a failed preview, this
+# looks it up and, for that error only, asks Netlify to build it again (at most twice per commit).
+# Any other failure is left alone.
+#
+# To turn it on: Netlify > User settings > Applications > Personal access tokens > New access token, then
+# GitHub > this repo > Settings > Secrets and variables > Actions > New repository secret, named NETLIFY_AUTH_TOKEN.
+# Without the secret it runs and does nothing.
+on:
+  status:
+
+permissions:
+  statuses: read
+
+jobs:
+  retry:
+    if: github.event.state == 'failure' && endsWith(github.event.context, '/deploy-preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Count this commit's failed previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          n=$(gh api "repos/$REPO/commits/$SHA/statuses" --paginate --jq '[.[] | select((.context | endswith("/deploy-preview")) and .state == "failure")] | length' | paste -sd+ | bc)
+          echo "FAILURES=${n:-1}" >> "$GITHUB_ENV"
+      - name: Retry if Netlify only started too early
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          TARGET_URL: ${{ github.event.target_url }}
+        run: python pipeline/netlify_retry.py
