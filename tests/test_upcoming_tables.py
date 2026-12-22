@@ -126,3 +126,38 @@ def test_table_rows_keep_which_xi_each_team_is():
     rows = run.parse_league(lt, "2nd")["rows"]
     assert [(r["team"], r["xi"]) for r in rows] == [("Beverley Town CC", "4th XI"), ("Cottingham CC", "Sunday XI"), ("Hessle CC 2nd XI", "2nd XI"), ("Welton CC", "")]
     assert rows[0]["tid"] == "77" and "tid" not in rows[1]
+
+
+def test_next_season_tables_carry_the_division_name(tmp_path):
+    """Olly: the preview said '1st XI · the 1st XI division'. The league's own division name comes with the division list."""
+    fx, lg_dir, data = _setup(tmp_path)
+    league, report, mem = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}, {}
+    run.upcoming_tables(Counting(fx), CFG, league, report, data, "2026-12-21", str(lg_dir), mem)
+    assert league["history"]["2027"]["1st"]["division_name"] == "Division 1"
+    assert league["history"]["2027"]["2nd"]["division_name"] == "Division 3"
+
+
+def test_divisions_found_before_names_were_kept_get_them_once(tmp_path):
+    fx, lg_dir, data = _setup(tmp_path)
+    league, report = {"tables": {}, "history": {}}, {"league_history": [], "warnings": []}
+    mem = {"divisions": {"2027": {"1st": "501", "2nd": "503"}}, "checked": {"2027": "2026-12-21"}}   # saved by the earlier version
+    c = Counting(fx)
+    run.upcoming_tables(c, CFG, league, report, data, "2026-12-22", str(lg_dir), mem)
+    assert league["history"]["2027"]["1st"]["division_name"] == "Division 1"
+    assert [x[0] for x in c.calls].count("competitions") == 1
+    c2 = Counting(fx)
+    run.upcoming_tables(c2, CFG, league, report, data, "2026-12-23", str(lg_dir), mem)
+    assert [x[0] for x in c2.calls] == ["table", "table"]
+
+
+def test_tables_without_a_name_take_it_from_the_league_files(tmp_path):
+    lg_dir = tmp_path / "league"; lg_dir.mkdir()
+    _w(lg_dir, "index.json", {"files": [{"season": "2026", "xi": "1st", "file": "2026-1st.json", "division_name": "Division 1 Holderness"},
+                                        {"season": "2026", "xi": "3rd", "file": "2026-3rd.json", "division_name": "Sunday Humber Division 2"}]})
+    league = {"tables": {"1st": {"division_name": None, "rows": []}, "3rd": {"division_name": None, "rows": []}},
+              "history": {"2026": {"1st": {"division_name": None, "rows": []}}, "2027": {"1st": {"division_name": "Division 1", "rows": []}}}}
+    assert run.fill_division_names(league, str(lg_dir), "2026") is True
+    assert league["tables"]["1st"]["division_name"] == "Division 1 Holderness" and league["tables"]["3rd"]["division_name"] == "Sunday Humber Division 2"
+    assert league["history"]["2026"]["1st"]["division_name"] == "Division 1 Holderness"
+    assert league["history"]["2027"]["1st"]["division_name"] == "Division 1"            # a name it already has stays
+    assert run.fill_division_names(league, str(lg_dir), "2026") is False

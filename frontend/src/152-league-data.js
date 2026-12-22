@@ -1,17 +1,22 @@
 // ════ League files (docs/league/<season>-<xi>.json, written by pipeline/league_games.py): loading and reading ════
 // A file: {season, xi, division_name, teams: {id: "Club – Team"}, games: [{id, d, h, a, res, inn: [{t, r, w, o, x, bat, bowl}], nosc?}]}
-var _lgIdx = null, _lgFiles = {};
+var _lgIdx = null, _lgIdxNow = null, _lgFiles = {};   // _lgIdxNow: the index once it has loaded, for code that can't wait
 function _lgGet(name) {
   return fetch('league/' + name, { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
 }
 function lgLoadIndex() {
-  if (!_lgIdx) _lgIdx = _lgGet('index.json').then(function(j) { if (!j || !j.files) { _lgIdx = null; return null; } return j; });
+  if (!_lgIdx) _lgIdx = _lgGet('index.json').then(function(j) { if (!j || !j.files) { _lgIdx = null; return null; } _lgIdxNow = j; return j; });
   return _lgIdx;
 }
 function lgFile(season, xi) {
   var k = season + '-' + xi;
   if (!_lgFiles[k]) _lgFiles[k] = _lgGet(k + '.json').then(function(j) { if (!j || !j.games) { delete _lgFiles[k]; return null; } return j; });
   return _lgFiles[k];
+}
+// The league's own name for a division ("Division 1 Holderness"), from the league files' index; '' when not known (yet)
+function lgIndexDiv(season, xi) {
+  var f = ((_lgIdxNow && _lgIdxNow.files) || []).filter(function(f) { return String(f.season) === String(season) && f.xi === xi; })[0];
+  return (f && f.division_name) || '';
 }
 function lgSeasonsWithFiles(idx, xi) {
   return ((idx && idx.files) || []).filter(function(f) { return f.xi === xi; }).map(function(f) { return String(f.season); })
