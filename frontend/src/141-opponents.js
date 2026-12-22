@@ -30,7 +30,7 @@ function renderOpponents() {
   qi.oninput = function() { OP.q = this.value; var pos = this.selectionStart; renderOpponents(); var n = document.getElementById('op-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
   if (focus) qi.focus();
   el.querySelectorAll('.op-chips button').forEach(function(b) { b.onclick = function() { OP.sort = b.dataset.s; renderOpponents(); }; });
-  el.querySelectorAll('[data-o]').forEach(function(b) { b.onclick = function() { _opOpen(b.dataset.o); }; });
+  el.querySelectorAll('[data-o]').forEach(function(b) { b.onclick = function() { openOppDetail(b.dataset.o); }; });
 }
 
 // margins as numbers, so games can be ranked: runs as they are, wickets worth 12 runs each
@@ -117,7 +117,7 @@ function renderOppTeam() {
     '<p class="op-mast-l">Last met ' + _shortDate(last.Date) + ' · <b class="r-' + _esc(last.Result) + '">' + _esc(lastTxt) + '</b> · ' + _esc(last.Team) + ' XI, ' + (last['Home/Away'] === 'Home' ? 'home' : 'away') + '</p></header>' +
     '<div id="op-league"></div><h2 class="op-hist">Our history with ' + _esc(name) + '</h2>' + sb + '<div class="op-two">' + chart + factBox + '</div>' + leaders + games +
     '<details class="op-card op-their"><summary>All their players against us</summary><div id="opp-players-content"></div></details>';
-  el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); OP.sel = null; renderOpponents(); window.scrollTo(0, 0); };
+  el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); closeOppDetail(); window.scrollTo(0, 0); };
   var more = el.querySelector('.op-more'); if (more) more.onclick = function() { OP.all = !OP.all; renderOppTeam(); };
   scoutLeague(name, document.getElementById('op-league'));
   window._opForce = name;
@@ -125,7 +125,8 @@ function renderOppTeam() {
   el.onclick = function(e) { var t = e.target.closest('[data-mc]'); if (t && !e.target.closest('a')) { var q = t.dataset.mc.split('|'); openMatchCentre(q[0], q[1], q[2]); } };
 }
 // links from elsewhere (search, Match Centre, profiles) open the club's page
-openOppDetail = function(name, xi) { var ap = document.querySelector('.page.active'); if (!ap || ap.id !== 'page-opponents') showPage('opponents', null); _opOpen(name, xi); };
-closeOppDetail = function() { OP.sel = null; renderOpponents(); };
+// the club goes in the address (?page=opponents&opponent=...), so its page can be shared, reloaded and gone back from
+openOppDetail = function(name, xi) { var ap = document.querySelector('.page.active'); if (!ap || ap.id !== 'page-opponents') showPage('opponents', null); _opOpen(name, xi); updateURL({ page: 'opponents', opponent: name }); };
+closeOppDetail = function() { OP.sel = null; renderOpponents(); updateURL({ page: 'opponents', opponent: null }); };
 filterOppSearch = function(q) { OP.q = q || ''; renderOpponents(); };
 

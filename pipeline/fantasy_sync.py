@@ -119,9 +119,15 @@ def sync(data, mode='dry_run', today=None, client=None, review_path=None):
         except Exception:
             edits = []   # an older setup without the editor: positions.csv alone
         players, points, skipped, new_players, prices = build_payload(data, season, {g['gw'] for g in gws if g['season'] == season}, site_edits=edits, today=today)
+        from run import no_markup    # nobody in hidden_people.json reaches the game under their own name
+        players, points, new_players, prices = no_markup(players), no_markup(points), no_markup(new_players), no_markup(prices)
+        # hiding can turn two spellings into one; Supabase refuses a batch that has the same row twice
+        players = list({p['name']: p for p in reversed(players)}.values())[::-1]
+        points = list({(p['player'], p['gw']): p for p in points}.values())
+        prices = list({(p['player'], p['gw']): p for p in prices}.values())
         if review_path:   # what the Players editor shows: last season's records and warning flags
             with open(review_path, 'w', encoding='utf-8') as f:
-                json.dump(fantasy.player_review(data, season, [dict(p) for p in players]), f, separators=(',', ':'))
+                json.dump(no_markup(fantasy.player_review(data, season, [dict(p) for p in players])), f, separators=(',', ':'))
         summary = {'status': 'dry run' if mode != 'publish' else 'sent', 'season': season, 'players': len(players),
                    'point_rows': len(points), 'gameweeks_scored': len({p['gw'] for p in points}), 'skipped_dates': skipped,
                    'new_players': new_players, 'site_edits': len(edits),

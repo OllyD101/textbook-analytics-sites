@@ -30,12 +30,25 @@ var _FX_XI_COL = { '1st': 'var(--club-blue)', '2nd': 'var(--club-red)', '3rd': '
 // ═══════════════ 1. PLAYER FINGERPRINTS ═══════════════
 // Each ring is a season (first season innermost). Around the ring runs the season, April at the top, clockwise to September.
 // Ridges push out where the player scored runs that day and pull in where he took wickets.
+// every player's rows, gathered in one pass over the data (it used to be one pass per player)
+var _FP_IDX = null;
+function _fpIndex() {
+  var d = CRICKET_DATA, key = d && [d.batting.length, d.bowling.length, (d.fielding || []).length, (d.keeping || []).length].join('|');
+  if (_FP_IDX && _FP_IDX.d === d && _FP_IDX.key === key) return _FP_IDX.by;
+  var by = {}, get = function(p) { return by[p] = by[p] || { bat: [], bowl: [], fld: [] }; };
+  (d.batting || []).forEach(function(r) { if (r.Batter && r.Date) get(r.Batter).bat.push(r); });
+  (d.bowling || []).forEach(function(r) { if (r.Bowler && r.Date) get(r.Bowler).bowl.push(r); });
+  (d.fielding || []).forEach(function(r) { if (r.Fielder && r.Date) get(r.Fielder).fld.push(r); });
+  (d.keeping || []).forEach(function(r) { if (r.Keeper && r.Date) get(r.Keeper).fld.push(r); });
+  _FP_IDX = { d: d, key: key, by: by };
+  return by;
+}
 function fpData(player) {
-  var bySeason = {};
+  var bySeason = {}, mine = _fpIndex()[player] || { bat: [], bowl: [], fld: [] };
   function s(d) { var y = d.slice(0, 4); return bySeason[y] = bySeason[y] || { year: y, events: [], games: new Set(), runs: 0, wkts: 0 }; }
-  (CRICKET_DATA.batting || []).forEach(function(r) { if (r.Batter === player && r.Date) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Runs)) { o.runs += r.Runs; if (r.Runs > 0) o.events.push({ d: r.Date, run: r.Runs }); } } });
-  (CRICKET_DATA.bowling || []).forEach(function(r) { if (r.Bowler === player && r.Date) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Wickets) && r.Wickets > 0) { o.wkts += r.Wickets; o.events.push({ d: r.Date, wk: r.Wickets }); } } });
-  (CRICKET_DATA.fielding || []).concat(CRICKET_DATA.keeping || []).forEach(function(r) { if ((r.Fielder === player || r.Keeper === player) && r.Date) s(r.Date).games.add(r.Date + r.Team); });
+  mine.bat.forEach(function(r) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Runs)) { o.runs += r.Runs; if (r.Runs > 0) o.events.push({ d: r.Date, run: r.Runs }); } });
+  mine.bowl.forEach(function(r) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Wickets) && r.Wickets > 0) { o.wkts += r.Wickets; o.events.push({ d: r.Date, wk: r.Wickets }); } });
+  mine.fld.forEach(function(r) { s(r.Date).games.add(r.Date + r.Team); });
   return Object.keys(bySeason).sort().map(function(y) { return bySeason[y]; });
 }
 function _fpAngle(iso) {   // 1 April at the top, 30 September back round
@@ -51,14 +64,15 @@ function fpSVG(player, size, opts) {
   seasons.forEach(function(se, i) {
     var r0 = inner + step * (i + 0.5), amp = step * 1.25, pts = [];
     var total = se.runs + se.wkts * 20, bat = total ? se.runs / total : 0.5;
+    // each game's angle and bump worked out once, not again for each of the 221 points round the ring
+    var ev = se.events.map(function(e) { return { a: _fpAngle(e.d), h: e.run ? amp * Math.min(1, e.run / 80) : -amp * 0.75 * Math.min(1, e.wk / 5) }; });
     for (var k = 0; k <= N; k++) {
       var th = -Math.PI / 2 + (k / N) * Math.PI * 2, r = r0;
-      se.events.forEach(function(e) {
-        var d = th - _fpAngle(e.d); d = Math.atan2(Math.sin(d), Math.cos(d));
-        var w = Math.exp(-(d * d) / (2 * 0.045 * 0.045));
-        if (e.run) r += amp * Math.min(1, e.run / 80) * w;
-        if (e.wk) r -= amp * 0.75 * Math.min(1, e.wk / 5) * w;
-      });
+      for (var j = 0; j < ev.length; j++) {
+        var d = th - ev[j].a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;   // the same as atan2(sin, cos): wrapped to -pi..pi
+        if (d > 0.3 || d < -0.3) continue;   // past 6.6 widths the bump is under a millionth: skip it
+        r += ev[j].h * Math.exp(-(d * d) / (2 * 0.045 * 0.045));
+      }
       pts.push((C + r * Math.cos(th)).toFixed(1) + ' ' + (C + r * Math.sin(th)).toFixed(1));
     }
     // colour runs from bowling red to batting blue through purple
@@ -177,7 +191,7 @@ function renderWeather() {
     f.dataset.built = 1;
     f.innerHTML = '<div class="fx-seg" id="wx-venue">' + [['all', 'Home & away'], ['Home', 'Home'], ['Away', 'Away']].map(function(v) { return '<button data-v="' + v[0] + '"' + (WX.venue === v[0] ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('') + '</div>' +
       '<select id="wx-xi" aria-label="Team">' + _fxOpts(_fxXIs().map(function(x) { return { v: x, l: x + ' XI' }; }), WX.xi, 'All XIs') + '</select>' +
-      '<select id="wx-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), WX.from, 'Since 2011') + '</select>';
+      '<select id="wx-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), WX.from, 'All seasons') + '</select>';
     f.querySelectorAll('#wx-venue button').forEach(function(b) { b.onclick = function() { WX.venue = b.dataset.v; f.querySelectorAll('#wx-venue button').forEach(function(x) { x.classList.toggle('on', x === b); }); renderWeather(); }; });
     document.getElementById('wx-xi').onchange = function() { WX.xi = this.value; renderWeather(); };
     document.getElementById('wx-from').onchange = function() { WX.from = this.value; renderWeather(); };
@@ -427,10 +441,10 @@ function renderNetwork() {
   var f = document.getElementById('nw-filters'); if (!f) return;
   if (!f.dataset.built) {
     f.dataset.built = 1;
-    f.innerHTML = '<select id="nw-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), NW.from, 'Since 2011') + '</select>' +
+    f.innerHTML = '<select id="nw-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), NW.from, 'All seasons') + '</select>' +
       '<select id="nw-min" aria-label="Minimum games">' + _fxOpts([10, 15, 25, 40, 60, 100].map(function(v) { return { v: v, l: v + '+ games' }; }), NW.min) + '</select>' +
       '<select id="nw-pair" aria-label="Lines between players">' + _fxOpts([3, 5, 10, 20, 40].map(function(v) { return { v: v, l: 'Lines: ' + v + '+ together' }; }), NW.pair) + '</select>' +
-      '<input id="nw-find" type="search" placeholder="Find a player" list="nw-names" autocomplete="off"><datalist id="nw-names"></datalist>';
+      '<input id="nw-find" type="search" aria-label="Find a player" placeholder="Find a player" list="nw-names" autocomplete="off"><datalist id="nw-names"></datalist>';
     ['from', 'min', 'pair'].forEach(function(k) { document.getElementById('nw-' + k).onchange = function() { NW[k] = k === 'from' ? this.value : +this.value; NW.sel = null; renderNetwork(); }; });
     document.getElementById('nw-find').onchange = function() { var v = this.value; if (NW.G && NW.G.nodes.some(function(x) { return x.p === v; })) { NW.sel = v; nwDraw(); } };
   }

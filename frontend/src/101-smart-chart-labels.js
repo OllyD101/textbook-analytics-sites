@@ -123,6 +123,8 @@ function computeTeams() {
   var t = Object.keys(seen).sort(function(a, b) { return ((XI_ORDER.indexOf(a) + 1) || 99) - ((XI_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b); });
   TEAMS = t.length ? t : ['1st', '2nd'];
 }
+// The first season in the records, from the data: the one place the site's "since 2006" comes from
+function firstSeason() { return (CRICKET_DATA && CRICKET_DATA.matches || []).reduce(function(a, m) { return !a || m.Date < a ? m.Date : a; }, '').slice(0, 4); }
 function xiClass(t) { return ['1st', '2nd', '3rd'].indexOf(t) !== -1 ? t : 'other'; }
 function allXisLabel() { return TEAMS.length > 2 ? 'All XIs' : 'Both XI'; }
 function extendXiSelects(root) {   // every XI dropdown gets each XI in the data, and "Both XI" becomes "All XIs" when there are 3+
@@ -266,11 +268,12 @@ var PAGE_RENDERERS = {
   chasing: ['renderChasing', 'renderDefending'],
   awards: ['renderStAwards', 'renderAwards'],
   league: ['renderLg'],
-  records: ['renderStRecords', 'renderRecords', 'renderPartnershipRecords', 'renderRecentRecords', 'renderMilestoneTimeline'],
+  records: ['renderStRecords', 'renderRecords', 'renderPartnershipRecords', 'renderMilestoneTimeline'],
   statquery: ['askInit']
 };
 // Charts on a page's hidden tabs: built just after the page appears, so what you see first isn't held up
-var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], trends: ['renderHomeAway', 'renderNRR', 'renderCloseGames'] };
+// (Records' recently-broken list sits far down the page and is the slowest part to work out)
+var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], trends: ['renderHomeAway', 'renderNRR', 'renderCloseGames'], records: ['renderRecentRecords'] };
 var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpells',
    'tblOpponents','tblBatStats','tblPosBat','tblWinSpells','tblBowlPairs',
    'tblExtras','tblBestChases','tblFailedChases','tblBestDef','tblDefLost',
@@ -280,8 +283,27 @@ var _pageStale = {};
 var _pageDeferredPending = 0;
 function _pageLater(fn, ms) { _pageDeferredPending++; setTimeout(function() { try { fn(); } finally { _pageDeferredPending--; } }, ms); }
 function _safeRun(fn, name) { try { fn(); } catch (e) { console.error(name + ' failed:', e); } }
+// Pages you've left: the last few stay drawn; older heavy ones go back to the empty layout they had before their
+// first draw, and are drawn again when you return (phones were holding 50,000+ page elements after a long visit).
+var PAGE_KEEP = 3;
+var PAGE_FORGETTABLE = ['records', 'batting', 'bowling', 'fielding', 'awards', 'fingerprints', 'network', 'streaks', 'form', 'chasing', 'trends', 'weather'];
+var _pageSeen = [], _pageBlank = {};
+function _pageForget(name) {
+  _pageSeen = _pageSeen.filter(function(n) { return n !== name; }); _pageSeen.push(name);
+  while (_pageSeen.length > PAGE_KEEP) {
+    var old = _pageSeen.shift(), el = document.getElementById('page-' + old);
+    if (!(old in _pageBlank) || !el || el.classList.contains('active')) continue;
+    // what you'd chosen on it stays: menus with their options, boxes, charts open or shut (table searches start again)
+    var kept = [].map.call(el.querySelectorAll('select[id],input[id]:not(.search-box)'), function(c) { return [c.id, c.value, c.tagName === 'SELECT' ? c.innerHTML : null]; });
+    var folds = [].map.call(el.querySelectorAll('details.chart-fold'), function(d) { return d.open; });
+    el.innerHTML = _pageBlank[old]; _pageStale[old] = true;
+    kept.forEach(function(k) { var c = document.getElementById(k[0]); if (!c) return; if (k[2] !== null) c.innerHTML = k[2]; c.value = k[1]; });
+    el.querySelectorAll('details.chart-fold').forEach(function(d, i) { if (folds[i] !== undefined) d.open = folds[i]; });
+  }
+}
 function renderPage(name) {
   var list = PAGE_RENDERERS[name]; if (!list) return;
+  if (PAGE_FORGETTABLE.indexOf(name) !== -1 && !(name in _pageBlank)) { var pel = document.getElementById('page-' + name); if (pel) _pageBlank[name] = pel.innerHTML; }
   _pageStale[name] = false;
   list.forEach(function(fnName) { if (typeof window[fnName] === 'function') _safeRun(window[fnName], fnName); });
   if (name === 'overview') _pageLater(function() { _safeRun(renderOverviewSparklines, 'sparklines'); }, 50);

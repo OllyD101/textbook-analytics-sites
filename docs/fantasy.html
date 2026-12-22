@@ -24,8 +24,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hessle Fantasy">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <script>
 // ── Connect to Supabase: paste the Project URL and the anon/public key here.
 // Leave both empty to run the demo (the 2026 season replayed, nothing saved online).
@@ -694,6 +693,7 @@ const DemoAPI = {
   async signIn(email, password) { if (!email || !password) throw new Error('Enter your email and password.'); this.st.user = { id: 'demo-me', email }; this.save(); return this.st.user; },
   async signUp(email, password) { if ((password || '').length < 8) throw new Error('Use a password of at least 8 characters.'); return this.signIn(email, password); },
   async signOut() { this.st.user = null; this.save(); },
+  async deleteMe() { this.st = {}; this.save(); },
   async resetPassword() { return 'In the demo there\u2019s no email — just sign in with any password.'; },
   async manager() { return this.st.manager; },
   async createManager(team_name, manager_name) { this.st.manager = { user_id: 'demo-me', team_name, manager_name }; this.save(); return this.st.manager; },
@@ -766,7 +766,7 @@ const DemoAPI = {
 const LiveAPI = {
   sb: null,
   async init() {
-    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'; s.onload = res; s.onerror = () => rej(new Error('Couldn\u2019t load the sign-in service. Check your connection and refresh.')); document.head.appendChild(s); });
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/supabase-2.45.4.js'; s.onload = res; s.onerror = () => rej(new Error('Couldn\u2019t load the sign-in service. Check your connection and refresh.')); document.head.appendChild(s); });
     // Keep the sign-in in the browser's storage if it allows it; if not (some in-app browsers, strict privacy
     // settings, or the page shown inside a frame), keep it in memory for this visit so signing in still works.
     let store = null;
@@ -801,6 +801,8 @@ const LiveAPI = {
     return { id: data.user.id, email: data.user.email };
   },
   async signOut() { await this.sb.auth.signOut(); },
+  // fantasy/fantasy_delete_account.sql: deletes this login; the team, entries and points go with it
+  async deleteMe() { const { error } = await this.sb.rpc('fantasy_delete_my_account'); if (error) throw new Error(friendly(error.message)); await this.sb.auth.signOut(); },
   async resetPassword(email) { const { error } = await this.sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] }); if (error) throw new Error(friendly(error.message)); return 'If that email has an account, a reset link is on its way.'; },
   async setNewPassword(pw) { const { error } = await this.sb.auth.updateUser({ password: pw }); if (error) throw new Error(friendly(error.message)); },
   async manager() { const { data, error } = await this.sb.from('fantasy_managers').select('*').eq('user_id', S.session.id).maybeSingle(); if (error) throw new Error(dbProblem(error)); return data; },
@@ -1037,7 +1039,7 @@ async function runCheck() {
   const show = () => box.innerHTML = '<div class="card" style="padding:10px 12px;margin-top:10px;font-size:.88rem">' + out.join('') + '</div>';
   out.push('<em class="muted">Checking…</em>'); show(); out.length = 0;
   const get = async (path) => { const r = await withTimeout(fetch(cfg.supabaseUrl + path, { headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey } }), 15, 'Supabase'); let body = null; try { body = await r.json(); } catch (e) {} return { status: r.status, body }; };
-  line(!!window.supabase, window.supabase ? 'Sign-in library loaded' : 'Sign-in library didn\u2019t load', 'Something is blocking cdn.jsdelivr.net (an ad blocker or work network?). Try another browser or network.');
+  line(!!window.supabase, window.supabase ? 'Sign-in library loaded' : 'Sign-in library didn\u2019t load', 'Something stopped the site\u2019s sign-in file loading (an ad blocker or work network?). Try another browser or network.');
   try {
     const st = await get('/auth/v1/settings');
     if (st.status === 401 || st.status === 403) line(false, 'Supabase rejected the page\u2019s key', 'Copy the anon public key again from Supabase (Project Settings → API) into fantasy.html. If your project only offers new “publishable” keys, send me that one.');
@@ -1097,6 +1099,13 @@ async function doAuthInner(err, btn) {
   } catch (e) { err.style.color = ''; err.textContent = (e && (e.message || e.msg || e.error_description)) || String(e); }
 }
 async function signOut() { await API.signOut(); S.session = null; S.manager = null; S.entries = []; S.view = 'home'; render(); }
+// Delete my account: the login, team, picks and points, for good (privacy.html says players can)
+async function deleteAccount() {
+  const team = S.manager && S.manager.team_name ? S.manager.team_name : 'your team';
+  if (!confirm('Delete your account and ' + team + '? Your picks and points are deleted too. This can\u2019t be undone.')) return;
+  try { await API.deleteMe(); } catch (e) { alert('Couldn\u2019t delete your account: ' + e.message + '. Nothing was deleted.'); return; }
+  S.session = null; S.manager = null; S.entries = []; S.view = 'home'; render();
+}
 
 function createTeamView() {
   return `<div class="login">${welcomePanel()}
@@ -1319,7 +1328,7 @@ function moreMenu() {
   const item = (v, l) => `<button class="moreitem" onclick="closeModal();go('${v}')">${l}</button>`;
   mb.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>More</strong><button class="btn" onclick="closeModal()" aria-label="Close">✕</button></div>
     ${item('awards', 'Awards')}${item('rules', 'How to play')}${S.isAdmin ? item('admin', 'Admin') : ''}
-    <a class="moreitem" href="index.html">Stats dashboard</a>${LIVE && S.session ? '<button class="moreitem" onclick="closeModal();signOut()">Sign out</button>' : ''}`;
+    <a class="moreitem" href="index.html">Stats dashboard</a>${LIVE && S.session ? '<button class="moreitem" onclick="closeModal();signOut()">Sign out</button><button class="moreitem" onclick="closeModal();deleteAccount()">Delete my account</button>' : ''}<a class="moreitem" href="privacy.html">Privacy</a>`;
   document.getElementById('modal').classList.add('open');
 }
 function moveSub(i, dir) { const b = S.draft.bench, j = i + dir; if (j < 0 || j >= b.length) return; [b[i], b[j]] = [b[j], b[i]]; teamView(); }
@@ -1712,6 +1721,14 @@ function faPrefs(on) {   // what to save for this phone: the stats-site choices 
 async function faReminderState() {
   let on = false;
   try { on = ls.get('hessle.fantasyReminders') === '1' && 'Notification' in window && Notification.permission === 'granted' && !!(await faTimeout(faSub(), 5000, 'Checking')); } catch (e) {}
+  // once a month, say this phone still uses them: sign-ups unused for 12 months are cleared out (privacy.html)
+  try {
+    if (on && LIVE && Date.now() - +(ls.get('hessle.alertsSeen') || 0) > 30 * 864e5) {
+      const j = (await faSub()).toJSON();
+      await faRpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+      ls.set('hessle.alertsSeen', String(Date.now()));
+    }
+  } catch (e) {}
   if (on !== !!S.reminders) { S.reminders = on; if (S.view === 'home') render(); }
 }
 async function faWorker() {

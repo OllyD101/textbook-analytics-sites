@@ -72,7 +72,7 @@ function renderSeasonAwards() {
   var yearSel = document.getElementById('saYear');
   if (!yearSel) return;
 
-  if (!_seasonAwardsYearsPopulated) {
+  if (!_seasonAwardsYearsPopulated || !yearSel.options.length) {
     var years = Array.from(new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))).sort().reverse();
     yearSel.innerHTML = years.map(function(y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
     _seasonAwardsYearsPopulated = true;
@@ -1071,13 +1071,16 @@ function foldChartGrids() {
     var sm = document.createElement('summary'); sm.textContent = (keepOpen ? 'Charts' : 'Show charts') + ' (' + n + ')';
     d.appendChild(sm); g.parentNode.insertBefore(d, g); d.appendChild(g);
     if (g.parentNode && d.parentNode.querySelectorAll(':scope > .chart-fold').length === 1) d.parentNode.classList.add('rail-host'); else d.parentNode.classList.remove('rail-host');
-    d.addEventListener('toggle', function() {
-      sm.textContent = (d.open ? 'Charts' : 'Show charts') + ' (' + n + ')';
-      try { localStorage.setItem(_CHARTS_KEY, d.open ? '1' : '0'); } catch (e) {}
-      if (d.open) { try { layoutChartGrids(); } catch (e) {} g.querySelectorAll('canvas').forEach(function(c) { var ch = window.Chart && Chart.getChart(c); if (ch) ch.resize(); }); }
-    });
   });
 }
+// one listener for them all, so it still works on a page that was cleared and drawn again (_pageForget)
+document.addEventListener('toggle', function(e) {
+  var d = e.target; if (!d.classList || !d.classList.contains('chart-fold')) return;
+  var cs = d.querySelectorAll('canvas');
+  d.querySelector('summary').textContent = (d.open ? 'Charts' : 'Show charts') + ' (' + cs.length + ')';
+  try { localStorage.setItem(_CHARTS_KEY, d.open ? '1' : '0'); } catch (err) {}
+  if (d.open) { try { layoutChartGrids(); } catch (err) {} cs.forEach(function(c) { var ch = window.Chart && Chart.getChart(c); if (ch) ch.resize(); }); }
+}, true);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', foldChartGrids); else foldChartGrids();
 try { if (matchMedia('(max-width:768px)').matches) document.getElementById('hdrAsk').placeholder = 'Ask anything\u2026'; } catch (e) {}
 

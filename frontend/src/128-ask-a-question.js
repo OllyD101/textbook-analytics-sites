@@ -114,7 +114,7 @@ function askParse(text) {
   var vs = t.match(/\b(?:v|vs|versus|against)\.? /);
   if (vs) { var asked = q.suggest.length; q.opponent = findOpp('(?:v|vs|versus|against)\\.? '); if (!q.opponent && q.suggest.length === asked) { var after = t.slice(t.indexOf(vs[0]) + vs[0].length).trim().split(' ')[0];
       if (after) { var near = opps.filter(function(x) { return askLev(x.k.split(' ')[0], after) <= 2; }).slice(0, 3);
-        q.notes.push('I don’t know an opponent called “' + after + '”.'); if (near.length) q.suggest.push({ label: 'Did you mean', options: near.map(function(x) { return x.o; }), replace: after }); t = t.replace(after, ' '); }
+        q.notes.push('I don’t know an opponent called “' + after + '”.'); q.dropped = (q.dropped || []).concat(after); if (near.length) q.suggest.push({ label: 'Did you mean', options: near.map(function(x) { return x.o; }), replace: after }); t = t.replace(after, ' '); }
       t = t.replace(/\b(?:v|vs|versus|against)\.? /, ' '); } }
   // --- player: full name, initial + surname, or a surname only one player has
   var players = sqAllPlayers(), lowered = players.map(function(p) { return p.toLowerCase(); });
@@ -201,6 +201,11 @@ function askParse(text) {
   }
   if (meas && q.threshold !== undefined && q.view === 'list' && meas.field === 'Runs' && q.measure === 'highscore') q.measure = 'runs';
   q.meas = meas;
+  // a year before the records begin ("most runs 1990"): say so, rather than drop it and answer for every season
+  if ((m = take(/\b(1[89]\d\d)\b/))) { q.notes.push('There\u2019s no data for ' + m[1] + ': the records run ' + years[0] + '\u2013' + last + '.'); q.blocked = true; q.dropped = (q.dropped || []).concat(m[1]); }
+  // catches can't be split by who kept wicket: say so, rather than count every fielder's catches
+  if (q.category === 'fielding' && q.measure === 'catches' && /\b(?:keeper|keepers|keeping|wicketkeepers?|wicket keepers?)\b/.test(askNorm(text))) {
+    q.notes.push('Catches can\u2019t be split by who kept wicket yet, so I can\u2019t answer that one.'); q.blocked = true; q.dropped = (q.dropped || []).concat('kept wicket'); }
   // leftover words: what wasn't understood (and close spellings of player names)
   var left = t.trim().split(' ').filter(function(w) { return w && w.length > 1 && !ASK_STOP.has(w) && !/^\d+$/.test(w); });
   q.unknown = left;
@@ -482,7 +487,7 @@ function renderStatQueryWar(cat, measure) {
     (results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.playerOnly}')">${r.name}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.playerOnly)})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -626,7 +631,7 @@ function renderStatQueryGames(measure, groupBy) {
   document.querySelector('#tblStatQuery tbody').innerHTML = results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.name.split(' \u2014')[0]}')">${r.name}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.name.split(' \u2014')[0])})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -786,7 +791,7 @@ function runStatQueryLeaderboard(cat) {
   document.querySelector('#tblStatQuery tbody').innerHTML = results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.name.split(' \u2014')[0]}')">${r.name}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.name.split(' \u2014')[0])})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -850,7 +855,7 @@ function runStatQueryList(cat) {
       '<th>Date</th><th>Team</th><th>Player</th><th>Opponent</th><th>Pos</th><th>Runs</th><th>Balls</th><th>SR</th><th>Dismissal</th><th>Result</th>';
     tbody.innerHTML = rows.map(r => `<tr>
       <td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team}</span></td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.Batter}')">${r.Batter}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.Batter)})">${r.Batter}</td>
       <td>${r.Opponent}</td><td>${r.Pos||'-'}</td>
       <td class="highlight">${r.Runs}${r.Dismissal==='Not Out'?'*':''}</td>
       <td>${r.Balls||'-'}</td><td>${typeof r.SR==='number'?r.SR.toFixed(1):'-'}</td>
@@ -861,7 +866,7 @@ function runStatQueryList(cat) {
       '<th>Date</th><th>Team</th><th>Player</th><th>Opponent</th><th>Overs</th><th>Runs</th><th>Wickets</th><th>Econ</th><th>Result</th>';
     tbody.innerHTML = rows.map(r => `<tr>
       <td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team}</span></td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.Bowler}')">${r.Bowler}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.Bowler)})">${r.Bowler}</td>
       <td>${r.Opponent}</td><td>${r.Overs}</td><td>${r.Runs||0}</td>
       <td class="highlight">${r.Wickets||0}</td><td>${typeof r.Economy==='number'?r.Economy.toFixed(2):'-'}</td>
       <td><span class="badge badge-${r['W/L']==='W'?'w':'l'}">${r['W/L']}</span></td>
@@ -875,7 +880,7 @@ function runStatQueryList(cat) {
       const resBadge = res ? '<span class="badge badge-' + (res==='W'?'w':'l') + '">' + res + '</span>' : '-';
       return '<tr>' +
         '<td>' + r.Date + '</td><td><span class="badge badge-' + xiClass(r.Team) + '">' + r.Team + '</span></td>' +
-        '<td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(\'' + r.Fielder + '\')">' + r.Fielder + '</td>' +
+        '<td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(' + _jsArg(r.Fielder) + ')">' + _esc(r.Fielder) + '</td>' +
         '<td>' + r.Opponent + '</td><td>' + r.Dismissal + '</td><td>' + (r.Bowler||'-') + '</td>' +
         '<td>' + resBadge + '</td>' +
       '</tr>';

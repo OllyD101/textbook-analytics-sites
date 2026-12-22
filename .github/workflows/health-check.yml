@@ -1,0 +1,61 @@
+name: Site health check
+
+# Every morning: is anything quietly broken? (pipeline/health.py)
+#  - a game more than 3 days old with no result on the site
+#  - yesterday was a match day but no live scores were saved
+# Problems go in one GitHub issue, "Site health: something needs a look" (GitHub emails you about it), updated each
+# day and closed by itself once all's well. It also clears notification sign-ups unused for 12 months, and in a long
+# quiet spell makes an empty commit so GitHub doesn't switch the scheduled jobs off (it does after 60 days).
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only for the keep-alive commit
+  issues: write
+
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check
+        id: check
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          set -o pipefail
+          python pipeline/health.py | tee health.log
+          if grep -q '^KEEP_ALIVE=1' health.log; then echo "keep_alive=yes" >> "$GITHUB_OUTPUT"; fi
+          { echo "## Site health"; echo; sed 's/^/- /' health.log | grep -v KEEP_ALIVE; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Open, update or close the health issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Site health: something needs a look"
+        run: |
+          open=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -s health.txt ]; then
+            { echo "The daily health check found:"; echo; sed 's/^/- /' health.txt; echo;
+              echo "Checked $(date -u +'%d %b %Y %H:%M') UTC. This issue closes by itself once all's well."; } > body.md
+            if [ -n "$open" ]; then gh issue edit "$open" --body-file body.md; gh issue comment "$open" --body "Still there on $(date -u +'%d %b %Y')."
+            else gh issue create --title "$TITLE" --body-file body.md; fi
+          elif [ -f health.txt ] && [ -n "$open" ]; then   # empty = the check ran and found nothing
+            gh issue close "$open" --comment "All's well again ($(date -u +'%d %b %Y'))."
+          fi
+      - name: Keep the scheduled jobs switched on
+        if: steps.check.outputs.keep_alive == 'yes'
+        run: |
+          git config user.name "dashboard-bot"
+          git config user.email "dashboard-bot@users.noreply.github.com"
+          git commit --allow-empty -m "Keep the scheduled jobs switched on (no commits for 50 days)"
+          bash pipeline/push_retry.sh

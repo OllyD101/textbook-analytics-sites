@@ -117,7 +117,7 @@ function _sqxSide() {
 // ── the hero: the question box, and a few questions to try
 var SQX_TRY = ['most sixes since 2020', 'most wickets last season', 'highest partnership for the 1st wicket'];
 function _sqxHero() {
-  var first = (CRICKET_DATA.matches || []).reduce(function(a, g) { return !a || g.Date < a ? g.Date : a; }, '').slice(0, 4);
+  var first = firstSeason();
   return '<section class="sqx-hero"><div class="sqx-hero-l"><p class="sqx-eye">Stat Query' + (first ? ' · every game since ' + first : '') + '</p><p class="sqx-hero-t">Ask the numbers</p></div>' +
     '<div class="sqx-hero-r"><form class="sqx-ask" onsubmit="sqxAsk(event)" role="search"><label for="sqxQ" class="sr-only">Ask a question</label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
     '<input id="sqxQ" type="search" autocomplete="off" placeholder="Try &quot;most sixes since 2020&quot;" value="' + _esc(SQX.asked) + '"><button type="submit">Ask</button></form>' +
@@ -254,7 +254,7 @@ function sqxPaint() {
   else if (player && rows.length === 1) {
     var r0 = rows[0];
     body = '<section class="sqx-card sqx-solo"><b>' + _esc(r0.value) + '</b><span>' + _esc(m ? m.label.replace(/^Total /, '') : '') + '</span><small>' + _esc(r0.count) + ' ' + _esc(count.toLowerCase()) + '</small>' +
-      '<div class="sqx-solo-go"><button type="button" class="sqx-copy" data-mode="season">See it by season</button><button type="button" class="sqx-copy" data-mode="opponent">By opponent</button>' + (player.indexOf(' & ') === -1 ? '<button type="button" class="sqx-copy" onclick="sdOpenProfile(\'' + _esc(player).replace(/'/g, "\\'") + '\')">Open profile</button>' : '') + '</div></section>';
+      '<div class="sqx-solo-go"><button type="button" class="sqx-copy" data-mode="season">See it by season</button><button type="button" class="sqx-copy" data-mode="opponent">By opponent</button>' + (player.indexOf(' & ') === -1 ? '<button type="button" class="sqx-copy" onclick="sdOpenProfile(' + _jsArg(player) + ')">Open profile</button>' : '') + '</div></section>';
   } else {
     var own = !SQX.sort || (SQX.sort.col === 'value' && SQX.sort.dir === (_sqxLowBest(m) ? 1 : -1));   // ranked by its own measure
     body = '<section class="sqx-card">' + _sqxTable(rows, m, count, true, own && rows.length >= 3) + '</section>' +

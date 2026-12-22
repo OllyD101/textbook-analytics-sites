@@ -24,7 +24,7 @@ async function loadLiveScores() {
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
     if (!r.ok) return;
     var rows = await r.json();
-    LIVE_SCORES = rows.map(function(x) { return x.data; }).sort(function(a, b) { return XI_ORDER.indexOf(a.team) - XI_ORDER.indexOf(b.team); });
+    LIVE_SCORES = rows.map(function(x) { return _liveClean(x.data); }).sort(function(a, b) { return XI_ORDER.indexOf(a.team) - XI_ORDER.indexOf(b.team); });
   } catch (e) { return; }
   renderLiveScores();
   // keep refreshing every minute while any of today's games is still going (and the page is on screen)
@@ -52,7 +52,7 @@ function _lsCard(g) {
     '<span class="ls-st">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + st[0] + '</span></div>' +
     (inns ? '<div class="lr-sc">' + inns + '</div>' : '') + (g.wc && (g.status === 'live' || g.status === 'innings break') && typeof wcBar === 'function' ? wcBar('Hessle', g.wc.us, g.opponent || 'Opponents', g.wc.them, true, false) : '') + lines.map(function(l) { return '<div class="ls-line">' + l + '</div>'; }).join('') +
     '<div class="ls-foot">Updated ' + _ago(g.updated) + (vid ? ' &middot; <a href="#" onclick="showPage(\'watch\');return false">Watching live &rarr;</a>' : '') +
-    (g.status !== 'result' ? '<button type="button" class="ls-follow" onclick="openAlertSettings(\'' + g.team + '\')">&#128276; Follow</button>' : '') + '</div></div>';
+    (g.status !== 'result' ? '<button type="button" class="ls-follow" onclick="openAlertSettings(' + _jsArg(g.team) + ')">&#128276; Follow</button>' : '') + '</div></div>';
 }
 function renderLiveScores() {
   var html = LIVE_SCORES.length ? '<section class="ov-block ls-wrap" aria-label="Today’s scores"><div class="lr-head"><span class="lr-title">Today’s scores</span><span class="lr-record">From the scorers’ app, refreshed every minute</span></div><div class="lr-grid">' + LIVE_SCORES.map(_lsCard).join('') + '</div></section>' : '';

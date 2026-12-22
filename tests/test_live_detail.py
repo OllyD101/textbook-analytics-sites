@@ -164,10 +164,11 @@ def test_main_advances_alerted_only_when_delivered(monkeypatch):
         monkeypatch.setattr(ls, "save", lambda rows: "saved")
         monkeypatch.setattr(ls, "notify", lambda g, evs: (ok, "msg"))
         monkeypatch.setattr(ls, "save_alerted", lambda rows: advanced.extend(r["team"] for r in rows))
+        monkeypatch.setattr(ls, "restore_alerted", lambda key, value: advanced.remove(key.split("|")[-1]))
         monkeypatch.setattr(sys, "argv", ["livescore", "--fixtures", fixtures, "--date", "2026-04-25"])
         ls.main()
         return sorted(advanced)
-    assert run(False) == ["2nd"]            # delivery failed: the game with events is held, the quiet one advances
+    assert run(False) == ["2nd"]            # delivery failed: the game with events is claimed then put back; the quiet one advances
     assert run(True) == ["1st", "2nd"]      # delivered: both advance
 
 

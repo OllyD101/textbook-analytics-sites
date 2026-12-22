@@ -327,11 +327,13 @@ def previous(keys):
 
 def save_alerted(rows):
     """Remember what we've alerted on, one game at a time (only the games to advance). At most one failure line per run,
-    which is what you'll see until alerts/live_alert_snapshot.sql has been run."""
+    which is what you'll see until alerts/live_alert_snapshot.sql has been run.
+    False when it failed for a passing reason, so nothing should be sent yet. (No such column at all is True: the
+    next check then compares with the saved score, so nothing repeats.)"""
     url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
     if not url or not key:
-        return
-    failed = None
+        return True
+    failed, ok = None, True
     for r in rows:
         q = urllib.parse.urlencode({"game_key": "eq." + r["key"]})
         req = _rest(url + "/rest/v1/live_scores?" + q, key)
@@ -342,8 +344,25 @@ def save_alerted(rows):
                 pass
         except Exception as e:
             failed = failed or e
+            ok = ok and getattr(e, "code", None) == 400
     if failed:
         print(f"  couldn't save alert snapshot ({failed}). Has alerts/live_alert_snapshot.sql been run?")
+    return ok
+
+
+def restore_alerted(key, value):
+    """Put a game's alert snapshot back as it was (its send genuinely failed), so the next check tries again."""
+    url, k = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
+    if not url or not k:
+        return
+    req = _rest(url + "/rest/v1/live_scores?" + urllib.parse.urlencode({"game_key": "eq." + key}), k)
+    req.data, req.method = json.dumps({"alerted": value}).encode(), "PATCH"
+    req.add_header("Content-Type", "application/json"); req.add_header("Prefer", "return=minimal")
+    try:
+        with urllib.request.urlopen(req, timeout=20):
+            pass
+    except Exception as e:
+        print(f"  couldn't put the alert snapshot back ({e}): that update won't be retried.")
 
 
 def save(rows):
@@ -389,7 +408,7 @@ def main():
         listing = [m for m in client.matches(site_id, day.year) if (m.get("match_date") or "") == day.strftime("%d/%m/%Y")]
     except PlayCricketError as e:
         print(f"Live scores: couldn't reach Play-Cricket ({e})."); return
-    from run import hessle_xi
+    from run import hessle_xi, no_markup
     try:
         names = _names(cfg)
     except Exception as e:   # the site's names are a nice-to-have: without them rows still save, with Play-Cricket names only
@@ -405,7 +424,7 @@ def main():
             print(f"Live scores: game {m.get('id')}: {e}"); continue
         r = summarise(md or {}, m, cfg, names=names) if md else None
         if r:
-            rows.append(r)
+            rows.append(no_markup(r))   # here, so alerts and the saved alert snapshot are clean too, not just the scores
     if not rows:
         print(f"Live scores: no Hessle games on {day}."); return
     for r in rows:
@@ -429,17 +448,27 @@ def main():
             print(f"Live scores: score history not added for {r.get('team')} XI ({e})")
     print("Live scores: " + save(rows))
     advance = []
+    try:   # all of today's games share one sending allowance, so this job always finishes inside its 8 minutes
+        import notify as _push
+        _push.SEND_BUDGET_S = 240 // max(1, len(rows))
+    except Exception:
+        pass
     for r in rows:
         evs = events(before.get(r["key"]), r)
-        ok = True
-        if evs:
-            print(f"  {r['team']} XI updates: " + " | ".join(t for _, t in evs))
-            ok, msg = notify(r, evs)
-            print("  Live alert: " + msg)
-            if not ok:
-                print(f"  {r['team']} XI: alert not delivered, will retry at the next check.")
-        if ok:
+        if not evs:
             advance.append(r)
+            continue
+        print(f"  {r['team']} XI updates: " + " | ".join(t for _, t in evs))
+        # claim it first: if this job is cut off while sending, the next check doesn't send it all again to
+        # everyone already reached (some may miss one alert; nobody gets it twice)
+        if save_alerted([r]) is False:
+            print(f"  {r['team']} XI: alert held for the next check.")
+            continue
+        ok, msg = notify(r, evs)
+        print("  Live alert: " + msg)
+        if not ok:
+            restore_alerted(r["key"], before.get(r["key"]))
+            print(f"  {r['team']} XI: alert not delivered, will retry at the next check.")
     save_alerted(advance)
 
 

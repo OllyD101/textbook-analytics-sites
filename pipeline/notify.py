@@ -277,9 +277,27 @@ def main():
     print("Result alerts: " + push_all(None, None, (os.environ.get("SITE_URL") or "./").strip(), build=build))
 
 
+PAGE = 1000          # Supabase hands out at most 1,000 rows per request: read the list a page at a time
+WORKERS = 24         # sends at once
+SEND_TIMEOUT_S = 8   # one phone's push service
+SEND_BUDGET_S = 240  # stop well inside the jobs' 8-minute limit, and say how many were left
+
+
+def all_subscriptions(cols):
+    """Every row of the sign-up list, a page at a time (one request stops at 1,000 rows)."""
+    out, off = [], 0
+    while True:
+        got = _supabase("GET", f"push_subscriptions?select={cols}&order=endpoint&limit={PAGE}&offset={off}") or []
+        out += got
+        if len(got) < PAGE:
+            return out
+        off += PAGE
+
+
 def push_all(title, body, url, tag="hessle-results", build=None):
     """Send a notification to everyone on the alerts list who wants it. Returns a one-line summary; never raises.
-    build(prefs) -> (title, body) or (title, body, link) or None tailors it to each person's choices; without it everyone gets title/body."""
+    build(prefs) -> (title, body) or (title, body, link) or None tailors it to each person's choices; without it everyone gets title/body.
+    Sends go out side by side, and a run that would take too long stops in time and says how many it didn't reach."""
     if not all((os.environ.get(k) or "").strip() for k in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "VAPID_PRIVATE_KEY")):
         return "not set up yet - nothing sent."
     try:
@@ -287,51 +305,71 @@ def push_all(title, body, url, tag="hessle-results", build=None):
     except ImportError:
         return "pywebpush isn't installed - nothing sent."
     try:
-        subs = _supabase("GET", "push_subscriptions?select=endpoint,p256dh,auth,prefs") or []
-    except Exception:
-        try:   # alerts/notification_choices.sql not run yet: everyone gets the defaults
-            subs = _supabase("GET", "push_subscriptions?select=endpoint,p256dh,auth") or []
+        subs = all_subscriptions("endpoint,p256dh,auth,prefs")
+    except Exception as e:
+        if getattr(e, "code", None) != 400:   # a passing fault: don't guess, or people get alerts they turned off
+            return f"couldn't read the sign-up list ({e})."
+        try:   # no prefs column yet (an old alerts/push_setup.sql): everyone gets the defaults
+            subs = all_subscriptions("endpoint,p256dh,auth")
         except Exception as e:
             return f"couldn't read the sign-up list ({e}). Has alerts/push_setup.sql been run?"
     build = build or (lambda p: (title, body))
-    skipped = 0
     site = (os.environ.get("SITE_URL") or "").strip()
     from urllib.parse import urlparse
     origin = ("https://" + urlparse(site).netloc) if site.startswith("https://") and urlparse(site).netloc else ""
     contact = (os.environ.get("ALERTS_CONTACT") or origin or "mailto:alerts@hesslecc.co.uk").strip()
-    sent = gone = failed = 0
-    why = []
-    last = (title, body)
+    key = os.environ["VAPID_PRIVATE_KEY"].strip()
+    jobs, skipped, last = [], 0, (title, body)
     for s in subs:
         msg = build(prefs_of(s))
         if not msg:
             skipped += 1
             continue
         last = msg
-        payload = json.dumps({"title": msg[0], "body": msg[1], "url": msg[2] if len(msg) > 2 else url, "tag": tag})
+        jobs.append((s, json.dumps({"title": msg[0], "body": msg[1], "url": msg[2] if len(msg) > 2 else url, "tag": tag})))
+
+    def one(job):
+        s, payload = job
         try:
             webpush(subscription_info={"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}},
-                    data=payload, vapid_private_key=os.environ["VAPID_PRIVATE_KEY"].strip(),
-                    vapid_claims={"sub": contact}, ttl=12 * 3600, timeout=20,
-                    headers={"Urgency": "high"})   # deliver straight away, even when the phone is saving battery
-            sent += 1
+                    data=payload, vapid_private_key=key, vapid_claims={"sub": contact}, ttl=12 * 3600,
+                    timeout=SEND_TIMEOUT_S, headers={"Urgency": "high"})   # deliver straight away, even when the phone is saving battery
+            return "sent", ""
         except WebPushException as e:
             code = getattr(getattr(e, "response", None), "status_code", None)
             if code in (404, 410):   # that phone or browser has turned alerts off or gone: take it off the list
-                gone += 1
                 try:
                     _supabase("DELETE", "push_subscriptions?endpoint=eq." + urllib.request.quote(s["endpoint"], safe=""))
                 except Exception:
                     pass
-            else:
-                failed += 1
-                why.append(f"{code}: {str(e)[:160]}")
+                return "gone", ""
+            return "failed", f"{code}: {str(e)[:160]}"
         except Exception as e:
-            failed += 1
-            why.append(str(e)[:160])
+            return "failed", str(e)[:160]
+
+    import concurrent.futures as cf
+    import time as _time
+    counts, why, t0 = {"sent": 0, "gone": 0, "failed": 0}, [], _time.monotonic()
+    pool = cf.ThreadPoolExecutor(max_workers=WORKERS)
+    futs = [pool.submit(one, j) for j in jobs]
+    left = 0
+    try:
+        for f in cf.as_completed(futs, timeout=SEND_BUDGET_S):
+            what, err = f.result()
+            counts[what] += 1
+            if err:
+                why.append(err)
+    except cf.TimeoutError:
+        left = sum(1 for f in futs if not f.done())
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    sent, gone, failed = counts["sent"], counts["gone"], counts["failed"]
     return (f"sent to {sent} of {len(subs)} subscriber(s)" + (f" ({skipped} chose not to get this)" if skipped else "")
             + (f", removed {gone} no longer in use" if gone else "")
-            + (f", {failed} failed ({why[0]})" if failed else "") + ". Message: " + str(last[0]) + " / " + str(last[1] or "").replace("\n", " / "))
+            + (f", {failed} failed ({why[0]})" if failed else "")
+            + (f", ran out of time with {left} not reached" if left else "")
+            + ". Message: " + str(last[0]) + " / " + str(last[1] or "").replace("\n", " / "))
+
 
 if __name__ == "__main__":
     main()

@@ -76,7 +76,7 @@
   "buttons": 36,
   "canvases": 0,
   "chars": 1279,
-  "elements": 360,
+  "elements": 374,
   "sha1": "ca142c8acd8d"
  },
  "matches": {
@@ -91,25 +91,25 @@
   "active": true,
   "buttons": 0,
   "canvases": 0,
-  "chars": 8261,
-  "elements": 92,
-  "sha1": "40aed592e5c4"
+  "chars": 8348,
+  "elements": 94,
+  "sha1": "be021a711a96"
  },
  "network": {
   "active": true,
   "buttons": 8,
   "canvases": 0,
-  "chars": 1392,
+  "chars": 1393,
   "elements": 1675,
-  "sha1": "535d922f4295"
+  "sha1": "03304ce8f25f"
  },
  "opponents": {
   "active": true,
   "buttons": 58,
   "canvases": 0,
   "chars": 2884,
-  "elements": 710,
-  "sha1": "c0a7cf54213b"
+  "elements": 711,
+  "sha1": "2ed929a9583f"
  },
  "overview": {
   "active": true,
@@ -179,8 +179,8 @@
   "active": true,
   "buttons": 17,
   "canvases": 0,
-  "chars": 1662,
-  "elements": 206,
-  "sha1": "f5248bec0478"
+  "chars": 1663,
+  "elements": 207,
+  "sha1": "5d3c4a2f1519"
  }
 }

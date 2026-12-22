@@ -248,8 +248,8 @@ def main():
             print("Live alert: " + push_all(title, body, site.rstrip("/") + "/?page=watch" if site.startswith("http") else "./?page=watch",
                                             tag="hessle-live", build=want))
         print("Live check: " + update_live(now_live, alert=alert))
-        if now_live:   # so the stream is in the replay list straight away
-            update_videos([{"id": now_live["id"], "title": now_live["title"], "start": datetime.now(timezone.utc).isoformat()}], load_matches())
+        # the stream joins videos.json at the next results update (update-data.yml owns that file); Watch shows
+        # the live stream from live.json meanwhile
 
 
 if __name__ == "__main__":

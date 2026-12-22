@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Hessle CC Stats</title>
-<meta name="description" content="Every Hessle CC result, player and record since 2011, with live scores, Fantasy Cricket and player cards.">
+<meta name="description" content="Every Hessle CC result, player and record, with live scores, Fantasy Cricket and player cards.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hessle CC">
 <meta property="og:title" content="Hessle CC Stats">
-<meta property="og:description" content="Every Hessle CC result, player and record since 2011, with live scores, Fantasy Cricket and player cards.">
+<meta property="og:description" content="Every Hessle CC result, player and record, with live scores, Fantasy Cricket and player cards.">
 <meta property="og:url" content="https://textbookanalytics.co.uk/">
 <meta property="og:image" content="https://textbookanalytics.co.uk/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -33,10 +33,9 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1125x2436.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1080x2340.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-750x1334.png">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script defer src="vendor/chart-4.4.1.umd.js"></script>
 <link rel="preload" href="data.json" as="fetch" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="fonts/fonts.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="fonts/fonts.css"></noscript>
 <style>
 :root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2330;--border:#30363d;--accent:#c8202f;--accent2:#8db8f2;--link:#e6edf3;--green:#3fb06a;--red:#e5484d;--blue:#5b93e8;--purple:#9aa4b2;--gold:#e8666f;--club-blue:#3d7fe0;--club-red:#d63a46;--club-green:#2fa35a;--text:#e6edf3;--muted:#8b949e;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -2062,9 +2061,46 @@ html{touch-action:manipulation}
 .mn-alerts span{flex:1;display:flex;flex-direction:column;gap:1px;}
 .mn-alerts b{font-size:0.98rem;}
 .mn-alerts small{font-size:0.78rem;color:var(--muted);}
+
+/* iPhone edges: viewport-fit=cover (000-head.html) makes iOS report the notch and the home-bar area, so the
+   env(safe-area-inset-*) spacing used through this file takes effect. Turned sideways, keep content clear of the notch. */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+@media(max-width:768px){
+  .tabbar{left:max(14px,calc(env(safe-area-inset-left) + 8px));right:max(14px,calc(env(safe-area-inset-right) + 8px));}
+  .tabbar.tb-small{left:max(64px,calc(env(safe-area-inset-left) + 48px));right:max(64px,calc(env(safe-area-inset-right) + 48px));}
+  .a2hs{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));}
+}
+
+/* Privacy links: the end of the phone menu and the About page */
+.mn-privacy{display:block;padding:14px 4px 4px;color:var(--muted);font-size:.85rem;text-decoration:underline;text-underline-offset:3px}
+.meth-privacy{font-size:.9rem;color:var(--muted);margin:0 0 24px}
+.meth-privacy a{color:#ff8a8e}
+
+/* Accessibility (review, Dec 2026) */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:10000;background:#c8202f;color:#fff;font-weight:700;padding:10px 16px;border-radius:10px;text-decoration:none;}
+.skip-link:focus{top:calc(10px + env(safe-area-inset-top));}
+#main:focus{outline:none;}
+/* league standings read as a table: the team name is the row's button; the divider lines are rows too */
+.lgt-tn{display:flex;align-items:center;gap:inherit;min-width:0;border-radius:6px;}
+.lgt-tn>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lgt-r.me .lgt-tn span{font-weight:800}
+.lgt-tn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.lg-line-c{display:contents}
+/* readable result badges: white on these greens is over 4.5:1 */
+.mc2-res{font-size:11px;}
+.mc2-res.mc2-w{background:#136b35;}
+/* bigger tap areas on dense pages, without changing the look: an invisible layer round small buttons, and
+   vertical padding on player names (padding on an inline link grows what you can tap, not the line) */
+.fm-pill{position:relative;z-index:1;}
+.fm-pill::after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:44px;margin-top:-22px;}   /* .rb-share has its own (36 px + a 48 px layer) */
+a.sdl{padding:4px 0;margin:-4px 0;}   /* the negative margin keeps flex rows the same height */
+.tp-row input[type=checkbox]{width:20px;height:20px;}
+.fm-pills{padding-block:6px;margin-block:-6px;}   /* the strip scrolls sideways, which clips: room for the pills' 44 px tap layer */
+.nw-list{line-height:2.1;}   /* rows 28 px apart, so each name is its own 24 px+ target */
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main" onclick="var m=document.getElementById('main');if(m){m.focus();}return false">Skip to content</a>
 <div id="data-loading-overlay" style="position:fixed;inset:0;background:#0c1016;z-index:9999;">
   <img src="icons/icon-512.png" alt="Hessle CC" style="position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:27px">
   <div style="position:absolute;left:0;right:0;top:calc(50% + 84px);display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;animation:fadeIn .4s ease .3s forwards">
@@ -2224,7 +2260,7 @@ html{touch-action:manipulation}
 .mt-bs b{font-family:'Barlow Condensed',sans-serif;font-size:2.5rem;line-height:1;color:#c9d1d9}.mt-bs.me b{color:#fff}.mt-bs small{font-size:.7rem;color:var(--muted)}
 .mt-v{font-size:.75rem;color:#6e7681;margin-top:70px}
 .mt-verdict{margin:0 12px;padding:7px 10px;border-radius:8px;color:#fff;text-align:center;font-size:.82rem;font-weight:700}
-.mt-verdict-W{background:#1f9d55}.mt-verdict-L{background:#c8202f}.mt-verdict-D{background:#4b5563}
+.mt-verdict-W{background:#167a42}.mt-verdict-L{background:#c8202f}.mt-verdict-D{background:#4b5563}
 .mt-facts{padding:8px 14px 12px}.mt-facts>div{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}.mt-facts>div:first-child{border-top:0}
 .mt-facts span{color:var(--muted)}.mt-facts b{font-weight:600;text-align:right}
 .mt-pips{display:none}
@@ -2907,7 +2943,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <button type="button" data-page="matches" onclick="navGo('matches')"><span class="tb-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="o"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10h2M15 10h2"/></g><g class="f"><rect x="3" y="5" width="18" height="14" rx="2" fill="currentColor"/><path d="M12 7v10M6.5 10h2.5M15 10h2.5" stroke="#3a0d14" stroke-width="1.7"/></g></svg></span><small>Matches</small></button>
   <button type="button" data-page="players" onclick="navGo('players')"><span class="tb-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="o"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/></g><g class="f"><circle cx="9" cy="8" r="4" fill="currentColor"/><path d="M2 21a7 7 0 0 1 14 0z" fill="currentColor"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/></g></svg></span><small>Players</small></button>
   <button type="button" data-page="league" onclick="showPage('league')"><span class="tb-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="o"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></g><g class="f"><path d="M8 4h8v5a4 4 0 0 1-8 0z" fill="currentColor"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></g></svg></span><small>League</small></button>
-  <button type="button" data-page="menu" onclick="toggleMobileNav()" aria-label="All pages" aria-haspopup="dialog"><span class="tb-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="o"><path d="M4 7h16M4 12h16M4 17h16"/></g><g class="f"><path d="M4 7h16M4 12h16M4 17h16" stroke-width="2.3"/></g></svg></span><small>Menu</small></button>
+  <button type="button" data-page="menu" onclick="toggleMobileNav()" aria-haspopup="dialog"><span class="tb-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="o"><path d="M4 7h16M4 12h16M4 17h16"/></g><g class="f"><path d="M4 7h16M4 12h16M4 17h16" stroke-width="2.3"/></g></svg></span><small>Menu</small></button>
 </nav>
 <!-- Mobile nav overlay -->
 <div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()"></div>
@@ -2930,6 +2966,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
     <button type="button" class="mn-alerts" onclick="closeMobileNav();openAlertSettings()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span><b>Notifications</b><small>Match day, live scores and results</small></span></button>
     <a class="mn-fantasy" href="fantasy.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg><span><b>Fantasy Cricket</b><small>Pick your team for this week</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a><a class="mn-fantasy mn-cards" href="cards.html"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="3" width="13" height="17" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg><span><b>The Hammers Collection</b><small>Open your free card packs</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
     <div class="mn-group"><div class="mn-gh" style="color:#e35a65">Matches</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('overview',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Home</span></button><button type="button" class="mobile-nav-item" onclick="showPage('matches',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10h2M15 10h2"/></svg><span>Results</span></button><button type="button" class="mobile-nav-item" onclick="showPage('season',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Season</span></button><button type="button" class="mobile-nav-item" onclick="showPage('watch',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg><span>Watch</span></button><button type="button" class="mobile-nav-item" onclick="showPage('opponents',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Opponents</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#d6a33a">League</div><div class="mn-grid"><button type="button" class="mobile-nav-item" data-lgt="tables" onclick="showPage('league',this);lgSetTab('tables');closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg><span>Tables</span></button><button type="button" class="mobile-nav-item" data-lgt="results" onclick="showPage('league',this);lgSetTab('results');closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Results</span></button><button type="button" class="mobile-nav-item" data-lgt="leaders" onclick="showPage('league',this);lgSetTab('leaders');closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg><span>Leaders</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#7fb0f5">Players</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('profiles',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profiles</span></button><button type="button" class="mobile-nav-item" onclick="showPage('compare',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/></svg><span>Compare</span></button><button type="button" class="mobile-nav-item" onclick="showPage('form',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Form</span></button><button type="button" class="mobile-nav-item" onclick="showPage('fingerprints',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 0-8 8M12 8a4 4 0 0 0-4 4v2M12 12v4M16 12a4 4 0 0 0-4-4M20 12a8 8 0 0 0-8-8M16 12v3a5 5 0 0 1-1 3"/></svg><span>Fingerprints</span></button><button type="button" class="mobile-nav-item" onclick="showPage('network',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.3 7l7.4.8M7 8.3l2.2 7.4M16.5 10l-4.8 6"/></svg><span>Network</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#e3b341">Stats</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('batting',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 4 6 6-9 9-4 1 1-4z"/><circle cx="5" cy="19" r="1.6"/></svg><span>Batting</span></button><button type="button" class="mobile-nav-item" onclick="showPage('bowling',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 5.5c2.5 4 2.5 9 0 13M16 5.5c-2.5 4-2.5 9 0 13"/></svg><span>Bowling</span></button><button type="button" class="mobile-nav-item" onclick="showPage('fielding',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 21v-8l-2-4 2-1 2 3V4a1.5 1.5 0 0 1 3 0v6-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v10c0 4-2 6-5 6z"/></svg><span>Fielding</span></button><button type="button" class="mobile-nav-item" onclick="showPage('statquery',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4M9 11h4"/></svg><span>Stat Query</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#5cc8c8">Team</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('trends',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg><span>Trends</span></button><button type="button" class="mobile-nav-item" onclick="showPage('chasing',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg><span>Chase &amp; Defend</span></button><button type="button" class="mobile-nav-item" onclick="showPage('weather',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg><span>Weather</span></button><button type="button" class="mobile-nav-item" onclick="showPage('bestxi',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Team Picker</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#6fd194">Records</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('records',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>Club Records</span></button><button type="button" class="mobile-nav-item" onclick="showPage('awards',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M8 3l4 7 4-7"/></svg><span>Awards</span></button><button type="button" class="mobile-nav-item" onclick="showPage('streaks',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>Streaks</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#9aa4b2">More</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('methodology',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>About</span></button></div></div>
+    <a class="mn-privacy" href="privacy.html">Privacy: what the site publishes and keeps</a>
   </div>
 </div>
 
@@ -2951,7 +2988,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <div id="data-stamp" class="data-stamp" aria-live="polite"></div>
 </div>
 
-<main class="main">
+<main class="main" id="main" tabindex="-1">
 <button type="button" id="navBack" class="nav-back" hidden onclick="navBack()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
 
 <!-- OVERVIEW -->
@@ -3324,7 +3361,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <!-- OPPONENTS -->
 <div id="page-opponents" class="page">
   <div id="op-list-view">
-    <header class="pg-head"><h1>Opponents</h1><p>Every club we’ve played since 2011. Tap one for the full head-to-head: season by season, the turning points, and their players against us.</p></header>
+    <header class="pg-head"><h1>Opponents</h1><p>Every club we’ve played since <span data-first-season>the start of the records</span>. Tap one for the full head-to-head: season by season, the turning points, and their players against us.</p></header>
     <div id="op-list"></div>
   </div>
   <div id="op-detail-view" hidden><div id="op-detail"></div></div>
@@ -3553,7 +3590,8 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 
 <div id="page-methodology" class="page">
   <header class="pg-head"><h1>About &amp; Methodology</h1><p>Where the data comes from, and how every figure, award and rating is worked out.</p></header>
-  <div id="meth-updated" style="font-size:0.82rem;color:var(--muted);margin-bottom:24px"></div>
+  <div id="meth-updated" style="font-size:0.82rem;color:var(--muted);margin-bottom:8px"></div>
+  <p class="meth-privacy"><a href="privacy.html">Privacy</a>: what the site publishes, what it keeps about visitors, and how to be removed.</p>
 
   <div class="table-card" style="margin-bottom:16px"><div style="padding:16px 20px">
     <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Where the data comes from</div>
@@ -3652,11 +3690,11 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <header class="pg-head"><h1>Player Fingerprints</h1><p>Every player’s career drawn as a fingerprint. Each ring is a season, first in the middle, running clockwise from April. Ridges bulge out for runs and dip in for wickets, so no two are alike.</p></header>
   <div class="fx-filters"><select id="fp-sort" aria-label="Sort players by" onchange="FP.sort=this.value;renderFingerprints()"><option value="games">Most games</option><option value="runs">Most runs</option><option value="wickets">Most wickets</option><option value="name">A–Z</option></select>
   <select id="fp-min" aria-label="Minimum games" onchange="FP.min=+this.value;renderFingerprints()"><option value="10">10+ games</option><option value="30" selected>30+ games</option><option value="60">60+ games</option><option value="100">100+ games</option></select>
-  <input id="fp-q" type="search" placeholder="Find a player" oninput="FP.q=this.value.trim().toLowerCase();renderFingerprints()"><span id="fp-count" class="fx-note" style="margin:0"></span></div>
+  <input id="fp-q" type="search" aria-label="Find a player" placeholder="Find a player" oninput="FP.q=this.value.trim().toLowerCase();renderFingerprints()"><span id="fp-count" class="fx-note" style="margin:0"></span></div>
   <div id="fp-grid" class="fp-grid"></div>
 </div>
 <div id="page-weather" class="page">
-  <header class="pg-head"><h1>Weather</h1><p>Every game since 2011 matched with the day’s weather at the ground. How results change with the cold, rain and wind, who handles them best, and what to do at the toss.</p></header>
+  <header class="pg-head"><h1>Weather</h1><p>Every game since <span data-first-season>the start of the records</span> matched with the day’s weather at the ground. How results change with the cold, rain and wind, who handles them best, and what to do at the toss.</p></header>
   <div id="wx-filters" class="fx-filters"></div>
   <div id="wx-body"></div>
   <p class="fx-note">Weather from Open-Meteo’s historical records for the ground’s town or village: the day’s highest temperature, total rain and strongest wind, not the conditions at the exact time of play.</p>
@@ -4136,12 +4174,14 @@ async function _loadCricketData() {
       if (mr && mr.ok) window._dataMeta = await mr.json();
     } catch (e) { window._dataMeta = null; }
     try { var ph = await photosP; PLAYER_PHOTOS = (ph && ph.players) || {}; } catch (e) {}
+    document.querySelectorAll('[data-first-season]').forEach(function(e) { e.textContent = firstSeason(); });
     document.getElementById('data-loading-overlay').style.display = 'none';
     initDashboard();
     _safeRun(renderDataStamp, 'data stamp');
     _scheduleDetailData();
   } catch (err) {
     console.error('Failed to load data.json:', err);
+    document.querySelectorAll('[data-first-season]').forEach(function(e) { e.textContent = firstSeason(); });
     document.getElementById('data-loading-overlay').style.display = 'none';
     document.getElementById('data-error-overlay').style.display = 'flex';
   }
@@ -4325,6 +4365,8 @@ function computeTeams() {
   var t = Object.keys(seen).sort(function(a, b) { return ((XI_ORDER.indexOf(a) + 1) || 99) - ((XI_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b); });
   TEAMS = t.length ? t : ['1st', '2nd'];
 }
+// The first season in the records, from the data: the one place the site's "since 2006" comes from
+function firstSeason() { return (CRICKET_DATA && CRICKET_DATA.matches || []).reduce(function(a, m) { return !a || m.Date < a ? m.Date : a; }, '').slice(0, 4); }
 function xiClass(t) { return ['1st', '2nd', '3rd'].indexOf(t) !== -1 ? t : 'other'; }
 function allXisLabel() { return TEAMS.length > 2 ? 'All XIs' : 'Both XI'; }
 function extendXiSelects(root) {   // every XI dropdown gets each XI in the data, and "Both XI" becomes "All XIs" when there are 3+
@@ -4468,11 +4510,12 @@ var PAGE_RENDERERS = {
   chasing: ['renderChasing', 'renderDefending'],
   awards: ['renderStAwards', 'renderAwards'],
   league: ['renderLg'],
-  records: ['renderStRecords', 'renderRecords', 'renderPartnershipRecords', 'renderRecentRecords', 'renderMilestoneTimeline'],
+  records: ['renderStRecords', 'renderRecords', 'renderPartnershipRecords', 'renderMilestoneTimeline'],
   statquery: ['askInit']
 };
 // Charts on a page's hidden tabs: built just after the page appears, so what you see first isn't held up
-var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], trends: ['renderHomeAway', 'renderNRR', 'renderCloseGames'] };
+// (Records' recently-broken list sits far down the page and is the slowest part to work out)
+var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], trends: ['renderHomeAway', 'renderNRR', 'renderCloseGames'], records: ['renderRecentRecords'] };
 var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpells',
    'tblOpponents','tblBatStats','tblPosBat','tblWinSpells','tblBowlPairs',
    'tblExtras','tblBestChases','tblFailedChases','tblBestDef','tblDefLost',
@@ -4482,8 +4525,27 @@ var _pageStale = {};
 var _pageDeferredPending = 0;
 function _pageLater(fn, ms) { _pageDeferredPending++; setTimeout(function() { try { fn(); } finally { _pageDeferredPending--; } }, ms); }
 function _safeRun(fn, name) { try { fn(); } catch (e) { console.error(name + ' failed:', e); } }
+// Pages you've left: the last few stay drawn; older heavy ones go back to the empty layout they had before their
+// first draw, and are drawn again when you return (phones were holding 50,000+ page elements after a long visit).
+var PAGE_KEEP = 3;
+var PAGE_FORGETTABLE = ['records', 'batting', 'bowling', 'fielding', 'awards', 'fingerprints', 'network', 'streaks', 'form', 'chasing', 'trends', 'weather'];
+var _pageSeen = [], _pageBlank = {};
+function _pageForget(name) {
+  _pageSeen = _pageSeen.filter(function(n) { return n !== name; }); _pageSeen.push(name);
+  while (_pageSeen.length > PAGE_KEEP) {
+    var old = _pageSeen.shift(), el = document.getElementById('page-' + old);
+    if (!(old in _pageBlank) || !el || el.classList.contains('active')) continue;
+    // what you'd chosen on it stays: menus with their options, boxes, charts open or shut (table searches start again)
+    var kept = [].map.call(el.querySelectorAll('select[id],input[id]:not(.search-box)'), function(c) { return [c.id, c.value, c.tagName === 'SELECT' ? c.innerHTML : null]; });
+    var folds = [].map.call(el.querySelectorAll('details.chart-fold'), function(d) { return d.open; });
+    el.innerHTML = _pageBlank[old]; _pageStale[old] = true;
+    kept.forEach(function(k) { var c = document.getElementById(k[0]); if (!c) return; if (k[2] !== null) c.innerHTML = k[2]; c.value = k[1]; });
+    el.querySelectorAll('details.chart-fold').forEach(function(d, i) { if (folds[i] !== undefined) d.open = folds[i]; });
+  }
+}
 function renderPage(name) {
   var list = PAGE_RENDERERS[name]; if (!list) return;
+  if (PAGE_FORGETTABLE.indexOf(name) !== -1 && !(name in _pageBlank)) { var pel = document.getElementById('page-' + name); if (pel) _pageBlank[name] = pel.innerHTML; }
   _pageStale[name] = false;
   list.forEach(function(fnName) { if (typeof window[fnName] === 'function') _safeRun(window[fnName], fnName); });
   if (name === 'overview') _pageLater(function() { _safeRun(renderOverviewSparklines, 'sparklines'); }, 50);
@@ -4511,6 +4573,7 @@ function showPage(name, btn) {
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
   if (_pageStale[name]) renderPage(name);
+  if (typeof _pageForget === 'function') _pageForget(name);
   var _fb = document.querySelector('.filters');
   if (_fb) { _fb.style.display = FILTERLESS_PAGES.indexOf(name) !== -1 ? 'none' : ''; if (typeof syncHeaderHeight === 'function') syncHeaderHeight(); }
   // the menu entry for the page's section lights up; drawer items follow in syncTabbar
@@ -5143,7 +5206,17 @@ function _shortDate(iso, withDay) {
   var d = _isoDay(iso);
   return (withDay ? _DAYS[d.getDay()] + ' ' : '') + ('0' + d.getDate()).slice(-2) + ' ' + _MONTHS[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2);
 }
-function _esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function _esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+// A value as one argument in inline click code: onclick="goToPlayer(' + _jsArg(name) + ')". _esc alone isn't enough
+// there, because the browser turns &#39; back into ' before the code runs; JSON quotes it, then _esc makes it safe in "...".
+function _jsArg(v) { return _esc(JSON.stringify(v == null ? '' : String(v))); }
+// Live-score rows come from the database: no markup, and curly quotes for straight ones (O'Neill still reads right)
+function _liveClean(v) {
+  if (typeof v === 'string') return v.replace(/[<>]/g, '').replace(/'/g, '\u2019').replace(/"/g, '\u201d');
+  if (Array.isArray(v)) return v.map(_liveClean);
+  if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function(k) { o[k] = k === 'site' && typeof v[k] === 'string' ? v[k].replace(/[<>]/g, '') : _liveClean(v[k]); }); return o; }
+  return v;
+}
 function _latestMatchDate() {
   return CRICKET_DATA.matches.reduce(function(a, m) { return m.Date > a ? m.Date : a; }, '');
 }
@@ -5622,7 +5695,7 @@ function sdHasDetail() { return ['partnerships', 'dismissals', 'opp_batting'].so
 var SD_EMPTY = '<div class="sd-empty">Full scorecard detail isn\u2019t available for these games yet.</div>';
 function sdOppKey(id, name, opp) { return id ? 'id:' + id : 'n:' + (name || '?') + '|' + (opp || ''); }
 function sdPair(a, b) { return [a, b].sort().join(' & '); }
-function sdLink(name) { return NOT_PLAYERS.has(name) ? _esc(name) : '<a href="#" onclick="sdOpenProfile(' + _esc(JSON.stringify(name)) + ');return false">' + _esc(name) + '</a>'; }
+function sdLink(name) { return NOT_PLAYERS.has(name) ? _esc(name) : '<a href="#" class="sdl" onclick="sdOpenProfile(' + _esc(JSON.stringify(name)) + ');return false">' + _esc(name) + '</a>'; }
 
 
 
@@ -7828,6 +7901,7 @@ function applyDeepLink() {
     showPage('opponents', findNavBtn('opponents'));
     setTimeout(function(){ openOppDetail(opponent); }, 200);
   } else if(page) {
+    if (page === 'opponents' && OP.sel) { OP.sel = null; _pageStale.opponents = true; }   // back from a club: the list, not that club again
     showPage(page, findNavBtn(page));
   }
 }
@@ -8232,6 +8306,7 @@ function initTheme() {
   applyChartTheme('dark');
 }
 
+var _REC_SORTED = new WeakMap();   // records page: date-sorted copies of each list, made once
 // ============================================================
 // RECORDS PAGE — curated standout stats + flexible query builder
 // ============================================================
@@ -8270,7 +8345,7 @@ function renderMilestoneTimeline() {
 
   // Populate the year dropdown once (distinct years across all milestones, newest first)
   var yearSel = document.getElementById('milestoneYear');
-  if (yearSel && !_milestoneYearsPopulated) {
+  if (yearSel && (!_milestoneYearsPopulated || yearSel.options.length < 2)) {   // again after the page was cleared (_pageForget)
     var years = Array.from(new Set(milestones.map(function(m) { return m.date.slice(0, 4); }))).sort().reverse();
     years.forEach(function(y) {
       yearSel.innerHTML += '<option value="' + y + '">' + y + '</option>';
@@ -8347,10 +8422,17 @@ function renderRecentRecords() {
   // holder adding to their own tally. `accumulate=true` sums valueFn per
   // player over time (career totals); `accumulate=false` compares each
   // event's own value directly (single-match/innings records).
+  // the same rows sorted by date are wanted by many records: sort each list once (a copy, oldest first)
+  function _recSorted(rows, dateKey) {
+    var c = _REC_SORTED.get(rows);
+    if (!c || c.key !== dateKey || c.n !== rows.length) {
+      c = { key: dateKey, n: rows.length, rows: rows.slice().sort(function(a, b) { return a[dateKey] < b[dateKey] ? -1 : a[dateKey] > b[dateKey] ? 1 : 0; }) };
+      _REC_SORTED.set(rows, c);
+    }
+    return c.rows;
+  }
   function findRecordHolderChange(rows, dateKey, playerFn, valueFn, accumulate) {
-    var sorted = rows.slice().sort(function(a, b) {
-      return a[dateKey] < b[dateKey] ? -1 : a[dateKey] > b[dateKey] ? 1 : 0;
-    });
+    var sorted = _recSorted(rows, dateKey);
     var totals = {};
     var globalMax = -Infinity, globalHolder = null, changeDate = null, changeRow = null;
     sorted.forEach(function(r) {
@@ -8480,12 +8562,20 @@ function renderRecentRecords() {
   // peak. Replaying the matches in date order, the record is "broken" on the
   // date the current leader most recently moved into first place and stayed there.
   function findRateRecordHolderChange(rows, dateKey, playerFn, numFn, denomFn, minQualify, higherIsBetter) {
-    var sorted = rows.slice().sort(function(a, b) {
-      return a[dateKey] < b[dateKey] ? -1 : a[dateKey] > b[dateKey] ? 1 : 0;
-    });
+    var sorted = _recSorted(rows, dateKey);
     var sums = {}, counts = {}, holder = null, changeDate = null;
     function rateOf(p) { return sums[p].num / sums[p].den; }
     function better(a, b) { return higherIsBetter ? a > b : a < b; }
+    var leader = null, leadRate = null;
+    function fullCount() {
+      leader = null; leadRate = null;
+      Object.keys(sums).forEach(function(q) {
+        if (counts[q] < minQualify || sums[q].den === 0) return;
+        var rq = rateOf(q);
+        // On an exact tie the existing leader keeps first place
+        if (leader === null || better(rq, leadRate) || (rq === leadRate && q === holder)) { leader = q; leadRate = rq; }
+      });
+    }
     sorted.forEach(function(r) {
       var p = playerFn(r);
       if (!p) return;
@@ -8494,14 +8584,12 @@ function renderRecentRecords() {
       sums[p] = sums[p] || { num: 0, den: 0 };
       sums[p].num += num; sums[p].den += den;
       counts[p] = (counts[p] || 0) + 1;
-      // Who leads the current standings after this match?
-      var leader = null, leadRate = null;
-      Object.keys(sums).forEach(function(q) {
-        if (counts[q] < minQualify || sums[q].den === 0) return;
-        var rq = rateOf(q);
-        // On an exact tie the existing leader keeps first place
-        if (leader === null || better(rq, leadRate) || (rq === leadRate && q === holder)) { leader = q; leadRate = rq; }
-      });
+      // Who leads the current standings after this match? Only p's figures changed, so the leader can only be the
+      // old leader or p. Count everyone again just when the leader themselves played, there was no leader, or p tied
+      // with the leader while someone else held the record (the same answers as counting everyone every time).
+      var qual = counts[p] >= minQualify && sums[p].den !== 0, rp = qual ? rateOf(p) : null;
+      if (leader === p || leader === null || (qual && rp === leadRate && leader !== holder)) fullCount();
+      else if (qual && better(rp, leadRate)) { leader = p; leadRate = rp; }
       if (leader !== null && leader !== holder) { holder = leader; changeDate = r[dateKey]; }
     });
     return holder ? { player: holder, value: rateOf(holder), date: changeDate } : null;
@@ -8982,7 +9070,7 @@ function askParse(text) {
   var vs = t.match(/\b(?:v|vs|versus|against)\.? /);
   if (vs) { var asked = q.suggest.length; q.opponent = findOpp('(?:v|vs|versus|against)\\.? '); if (!q.opponent && q.suggest.length === asked) { var after = t.slice(t.indexOf(vs[0]) + vs[0].length).trim().split(' ')[0];
       if (after) { var near = opps.filter(function(x) { return askLev(x.k.split(' ')[0], after) <= 2; }).slice(0, 3);
-        q.notes.push('I don’t know an opponent called “' + after + '”.'); if (near.length) q.suggest.push({ label: 'Did you mean', options: near.map(function(x) { return x.o; }), replace: after }); t = t.replace(after, ' '); }
+        q.notes.push('I don’t know an opponent called “' + after + '”.'); q.dropped = (q.dropped || []).concat(after); if (near.length) q.suggest.push({ label: 'Did you mean', options: near.map(function(x) { return x.o; }), replace: after }); t = t.replace(after, ' '); }
       t = t.replace(/\b(?:v|vs|versus|against)\.? /, ' '); } }
   // --- player: full name, initial + surname, or a surname only one player has
   var players = sqAllPlayers(), lowered = players.map(function(p) { return p.toLowerCase(); });
@@ -9069,6 +9157,11 @@ function askParse(text) {
   }
   if (meas && q.threshold !== undefined && q.view === 'list' && meas.field === 'Runs' && q.measure === 'highscore') q.measure = 'runs';
   q.meas = meas;
+  // a year before the records begin ("most runs 1990"): say so, rather than drop it and answer for every season
+  if ((m = take(/\b(1[89]\d\d)\b/))) { q.notes.push('There\u2019s no data for ' + m[1] + ': the records run ' + years[0] + '\u2013' + last + '.'); q.blocked = true; q.dropped = (q.dropped || []).concat(m[1]); }
+  // catches can't be split by who kept wicket: say so, rather than count every fielder's catches
+  if (q.category === 'fielding' && q.measure === 'catches' && /\b(?:keeper|keepers|keeping|wicketkeepers?|wicket keepers?)\b/.test(askNorm(text))) {
+    q.notes.push('Catches can\u2019t be split by who kept wicket yet, so I can\u2019t answer that one.'); q.blocked = true; q.dropped = (q.dropped || []).concat('kept wicket'); }
   // leftover words: what wasn't understood (and close spellings of player names)
   var left = t.trim().split(' ').filter(function(w) { return w && w.length > 1 && !ASK_STOP.has(w) && !/^\d+$/.test(w); });
   q.unknown = left;
@@ -9350,7 +9443,7 @@ function renderStatQueryWar(cat, measure) {
     (results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.playerOnly}')">${r.name}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.playerOnly)})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -9494,7 +9587,7 @@ function renderStatQueryGames(measure, groupBy) {
   document.querySelector('#tblStatQuery tbody').innerHTML = results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.name.split(' \u2014')[0]}')">${r.name}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.name.split(' \u2014')[0])})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -9654,7 +9747,7 @@ function runStatQueryLeaderboard(cat) {
   document.querySelector('#tblStatQuery tbody').innerHTML = results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.name.split(' \u2014')[0]}')">${r.name}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.name.split(' \u2014')[0])})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -9718,7 +9811,7 @@ function runStatQueryList(cat) {
       '<th>Date</th><th>Team</th><th>Player</th><th>Opponent</th><th>Pos</th><th>Runs</th><th>Balls</th><th>SR</th><th>Dismissal</th><th>Result</th>';
     tbody.innerHTML = rows.map(r => `<tr>
       <td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team}</span></td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.Batter}')">${r.Batter}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.Batter)})">${r.Batter}</td>
       <td>${r.Opponent}</td><td>${r.Pos||'-'}</td>
       <td class="highlight">${r.Runs}${r.Dismissal==='Not Out'?'*':''}</td>
       <td>${r.Balls||'-'}</td><td>${typeof r.SR==='number'?r.SR.toFixed(1):'-'}</td>
@@ -9729,7 +9822,7 @@ function runStatQueryList(cat) {
       '<th>Date</th><th>Team</th><th>Player</th><th>Opponent</th><th>Overs</th><th>Runs</th><th>Wickets</th><th>Econ</th><th>Result</th>';
     tbody.innerHTML = rows.map(r => `<tr>
       <td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team}</span></td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer('${r.Bowler}')">${r.Bowler}</td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.Bowler)})">${r.Bowler}</td>
       <td>${r.Opponent}</td><td>${r.Overs}</td><td>${r.Runs||0}</td>
       <td class="highlight">${r.Wickets||0}</td><td>${typeof r.Economy==='number'?r.Economy.toFixed(2):'-'}</td>
       <td><span class="badge badge-${r['W/L']==='W'?'w':'l'}">${r['W/L']}</span></td>
@@ -9743,7 +9836,7 @@ function runStatQueryList(cat) {
       const resBadge = res ? '<span class="badge badge-' + (res==='W'?'w':'l') + '">' + res + '</span>' : '-';
       return '<tr>' +
         '<td>' + r.Date + '</td><td><span class="badge badge-' + xiClass(r.Team) + '">' + r.Team + '</span></td>' +
-        '<td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(\'' + r.Fielder + '\')">' + r.Fielder + '</td>' +
+        '<td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(' + _jsArg(r.Fielder) + ')">' + _esc(r.Fielder) + '</td>' +
         '<td>' + r.Opponent + '</td><td>' + r.Dismissal + '</td><td>' + (r.Bowler||'-') + '</td>' +
         '<td>' + resBadge + '</td>' +
       '</tr>';
@@ -9829,7 +9922,7 @@ function renderSeasonAwards() {
   var yearSel = document.getElementById('saYear');
   if (!yearSel) return;
 
-  if (!_seasonAwardsYearsPopulated) {
+  if (!_seasonAwardsYearsPopulated || !yearSel.options.length) {
     var years = Array.from(new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))).sort().reverse();
     yearSel.innerHTML = years.map(function(y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
     _seasonAwardsYearsPopulated = true;
@@ -10828,13 +10921,16 @@ function foldChartGrids() {
     var sm = document.createElement('summary'); sm.textContent = (keepOpen ? 'Charts' : 'Show charts') + ' (' + n + ')';
     d.appendChild(sm); g.parentNode.insertBefore(d, g); d.appendChild(g);
     if (g.parentNode && d.parentNode.querySelectorAll(':scope > .chart-fold').length === 1) d.parentNode.classList.add('rail-host'); else d.parentNode.classList.remove('rail-host');
-    d.addEventListener('toggle', function() {
-      sm.textContent = (d.open ? 'Charts' : 'Show charts') + ' (' + n + ')';
-      try { localStorage.setItem(_CHARTS_KEY, d.open ? '1' : '0'); } catch (e) {}
-      if (d.open) { try { layoutChartGrids(); } catch (e) {} g.querySelectorAll('canvas').forEach(function(c) { var ch = window.Chart && Chart.getChart(c); if (ch) ch.resize(); }); }
-    });
   });
 }
+// one listener for them all, so it still works on a page that was cleared and drawn again (_pageForget)
+document.addEventListener('toggle', function(e) {
+  var d = e.target; if (!d.classList || !d.classList.contains('chart-fold')) return;
+  var cs = d.querySelectorAll('canvas');
+  d.querySelector('summary').textContent = (d.open ? 'Charts' : 'Show charts') + ' (' + cs.length + ')';
+  try { localStorage.setItem(_CHARTS_KEY, d.open ? '1' : '0'); } catch (err) {}
+  if (d.open) { try { layoutChartGrids(); } catch (err) {} cs.forEach(function(c) { var ch = window.Chart && Chart.getChart(c); if (ch) ch.resize(); }); }
+}, true);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', foldChartGrids); else foldChartGrids();
 try { if (matchMedia('(max-width:768px)').matches) document.getElementById('hdrAsk').placeholder = 'Ask anything\u2026'; } catch (e) {}
 
@@ -10939,6 +11035,17 @@ function _alertsRpc(fn, body) {
     headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey, 'Content-Type': 'application/json' },
     body: JSON.stringify(body) }).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); });
 }
+// Once a month, a phone with notifications on tells the list it's still in use: sign-ups unused for 12 months are
+// cleared out (privacy.html; the daily health check does it), and this keeps active ones off that list.
+function _alertsStillHere(sub) {
+  try {
+    var last = +(localStorage.getItem('hessle.alertsSeen') || 0);
+    if (Date.now() - last < 30 * 864e5) return;
+    var j = sub.toJSON(); if (!j || !j.endpoint || !j.keys) return;
+    _alertsRpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth })
+      .then(function() { try { localStorage.setItem('hessle.alertsSeen', String(Date.now())); } catch (e) {} }).catch(function() {});
+  } catch (e) {}
+}
 function siteToast(msg, ms) {
   var t = document.getElementById('siteToast');
   if (!t) { t = document.createElement('div'); t.id = 'siteToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
@@ -10968,7 +11075,8 @@ function _alertsSaved(v) {
 }
 async function updateAlertButton() {
   var bs = document.querySelectorAll('.lr-alerts'); if (!bs.length) return;   // the home page's and the Watch page's
-  var on = false; try { on = !!(await _withTimeout(_alertSub(), 5000, 'Checking')) && Notification.permission === 'granted' && _alertsSaved(); } catch (e) {}
+  var on = false, sub = null; try { sub = await _withTimeout(_alertSub(), 5000, 'Checking'); on = !!sub && Notification.permission === 'granted' && _alertsSaved(); } catch (e) {}
+  if (on) _alertsStillHere(sub);
   bs.forEach(function(b) {
     b.classList.toggle('on', on);
     var ico = b.querySelector('svg');   // the drawn bell stays; elsewhere the emoji
@@ -11155,7 +11263,7 @@ async function loadLiveScores() {
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
     if (!r.ok) return;
     var rows = await r.json();
-    LIVE_SCORES = rows.map(function(x) { return x.data; }).sort(function(a, b) { return XI_ORDER.indexOf(a.team) - XI_ORDER.indexOf(b.team); });
+    LIVE_SCORES = rows.map(function(x) { return _liveClean(x.data); }).sort(function(a, b) { return XI_ORDER.indexOf(a.team) - XI_ORDER.indexOf(b.team); });
   } catch (e) { return; }
   renderLiveScores();
   // keep refreshing every minute while any of today's games is still going (and the page is on screen)
@@ -11183,7 +11291,7 @@ function _lsCard(g) {
     '<span class="ls-st">' + (g.status === 'live' ? '<span class="live-dot" aria-hidden="true"></span>' : '') + st[0] + '</span></div>' +
     (inns ? '<div class="lr-sc">' + inns + '</div>' : '') + (g.wc && (g.status === 'live' || g.status === 'innings break') && typeof wcBar === 'function' ? wcBar('Hessle', g.wc.us, g.opponent || 'Opponents', g.wc.them, true, false) : '') + lines.map(function(l) { return '<div class="ls-line">' + l + '</div>'; }).join('') +
     '<div class="ls-foot">Updated ' + _ago(g.updated) + (vid ? ' &middot; <a href="#" onclick="showPage(\'watch\');return false">Watching live &rarr;</a>' : '') +
-    (g.status !== 'result' ? '<button type="button" class="ls-follow" onclick="openAlertSettings(\'' + g.team + '\')">&#128276; Follow</button>' : '') + '</div></div>';
+    (g.status !== 'result' ? '<button type="button" class="ls-follow" onclick="openAlertSettings(' + _jsArg(g.team) + ')">&#128276; Follow</button>' : '') + '</div></div>';
 }
 function renderLiveScores() {
   var html = LIVE_SCORES.length ? '<section class="ov-block ls-wrap" aria-label="Today’s scores"><div class="lr-head"><span class="lr-title">Today’s scores</span><span class="lr-record">From the scorers’ app, refreshed every minute</span></div><div class="lr-grid">' + LIVE_SCORES.map(_lsCard).join('') + '</div></section>' : '';
@@ -12061,12 +12169,25 @@ var _FX_XI_COL = { '1st': 'var(--club-blue)', '2nd': 'var(--club-red)', '3rd': '
 // ═══════════════ 1. PLAYER FINGERPRINTS ═══════════════
 // Each ring is a season (first season innermost). Around the ring runs the season, April at the top, clockwise to September.
 // Ridges push out where the player scored runs that day and pull in where he took wickets.
+// every player's rows, gathered in one pass over the data (it used to be one pass per player)
+var _FP_IDX = null;
+function _fpIndex() {
+  var d = CRICKET_DATA, key = d && [d.batting.length, d.bowling.length, (d.fielding || []).length, (d.keeping || []).length].join('|');
+  if (_FP_IDX && _FP_IDX.d === d && _FP_IDX.key === key) return _FP_IDX.by;
+  var by = {}, get = function(p) { return by[p] = by[p] || { bat: [], bowl: [], fld: [] }; };
+  (d.batting || []).forEach(function(r) { if (r.Batter && r.Date) get(r.Batter).bat.push(r); });
+  (d.bowling || []).forEach(function(r) { if (r.Bowler && r.Date) get(r.Bowler).bowl.push(r); });
+  (d.fielding || []).forEach(function(r) { if (r.Fielder && r.Date) get(r.Fielder).fld.push(r); });
+  (d.keeping || []).forEach(function(r) { if (r.Keeper && r.Date) get(r.Keeper).fld.push(r); });
+  _FP_IDX = { d: d, key: key, by: by };
+  return by;
+}
 function fpData(player) {
-  var bySeason = {};
+  var bySeason = {}, mine = _fpIndex()[player] || { bat: [], bowl: [], fld: [] };
   function s(d) { var y = d.slice(0, 4); return bySeason[y] = bySeason[y] || { year: y, events: [], games: new Set(), runs: 0, wkts: 0 }; }
-  (CRICKET_DATA.batting || []).forEach(function(r) { if (r.Batter === player && r.Date) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Runs)) { o.runs += r.Runs; if (r.Runs > 0) o.events.push({ d: r.Date, run: r.Runs }); } } });
-  (CRICKET_DATA.bowling || []).forEach(function(r) { if (r.Bowler === player && r.Date) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Wickets) && r.Wickets > 0) { o.wkts += r.Wickets; o.events.push({ d: r.Date, wk: r.Wickets }); } } });
-  (CRICKET_DATA.fielding || []).concat(CRICKET_DATA.keeping || []).forEach(function(r) { if ((r.Fielder === player || r.Keeper === player) && r.Date) s(r.Date).games.add(r.Date + r.Team); });
+  mine.bat.forEach(function(r) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Runs)) { o.runs += r.Runs; if (r.Runs > 0) o.events.push({ d: r.Date, run: r.Runs }); } });
+  mine.bowl.forEach(function(r) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Wickets) && r.Wickets > 0) { o.wkts += r.Wickets; o.events.push({ d: r.Date, wk: r.Wickets }); } });
+  mine.fld.forEach(function(r) { s(r.Date).games.add(r.Date + r.Team); });
   return Object.keys(bySeason).sort().map(function(y) { return bySeason[y]; });
 }
 function _fpAngle(iso) {   // 1 April at the top, 30 September back round
@@ -12082,14 +12203,15 @@ function fpSVG(player, size, opts) {
   seasons.forEach(function(se, i) {
     var r0 = inner + step * (i + 0.5), amp = step * 1.25, pts = [];
     var total = se.runs + se.wkts * 20, bat = total ? se.runs / total : 0.5;
+    // each game's angle and bump worked out once, not again for each of the 221 points round the ring
+    var ev = se.events.map(function(e) { return { a: _fpAngle(e.d), h: e.run ? amp * Math.min(1, e.run / 80) : -amp * 0.75 * Math.min(1, e.wk / 5) }; });
     for (var k = 0; k <= N; k++) {
       var th = -Math.PI / 2 + (k / N) * Math.PI * 2, r = r0;
-      se.events.forEach(function(e) {
-        var d = th - _fpAngle(e.d); d = Math.atan2(Math.sin(d), Math.cos(d));
-        var w = Math.exp(-(d * d) / (2 * 0.045 * 0.045));
-        if (e.run) r += amp * Math.min(1, e.run / 80) * w;
-        if (e.wk) r -= amp * 0.75 * Math.min(1, e.wk / 5) * w;
-      });
+      for (var j = 0; j < ev.length; j++) {
+        var d = th - ev[j].a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;   // the same as atan2(sin, cos): wrapped to -pi..pi
+        if (d > 0.3 || d < -0.3) continue;   // past 6.6 widths the bump is under a millionth: skip it
+        r += ev[j].h * Math.exp(-(d * d) / (2 * 0.045 * 0.045));
+      }
       pts.push((C + r * Math.cos(th)).toFixed(1) + ' ' + (C + r * Math.sin(th)).toFixed(1));
     }
     // colour runs from bowling red to batting blue through purple
@@ -12208,7 +12330,7 @@ function renderWeather() {
     f.dataset.built = 1;
     f.innerHTML = '<div class="fx-seg" id="wx-venue">' + [['all', 'Home & away'], ['Home', 'Home'], ['Away', 'Away']].map(function(v) { return '<button data-v="' + v[0] + '"' + (WX.venue === v[0] ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('') + '</div>' +
       '<select id="wx-xi" aria-label="Team">' + _fxOpts(_fxXIs().map(function(x) { return { v: x, l: x + ' XI' }; }), WX.xi, 'All XIs') + '</select>' +
-      '<select id="wx-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), WX.from, 'Since 2011') + '</select>';
+      '<select id="wx-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), WX.from, 'All seasons') + '</select>';
     f.querySelectorAll('#wx-venue button').forEach(function(b) { b.onclick = function() { WX.venue = b.dataset.v; f.querySelectorAll('#wx-venue button').forEach(function(x) { x.classList.toggle('on', x === b); }); renderWeather(); }; });
     document.getElementById('wx-xi').onchange = function() { WX.xi = this.value; renderWeather(); };
     document.getElementById('wx-from').onchange = function() { WX.from = this.value; renderWeather(); };
@@ -12458,10 +12580,10 @@ function renderNetwork() {
   var f = document.getElementById('nw-filters'); if (!f) return;
   if (!f.dataset.built) {
     f.dataset.built = 1;
-    f.innerHTML = '<select id="nw-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), NW.from, 'Since 2011') + '</select>' +
+    f.innerHTML = '<select id="nw-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), NW.from, 'All seasons') + '</select>' +
       '<select id="nw-min" aria-label="Minimum games">' + _fxOpts([10, 15, 25, 40, 60, 100].map(function(v) { return { v: v, l: v + '+ games' }; }), NW.min) + '</select>' +
       '<select id="nw-pair" aria-label="Lines between players">' + _fxOpts([3, 5, 10, 20, 40].map(function(v) { return { v: v, l: 'Lines: ' + v + '+ together' }; }), NW.pair) + '</select>' +
-      '<input id="nw-find" type="search" placeholder="Find a player" list="nw-names" autocomplete="off"><datalist id="nw-names"></datalist>';
+      '<input id="nw-find" type="search" aria-label="Find a player" placeholder="Find a player" list="nw-names" autocomplete="off"><datalist id="nw-names"></datalist>';
     ['from', 'min', 'pair'].forEach(function(k) { document.getElementById('nw-' + k).onchange = function() { NW[k] = k === 'from' ? this.value : +this.value; NW.sel = null; renderNetwork(); }; });
     document.getElementById('nw-find').onchange = function() { var v = this.value; if (NW.G && NW.G.nodes.some(function(x) { return x.p === v; })) { NW.sel = v; nwDraw(); } };
   }
@@ -12657,7 +12779,7 @@ function renderOpponents() {
   qi.oninput = function() { OP.q = this.value; var pos = this.selectionStart; renderOpponents(); var n = document.getElementById('op-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
   if (focus) qi.focus();
   el.querySelectorAll('.op-chips button').forEach(function(b) { b.onclick = function() { OP.sort = b.dataset.s; renderOpponents(); }; });
-  el.querySelectorAll('[data-o]').forEach(function(b) { b.onclick = function() { _opOpen(b.dataset.o); }; });
+  el.querySelectorAll('[data-o]').forEach(function(b) { b.onclick = function() { openOppDetail(b.dataset.o); }; });
 }
 
 // margins as numbers, so games can be ranked: runs as they are, wickets worth 12 runs each
@@ -12744,7 +12866,7 @@ function renderOppTeam() {
     '<p class="op-mast-l">Last met ' + _shortDate(last.Date) + ' · <b class="r-' + _esc(last.Result) + '">' + _esc(lastTxt) + '</b> · ' + _esc(last.Team) + ' XI, ' + (last['Home/Away'] === 'Home' ? 'home' : 'away') + '</p></header>' +
     '<div id="op-league"></div><h2 class="op-hist">Our history with ' + _esc(name) + '</h2>' + sb + '<div class="op-two">' + chart + factBox + '</div>' + leaders + games +
     '<details class="op-card op-their"><summary>All their players against us</summary><div id="opp-players-content"></div></details>';
-  el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); OP.sel = null; renderOpponents(); window.scrollTo(0, 0); };
+  el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); closeOppDetail(); window.scrollTo(0, 0); };
   var more = el.querySelector('.op-more'); if (more) more.onclick = function() { OP.all = !OP.all; renderOppTeam(); };
   scoutLeague(name, document.getElementById('op-league'));
   window._opForce = name;
@@ -12752,8 +12874,9 @@ function renderOppTeam() {
   el.onclick = function(e) { var t = e.target.closest('[data-mc]'); if (t && !e.target.closest('a')) { var q = t.dataset.mc.split('|'); openMatchCentre(q[0], q[1], q[2]); } };
 }
 // links from elsewhere (search, Match Centre, profiles) open the club's page
-openOppDetail = function(name, xi) { var ap = document.querySelector('.page.active'); if (!ap || ap.id !== 'page-opponents') showPage('opponents', null); _opOpen(name, xi); };
-closeOppDetail = function() { OP.sel = null; renderOpponents(); };
+// the club goes in the address (?page=opponents&opponent=...), so its page can be shared, reloaded and gone back from
+openOppDetail = function(name, xi) { var ap = document.querySelector('.page.active'); if (!ap || ap.id !== 'page-opponents') showPage('opponents', null); _opOpen(name, xi); updateURL({ page: 'opponents', opponent: name }); };
+closeOppDetail = function() { OP.sel = null; renderOpponents(); updateURL({ page: 'opponents', opponent: null }); };
 filterOppSearch = function(q) { OP.q = q || ''; renderOpponents(); };
 
 // ════ Phone-friendly touches: short dates, the filter chip, short intros, game lists as cards, jump links, install nudge ════
@@ -13770,7 +13893,7 @@ function _hbFacts() {
   // players, seasons, highest score
   var ps = new Set(); D.batting.forEach(function(r) { ps.add(r.Batter); }); D.bowling.forEach(function(r) { ps.add(r.Bowler); }); (D.fielding || []).forEach(function(r) { ps.add(r.Fielder); });
   NOT_PLAYERS.forEach(function(n) { ps.delete(n); }); ps.delete(undefined); ps.delete('');
-  f.players = ps.size; f.first = all.length ? all[0].Date.slice(0, 4) : ''; f.seasons = new Set(all.map(function(m) { return m.Date.slice(0, 4); })).size; f.games = all.length;
+  f.players = ps.size; f.first = firstSeason(); f.seasons = new Set(all.map(function(m) { return m.Date.slice(0, 4); })).size; f.games = all.length;
   var hs = D.batting.filter(function(r) { return typeof r.Runs === 'number'; }).sort(function(a, b) { return b.Runs - a.Runs; })[0];
   f.hs = hs ? hs.Runs + (/not out/i.test(hs.Dismissal || '') ? '*' : '') + ' is the highest score' : 'All-time bests';
   f.clubs = new Set(all.map(function(m) { return m.Opponent; })).size;
@@ -13838,16 +13961,37 @@ function hbAnswer() {
   out.classList.add('on');
   var q = null; try { q = askParse(v); } catch (e) {}
   var html = '', intent = '';
-  try { intent = _hbIntent(v, q); } catch (e) { console.warn('hub intent', e); }
-  if (intent) html = intent;
+  var which = q && q.suggest ? q.suggest.filter(function(x) { return /^Which /.test(x.label) && x.replace; })[0] : null;
+  // a question with a part it couldn't use: say which part, and give no answer rather than a wrong one
+  var missed = q && q.meas ? [].concat(q.unknown || [], q.dropped || []) : [];
+  if (which) html = _hbWhich(which, v);
+  else if (q && q.meas && (missed.length || q.blocked)) html = _hbMissed(q, missed);
+  else { try { intent = _hbIntent(v, q); } catch (e) { console.warn('hub intent', e); } }
+  if (html) {}
+  else if (intent) html = intent;
   else if (q && q.meas && !q.suggest.length && !q.blocked) html = _hbStatAnswer(q, v);
   else if (q && q.meas) html = '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">ALMOST THERE</span></div><p class="hb-note">I’m not sure which you mean. <button type="button" class="hb-chip" onclick="hbGo()">Open the question page</button></p>' + (askHelpHtml(q) || '') + '</div>';
-  var finds = intent && /data-go="profile"|HEAD TO HEAD/.test(intent) ? '' : _hbFind(v);
+  var finds = (intent && /data-go="profile"|HEAD TO HEAD/.test(intent)) || which || missed.length ? '' : _hbFind(v);
   if (finds) html += finds;
   if (!html) html = '<div class="hb-card"><p class="hb-note">Nothing found for “' + _esc(v) + '”. Try a player’s name, a club, or a question like “most wickets in 2025”.</p></div>';
   out.innerHTML = html;
   out.querySelectorAll('[data-go]').forEach(function(b) { b.onclick = function() { _hbOpen(b.dataset.go, b.dataset.v); }; });
+  out.querySelectorAll('[data-which]').forEach(function(b) { b.onclick = function() { box.value = b.dataset.which; hbAnswer(); box.focus(); }; });
   out.querySelectorAll('[data-mc]').forEach(function(b) { b.onclick = function() { var a = b.dataset.mc.split('|'); openMatchCentre(a[0], a[1], a.slice(2).join('|')); }; });
+}
+// "Callis v Driffield" with two Callises: ask which, and fill the whole name in
+function _hbWhich(s, v) {
+  var re = new RegExp('\\b' + s.replace.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+  return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">' + _esc(s.label) + '</span></div><div class="hb-chipline">' +
+    s.options.map(function(o) { return '<button type="button" class="hb-chip" data-which="' + _esc(v.replace(re, o)) + '">' + _esc(o) + '</button>'; }).join('') + '</div></div>';
+}
+// a stats question with a part we couldn't use ("in May", "for the 4th XI", "v Atlantis", "1990")
+function _hbMissed(q, missed) {
+  var notes = (q.notes || []).filter(function(n) { return /no data|don\u2019t know|can\u2019t/.test(n); });
+  return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">NOT SURE</span></div>' +
+    (missed.length ? '<p class="hb-note">I didn\u2019t understand: ' + missed.map(function(w) { return '<b>' + _esc(w) + '</b>'; }).join(', ') + '. So I haven\u2019t answered, rather than guess.</p>' : '') +
+    notes.map(function(n) { return '<p class="hb-note">' + _esc(n) + '</p>'; }).join('') +
+    '<p class="hb-note">Try it without that part, or open it in Stat Query to change it.</p><div class="hb-foot"><button type="button" class="hb-chip strong" data-go="full">Open in Stat Query ' + _hbIco(HB_I.arrow) + '</button></div></div>';
 }
 function _hbOpen(kind, v) {
   if (kind === 'player') sdOpenProfile(v);
@@ -14252,7 +14396,7 @@ function _sqxSide() {
 // ── the hero: the question box, and a few questions to try
 var SQX_TRY = ['most sixes since 2020', 'most wickets last season', 'highest partnership for the 1st wicket'];
 function _sqxHero() {
-  var first = (CRICKET_DATA.matches || []).reduce(function(a, g) { return !a || g.Date < a ? g.Date : a; }, '').slice(0, 4);
+  var first = firstSeason();
   return '<section class="sqx-hero"><div class="sqx-hero-l"><p class="sqx-eye">Stat Query' + (first ? ' · every game since ' + first : '') + '</p><p class="sqx-hero-t">Ask the numbers</p></div>' +
     '<div class="sqx-hero-r"><form class="sqx-ask" onsubmit="sqxAsk(event)" role="search"><label for="sqxQ" class="sr-only">Ask a question</label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
     '<input id="sqxQ" type="search" autocomplete="off" placeholder="Try &quot;most sixes since 2020&quot;" value="' + _esc(SQX.asked) + '"><button type="submit">Ask</button></form>' +
@@ -14389,7 +14533,7 @@ function sqxPaint() {
   else if (player && rows.length === 1) {
     var r0 = rows[0];
     body = '<section class="sqx-card sqx-solo"><b>' + _esc(r0.value) + '</b><span>' + _esc(m ? m.label.replace(/^Total /, '') : '') + '</span><small>' + _esc(r0.count) + ' ' + _esc(count.toLowerCase()) + '</small>' +
-      '<div class="sqx-solo-go"><button type="button" class="sqx-copy" data-mode="season">See it by season</button><button type="button" class="sqx-copy" data-mode="opponent">By opponent</button>' + (player.indexOf(' & ') === -1 ? '<button type="button" class="sqx-copy" onclick="sdOpenProfile(\'' + _esc(player).replace(/'/g, "\\'") + '\')">Open profile</button>' : '') + '</div></section>';
+      '<div class="sqx-solo-go"><button type="button" class="sqx-copy" data-mode="season">See it by season</button><button type="button" class="sqx-copy" data-mode="opponent">By opponent</button>' + (player.indexOf(' & ') === -1 ? '<button type="button" class="sqx-copy" onclick="sdOpenProfile(' + _jsArg(player) + ')">Open profile</button>' : '') + '</div></section>';
   } else {
     var own = !SQX.sort || (SQX.sort.col === 'value' && SQX.sort.dir === (_sqxLowBest(m) ? 1 : -1));   // ranked by its own measure
     body = '<section class="sqx-card">' + _sqxTable(rows, m, count, true, own && rows.length >= 3) + '</section>' +
@@ -14455,7 +14599,7 @@ function _stFace(n, cls) { return _hbFace(n, 'st-face ' + (cls || '')); }
 function _stCut(n) { var p = photoFor(n); return p ? '<img class="st-cut" src="' + p + '" alt="">' : ''; }
 function _stCrest(o) { return '<span class="st-cr">' + (crestHTML(o) || '') + '</span>'; }
 function _stShort(o) { return String(o || '').replace(/ CC$/, ''); }
-function _stQ(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+function _stQ(s) { return _esc(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }   // inside onclick="f('...')": JS-escaped, then safe in "..." 
 function _stMC(r) { return 'openMatchCentre(\'' + r.Date + '\',\'' + r.Team + '\',\'' + _stQ(r.Opponent) + '\')'; }
 function _stProf(n) { return 'sdOpenProfile(\'' + _stQ(n) + '\')'; }
 
@@ -14781,7 +14925,7 @@ function renderStAwards() {
   var lb = function(o) { return Object.keys(o).map(function(n) { return { name: n, v: o[n], d: o[n], c: 0 }; }).sort(function(p, q) { return q.v - p.v; }); };
   hub.innerHTML = '<section class="st-hero st-aw"><div class="st-aw-h"><div><div class="st-eye">PLAYERS OF THE SEASON · ' + yr + '</div><h2>One for each XI</h2></div>' + sel + '</div><div class="st-pos-row">' + pc + '</div></section>' +
     (potm.length ? '<div class="st-sec"><h2>Player of the Month · ' + yr + '</h2>' + _stLink('Every month', 'stAwTab(\'potm\')') + '</div><div class="st-potm">' + potm.map(function(p) {
-      return '<button type="button" class="st-potm-c" onclick="stAwTab(\'potm\');stPotm(\'' + p[1] + '\')"><b>' + p[1].split(' ')[0].toUpperCase() + '</b>' + _stFace(p[2], 'lg') + '<span>' + _esc(p[2]) + '</span></button>'; }).join('') + '</div>' : '') +
+      return '<button type="button" class="st-potm-c" onclick="stAwTab(\'potm\');stPotm(' + _jsArg(p[1]) + ')"><b>' + p[1].split(' ')[0].toUpperCase() + '</b>' + _stFace(p[2], 'lg') + '<span>' + _esc(p[2]) + '</span></button>'; }).join('') + '</div>' : '') +
     '<div class="st-grid2">' + _stCard('Man of the Match · ' + yr, lb(mm), '', 'stAwTab(\'motm\')', 6, 'Every Man of the Match') + _stCard('Man of the Match · all time', lb(mmA), '', 'stAwTab(\'leaderboard\')', 6, 'Full leaderboard') + '</div>';
   renderStPOS(pos, years); renderStPotmCal();
 }
@@ -15547,6 +15691,9 @@ function _lgTeamClub(r) { return r.isHessle ? 'Hessle' : String(r.team || '').re
 function _lgTeamXi(r) { var m = /\b(\d)(?:st|nd|rd|th)(?:\s+xi)?$/i.exec(String(r.team || '')); return m ? m[1] + ({ 1: 'st', 2: 'nd', 3: 'rd' }[m[1]] || 'th') : ''; }
 // A table row or the Hessle card opens Results for that club
 function _lgTap(k) { return ' role="button" tabindex="0" onclick="lgClubResults(\'' + k + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();lgClubResults(\'' + k + '\')}"'; }
+// a standings row: the whole row clicks; the team name is the button keyboards and screen readers use
+function _lgRowTap(k) { return ' onclick="lgClubResults(\'' + k + '\')"'; }
+function _lgNameTap(k, name) { return ' role="button" tabindex="0" aria-label="' + _esc(name + ': results') + '" onclick="event.stopPropagation();lgClubResults(\'' + k + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();lgClubResults(\'' + k + '\')}"'; }
 function lgClubResults(k) { LG.club = k; lgSetTab('results'); window.scrollTo(0, 0); }
 function _lgFormBoxes(f) { return '<span class="lgt-f">' + f.map(function(k) { return '<i class="' + k + '">' + k + '</i>'; }).join('') + '</span>'; }
 function _lgRun(f) {
@@ -15568,13 +15715,13 @@ function _lgTables(body, req) {
       if (run) bits.push(run);
       card = '<section class="lgt-card"' + (file ? _lgTap('hessle') : '') + '><div><small>Hessle ' + xi + ' XI</small><div class="lgt-pos"><b>' + _lgOrd(h.pos) + '</b> of ' + n + '</div><p>' + bits.filter(Boolean).map(_esc).join(' · ') + '</p></div><div class="lgt-cpts"><b>' + h.pts + '</b><small>points</small></div></section>';
     }
-    var head = '<div class="lgt-r lgt-h"><span>#</span><span>Team</span><span>P</span><span>W</span>' + (hasF ? '<span class="lgt-fh">Last 5</span>' : '') + '<span>Pts</span></div>';
+    var head = '<div class="lgt-r lgt-h" role="row"><span role="columnheader" aria-label="Position">#</span><span role="columnheader">Team</span><span role="columnheader" aria-label="Played">P</span><span role="columnheader" aria-label="Won">W</span>' + (hasF ? '<span class="lgt-fh" role="columnheader">Last 5</span>' : '') + '<span role="columnheader" aria-label="Points">Pts</span></div>';
     var trs = rows.map(function(r) {
-      return _lgLines(xi, y, r, n, true) + '<div class="lgt-r' + (r.isHessle ? ' me' : '') + '"' + (file ? _lgTap(_crestKey(_lgTeamClub(r)), _lgName(r)) : '') + '><b class="lg-pos ' + _lgZone(xi, y, r.pos, n) + '">' + (pre ? '–' : r.pos) + '</b><span class="lgt-team">' + _lgCrest(r) + '<span>' + _esc(_lgName(r)) + '</span></span><span>' + r.P + '</span><span>' + r.W + '</span>' +
-        (hasF ? _lgFormBoxes(forms[r.pos + r.team]) : '') + '<b class="lgt-pts">' + r.pts + '</b></div>';
+      return _lgLines(xi, y, r, n, true) + '<div class="lgt-r' + (r.isHessle ? ' me' : '') + '" role="row"' + (file ? _lgRowTap(_crestKey(_lgTeamClub(r))) : '') + '><b class="lg-pos ' + _lgZone(xi, y, r.pos, n) + '" role="cell">' + (pre ? '–' : r.pos) + '</b><span class="lgt-team" role="cell"><span class="lgt-tn"' + (file ? _lgNameTap(_crestKey(_lgTeamClub(r)), _lgName(r)) : '') + '>' + _lgCrest(r) + '<span>' + _esc(_lgName(r)) + '</span></span></span><span role="cell">' + r.P + '</span><span role="cell">' + r.W + '</span>' +
+        (hasF ? _lgFormBoxes(forms[r.pos + r.team]).replace('<span class="lgt-f">', '<span class="lgt-f" role="cell">') : '') + '<b class="lgt-pts" role="cell">' + r.pts + '</b></div>';
     }).join('');
     var hy = Object.keys(LEAGUE_HISTORY).sort().filter(_lgFinished);
-    body.innerHTML = card + '<section class="st-card lgt' + (hasF ? '' : ' nf') + '">' + head + trs + (_lgPPG(rows) ? '<div class="lg-note">Ranked on points per game: sides played different numbers of games.</div>' : '') + '</section>' +
+    body.innerHTML = card + '<section class="st-card lgt' + (hasF ? '' : ' nf') + '" role="table" aria-label="' + _esc('Hessle ' + xi + ' XI league table, ' + y) + '">' + head + trs.replace(/<div class="lg-line ([a-z]+)">/g, '<div class="lg-line $1" role="row"><span role="cell" class="lg-line-c">').replace(/(<div class="lg-line [a-z]+" role="row"><span role="cell" class="lg-line-c">)([^]*?)<\/div>/g, '$1$2</span></div>') + '</section>' + (_lgPPG(rows) ? '<div class="lg-note">Ranked on points per game: sides played different numbers of games.</div>' : '') +
       (hy.length ? '<button type="button" class="lgt-hist" onclick="lgOpen(\'' + xi + '\')"><span>Where we’ve finished, ' + hy[0] + '–' + hy[hy.length - 1] + '</span>' + _stIco('<path d="m9 6 6 6-6 6"/>', 18) + '</button>' : '');
     _lgSideDraw(file);
   };
@@ -16369,7 +16516,7 @@ async function loadLeagueLive() {
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     var today = _lgToday();
-    LG_LIVE = (await r.json()).map(function(x) { return x.data; }).filter(function(g) { return g && g.date === today && g.teams && g.key; });
+    LG_LIVE = (await r.json()).map(function(x) { return _liveClean(x.data); }).filter(function(g) { return g && g.date === today && g.teams && g.key; });
   } catch (e) { if (LG_LIVE.length) { clearTimeout(_lglTimer); _lglTimer = setTimeout(loadLeagueLive, 60000); } return; }   // a failed check: try again next minute
   renderLeagueLive();
   clearTimeout(_lglTimer);   // every minute while a game is unfinished and the page is on screen
@@ -16811,6 +16958,49 @@ function lpvOpen(i, btn) {
   });
   bar.addEventListener('pointercancel', function() { drag = null; unpress(); lens.classList.remove('held'); lens.style.transition = ''; pos = null; follow(); });
   bar.addEventListener('click', function(e) { if (e.isTrusted && Date.now() - eat < 450) { e.stopPropagation(); e.preventDefault(); } }, true);   // the tap that ends a drag
+})();
+// ── Pop-up panels (the phone menu, Notifications, the calendar, share cards, scorecards...): every one marked
+// aria-modal="true". When one opens, keyboard focus moves into it and Tab stays inside; when it closes, focus goes
+// back to whatever opened it. Native <dialog>s (the league sheet) do this themselves and are left alone.
+(function() {
+  var open = null, back = null;
+  function shown(el) {
+    if (el.tagName === 'DIALOG' || el.hidden) return false;
+    var s = getComputedStyle(el); if (s.display === 'none' || s.visibility === 'hidden') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0;   // the menu slides in from below: off screen = closed
+  }
+  function focusables(el) {
+    return [].slice.call(el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+      .filter(function(x) { return x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'; });
+  }
+  function check() {
+    var all = [].slice.call(document.querySelectorAll('[aria-modal="true"]')).filter(shown), cur = all[all.length - 1] || null;
+    if (cur === open) return;
+    if (!cur) {
+      var b = back; open = back = null;
+      if (b && document.contains(b) && b.getClientRects().length) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+      return;
+    }
+    if (!open) back = document.activeElement;
+    open = cur;
+    if (cur.contains(document.activeElement)) return;
+    var f = focusables(cur), t = cur.querySelector('[autofocus]') || f[0] || cur;
+    if (t === cur && !cur.hasAttribute('tabindex')) cur.setAttribute('tabindex', '-1');
+    try { t.focus({ preventScroll: true }); } catch (e) {}
+  }
+  var queued = false;
+  function soon() { if (queued) return; queued = true; requestAnimationFrame(function() { queued = false; check(); }); }
+  new MutationObserver(soon).observe(document.body, { attributes: true, attributeFilter: ['class', 'hidden', 'style'], subtree: true, childList: true });
+  document.addEventListener('transitionend', soon, true);
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Tab' || !open) return;
+    var f = focusables(open); if (!f.length) { e.preventDefault(); return; }
+    var first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if (!open.contains(a)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }, true);
 })();
 </script>
 </body>

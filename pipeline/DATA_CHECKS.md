@@ -3,12 +3,26 @@
 Run `python pipeline/check_data.py` at any time. It changes nothing; it lists anything in
 `docs/data.json` that doesn't add up (scores vs scorecards, wickets, overs, innings, names, awards).
 
-## Status (23 October 2026)
+## Status (22 December 2026)
 
-**No open issues.** Everything the audit finds has been looked at and is recorded in
-`pipeline/manual/data_checks_accepted.json`, with the reason. The audit sets those aside, so only
-new problems show. Delete an entry there to see it again.
+**8 open issues, all for Olly to decide.** The checker now runs after every results update; its findings go in that
+run's summary page on GitHub (Actions > the run > Summary). It never stops an update.
 
+Bringing in the seasons back to 2006 added 543 findings. They were triaged like this:
+- "Unsure" (a scorer not knowing who it was) is reported once, under Placeholder names. It no longer also shows as a
+  fielder or bowler missing from the team sheet, or as a player listed twice: that was about 250 findings.
+- The back-filled seasons (2006 to 2017) have gaps that can't be fixed, because there is no scorebook to correct them
+  from. That covers 160 missing scorecards (2006 to 2008, 2012, 2016), wickets that don't match dismissals, and odd
+  maidens or boundaries. All 285 are accepted in `pipeline/manual/data_checks_accepted.json` with that reason.
+
+Left open, because they need someone who knows the players:
+- Wickets don't match dismissals: 19 Jul 2026 3rd XI v Drax (10 v 9), 16 Aug 2026 3rd XI v Kirkella (5 v 4).
+- Played but not on the team sheet: Navin Sharma (fielder, 28 Jun 2025 2nd XI v Kirkella), Charlie Bell (bowler,
+  30 Jun 2024 3rd XI v Beverley Town), Umair Farooq (bowler, 4 May 2025 3rd XI v North Ferriby).
+- Similar names: Ged Gillen (44 rows) / Jed Gillen (1) and Andy Braithwaite (42) / Ian Braithwaite (1). If they're
+  the same person, add the merge to `pipeline/aliases.json`; if not, accept them.
+
+Earlier decisions, still in force:
 - Wins with a lower score than the opposition: rain-affected games.
 - Wickets one or two short, missing bowling, extra boundaries, "Unsure" players: the original
   scorecards are incomplete and no further details are available.

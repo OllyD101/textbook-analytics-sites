@@ -17,9 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--bg:#0c1016;--surface:#121821;--surface2:#18202b;--border:#232c38;--text:#e8edf3;--muted:#8a96a6;--red:#c8202f;--gold:#f6d77a;--green:#3fb06a;
 --r-common:#9aa4b2;--r-rare:#6fb3ff;--r-epic:#b48cff;--r-legendary:#ffb347;--r-one:#ff8ad8;}
@@ -519,6 +517,7 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 </header>
 <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 <main id="app"><div class="loading">Loading the scorecards…</div></main>
+<p style="text-align:center;margin:24px 0 96px;font-size:.85rem"><a href="privacy.html" style="color:#9aa7b4">Privacy</a></p>
 <script>
 // ════════════════════════════════════════════════════════════════════════════
 // The Hammers Collection (beta). Every card is built from the scorecards in data.json; the collection is kept in
@@ -1117,12 +1116,13 @@ function buy(id, btn) {
   var m = btn.closest('.modal'); if (m) m.remove(); render();
 }
 // sets
+function firstYear() { return ((D && D.matches) || []).reduce(function(a, m) { var d = m.Date || m.date || ''; return d && (!a || d < a) ? d : a; }, '').slice(0, 4) || 'the start'; }   // from the data, as on the main site
 function setsList() {
   var S = [], byT = function(t) { return CARDS.filter(function(c) { return c.t === t; }); };
   S.push({ name: 'Record Breakers', sub: 'Every club record holder and club curio (1 of 1s)', cards: byT('R') });
   SPECIALS.forEach(function(ed) { var cs = CARDS.filter(function(c) { return c.ed === ed.id; }), t = todayISO(); S.unshift({ name: ed.name, sub: (edActive(ed) ? 'Out now · ends ' + dmy(ed.to) : t < ed.from ? 'Arrives ' + dmy(ed.from) : 'Ended ' + dmy(ed.to)) + ' · ' + ed.blurb, cards: cs, ltd: true }); });
   S.push({ name: 'Legends', sub: 'Everyone with ' + LEGEND_GAMES + '+ games', cards: byT('L') });
-  S.push({ name: 'Every hundred', sub: 'All ' + byT('H').length + ' tons since 2011', cards: byT('H') });
+  S.push({ name: 'Every hundred', sub: 'All ' + byT('H').length + ' tons since ' + firstYear(), cards: byT('H') });
   S.push({ name: 'Every five-for', sub: 'All ' + byT('F').length + ' five-wicket hauls', cards: byT('F') });
   S.push({ name: 'Player of the Month', sub: 'Every Gold card', cards: byT('A') });
   if (byT('J').length) S.push({ name: 'Dressing Room', sub: 'The joke cards', cards: byT('J') });
@@ -1167,7 +1167,7 @@ function viewHow() {
   var cnt = {}; CARDS.forEach(function(c) { cnt[c.r] = (cnt[c.r] || 0) + 1; });
   return '<div class="panel" style="max-width:720px;display:flex;flex-direction:column;gap:12px;line-height:1.55">' +
     '<b class="bc" style="font-size:30px">HOW IT WORKS</b>' +
-    '<p>Every card is built from Hessle’s own scorecards since 2011, so the set grows every weekend.</p>' +
+    '<p>Every card is built from Hessle’s own scorecards since ' + firstYear() + ', so the set grows every weekend.</p>' +
     '<p><b>Your free pack.</b> It never runs out: open it as many times as you like. Each opening gives 5 cards: 3 Common, 1 Rare or better, and 1 wildcard that could be anything. In season, one card in each pack is from last weekend’s games.</p>' +
     '<p><b>Shop packs.</b> ' + SHOP_PACKS.map(function(s) { return s.name + ' (' + fmt(s.cost) + ' pts)'; }).join(', ') + '. The XI and Season packs let you choose which XI or year.</p>' +
     '<p><b>Rarity.</b> ' + RAR.map(function(r) { return '<span style="color:' + RCOL[r] + ';font-weight:700">' + RLABEL[r].charAt(0) + RLABEL[r].slice(1).toLowerCase() + '</span> (' + fmt(cnt[r] || 0) + ')'; }).join(' · ') + '</p>' +
@@ -1379,7 +1379,7 @@ var OTHER = null;   // someone else's collection being looked at: { id, name, ha
 function loadLib() {
   return new Promise(function(res, rej) {
     if (window.supabase) return res();
-    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+    var s = document.createElement('script'); s.src = 'vendor/supabase-2.45.4.js';
     s.onload = function() { res(); }; s.onerror = function() { rej(new Error('lib')); }; document.head.appendChild(s);
     setTimeout(function() { rej(new Error('timeout')); }, 9000);
   });

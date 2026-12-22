@@ -3,6 +3,13 @@
 -- visitor has) and a signed-in player (authenticated) do? Row security on + a policy is what actually decides; the
 -- second result lists every policy so the two can be read together.
 --
+-- What it should show, once push_setup.sql and live_scores_setup.sql have been run:
+--   * row_security_on = true on every table
+--   * push_subscriptions: every anon_* and signed_in_* column false
+--   * live_scores: anon_read true, every other anon_* and signed_in_* false; one policy, "anyone can read live scores"
+--   * the third result: push_subscribe, push_set_prefs, push_unsubscribe are "security definer" and anon can run them;
+--     fantasy_delete_my_account is too, but only for signed-in players (anon_can_run false)
+--
 -- What to look for:
 --   * row_security_on = false on any table  -> anyone could do whatever anon_* says, to every row
 --   * anon_insert / anon_update / anon_delete = true on live_scores or push_subscriptions -> look at its policies:
@@ -23,3 +30,12 @@ order by 1;
 select tablename, policyname, roles, cmd, qual as who_it_applies_to, with_check
 from pg_policies where schemaname = 'public'
 order by tablename, cmd, policyname;
+
+select p.proname                                             as function_name,
+       p.prosecdef                                           as security_definer,
+       has_function_privilege('anon', p.oid, 'EXECUTE')         as anon_can_run,
+       has_function_privilege('authenticated', p.oid, 'EXECUTE') as signed_in_can_run,
+       pg_get_function_identity_arguments(p.oid)             as arguments
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+order by 1;
