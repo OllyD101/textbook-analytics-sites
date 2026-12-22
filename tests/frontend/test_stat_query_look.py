@@ -50,3 +50,13 @@ def test_share_is_a_labelled_button(browser, site_url):
     b = page.locator("#sqx .sqx-copy")
     assert b.get_attribute("aria-label") == "Copy a link to this answer"
     assert not errors
+
+
+def test_nothing_runs_off_even_a_narrow_phone(browser, site_url):
+    """CI's fonts run wider than ours: "Every innings" pushed the tabs off a 390px screen there. Check at 320px."""
+    page, errors = _open(browser, site_url, width=320)
+    for mode in ["player", "season", "opponent", "list"]:
+        page.evaluate("(m) => sqxMode(m)", mode)
+        over = page.evaluate("() => [...document.querySelectorAll('#sqx *')].filter(e => e.getBoundingClientRect().right > innerWidth + 0.5).map(e => e.tagName + '.' + e.className)")
+        assert over == [], (mode, over)
+    assert not errors
