@@ -169,11 +169,11 @@
  },
  "watch": {
   "active": true,
-  "buttons": 32,
+  "buttons": 33,
   "canvases": 0,
-  "chars": 2173,
-  "elements": 260,
-  "sha1": "e7ee4fa917a3"
+  "chars": 2182,
+  "elements": 265,
+  "sha1": "176abd964d8a"
  },
  "weather": {
   "active": true,

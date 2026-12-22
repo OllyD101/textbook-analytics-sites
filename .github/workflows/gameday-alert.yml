@@ -1,0 +1,32 @@
+name: Match day notification
+
+# The morning of a game: "Match day: 1st XI v Kirkella CC, home, 1pm start", linking to their scouting report.
+# Games come from docs/fixtures.csv (add a Time column for start times). No game today: nothing is sent.
+# Each person gets only the XIs they follow, and only if "Match day" is ticked in their notification choices.
+on:
+  schedule:
+    - cron: "41 6 * 4-9 *"     # 06:41 UTC = 07:41 UK summer time, every day April to September
+  workflow_dispatch:
+
+# this workflow only reads the repo: its GitHub token can't change anything
+permissions:
+  contents: read
+
+jobs:
+  gameday:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send today's match-day notification
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          pip install --quiet pywebpush==2.0.3 || true
+          python pipeline/notify.py --gameday

@@ -1,7 +1,7 @@
 name: Send a test notification
 
 # Actions tab > "Send a test notification" > Run workflow. Sends a test to everyone who has turned notifications on,
-# marked "Test", using the latest real game. Pick what to send; "whole-game" plays out a pretend game (stream starting,
+# marked "Test", using the latest real game (gameday: the next game in docs/fixtures.csv). Pick what to send; "whole-game" plays out a pretend game (stream starting,
 # a wicket, a 50, a 20-over score, the innings break and the result) with 20 seconds between each.
 # By default it follows each person's choices, so you can check those work too.
 on:
@@ -11,7 +11,7 @@ on:
         description: "What to send"
         type: choice
         default: results
-        options: [results, stream, wickets, milestones, overs, breaks, whole-game]
+        options: [results, gameday, stream, wickets, milestones, overs, breaks, whole-game, news]
       follow_choices:
         description: "Only send to people who chose this (untick to send to everyone)"
         type: boolean

@@ -49,6 +49,7 @@ def latest_result_line():
 # What someone gets when they haven't changed anything (the site shows the same defaults)
 DEFAULT_PREFS = {"xis": ["1st", "2nd", "3rd"], "results": True, "stream": True, "breaks": True,
                  "milestones": True, "wickets": False, "overs": False,
+                 "gameday": True, "news": True,   # the morning of a game; club news now and then, out of season too
                  "fantasy": False, "fantasy_user": None}   # fantasy reminders: switched on from the fantasy page
 
 
@@ -57,6 +58,118 @@ def prefs_of(sub):
     if isinstance(sub.get("prefs"), dict):
         p.update({k: v for k, v in sub["prefs"].items() if k in DEFAULT_PREFS})
     return p
+
+
+# ── Match day: the morning of a game, who we're playing and where (from docs/fixtures.csv) ──
+def _clock(t):
+    """'13:00' -> '1pm', '13:30' -> '1:30pm'."""
+    if not t:
+        return ""
+    h, m = (int(x) for x in t.split(":"))
+    return f"{(h - 1) % 12 + 1}{'' if m == 0 else f':{m:02d}'}{'am' if h < 12 else 'pm'}"
+
+
+def _plain(name):
+    n = (name or "").lower()
+    for tail in (" cricket club", " cc"):
+        if n.endswith(tail):
+            n = n[: -len(tail)]
+    return "".join(c for c in n if c.isalnum())
+
+
+def site_opponent(name, known):
+    """The site's own name for a club in the fixtures file ('Kirkella CC' -> 'Kirk Ella'), or None if we've never played them."""
+    want = _plain(name)
+    return next((k for k in known if _plain(k) == want), None) if want else None
+
+
+def compose_gameday(games, site, known, season_opener=False):
+    """(title, body, url) for one person's games today. One game links to the opponent's page (their scouting report)."""
+    from urllib.parse import quote
+    where = {"H": "home", "A": "away"}
+    if len(games) == 1:
+        g = games[0]
+        opp = site_opponent(g["opponent"], known)
+        bits = [x for x in ((where.get(g["venue"]) or "").capitalize(), (_clock(g["time"]) + " start") if g["time"] else "") if x]
+        head = ("Season starts today: " if season_opener else "Match day: ") + f"{g['xi']} XI v {g['opponent'] or 'TBC'}"
+        body = (", ".join(bits) + ". " if bits else "") + ("Tap for their scouting report." if opp else "Tap to follow it live.")
+        return head, body, site + ("?opponent=" + quote(opp) if opp else "?page=watch")
+    lines = []
+    for g in games:
+        extra = ", ".join(x for x in (where.get(g["venue"], ""), _clock(g["time"])) if x)
+        lines.append(f"{g['xi']} XI v {g['opponent'] or 'TBC'}" + (f" ({extra})" if extra else ""))
+    head = ("Season starts today: " if season_opener else "Match day: ") + f"{len(games)} Hessle games today"
+    return head, "\n".join(lines), site + "?page=watch"
+
+
+def gameday_for(p, games, site, known, season_opener=False):
+    mine = [g for g in games if g["xi"] in p["xis"]]
+    return compose_gameday(mine, site, known, season_opener) if p.get("gameday") and mine else None
+
+
+def known_opponents():
+    sys.path.insert(0, HERE)
+    from run import load_site_data, load_json
+    fwd = load_json(os.path.join(HERE, "key_map.json"))
+    cfg = load_json(os.path.join(HERE, "config.json"))
+    d = load_site_data(os.path.join(ROOT, cfg["data_path"]), {v: k for k, v in fwd.items()})
+    return sorted({m["Opponent"] for m in d["matches"] if m.get("Opponent")})
+
+
+def send_gameday(today=None):
+    """The morning's match-day notification. Nothing when there's no game today in docs/fixtures.csv."""
+    sys.path.insert(0, HERE)
+    import fixtures
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    today = today or datetime.now(ZoneInfo("Europe/London")).date()
+    allg, problems = fixtures.load()
+    games = [g for g in allg if g["date"] == today]
+    if not games:
+        print(f"Match day: no Hessle games in docs/fixtures.csv for {today} - nothing sent."); return
+    opener = not any(g["date"] < today and g["date"].year == today.year for g in allg)
+    site = (os.environ.get("SITE_URL") or "./").strip()
+    known = known_opponents()
+    print("Match day: " + push_all(None, None, site, tag="hessle-gameday",
+                                    build=lambda p: gameday_for(p, games, site, known, opener)))
+
+
+# ── Club news: a one-off message Olly writes (Actions > Send club news), for the off season as much as the season ──
+def news_message(title, body, link, site):
+    """(title, body, url), or ValueError saying what to change. The link has to be a page on the site."""
+    one = lambda x: " ".join((x or "").split())
+    title, body, link = one(title), (body or "").strip(), (link or "").strip()
+    if not title:
+        raise ValueError("Give the notification a title.")
+    if len(title) > 65:
+        raise ValueError(f"Keep the title to 65 characters (it's {len(title)}), or phones cut it off.")
+    if len(body) > 200:
+        raise ValueError(f"Keep the message to 200 characters (it's {len(body)}).")
+    if not link:
+        url = site
+    elif link.startswith(("?", "#")):
+        url = site + link
+    elif site.startswith("https://") and link.startswith(site):
+        url = link
+    else:
+        raise ValueError("The link has to be a page on the Hessle CC site, like ?page=league or " + site + "?page=watch")
+    return title, body, url
+
+
+def news_for(p, msg):
+    return msg if p.get("news") else None
+
+
+def send_news():
+    site = (os.environ.get("SITE_URL") or "./").strip()
+    try:
+        msg = news_message(os.environ.get("NEWS_TITLE"), os.environ.get("NEWS_BODY"), os.environ.get("NEWS_LINK"), site)
+    except ValueError as e:
+        print("Club news: not sent. " + str(e)); sys.exit(1)
+    if (os.environ.get("NEWS_SEND") or "").strip().lower() != "true":
+        print("Club news (preview only, nothing sent): " + msg[0] + " / " + msg[1].replace("\n", " / ") + " -> " + msg[2])
+        print("Run it again with 'Send it' ticked to send it."); return
+    print("Club news: " + push_all(None, None, site, tag="hessle-news", build=lambda p: news_for(p, msg)))
 
 
 def compose(games, test=False):
@@ -95,11 +208,11 @@ def sample_live(kind):
     tag = "hessle-live-test"
     return {
         "stream": (team, f"Test \u00b7 \U0001f534 Live now: {team} XI v {opp}", "Watch the stream on the Hessle CC site.", "hessle-live"),
-        "wickets": (team, head + "61/3 (18.4)", f"Wicket: {out['Batter']} c Smith b Jones {out.get('Runs', 0)} - Hessle 61/3", tag),
+        "wickets": (team, head + "61/3 (18.4)", f"Wicket: {out['Batter']} c Smith b Jones {out.get('Runs', 0)}. Hessle 61/3", tag),
         "milestones": (team, head + "112/3 (24.0)", f"50 for {top} off 48 balls \U0001f44f", tag),
         "overs": (team, head + "98/3 (20.0)", "After 20 overs: Hessle 98/3", tag),
-        "breaks": (team, head + "163/7 (45.0)", f"Innings break: Hessle 163/7 - {opp} need 164 to win", tag),
-        "final": (team, head + "Result", f"Result: Hessle won by 30 runs. Five wickets for {bwl} along the way.", tag),
+        "breaks": (team, head + "163/7 (45.0)", f"Innings break: {opp} need 164 to win", tag),
+        "final": (team, head + "Result", f"Hessle won by 30 runs. Hessle 163/7 (45.0), {opp} 133", tag),
     }[kind]
 
 
@@ -111,6 +224,19 @@ def send_test(what, respect=True):
         lines = latest_result_line()
         build = lambda p: compose([g for g in lines if not respect or not g.get("team") or g["team"] in p["xis"]], True) if (p["results"] or not respect) else None
         print("Test (results): " + push_all(None, None, site, build=build)); return
+    if what == "gameday":   # the next game in docs/fixtures.csv, or a made-up one
+        import fixtures
+        from datetime import date
+        nxt = [g for g in fixtures.load()[0] if g["date"] >= date.today()] or [
+            {"date": date.today(), "xi": "1st", "opponent": "Walkington CC", "venue": "H", "time": "13:00"}]
+        known = known_opponents()
+        build = lambda p: (lambda m: ("Test \u00b7 " + m[0],) + m[1:] if m else None)(
+            gameday_for(p if respect else dict(p, gameday=True, xis=["1st", "2nd", "3rd"]), nxt[:1], site, known))
+        print("Test (gameday): " + push_all(None, None, site, tag="hessle-gameday", build=build)); return
+    if what == "news":
+        msg = ("Test \u00b7 Club news", "The 2027 season preview is up: every division and the players to watch.", site + "?page=league")
+        build = lambda p: news_for(p, msg) if respect else msg
+        print("Test (news): " + push_all(None, None, site, tag="hessle-news", build=build)); return
     kinds = ["stream", "wickets", "milestones", "overs", "breaks", "final"] if what == "whole-game" else [what]
     for i, k in enumerate(kinds):
         team, title, body, tag = sample_live(k)
@@ -122,6 +248,12 @@ def send_test(what, respect=True):
 
 
 def main():
+    if "--gameday" in sys.argv:
+        from datetime import date
+        d = sys.argv[sys.argv.index("--date") + 1] if "--date" in sys.argv else None
+        send_gameday(date.fromisoformat(d) if d else None); return
+    if "--news" in sys.argv:
+        send_news(); return
     if "--test-kind" in sys.argv:
         what = sys.argv[sys.argv.index("--test-kind") + 1]
         send_test(what, respect="--everyone" not in sys.argv); return
@@ -147,7 +279,7 @@ def main():
 
 def push_all(title, body, url, tag="hessle-results", build=None):
     """Send a notification to everyone on the alerts list who wants it. Returns a one-line summary; never raises.
-    build(prefs) -> (title, body) or None tailors it to each person's choices; without it everyone gets title/body."""
+    build(prefs) -> (title, body) or (title, body, link) or None tailors it to each person's choices; without it everyone gets title/body."""
     if not all((os.environ.get(k) or "").strip() for k in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "VAPID_PRIVATE_KEY")):
         return "not set up yet - nothing sent."
     try:
@@ -176,7 +308,7 @@ def push_all(title, body, url, tag="hessle-results", build=None):
             skipped += 1
             continue
         last = msg
-        payload = json.dumps({"title": msg[0], "body": msg[1], "url": url, "tag": tag})
+        payload = json.dumps({"title": msg[0], "body": msg[1], "url": msg[2] if len(msg) > 2 else url, "tag": tag})
         try:
             webpush(subscription_info={"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}},
                     data=payload, vapid_private_key=os.environ["VAPID_PRIVATE_KEY"].strip(),

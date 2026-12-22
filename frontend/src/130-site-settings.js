@@ -89,12 +89,14 @@ function _alertsSaved(v) {
   try { if (v === undefined) return localStorage.getItem('hessle.alertsSaved') === '1'; localStorage.setItem('hessle.alertsSaved', v ? '1' : '0'); } catch (e) { return false; }
 }
 async function updateAlertButton() {
-  var b = document.querySelector('.lr-alerts'); if (!b) return;
+  var bs = document.querySelectorAll('.lr-alerts'); if (!bs.length) return;   // the home page's and the Watch page's
   var on = false; try { on = !!(await _withTimeout(_alertSub(), 5000, 'Checking')) && Notification.permission === 'granted' && _alertsSaved(); } catch (e) {}
-  b.classList.toggle('on', on);
-  var ico = b.querySelector('svg');   // the home page's drawn bell stays; elsewhere the emoji
-  b.innerHTML = (ico ? ico.outerHTML : '&#128276; ') + (on ? 'Alerts on' : 'Alert me');
-  b.title = on ? 'Notifications are on. Tap to choose what you get, or turn them off.' : 'Get notifications for results, live streams and live scores';
+  bs.forEach(function(b) {
+    b.classList.toggle('on', on);
+    var ico = b.querySelector('svg');   // the drawn bell stays; elsewhere the emoji
+    b.innerHTML = (ico ? ico.outerHTML : '&#128276; ') + (on ? 'Alerts on' : 'Alert me');
+    b.title = on ? 'Notifications are on. Tap to choose what you get, or turn them off.' : 'Get notifications on match day, for live scores and for results';
+  });
   _drawAlertSettings();
 }
 async function toggleResultAlerts(btn) {

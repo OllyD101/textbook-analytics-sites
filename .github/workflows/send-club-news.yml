@@ -1,0 +1,48 @@
+name: Send club news
+
+# Actions tab > "Send club news" > Run workflow. A one-off notification to everyone who keeps "Club news" ticked:
+# the season preview going up, fixtures out, the first game coming. Leave "Send it" unticked first to see the message
+# in the run's log; run it again ticked to send. The link has to be a page on the site, like ?page=league.
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Title (up to 65 characters)"
+        required: true
+      message:
+        description: "Message (up to 200 characters)"
+        required: false
+      link:
+        description: "Page it opens, like ?page=league (blank = home page)"
+        required: false
+      send:
+        description: "Send it (unticked: just show the message)"
+        type: boolean
+        default: false
+
+# this workflow only reads the repo: its GitHub token can't change anything
+permissions:
+  contents: read
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send the news
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          NEWS_TITLE: ${{ inputs.title }}
+          NEWS_BODY: ${{ inputs.message }}
+          NEWS_LINK: ${{ inputs.link }}
+          NEWS_SEND: ${{ inputs.send }}
+        run: |
+          pip install --quiet pywebpush==2.0.3 || true
+          python pipeline/notify.py --news

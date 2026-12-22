@@ -150,8 +150,12 @@ def score_line(g):
     """'98/4 (25.2)' for the innings in progress (or the last one)."""
     if not g.get("innings"):
         return ""
-    i = g["innings"][-1]
-    return f"{i['runs']}" + ("" if i["wkts"] >= 10 else f"/{i['wkts']}") + f" ({i['overs']})"
+    return _inn_score(g["innings"][-1])
+
+
+def _inn_score(i):
+    """'98/4 (25.2)', or '133 all out' once all ten are down."""
+    return f"{i['runs']} all out" if i["wkts"] >= 10 else f"{i['runs']}/{i['wkts']} ({i['overs']})"
 
 
 def events(prev, cur):
@@ -168,7 +172,7 @@ def events(prev, cur):
             if b["out"] and not p.get("out"):
                 who = "Hessle" if ci["us"] else ci["side"]
                 out.append(("wickets", f"Wicket: {b['n']} {b['how']} {b['r']}" + (f" ({b['b']})" if b.get("b") is not None else "")
-                            + f" - {who} {ci['runs']}/{ci['wkts']}"))
+                            + f". {who} {ci['runs']}/{ci['wkts']}"))
             for mark in (50, 100, 150):
                 if p.get("r", 0) < mark <= b["r"]:
                     out.append(("milestones", f"{mark} for {b['n']}" + (f" off {b['b']} balls" if b.get("b") else "")
@@ -182,14 +186,15 @@ def events(prev, cur):
                 out.append(("overs", f"After {_balls(ci['overs']) // 60 * 10} overs: {ci['side']} {ci['runs']}/{ci['wkts']}"))
     if cur.get("status") == "innings break" and prev.get("status") != "innings break" and cur.get("innings"):
         i = cur["innings"][0]
-        out.append(("breaks", f"Innings break: {i['side']} {i['runs']}" + ("" if i["wkts"] >= 10 else f"/{i['wkts']}")
-                    + f" - {'Hessle' if not i['us'] else cur['opponent']} need {i['runs'] + 1} to win"))
+        out.append(("breaks", f"Innings break: {'Hessle' if not i['us'] else cur['opponent']} need {i['runs'] + 1} to win"))
     ch, pch = cur.get("chase"), prev.get("chase")
     tight = lambda c: c and c.get("balls_left") is not None and c["need"] > 0 and (c["balls_left"] <= 30 or c["need"] <= 15)
     if tight(ch) and not tight(pch):
         out.append(("breaks", f"Tight finish: {ch['batting']} need {ch['need']} from {ch['balls_left']} balls"))
     if cur.get("status") == "result" and prev.get("status") != "result":
-        out.append(("breaks", "Result: " + (cur.get("result") or "match over")))
+        scores = ", ".join(f"{i['side']} " + (str(i["runs"]) if i["wkts"] >= 10 else f"{i['runs']}/{i['wkts']} ({i['overs']})")
+                           for i in cur.get("innings") or [])
+        out.append(("breaks", (cur.get("result") or "Match over") + (f". {scores}" if scores else "")))
     return out
 
 
