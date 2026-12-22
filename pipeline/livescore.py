@@ -232,6 +232,45 @@ def _rest(path, key):
 
 
 _PREV_WCH = {}   # each game's WinCast history as last saved (previous() fills it)
+_PREV_DATA = {}  # each game's row as last saved, for the score history and fall of wickets (previous() fills it)
+
+
+def add_history(r, old=None):
+    """The live page's 'last 5 overs' and 'fall of wickets', built up check by check (Play-Cricket gives scorecards, not balls).
+    sh = [[balls bowled in the game, innings index, runs, wickets]] at each check that changed something;
+    fow = [{i: innings index, w: wicket number, r: score when we saw it, r0: score at the check before (None if unknown),
+            o: overs then, n: the batter out}]. r0..r is the window the wicket fell in."""
+    old = old or {}
+    sh, fow = list(old.get("sh") or []), [dict(f) for f in old.get("fow") or []]
+    inns = r.get("innings") or []
+    if inns:
+        k = len(inns) - 1
+        cur = inns[k]
+        at = sum(_balls(i.get("overs")) for i in inns)
+        runs, wk = cur.get("runs") or 0, cur.get("wkts") or 0
+        sh = [h for h in sh if h[0] <= at]
+        before = [h for h in sh if h[1] == k]
+        if sh and sh[-1][1:] == [k, runs, wk]:
+            sh[-1] = [at, k, runs, wk]              # nothing scored or lost since: the same point, further on
+        else:
+            sh = [h for h in sh if h[0] < at] + [[at, k, runs, wk]]
+        fow = [f for f in fow if f["i"] != k or f["w"] <= wk]   # a wicket the scorer took back
+        have = [f for f in fow if f["i"] == k]
+        if wk > len(have):
+            named = {f["n"] for f in have}
+            retired = lambda b: str(b.get("ho") or b.get("how") or "").lower().startswith("retired")
+            old_inns = old.get("innings") or []
+            was = {b.get("n"): b.get("out") for b in (old_inns[k].get("card") or [])} if len(old_inns) > k else {}   # out at the last check
+            outs = [b.get("n") for b in cur.get("card") or []
+                    if b.get("out") and not retired(b) and b.get("n") not in named and not was.get(b.get("n"))]
+            r0 = before[-1][2] if before else None
+            for j in range(len(have), wk):
+                last = j == wk - 1
+                # only the newest wicket of a check has a known score (the one seen now); earlier ones fell somewhere before it
+                fow.append({"i": k, "w": j + 1, "r": runs if last else None, "r0": r0 if last else None,
+                            "o": str(cur.get("overs") or "") if last else "", "n": outs.pop(0) if outs else ""})
+    r["sh"], r["fow"] = sh[-80:], fow
+    return r
 
 
 def add_wincast(r, m, old_wch=None):
@@ -249,6 +288,10 @@ def add_wincast(r, m, old_wch=None):
         return r
     us = int(round((p if inns[0]["us"] else 1 - p) * 100))
     r["wc"] = {"us": us, "them": 100 - us}
+    look = wincast.outlook(m, r.get("max_overs"), [{"r": i["runs"], "w": i["wkts"], "o": i["overs"]} for i in inns],
+                           first_done=r.get("status") == "innings break")
+    if look:
+        r["wc"].update(look)
     at = sum(_balls(i["overs"]) for i in inns)
     hist = list(old_wch or [])
     if not hist or hist[-1][1] != us or hist[-1][0] != at:
@@ -270,6 +313,7 @@ def previous(keys):
             with urllib.request.urlopen(_rest(url + "/rest/v1/live_scores?" + q, key), timeout=20) as r:
                 got = json.loads(r.read() or b"[]")
                 _PREV_WCH.update({x["game_key"]: (x.get("data") or {}).get("wch") for x in got})
+                _PREV_DATA.update({x["game_key"]: (x.get("data") or {}) for x in got})
                 return {x["game_key"]: alert_baseline(x) for x in got}
         except Exception:
             continue
@@ -373,6 +417,11 @@ def main():
             add_wincast(r, models.get(r["team"]), _PREV_WCH.get(r["key"]))
     except Exception as e:
         print(f"Live scores: WinCast not added ({e})")
+    for r in rows:   # 'last 5 overs' and 'fall of wickets': a nice-to-have, never stops the scores
+        try:
+            add_history(r, _PREV_DATA.get(r["key"]))
+        except Exception as e:
+            print(f"Live scores: score history not added for {r.get('team')} XI ({e})")
     print("Live scores: " + save(rows))
     advance = []
     for r in rows:

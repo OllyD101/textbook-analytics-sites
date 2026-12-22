@@ -24,7 +24,7 @@ def chip(page, group):
 
 def test_tabs_and_pickers_shared(browser, site_url):
     page, errors = open_league(browser, site_url)
-    assert page.evaluate("() => [...document.querySelectorAll('#lg [role=tab]')].map(b => b.textContent.trim())") == ["Tables", "Results", "Leaders"]
+    assert page.evaluate("() => [...document.querySelectorAll('#lg [role=tab]')].map(b => b.textContent.trim())")[:3] == ["Tables", "Results", "Leaders"]   # plus the preview while next season's tables are out
     page.click("#lg .lgx-xis button:has-text('2nd XI')")
     page.click("#lg [role=tab]:has-text('Results')")
     page.wait_for_timeout(300)

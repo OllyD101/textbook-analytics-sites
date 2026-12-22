@@ -73,11 +73,11 @@
  },
  "league": {
   "active": true,
-  "buttons": 33,
+  "buttons": 36,
   "canvases": 0,
-  "chars": 1172,
-  "elements": 355,
-  "sha1": "f1b368d0cb1a"
+  "chars": 1255,
+  "elements": 360,
+  "sha1": "e4b606e25ccd"
  },
  "matches": {
   "active": true,
@@ -113,11 +113,11 @@
  },
  "overview": {
   "active": true,
-  "buttons": 22,
+  "buttons": 23,
   "canvases": 0,
-  "chars": 952,
-  "elements": 220,
-  "sha1": "19564bd6047b"
+  "chars": 1052,
+  "elements": 223,
+  "sha1": "2e7473607856"
  },
  "profiles": {
   "active": true,

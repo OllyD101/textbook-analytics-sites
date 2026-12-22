@@ -1,5 +1,6 @@
 """Hessle Live shell on the Watch page: games, team chips, the stream, and what each state shows."""
 import pathlib
+import re
 
 from conftest import open_site
 
@@ -90,7 +91,7 @@ def test_innings_break_says_need(browser, site_url):
     page, errors = open_site(browser, site_url)
     setup(page, "[g('1st', {status: 'innings break', innings: [inn('Hessle', true, 180, 6, '40.0')]})]")
     assert "Test CC need 181 to win" in page.inner_text("#hl")
-    assert page.locator("#hl [role=tab]").count() == 4
+    assert page.locator("#hl [role=tab]").count() == 5                # Live, Scorecard, Rivals, Scouting, Fantasy
     page.evaluate("() => hlTab('fantasy')")
     assert page.locator("#hl [role=tab].active").inner_text() == "Fantasy"
     assert not errors
@@ -325,7 +326,7 @@ def test_scorecard_yet_to_bat_and_escaping(browser, site_url):
     sc_game(page, "[" + inn + "]", status="live", sheet=sheet)
     txt = page.inner_text("#hl .mc2-dnb")
     assert txt.startswith("Yet to bat") and "E Five" in txt and "F Six" in txt and "C Three" not in txt
-    assert page.locator("#hl img").count() == 0 and page.evaluate("() => window.__x") == 0
+    assert page.locator("#hl img:not(.hl-crest):not(.crest img)").count() == 0 and page.evaluate("() => window.__x") == 0   # only the clubs' badges
     assert evil in page.inner_text("#hl")
     page.evaluate("() => { LIVE_SCORES[0].status = 'result'; hlRender(); }")
     assert page.inner_text("#hl .mc2-dnb").startswith("Did not bat")
@@ -369,7 +370,7 @@ def test_h2h_counts_match_matches_page(browser, site_url):
     page.evaluate("""([o]) => { LIVE_SCORES = [{key: '01/01/2099|1st', team: '1st', opponent: o + ' CC', home: true, status: 'live', updated: new Date().toISOString(), innings: [], sheet: []}];
       STREAMS.live = {live: false}; HL.tab = 'h2h'; showPage('watch'); renderWatch(); }""", [opp])
     txt = page.inner_text("#hl-panel")
-    assert "Head-to-head" in txt and str(want["all"]["n"]) in txt
+    assert "head-to-head" in txt.lower() and str(want["all"]["n"]) in txt
     assert not errors
 
 
@@ -650,11 +651,12 @@ def test_live_numbers_are_coerced_before_html(browser, site_url):
                     " {side: 'Hessle', us: true, runs: 100, wkts: 2, overs: '20.0', card: [], bowling: []}]" % (bad, bad, bad))
     page.evaluate("(bad) => { LIVE_SCORES[0].max_overs = bad; LIVE_SCORES[0].chase = {target: bad, need: bad, balls_left: bad, batting: 'Hessle'}; hlRender(); }", bad.strip("'"))
     html = page.inner_html("#hl")
+    html = re.sub(r'<img class="hl-crest"[^>]*>', '', html)   # Hessle's own badge
     assert "<img" not in html and "onerror" not in html
     assert "undefined" not in page.inner_text("#hl") and "NaN" not in page.inner_text("#hl")
     # bowling figures and overs bowled (Hessle bowling and their bowlers)
     live_game(page, "[{side: 'Test CC', us: false, runs: 50, wkts: 1, overs: '10.0', card: [], bowling: [{n: 'W Man', w: %s, r: %s, o: %s, m: 0, pid: '8', site: null}]}]" % (bad, bad, bad))
-    assert "<img" not in page.inner_html("#hl") and "onerror" not in page.inner_html("#hl")
+    assert "<img src=x" not in page.inner_html("#hl") and "onerror" not in page.inner_html("#hl")
     assert page.evaluate("(b) => hlBowlerRow({n: 'X', w: b, r: b, o: b}, null, '2099-01-01')", bad.strip("'")).count("<img") == 0
     assert page.evaluate("(b) => hlBatterRow({n: 'X', r: b, b: b, out: false}, null, '2099-01-01')", bad.strip("'")).count("<img") == 0
     # an old row with no overs shows no "( ov)"

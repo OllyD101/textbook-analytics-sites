@@ -1821,7 +1821,7 @@ ul.hl-tiles li.hl-card.us{border-top-color:var(--accent);} ul.hl-tiles li.hl-car
 .hl-demo{font-size:.7rem;font-weight:600;color:var(--muted);border:1px dashed var(--border);border-radius:999px;padding:2px 9px;}
 .hl-demo-stream{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--muted);font-size:.9rem;text-align:center;padding:16px;} .hl-demo-stream p{margin:0;}
 
-@media(min-width:1000px){.hl-cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start;} .hl-cols.hl-nostream{grid-template-columns:minmax(0,1fr);}}
+@media(min-width:1000px){.hl-cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:'stream head' 'stream panel';align-items:start;} .hl-cols>#hl-head{grid-area:head;} .hl-cols>#hl-stream{grid-area:stream;} .hl-cols>#hl-panel{grid-area:panel;} .hl-cols.hl-nostream{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'stream' 'panel';}}
 /* Phones: a box under 16px makes iPhone zoom in when it's tapped (and stay zoomed), so every box is 16px on touch screens and narrow windows.
    No double-tap zoom (taps also stop waiting to see if a second tap is coming); pinch-to-zoom still works. */
 html{touch-action:manipulation}
@@ -1846,3 +1846,36 @@ html{touch-action:manipulation}
 @media (max-width:1100px){#mainNav .nav-btn{padding:8px 9px}#mainNav .nav-long{display:none}}   /* 'Fantasy Cricket' becomes 'Fantasy' */
 @media (max-width:920px){#mainNav .nav-btn{padding:8px 6px;font-size:.78rem;letter-spacing:0}}
 #mainNav [data-sec=matches].live::after{content:'LIVE';margin-left:6px;background:#e5484d;color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.5px;padding:1px 4px;border-radius:4px}
+
+/* ── The matchday live page (Watch during a game) ── */
+#page-watch.hl-on>.pg-head{display:none}
+.wt-replays-h{margin:34px 0 12px;padding-top:18px;border-top:1px solid var(--border);font-size:1.05rem}
+.hl-crest{width:24px;height:24px;object-fit:contain;flex:0 0 auto;vertical-align:middle}
+.hl-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}.hl-chips::-webkit-scrollbar{display:none}
+.hl-game{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;min-height:52px;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.hl-game.active{border-color:var(--accent);background:#1d1015}.hl-game:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hl-g-t{font-size:.7rem;font-weight:700;color:var(--muted)}.hl-game.active .hl-g-t{color:#f08a92}
+.hl-g-s{display:flex;align-items:center;gap:6px;font-size:.88rem;white-space:nowrap}.hl-g-s span{color:var(--muted)}.hl-g-s em{font-style:normal;font-weight:700;color:#f08a92;margin-left:2px}
+.hl-g-s .crest,.hl-g-s .hl-crest{width:18px;height:18px}
+.hl-card-head{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--border)}
+.hl-card-head .hl-head{margin:0}
+.hl-bug .hl-crest,.hl-bug .crest{width:22px;height:22px;margin-right:6px}.hl-bug-main{align-items:center !important}
+.hl-bug-oth>span{display:inline-flex;align-items:center;gap:4px}
+@media(max-width:768px){.hl-bug{flex-wrap:wrap}.hl-bug-main{flex:1 0 100%}.hl-bug-main b{font-size:2.2rem;margin-left:auto}.hl-bug>div{padding:9px 12px}.hl-bug-oth{border-left:1px solid var(--border)}}   /* phones: our score across the top, overs and theirs beneath */
+.hl-bug-main .hl-crest{background:#fff;border-radius:50%;padding:2px;box-sizing:border-box;width:26px;height:26px}
+.hl-card-head .hl-sum{margin-top:12px}
+.hl-look{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hl-look>div{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;background:var(--surface2)}
+.hl-look span{font-size:.75rem;color:var(--muted)}.hl-look b{font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;line-height:1.1}.hl-look small{font-size:.7rem;color:var(--muted)}
+.hl-wc{margin-top:14px}
+.hl-watchbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.hl-watchbtn small{display:block;font-size:.75rem;color:var(--muted)}.hl-watchbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hl-play{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.hl-awaynote{margin:0;padding:12px 14px;border-radius:14px;border:1px dashed var(--border);color:var(--muted);font-size:.85rem}
+.hl-tabs .tab{white-space:nowrap}@media(max-width:480px){.hl-tabs .tab{padding-left:8px;padding-right:8px;font-size:.8rem}}
+.hl-l5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hl-l5t{padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}.hl-l5t b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;line-height:1}.hl-l5t span{font-size:.75rem;color:var(--muted)}
+.hl-l5t.wk b{color:#f08a92}
+.hl-lastw{padding:12px 14px;border-radius:14px;background:#1d1015;border:1px solid #4a1c23}.hl-lastw p{margin:0}
+.hl-lw-t{font-size:.75rem;font-weight:700;color:#f08a92}.hl-lw-n{margin-top:4px !important;font-size:1rem}.hl-lw-n small{color:var(--muted)}.hl-lw-h{font-size:.8rem;color:var(--muted)}
+.hl-fow ul{list-style:none;margin:0;padding:0}.hl-fow li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.88rem}.hl-fow small{color:var(--muted)}
