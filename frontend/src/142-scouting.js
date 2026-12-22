@@ -15,9 +15,9 @@ document.addEventListener('click', function(e) {
 });
 
 // fills el with one card per division the club has a team in this season (nothing when it has none)
-function scoutLeague(name, el) {
+function scoutLeague(name, el, done) {   // done(html): told what was drawn ('' when the club isn't in our tables)
   var key = _crestKey(name), y = _lgCur(), req = ++SC.req, first = SC.xi;
-  if (!el || !key || !y) return;
+  if (!el || !key || !y) { if (done) done(''); return; }
   var spots = [];
   _lgXIs().forEach(function(x) {
     var rows = _lgRows(x, y), mine = rows.filter(function(r) { return !r.isHessle && _scClub(r.team) === key; });
@@ -26,7 +26,7 @@ function scoutLeague(name, el) {
     mine.forEach(function(r) { spots.push({ xi: x, row: r, n: rows.length, theirXi: _scRowXi(r), twins: twins }); });
   });
   spots.sort(function(a, b) { return (b.xi === first) - (a.xi === first); });
-  if (!spots.length) { el.innerHTML = ''; return; }
+  if (!spots.length) { el.innerHTML = ''; if (done) done(''); return; }
   el.innerHTML = '<p class="fx-empty">Looking up their league season…</p>';
   var early = _lgEarly(y), prev = String(+y - 1);
   Promise.all(spots.map(function(s) {
@@ -34,6 +34,7 @@ function scoutLeague(name, el) {
   })).then(function(files) {
     if (req !== SC.req || !document.body.contains(el)) return;
     el.innerHTML = spots.map(function(s, i) { return _scCard(name, s, y, files[i][0], early ? files[i][1] : null); }).join('');
+    if (done) done(el.innerHTML);
   }).catch(function() { if (req === SC.req) el.innerHTML = ''; });
 }
 function _scCard(name, s, y, file, last) {

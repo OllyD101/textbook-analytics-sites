@@ -103,6 +103,21 @@ def chance(m, overs, inns, first_done=False):
     return 1 - _sig(beta / math.sqrt(f) * (par * f - need))
 
 
+def outlook(m, overs, inns, first_done=False):
+    """Par for this game's length and, while the first innings is on, where it's heading: {par, proj} (proj None otherwise).
+    The projection is the same one chance() uses: the score so far plus par times the share of resources left."""
+    inns = [i for i in inns or [] if i.get("r") is not None]
+    if not m or not overs or not inns:
+        return None
+    k = resources(overs, 0, 45) if overs < 45 else 1.0
+    par = m["par"] * k
+    proj = None
+    if len(inns) == 1 and not first_done:
+        i = inns[0]
+        proj = int(round(i["r"] + par * resources(overs - _balls(i["o"]) / 6, i.get("w") or 0, overs)))
+    return {"par": int(round(par)), "proj": proj}
+
+
 def history(league_dir, xi=None):
     """[(first innings total, chase won, season)] for every finished game in the league files (one XI's, or all)."""
     idx = json.load(open(os.path.join(league_dir, "index.json"))) if os.path.exists(os.path.join(league_dir, "index.json")) else {"files": []}

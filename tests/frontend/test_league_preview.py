@@ -28,6 +28,7 @@ def _row(page, name):
 def test_preview_tab_only_with_next_seasons_tables(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     serve_league(page)
+    page.evaluate("() => { Object.keys(LEAGUE_HISTORY).forEach(y => { if (y > leagueCurrentYear()) delete LEAGUE_HISTORY[y]; }); }")                    # without next season's tables (the real data has them from December)
     page.evaluate("() => showPage('league')")
     page.wait_for_selector(".lgx-tabs", timeout=15000)
     assert page.locator("#lgtab-preview").count() == 0

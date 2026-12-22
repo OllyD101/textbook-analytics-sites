@@ -100,6 +100,7 @@ def test_quick_switch_keeps_the_last_club(browser, site_url):
 def test_no_fixtures_no_card(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     _fixtures(page, [])
+    page.evaluate("() => { Object.keys(LEAGUE_HISTORY).forEach(y => { if (y > leagueCurrentYear()) delete LEAGUE_HISTORY[y]; }); }")                    # no preview to link to either
     page.evaluate("() => { window.HBX && (HBX.fxAsked = false); renderHub(); }")
     page.wait_for_timeout(800)
     assert page.inner_text("#hb-next").strip() == ""
