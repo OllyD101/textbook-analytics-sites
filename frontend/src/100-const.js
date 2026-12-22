@@ -57,12 +57,14 @@ async function _loadCricketData() {
       if (mr && mr.ok) window._dataMeta = await mr.json();
     } catch (e) { window._dataMeta = null; }
     try { var ph = await photosP; PLAYER_PHOTOS = (ph && ph.players) || {}; } catch (e) {}
+    document.querySelectorAll('[data-first-season]').forEach(function(e) { e.textContent = firstSeason(); });
     document.getElementById('data-loading-overlay').style.display = 'none';
     initDashboard();
     _safeRun(renderDataStamp, 'data stamp');
     _scheduleDetailData();
   } catch (err) {
     console.error('Failed to load data.json:', err);
+    document.querySelectorAll('[data-first-season]').forEach(function(e) { e.textContent = firstSeason(); });
     document.getElementById('data-loading-overlay').style.display = 'none';
     document.getElementById('data-error-overlay').style.display = 'flex';
   }

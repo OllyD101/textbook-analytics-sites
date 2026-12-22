@@ -42,7 +42,7 @@ function _hbFacts() {
   // players, seasons, highest score
   var ps = new Set(); D.batting.forEach(function(r) { ps.add(r.Batter); }); D.bowling.forEach(function(r) { ps.add(r.Bowler); }); (D.fielding || []).forEach(function(r) { ps.add(r.Fielder); });
   NOT_PLAYERS.forEach(function(n) { ps.delete(n); }); ps.delete(undefined); ps.delete('');
-  f.players = ps.size; f.first = all.length ? all[0].Date.slice(0, 4) : ''; f.seasons = new Set(all.map(function(m) { return m.Date.slice(0, 4); })).size; f.games = all.length;
+  f.players = ps.size; f.first = firstSeason(); f.seasons = new Set(all.map(function(m) { return m.Date.slice(0, 4); })).size; f.games = all.length;
   var hs = D.batting.filter(function(r) { return typeof r.Runs === 'number'; }).sort(function(a, b) { return b.Runs - a.Runs; })[0];
   f.hs = hs ? hs.Runs + (/not out/i.test(hs.Dismissal || '') ? '*' : '') + ' is the highest score' : 'All-time bests';
   f.clubs = new Set(all.map(function(m) { return m.Opponent; })).size;

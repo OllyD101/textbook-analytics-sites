@@ -1,7 +1,7 @@
 {
   "name": "Hessle CC Stats",
   "short_name": "Hessle CC",
-  "description": "Every Hessle CC result, player and record since 2011.",
+  "description": "Every Hessle CC result, player and record.",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",

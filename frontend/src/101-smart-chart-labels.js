@@ -123,6 +123,8 @@ function computeTeams() {
   var t = Object.keys(seen).sort(function(a, b) { return ((XI_ORDER.indexOf(a) + 1) || 99) - ((XI_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b); });
   TEAMS = t.length ? t : ['1st', '2nd'];
 }
+// The first season in the records, from the data: the one place the site's "since 2006" comes from
+function firstSeason() { return (CRICKET_DATA && CRICKET_DATA.matches || []).reduce(function(a, m) { return !a || m.Date < a ? m.Date : a; }, '').slice(0, 4); }
 function xiClass(t) { return ['1st', '2nd', '3rd'].indexOf(t) !== -1 ? t : 'other'; }
 function allXisLabel() { return TEAMS.length > 2 ? 'All XIs' : 'Both XI'; }
 function extendXiSelects(root) {   // every XI dropdown gets each XI in the data, and "Both XI" becomes "All XIs" when there are 3+

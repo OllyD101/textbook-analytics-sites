@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hessle CC Stats</title>
-<meta name="description" content="Every Hessle CC result, player and record since 2011, with live scores, Fantasy Cricket and player cards.">
+<meta name="description" content="Every Hessle CC result, player and record, with live scores, Fantasy Cricket and player cards.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hessle CC">
 <meta property="og:title" content="Hessle CC Stats">
-<meta property="og:description" content="Every Hessle CC result, player and record since 2011, with live scores, Fantasy Cricket and player cards.">
+<meta property="og:description" content="Every Hessle CC result, player and record, with live scores, Fantasy Cricket and player cards.">
 <meta property="og:url" content="https://textbookanalytics.co.uk/">
 <meta property="og:image" content="https://textbookanalytics.co.uk/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -3324,7 +3324,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <!-- OPPONENTS -->
 <div id="page-opponents" class="page">
   <div id="op-list-view">
-    <header class="pg-head"><h1>Opponents</h1><p>Every club we’ve played since 2011. Tap one for the full head-to-head: season by season, the turning points, and their players against us.</p></header>
+    <header class="pg-head"><h1>Opponents</h1><p>Every club we’ve played since <span data-first-season>the start of the records</span>. Tap one for the full head-to-head: season by season, the turning points, and their players against us.</p></header>
     <div id="op-list"></div>
   </div>
   <div id="op-detail-view" hidden><div id="op-detail"></div></div>
@@ -3656,7 +3656,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <div id="fp-grid" class="fp-grid"></div>
 </div>
 <div id="page-weather" class="page">
-  <header class="pg-head"><h1>Weather</h1><p>Every game since 2011 matched with the day’s weather at the ground. How results change with the cold, rain and wind, who handles them best, and what to do at the toss.</p></header>
+  <header class="pg-head"><h1>Weather</h1><p>Every game since <span data-first-season>the start of the records</span> matched with the day’s weather at the ground. How results change with the cold, rain and wind, who handles them best, and what to do at the toss.</p></header>
   <div id="wx-filters" class="fx-filters"></div>
   <div id="wx-body"></div>
   <p class="fx-note">Weather from Open-Meteo’s historical records for the ground’s town or village: the day’s highest temperature, total rain and strongest wind, not the conditions at the exact time of play.</p>
@@ -4136,12 +4136,14 @@ async function _loadCricketData() {
       if (mr && mr.ok) window._dataMeta = await mr.json();
     } catch (e) { window._dataMeta = null; }
     try { var ph = await photosP; PLAYER_PHOTOS = (ph && ph.players) || {}; } catch (e) {}
+    document.querySelectorAll('[data-first-season]').forEach(function(e) { e.textContent = firstSeason(); });
     document.getElementById('data-loading-overlay').style.display = 'none';
     initDashboard();
     _safeRun(renderDataStamp, 'data stamp');
     _scheduleDetailData();
   } catch (err) {
     console.error('Failed to load data.json:', err);
+    document.querySelectorAll('[data-first-season]').forEach(function(e) { e.textContent = firstSeason(); });
     document.getElementById('data-loading-overlay').style.display = 'none';
     document.getElementById('data-error-overlay').style.display = 'flex';
   }
@@ -4325,6 +4327,8 @@ function computeTeams() {
   var t = Object.keys(seen).sort(function(a, b) { return ((XI_ORDER.indexOf(a) + 1) || 99) - ((XI_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b); });
   TEAMS = t.length ? t : ['1st', '2nd'];
 }
+// The first season in the records, from the data: the one place the site's "since 2006" comes from
+function firstSeason() { return (CRICKET_DATA && CRICKET_DATA.matches || []).reduce(function(a, m) { return !a || m.Date < a ? m.Date : a; }, '').slice(0, 4); }
 function xiClass(t) { return ['1st', '2nd', '3rd'].indexOf(t) !== -1 ? t : 'other'; }
 function allXisLabel() { return TEAMS.length > 2 ? 'All XIs' : 'Both XI'; }
 function extendXiSelects(root) {   // every XI dropdown gets each XI in the data, and "Both XI" becomes "All XIs" when there are 3+
@@ -12223,7 +12227,7 @@ function renderWeather() {
     f.dataset.built = 1;
     f.innerHTML = '<div class="fx-seg" id="wx-venue">' + [['all', 'Home & away'], ['Home', 'Home'], ['Away', 'Away']].map(function(v) { return '<button data-v="' + v[0] + '"' + (WX.venue === v[0] ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('') + '</div>' +
       '<select id="wx-xi" aria-label="Team">' + _fxOpts(_fxXIs().map(function(x) { return { v: x, l: x + ' XI' }; }), WX.xi, 'All XIs') + '</select>' +
-      '<select id="wx-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), WX.from, 'Since 2011') + '</select>';
+      '<select id="wx-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), WX.from, 'All seasons') + '</select>';
     f.querySelectorAll('#wx-venue button').forEach(function(b) { b.onclick = function() { WX.venue = b.dataset.v; f.querySelectorAll('#wx-venue button').forEach(function(x) { x.classList.toggle('on', x === b); }); renderWeather(); }; });
     document.getElementById('wx-xi').onchange = function() { WX.xi = this.value; renderWeather(); };
     document.getElementById('wx-from').onchange = function() { WX.from = this.value; renderWeather(); };
@@ -12473,7 +12477,7 @@ function renderNetwork() {
   var f = document.getElementById('nw-filters'); if (!f) return;
   if (!f.dataset.built) {
     f.dataset.built = 1;
-    f.innerHTML = '<select id="nw-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), NW.from, 'Since 2011') + '</select>' +
+    f.innerHTML = '<select id="nw-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), NW.from, 'All seasons') + '</select>' +
       '<select id="nw-min" aria-label="Minimum games">' + _fxOpts([10, 15, 25, 40, 60, 100].map(function(v) { return { v: v, l: v + '+ games' }; }), NW.min) + '</select>' +
       '<select id="nw-pair" aria-label="Lines between players">' + _fxOpts([3, 5, 10, 20, 40].map(function(v) { return { v: v, l: 'Lines: ' + v + '+ together' }; }), NW.pair) + '</select>' +
       '<input id="nw-find" type="search" placeholder="Find a player" list="nw-names" autocomplete="off"><datalist id="nw-names"></datalist>';
@@ -13785,7 +13789,7 @@ function _hbFacts() {
   // players, seasons, highest score
   var ps = new Set(); D.batting.forEach(function(r) { ps.add(r.Batter); }); D.bowling.forEach(function(r) { ps.add(r.Bowler); }); (D.fielding || []).forEach(function(r) { ps.add(r.Fielder); });
   NOT_PLAYERS.forEach(function(n) { ps.delete(n); }); ps.delete(undefined); ps.delete('');
-  f.players = ps.size; f.first = all.length ? all[0].Date.slice(0, 4) : ''; f.seasons = new Set(all.map(function(m) { return m.Date.slice(0, 4); })).size; f.games = all.length;
+  f.players = ps.size; f.first = firstSeason(); f.seasons = new Set(all.map(function(m) { return m.Date.slice(0, 4); })).size; f.games = all.length;
   var hs = D.batting.filter(function(r) { return typeof r.Runs === 'number'; }).sort(function(a, b) { return b.Runs - a.Runs; })[0];
   f.hs = hs ? hs.Runs + (/not out/i.test(hs.Dismissal || '') ? '*' : '') + ' is the highest score' : 'All-time bests';
   f.clubs = new Set(all.map(function(m) { return m.Opponent; })).size;
@@ -14288,7 +14292,7 @@ function _sqxSide() {
 // ── the hero: the question box, and a few questions to try
 var SQX_TRY = ['most sixes since 2020', 'most wickets last season', 'highest partnership for the 1st wicket'];
 function _sqxHero() {
-  var first = (CRICKET_DATA.matches || []).reduce(function(a, g) { return !a || g.Date < a ? g.Date : a; }, '').slice(0, 4);
+  var first = firstSeason();
   return '<section class="sqx-hero"><div class="sqx-hero-l"><p class="sqx-eye">Stat Query' + (first ? ' · every game since ' + first : '') + '</p><p class="sqx-hero-t">Ask the numbers</p></div>' +
     '<div class="sqx-hero-r"><form class="sqx-ask" onsubmit="sqxAsk(event)" role="search"><label for="sqxQ" class="sr-only">Ask a question</label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
     '<input id="sqxQ" type="search" autocomplete="off" placeholder="Try &quot;most sixes since 2020&quot;" value="' + _esc(SQX.asked) + '"><button type="submit">Ask</button></form>' +

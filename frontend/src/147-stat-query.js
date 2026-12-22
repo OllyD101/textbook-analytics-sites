@@ -117,7 +117,7 @@ function _sqxSide() {
 // ── the hero: the question box, and a few questions to try
 var SQX_TRY = ['most sixes since 2020', 'most wickets last season', 'highest partnership for the 1st wicket'];
 function _sqxHero() {
-  var first = (CRICKET_DATA.matches || []).reduce(function(a, g) { return !a || g.Date < a ? g.Date : a; }, '').slice(0, 4);
+  var first = firstSeason();
   return '<section class="sqx-hero"><div class="sqx-hero-l"><p class="sqx-eye">Stat Query' + (first ? ' · every game since ' + first : '') + '</p><p class="sqx-hero-t">Ask the numbers</p></div>' +
     '<div class="sqx-hero-r"><form class="sqx-ask" onsubmit="sqxAsk(event)" role="search"><label for="sqxQ" class="sr-only">Ask a question</label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
     '<input id="sqxQ" type="search" autocomplete="off" placeholder="Try &quot;most sixes since 2020&quot;" value="' + _esc(SQX.asked) + '"><button type="submit">Ask</button></form>' +

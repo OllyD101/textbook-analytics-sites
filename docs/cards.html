@@ -1117,12 +1117,13 @@ function buy(id, btn) {
   var m = btn.closest('.modal'); if (m) m.remove(); render();
 }
 // sets
+function firstYear() { return ((D && D.matches) || []).reduce(function(a, m) { var d = m.Date || m.date || ''; return d && (!a || d < a) ? d : a; }, '').slice(0, 4) || 'the start'; }   // from the data, as on the main site
 function setsList() {
   var S = [], byT = function(t) { return CARDS.filter(function(c) { return c.t === t; }); };
   S.push({ name: 'Record Breakers', sub: 'Every club record holder and club curio (1 of 1s)', cards: byT('R') });
   SPECIALS.forEach(function(ed) { var cs = CARDS.filter(function(c) { return c.ed === ed.id; }), t = todayISO(); S.unshift({ name: ed.name, sub: (edActive(ed) ? 'Out now · ends ' + dmy(ed.to) : t < ed.from ? 'Arrives ' + dmy(ed.from) : 'Ended ' + dmy(ed.to)) + ' · ' + ed.blurb, cards: cs, ltd: true }); });
   S.push({ name: 'Legends', sub: 'Everyone with ' + LEGEND_GAMES + '+ games', cards: byT('L') });
-  S.push({ name: 'Every hundred', sub: 'All ' + byT('H').length + ' tons since 2011', cards: byT('H') });
+  S.push({ name: 'Every hundred', sub: 'All ' + byT('H').length + ' tons since ' + firstYear(), cards: byT('H') });
   S.push({ name: 'Every five-for', sub: 'All ' + byT('F').length + ' five-wicket hauls', cards: byT('F') });
   S.push({ name: 'Player of the Month', sub: 'Every Gold card', cards: byT('A') });
   if (byT('J').length) S.push({ name: 'Dressing Room', sub: 'The joke cards', cards: byT('J') });
@@ -1167,7 +1168,7 @@ function viewHow() {
   var cnt = {}; CARDS.forEach(function(c) { cnt[c.r] = (cnt[c.r] || 0) + 1; });
   return '<div class="panel" style="max-width:720px;display:flex;flex-direction:column;gap:12px;line-height:1.55">' +
     '<b class="bc" style="font-size:30px">HOW IT WORKS</b>' +
-    '<p>Every card is built from Hessle’s own scorecards since 2011, so the set grows every weekend.</p>' +
+    '<p>Every card is built from Hessle’s own scorecards since ' + firstYear() + ', so the set grows every weekend.</p>' +
     '<p><b>Your free pack.</b> It never runs out: open it as many times as you like. Each opening gives 5 cards: 3 Common, 1 Rare or better, and 1 wildcard that could be anything. In season, one card in each pack is from last weekend’s games.</p>' +
     '<p><b>Shop packs.</b> ' + SHOP_PACKS.map(function(s) { return s.name + ' (' + fmt(s.cost) + ' pts)'; }).join(', ') + '. The XI and Season packs let you choose which XI or year.</p>' +
     '<p><b>Rarity.</b> ' + RAR.map(function(r) { return '<span style="color:' + RCOL[r] + ';font-weight:700">' + RLABEL[r].charAt(0) + RLABEL[r].slice(1).toLowerCase() + '</span> (' + fmt(cnt[r] || 0) + ')'; }).join(' · ') + '</p>' +
