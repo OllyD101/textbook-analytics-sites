@@ -21,10 +21,22 @@
 <meta name="theme-color" content="#0c1016">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hessle CC">
+<!-- start-up screens for the home-screen app on iPhone (icons/splash, drawn to match the loading screen) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1080x2340.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-750x1334.png">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="preload" href="data.json" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2330;--border:#30363d;--accent:#c8202f;--accent2:#8db8f2;--link:#e6edf3;--green:#3fb06a;--red:#e5484d;--blue:#5b93e8;--purple:#9aa4b2;--gold:#e8666f;--club-blue:#3d7fe0;--club-red:#d63a46;--club-green:#2fa35a;--text:#e6edf3;--muted:#8b949e;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -1866,13 +1878,23 @@ ul.hl-tiles li.hl-card.us{border-top-color:var(--accent);} ul.hl-tiles li.hl-car
 .hl-demo-stream{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--muted);font-size:.9rem;text-align:center;padding:16px;} .hl-demo-stream p{margin:0;}
 
 @media(min-width:1000px){.hl-cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start;} .hl-cols.hl-nostream{grid-template-columns:minmax(0,1fr);}}
+/* Phones: a box under 16px makes iPhone zoom in when it's tapped (and stay zoomed), so every box is 16px on touch screens and narrow windows.
+   No double-tap zoom (taps also stop waiting to see if a second tap is coming); pinch-to-zoom still works. */
+html{touch-action:manipulation}
+@media (pointer:coarse),(max-width:768px){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
+/* Home-screen app: the edge-swipe back arrow */
+#edgeBack{position:fixed;left:0;top:50%;z-index:9000;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:translateX(-48px)}
+#edgeBack svg{width:22px;height:22px;fill:none;stroke:var(--text);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#edgeBack.go{background:var(--accent);border-color:var(--accent)}
 </style>
 </head>
 <body>
-<div id="data-loading-overlay" style="position:fixed;inset:0;background:#0d1117;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:18px;">
-  <img src="logo.png" alt="Hessle CC" style="height:64px;width:auto;opacity:0;animation:fadeIn 0.5s ease forwards;filter:drop-shadow(0 2px 10px rgba(0,0,0,0.5));">
-  <div style="width:36px;height:36px;border:3px solid #30363d;border-top-color:#c5202f;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
-  <div style="color:#8b949e;font-family:'Inter',sans-serif;font-size:0.85rem;letter-spacing:0.5px;">Loading match data&hellip;</div>
+<div id="data-loading-overlay" style="position:fixed;inset:0;background:#0c1016;z-index:9999;">
+  <img src="icons/icon-512.png" alt="Hessle CC" style="position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:27px">
+  <div style="position:absolute;left:0;right:0;top:calc(50% + 84px);display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;animation:fadeIn .4s ease .3s forwards">
+    <div style="width:28px;height:28px;border:3px solid #30363d;border-top-color:#c5202f;border-radius:50%;animation:spin .8s linear infinite"></div>
+    <div style="color:#8b949e;font-family:'Inter',system-ui,sans-serif;font-size:.85rem;letter-spacing:.5px">Loading match data&hellip;</div>
+  </div>
   <style>@keyframes spin{to{transform:rotate(360deg)}}@keyframes fadeIn{to{opacity:1}}/* ── player profile (tabs) ── */
 #page-profiles{position:relative;isolation:isolate}#page-profiles::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.18),transparent) 0 0/70% 100% no-repeat,radial-gradient(closest-side,rgba(61,127,224,.10),transparent) 100% 0/60% 90% no-repeat}
 .pf2{max-width:1180px}
@@ -7824,6 +7846,38 @@ function _triggerDownload(blob, filename) {
   setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
 }
 
+// ════ Home-screen app: swipe in from the left edge to go back ════
+// Installed to the home screen the site opens with no browser around it, so there's no back button and, on iPhone, no reliable
+// back swipe. This adds one, only there (in a browser its own swipe already does this). It starts only within 24px of the left
+// edge, so tables and chip rows that scroll sideways are never caught, and goes back only past 80px of a mostly sideways swipe.
+(function() {
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (!standalone) return;
+  var EDGE = 24, GO = 80, sx = 0, sy = 0, on = false, el = null;
+  function arrow() {
+    if (!el) { el = document.createElement('div'); el.id = 'edgeBack'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>'; document.body.appendChild(el); }
+    return el;
+  }
+  function canGoBack() { var st = history.state; return !!(st && st.depth > 0); }
+  document.addEventListener('touchstart', function(e) {
+    var t = e.touches[0]; on = e.touches.length === 1 && t.clientX <= EDGE && canGoBack() && !document.querySelector('dialog[open]');
+    if (on) { sx = t.clientX; sy = t.clientY; }
+  }, { passive: true });
+  document.addEventListener('touchmove', function(e) {
+    if (!on) return;
+    var t = e.touches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy);
+    if (dy > 40 && dy > dx) { on = false; arrow().style.opacity = 0; return; }   // scrolling up or down, not swiping back
+    var a = arrow(), d = Math.max(0, Math.min(dx, GO * 1.4));
+    a.style.transform = 'translateX(' + (d * 0.6 - 48) + 'px)'; a.style.opacity = Math.min(1, d / GO);   // follows the finger
+    a.classList.toggle('go', dx >= GO);
+  }, { passive: true });
+  document.addEventListener('touchend', function(e) {
+    if (!on) return; on = false;
+    var t = e.changedTouches[0], dx = t.clientX - sx, a = arrow();
+    a.style.opacity = 0; a.style.transform = 'translateX(-48px)'; a.classList.remove('go');
+    if (dx >= GO && Math.abs(t.clientY - sy) < dx) history.back();
+  }, { passive: true });
+})();
 // ============================================================
 // CHASING — BAND DETAIL PANEL
 // ============================================================

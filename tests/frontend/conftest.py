@@ -52,11 +52,14 @@ def _close_contexts(browser):
                 ctx.close()
 
 
-def open_site(browser, url, width=1280, height=900, storage=None):
+def open_site(browser, url, width=1280, height=900, storage=None, touch=False, init=None):
     """Returns (page, errors). errors collects uncaught exceptions and console errors from our own code."""
     # storage: a dict put in localStorage before the page loads (a returning visitor, saved settings)
     assert CHART_JS.exists(), "Run `npm install` first (Chart.js is needed so the page works offline)."
-    ctx = browser.new_context(viewport={"width": width, "height": height}, service_workers="block")
+    # touch: a touch screen (pointer: coarse); init: a script run before the page's own (e.g. pretend it's the home-screen app)
+    ctx = browser.new_context(viewport={"width": width, "height": height}, service_workers="block", has_touch=touch, is_mobile=touch)
+    if init:
+        ctx.add_init_script(init)
     if storage:
         import json
         ctx.add_init_script("(function(s){ for (var k in s) localStorage.setItem(k, s[k]); })(" + json.dumps(storage) + ");")
