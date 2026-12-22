@@ -346,6 +346,21 @@ def save_alerted(rows):
         print(f"  couldn't save alert snapshot ({failed}). Has alerts/live_alert_snapshot.sql been run?")
 
 
+def restore_alerted(key, value):
+    """Put a game's alert snapshot back as it was (its send genuinely failed), so the next check tries again."""
+    url, k = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
+    if not url or not k:
+        return
+    req = _rest(url + "/rest/v1/live_scores?" + urllib.parse.urlencode({"game_key": "eq." + key}), k)
+    req.data, req.method = json.dumps({"alerted": value}).encode(), "PATCH"
+    req.add_header("Content-Type", "application/json"); req.add_header("Prefer", "return=minimal")
+    try:
+        with urllib.request.urlopen(req, timeout=20):
+            pass
+    except Exception as e:
+        print(f"  couldn't put the alert snapshot back ({e}): that update won't be retried.")
+
+
 def save(rows):
     url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
     if not url or not key:
@@ -431,15 +446,18 @@ def main():
     advance = []
     for r in rows:
         evs = events(before.get(r["key"]), r)
-        ok = True
-        if evs:
-            print(f"  {r['team']} XI updates: " + " | ".join(t for _, t in evs))
-            ok, msg = notify(r, evs)
-            print("  Live alert: " + msg)
-            if not ok:
-                print(f"  {r['team']} XI: alert not delivered, will retry at the next check.")
-        if ok:
+        if not evs:
             advance.append(r)
+            continue
+        print(f"  {r['team']} XI updates: " + " | ".join(t for _, t in evs))
+        # claim it first: if this job is cut off while sending, the next check doesn't send it all again to
+        # everyone already reached (some may miss one alert; nobody gets it twice)
+        save_alerted([r])
+        ok, msg = notify(r, evs)
+        print("  Live alert: " + msg)
+        if not ok:
+            restore_alerted(r["key"], before.get(r["key"]))
+            print(f"  {r['team']} XI: alert not delivered, will retry at the next check.")
     save_alerted(advance)
 
 
