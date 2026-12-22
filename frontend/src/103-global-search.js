@@ -215,7 +215,7 @@ window.addEventListener('popstate', function(e) {
     y0 = null;
   });
 })();
-// ── Phone bar hides while you scroll down through a page and comes back as soon as you scroll up
+// ── Phone bar shrinks while you scroll down through a page and grows back as soon as you scroll up
 (function() {
   var last = window.scrollY, bar = document.getElementById('tabbar'), ticking = false;
   if (!bar) return;
@@ -223,8 +223,8 @@ window.addEventListener('popstate', function(e) {
     if (ticking) return; ticking = true;
     requestAnimationFrame(function() {
       var y = window.scrollY, dy = y - last;
-      if (y < 80 || dy < -6 || _mnavIsOpen()) bar.classList.remove('tb-hide');
-      else if (dy > 10) bar.classList.add('tb-hide');
+      if (y < 80 || dy < -6 || _mnavIsOpen()) bar.classList.remove('tb-small');
+      else if (dy > 10) bar.classList.add('tb-small');
       if (Math.abs(dy) > 6) last = y;
       ticking = false;
     });
