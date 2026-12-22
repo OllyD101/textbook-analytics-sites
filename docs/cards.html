@@ -17,9 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--bg:#0c1016;--surface:#121821;--surface2:#18202b;--border:#232c38;--text:#e8edf3;--muted:#8a96a6;--red:#c8202f;--gold:#f6d77a;--green:#3fb06a;
 --r-common:#9aa4b2;--r-rare:#6fb3ff;--r-epic:#b48cff;--r-legendary:#ffb347;--r-one:#ff8ad8;}
@@ -1381,7 +1379,7 @@ var OTHER = null;   // someone else's collection being looked at: { id, name, ha
 function loadLib() {
   return new Promise(function(res, rej) {
     if (window.supabase) return res();
-    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+    var s = document.createElement('script'); s.src = 'vendor/supabase-2.45.4.js';
     s.onload = function() { res(); }; s.onerror = function() { rej(new Error('lib')); }; document.head.appendChild(s);
     setTimeout(function() { rej(new Error('timeout')); }, 9000);
   });

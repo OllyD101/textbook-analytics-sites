@@ -1,3 +1,4 @@
+var _REC_SORTED = new WeakMap();   // records page: date-sorted copies of each list, made once
 // ============================================================
 // RECORDS PAGE — curated standout stats + flexible query builder
 // ============================================================
@@ -36,7 +37,7 @@ function renderMilestoneTimeline() {
 
   // Populate the year dropdown once (distinct years across all milestones, newest first)
   var yearSel = document.getElementById('milestoneYear');
-  if (yearSel && !_milestoneYearsPopulated) {
+  if (yearSel && (!_milestoneYearsPopulated || yearSel.options.length < 2)) {   // again after the page was cleared (_pageForget)
     var years = Array.from(new Set(milestones.map(function(m) { return m.date.slice(0, 4); }))).sort().reverse();
     years.forEach(function(y) {
       yearSel.innerHTML += '<option value="' + y + '">' + y + '</option>';
@@ -113,10 +114,17 @@ function renderRecentRecords() {
   // holder adding to their own tally. `accumulate=true` sums valueFn per
   // player over time (career totals); `accumulate=false` compares each
   // event's own value directly (single-match/innings records).
+  // the same rows sorted by date are wanted by many records: sort each list once (a copy, oldest first)
+  function _recSorted(rows, dateKey) {
+    var c = _REC_SORTED.get(rows);
+    if (!c || c.key !== dateKey || c.n !== rows.length) {
+      c = { key: dateKey, n: rows.length, rows: rows.slice().sort(function(a, b) { return a[dateKey] < b[dateKey] ? -1 : a[dateKey] > b[dateKey] ? 1 : 0; }) };
+      _REC_SORTED.set(rows, c);
+    }
+    return c.rows;
+  }
   function findRecordHolderChange(rows, dateKey, playerFn, valueFn, accumulate) {
-    var sorted = rows.slice().sort(function(a, b) {
-      return a[dateKey] < b[dateKey] ? -1 : a[dateKey] > b[dateKey] ? 1 : 0;
-    });
+    var sorted = _recSorted(rows, dateKey);
     var totals = {};
     var globalMax = -Infinity, globalHolder = null, changeDate = null, changeRow = null;
     sorted.forEach(function(r) {
@@ -246,12 +254,20 @@ function renderRecentRecords() {
   // peak. Replaying the matches in date order, the record is "broken" on the
   // date the current leader most recently moved into first place and stayed there.
   function findRateRecordHolderChange(rows, dateKey, playerFn, numFn, denomFn, minQualify, higherIsBetter) {
-    var sorted = rows.slice().sort(function(a, b) {
-      return a[dateKey] < b[dateKey] ? -1 : a[dateKey] > b[dateKey] ? 1 : 0;
-    });
+    var sorted = _recSorted(rows, dateKey);
     var sums = {}, counts = {}, holder = null, changeDate = null;
     function rateOf(p) { return sums[p].num / sums[p].den; }
     function better(a, b) { return higherIsBetter ? a > b : a < b; }
+    var leader = null, leadRate = null;
+    function fullCount() {
+      leader = null; leadRate = null;
+      Object.keys(sums).forEach(function(q) {
+        if (counts[q] < minQualify || sums[q].den === 0) return;
+        var rq = rateOf(q);
+        // On an exact tie the existing leader keeps first place
+        if (leader === null || better(rq, leadRate) || (rq === leadRate && q === holder)) { leader = q; leadRate = rq; }
+      });
+    }
     sorted.forEach(function(r) {
       var p = playerFn(r);
       if (!p) return;
@@ -260,14 +276,12 @@ function renderRecentRecords() {
       sums[p] = sums[p] || { num: 0, den: 0 };
       sums[p].num += num; sums[p].den += den;
       counts[p] = (counts[p] || 0) + 1;
-      // Who leads the current standings after this match?
-      var leader = null, leadRate = null;
-      Object.keys(sums).forEach(function(q) {
-        if (counts[q] < minQualify || sums[q].den === 0) return;
-        var rq = rateOf(q);
-        // On an exact tie the existing leader keeps first place
-        if (leader === null || better(rq, leadRate) || (rq === leadRate && q === holder)) { leader = q; leadRate = rq; }
-      });
+      // Who leads the current standings after this match? Only p's figures changed, so the leader can only be the
+      // old leader or p. Count everyone again just when the leader themselves played, there was no leader, or p tied
+      // with the leader while someone else held the record (the same answers as counting everyone every time).
+      var qual = counts[p] >= minQualify && sums[p].den !== 0, rp = qual ? rateOf(p) : null;
+      if (leader === p || leader === null || (qual && rp === leadRate && leader !== holder)) fullCount();
+      else if (qual && better(rp, leadRate)) { leader = p; leadRate = rp; }
       if (leader !== null && leader !== holder) { holder = leader; changeDate = r[dateKey]; }
     });
     return holder ? { player: holder, value: rateOf(holder), date: changeDate } : null;

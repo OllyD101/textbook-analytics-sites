@@ -24,8 +24,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hessle Fantasy">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <script>
 // ── Connect to Supabase: paste the Project URL and the anon/public key here.
 // Leave both empty to run the demo (the 2026 season replayed, nothing saved online).
@@ -767,7 +766,7 @@ const DemoAPI = {
 const LiveAPI = {
   sb: null,
   async init() {
-    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'; s.onload = res; s.onerror = () => rej(new Error('Couldn\u2019t load the sign-in service. Check your connection and refresh.')); document.head.appendChild(s); });
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/supabase-2.45.4.js'; s.onload = res; s.onerror = () => rej(new Error('Couldn\u2019t load the sign-in service. Check your connection and refresh.')); document.head.appendChild(s); });
     // Keep the sign-in in the browser's storage if it allows it; if not (some in-app browsers, strict privacy
     // settings, or the page shown inside a frame), keep it in memory for this visit so signing in still works.
     let store = null;
@@ -1040,7 +1039,7 @@ async function runCheck() {
   const show = () => box.innerHTML = '<div class="card" style="padding:10px 12px;margin-top:10px;font-size:.88rem">' + out.join('') + '</div>';
   out.push('<em class="muted">Checking…</em>'); show(); out.length = 0;
   const get = async (path) => { const r = await withTimeout(fetch(cfg.supabaseUrl + path, { headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey } }), 15, 'Supabase'); let body = null; try { body = await r.json(); } catch (e) {} return { status: r.status, body }; };
-  line(!!window.supabase, window.supabase ? 'Sign-in library loaded' : 'Sign-in library didn\u2019t load', 'Something is blocking cdn.jsdelivr.net (an ad blocker or work network?). Try another browser or network.');
+  line(!!window.supabase, window.supabase ? 'Sign-in library loaded' : 'Sign-in library didn\u2019t load', 'Something stopped the site\u2019s sign-in file loading (an ad blocker or work network?). Try another browser or network.');
   try {
     const st = await get('/auth/v1/settings');
     if (st.status === 401 || st.status === 403) line(false, 'Supabase rejected the page\u2019s key', 'Copy the anon public key again from Supabase (Project Settings → API) into fantasy.html. If your project only offers new “publishable” keys, send me that one.');

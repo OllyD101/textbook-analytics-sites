@@ -33,10 +33,9 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1125x2436.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1080x2340.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-750x1334.png">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script defer src="vendor/chart-4.4.1.umd.js"></script>
 <link rel="preload" href="data.json" as="fetch" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2330;--border:#30363d;--accent:#c8202f;--accent2:#8db8f2;--link:#e6edf3;--green:#3fb06a;--red:#e5484d;--blue:#5b93e8;--purple:#9aa4b2;--gold:#e8666f;--club-blue:#3d7fe0;--club-red:#d63a46;--club-green:#2fa35a;--text:#e6edf3;--muted:#8b949e;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -4511,11 +4510,12 @@ var PAGE_RENDERERS = {
   chasing: ['renderChasing', 'renderDefending'],
   awards: ['renderStAwards', 'renderAwards'],
   league: ['renderLg'],
-  records: ['renderStRecords', 'renderRecords', 'renderPartnershipRecords', 'renderRecentRecords', 'renderMilestoneTimeline'],
+  records: ['renderStRecords', 'renderRecords', 'renderPartnershipRecords', 'renderMilestoneTimeline'],
   statquery: ['askInit']
 };
 // Charts on a page's hidden tabs: built just after the page appears, so what you see first isn't held up
-var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], trends: ['renderHomeAway', 'renderNRR', 'renderCloseGames'] };
+// (Records' recently-broken list sits far down the page and is the slowest part to work out)
+var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], trends: ['renderHomeAway', 'renderNRR', 'renderCloseGames'], records: ['renderRecentRecords'] };
 var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpells',
    'tblOpponents','tblBatStats','tblPosBat','tblWinSpells','tblBowlPairs',
    'tblExtras','tblBestChases','tblFailedChases','tblBestDef','tblDefLost',
@@ -4525,8 +4525,22 @@ var _pageStale = {};
 var _pageDeferredPending = 0;
 function _pageLater(fn, ms) { _pageDeferredPending++; setTimeout(function() { try { fn(); } finally { _pageDeferredPending--; } }, ms); }
 function _safeRun(fn, name) { try { fn(); } catch (e) { console.error(name + ' failed:', e); } }
+// Pages you've left: the last few stay drawn; older heavy ones go back to the empty layout they had before their
+// first draw, and are drawn again when you return (phones were holding 50,000+ page elements after a long visit).
+var PAGE_KEEP = 3;
+var PAGE_FORGETTABLE = ['records', 'batting', 'bowling', 'fielding', 'awards', 'fingerprints', 'network', 'streaks', 'form', 'chasing', 'trends', 'weather'];
+var _pageSeen = [], _pageBlank = {};
+function _pageForget(name) {
+  _pageSeen = _pageSeen.filter(function(n) { return n !== name; }); _pageSeen.push(name);
+  while (_pageSeen.length > PAGE_KEEP) {
+    var old = _pageSeen.shift(), el = document.getElementById('page-' + old);
+    if (!(old in _pageBlank) || !el || el.classList.contains('active')) continue;
+    el.innerHTML = _pageBlank[old]; _pageStale[old] = true;
+  }
+}
 function renderPage(name) {
   var list = PAGE_RENDERERS[name]; if (!list) return;
+  if (PAGE_FORGETTABLE.indexOf(name) !== -1 && !(name in _pageBlank)) { var pel = document.getElementById('page-' + name); if (pel) _pageBlank[name] = pel.innerHTML; }
   _pageStale[name] = false;
   list.forEach(function(fnName) { if (typeof window[fnName] === 'function') _safeRun(window[fnName], fnName); });
   if (name === 'overview') _pageLater(function() { _safeRun(renderOverviewSparklines, 'sparklines'); }, 50);
@@ -4554,6 +4568,7 @@ function showPage(name, btn) {
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
   if (_pageStale[name]) renderPage(name);
+  if (typeof _pageForget === 'function') _pageForget(name);
   var _fb = document.querySelector('.filters');
   if (_fb) { _fb.style.display = FILTERLESS_PAGES.indexOf(name) !== -1 ? 'none' : ''; if (typeof syncHeaderHeight === 'function') syncHeaderHeight(); }
   // the menu entry for the page's section lights up; drawer items follow in syncTabbar
@@ -8285,6 +8300,7 @@ function initTheme() {
   applyChartTheme('dark');
 }
 
+var _REC_SORTED = new WeakMap();   // records page: date-sorted copies of each list, made once
 // ============================================================
 // RECORDS PAGE — curated standout stats + flexible query builder
 // ============================================================
@@ -8323,7 +8339,7 @@ function renderMilestoneTimeline() {
 
   // Populate the year dropdown once (distinct years across all milestones, newest first)
   var yearSel = document.getElementById('milestoneYear');
-  if (yearSel && !_milestoneYearsPopulated) {
+  if (yearSel && (!_milestoneYearsPopulated || yearSel.options.length < 2)) {   // again after the page was cleared (_pageForget)
     var years = Array.from(new Set(milestones.map(function(m) { return m.date.slice(0, 4); }))).sort().reverse();
     years.forEach(function(y) {
       yearSel.innerHTML += '<option value="' + y + '">' + y + '</option>';
@@ -8400,10 +8416,17 @@ function renderRecentRecords() {
   // holder adding to their own tally. `accumulate=true` sums valueFn per
   // player over time (career totals); `accumulate=false` compares each
   // event's own value directly (single-match/innings records).
+  // the same rows sorted by date are wanted by many records: sort each list once (a copy, oldest first)
+  function _recSorted(rows, dateKey) {
+    var c = _REC_SORTED.get(rows);
+    if (!c || c.key !== dateKey || c.n !== rows.length) {
+      c = { key: dateKey, n: rows.length, rows: rows.slice().sort(function(a, b) { return a[dateKey] < b[dateKey] ? -1 : a[dateKey] > b[dateKey] ? 1 : 0; }) };
+      _REC_SORTED.set(rows, c);
+    }
+    return c.rows;
+  }
   function findRecordHolderChange(rows, dateKey, playerFn, valueFn, accumulate) {
-    var sorted = rows.slice().sort(function(a, b) {
-      return a[dateKey] < b[dateKey] ? -1 : a[dateKey] > b[dateKey] ? 1 : 0;
-    });
+    var sorted = _recSorted(rows, dateKey);
     var totals = {};
     var globalMax = -Infinity, globalHolder = null, changeDate = null, changeRow = null;
     sorted.forEach(function(r) {
@@ -8533,12 +8556,20 @@ function renderRecentRecords() {
   // peak. Replaying the matches in date order, the record is "broken" on the
   // date the current leader most recently moved into first place and stayed there.
   function findRateRecordHolderChange(rows, dateKey, playerFn, numFn, denomFn, minQualify, higherIsBetter) {
-    var sorted = rows.slice().sort(function(a, b) {
-      return a[dateKey] < b[dateKey] ? -1 : a[dateKey] > b[dateKey] ? 1 : 0;
-    });
+    var sorted = _recSorted(rows, dateKey);
     var sums = {}, counts = {}, holder = null, changeDate = null;
     function rateOf(p) { return sums[p].num / sums[p].den; }
     function better(a, b) { return higherIsBetter ? a > b : a < b; }
+    var leader = null, leadRate = null;
+    function fullCount() {
+      leader = null; leadRate = null;
+      Object.keys(sums).forEach(function(q) {
+        if (counts[q] < minQualify || sums[q].den === 0) return;
+        var rq = rateOf(q);
+        // On an exact tie the existing leader keeps first place
+        if (leader === null || better(rq, leadRate) || (rq === leadRate && q === holder)) { leader = q; leadRate = rq; }
+      });
+    }
     sorted.forEach(function(r) {
       var p = playerFn(r);
       if (!p) return;
@@ -8547,14 +8578,12 @@ function renderRecentRecords() {
       sums[p] = sums[p] || { num: 0, den: 0 };
       sums[p].num += num; sums[p].den += den;
       counts[p] = (counts[p] || 0) + 1;
-      // Who leads the current standings after this match?
-      var leader = null, leadRate = null;
-      Object.keys(sums).forEach(function(q) {
-        if (counts[q] < minQualify || sums[q].den === 0) return;
-        var rq = rateOf(q);
-        // On an exact tie the existing leader keeps first place
-        if (leader === null || better(rq, leadRate) || (rq === leadRate && q === holder)) { leader = q; leadRate = rq; }
-      });
+      // Who leads the current standings after this match? Only p's figures changed, so the leader can only be the
+      // old leader or p. Count everyone again just when the leader themselves played, there was no leader, or p tied
+      // with the leader while someone else held the record (the same answers as counting everyone every time).
+      var qual = counts[p] >= minQualify && sums[p].den !== 0, rp = qual ? rateOf(p) : null;
+      if (leader === p || leader === null || (qual && rp === leadRate && leader !== holder)) fullCount();
+      else if (qual && better(rp, leadRate)) { leader = p; leadRate = rp; }
       if (leader !== null && leader !== holder) { holder = leader; changeDate = r[dateKey]; }
     });
     return holder ? { player: holder, value: rateOf(holder), date: changeDate } : null;
@@ -12131,12 +12160,25 @@ var _FX_XI_COL = { '1st': 'var(--club-blue)', '2nd': 'var(--club-red)', '3rd': '
 // ═══════════════ 1. PLAYER FINGERPRINTS ═══════════════
 // Each ring is a season (first season innermost). Around the ring runs the season, April at the top, clockwise to September.
 // Ridges push out where the player scored runs that day and pull in where he took wickets.
+// every player's rows, gathered in one pass over the data (it used to be one pass per player)
+var _FP_IDX = null;
+function _fpIndex() {
+  var d = CRICKET_DATA, key = d && [d.batting.length, d.bowling.length, (d.fielding || []).length, (d.keeping || []).length].join('|');
+  if (_FP_IDX && _FP_IDX.d === d && _FP_IDX.key === key) return _FP_IDX.by;
+  var by = {}, get = function(p) { return by[p] = by[p] || { bat: [], bowl: [], fld: [] }; };
+  (d.batting || []).forEach(function(r) { if (r.Batter && r.Date) get(r.Batter).bat.push(r); });
+  (d.bowling || []).forEach(function(r) { if (r.Bowler && r.Date) get(r.Bowler).bowl.push(r); });
+  (d.fielding || []).forEach(function(r) { if (r.Fielder && r.Date) get(r.Fielder).fld.push(r); });
+  (d.keeping || []).forEach(function(r) { if (r.Keeper && r.Date) get(r.Keeper).fld.push(r); });
+  _FP_IDX = { d: d, key: key, by: by };
+  return by;
+}
 function fpData(player) {
-  var bySeason = {};
+  var bySeason = {}, mine = _fpIndex()[player] || { bat: [], bowl: [], fld: [] };
   function s(d) { var y = d.slice(0, 4); return bySeason[y] = bySeason[y] || { year: y, events: [], games: new Set(), runs: 0, wkts: 0 }; }
-  (CRICKET_DATA.batting || []).forEach(function(r) { if (r.Batter === player && r.Date) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Runs)) { o.runs += r.Runs; if (r.Runs > 0) o.events.push({ d: r.Date, run: r.Runs }); } } });
-  (CRICKET_DATA.bowling || []).forEach(function(r) { if (r.Bowler === player && r.Date) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Wickets) && r.Wickets > 0) { o.wkts += r.Wickets; o.events.push({ d: r.Date, wk: r.Wickets }); } } });
-  (CRICKET_DATA.fielding || []).concat(CRICKET_DATA.keeping || []).forEach(function(r) { if ((r.Fielder === player || r.Keeper === player) && r.Date) s(r.Date).games.add(r.Date + r.Team); });
+  mine.bat.forEach(function(r) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Runs)) { o.runs += r.Runs; if (r.Runs > 0) o.events.push({ d: r.Date, run: r.Runs }); } });
+  mine.bowl.forEach(function(r) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Wickets) && r.Wickets > 0) { o.wkts += r.Wickets; o.events.push({ d: r.Date, wk: r.Wickets }); } });
+  mine.fld.forEach(function(r) { s(r.Date).games.add(r.Date + r.Team); });
   return Object.keys(bySeason).sort().map(function(y) { return bySeason[y]; });
 }
 function _fpAngle(iso) {   // 1 April at the top, 30 September back round
@@ -12152,14 +12194,15 @@ function fpSVG(player, size, opts) {
   seasons.forEach(function(se, i) {
     var r0 = inner + step * (i + 0.5), amp = step * 1.25, pts = [];
     var total = se.runs + se.wkts * 20, bat = total ? se.runs / total : 0.5;
+    // each game's angle and bump worked out once, not again for each of the 221 points round the ring
+    var ev = se.events.map(function(e) { return { a: _fpAngle(e.d), h: e.run ? amp * Math.min(1, e.run / 80) : -amp * 0.75 * Math.min(1, e.wk / 5) }; });
     for (var k = 0; k <= N; k++) {
       var th = -Math.PI / 2 + (k / N) * Math.PI * 2, r = r0;
-      se.events.forEach(function(e) {
-        var d = th - _fpAngle(e.d); d = Math.atan2(Math.sin(d), Math.cos(d));
-        var w = Math.exp(-(d * d) / (2 * 0.045 * 0.045));
-        if (e.run) r += amp * Math.min(1, e.run / 80) * w;
-        if (e.wk) r -= amp * 0.75 * Math.min(1, e.wk / 5) * w;
-      });
+      for (var j = 0; j < ev.length; j++) {
+        var d = th - ev[j].a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;   // the same as atan2(sin, cos): wrapped to -pi..pi
+        if (d > 0.3 || d < -0.3) continue;   // past 6.6 widths the bump is under a millionth: skip it
+        r += ev[j].h * Math.exp(-(d * d) / (2 * 0.045 * 0.045));
+      }
       pts.push((C + r * Math.cos(th)).toFixed(1) + ' ' + (C + r * Math.sin(th)).toFixed(1));
     }
     // colour runs from bowling red to batting blue through purple

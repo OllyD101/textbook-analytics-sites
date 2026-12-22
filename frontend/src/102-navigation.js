@@ -8,6 +8,7 @@ function showPage(name, btn) {
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
   if (_pageStale[name]) renderPage(name);
+  if (typeof _pageForget === 'function') _pageForget(name);
   var _fb = document.querySelector('.filters');
   if (_fb) { _fb.style.display = FILTERLESS_PAGES.indexOf(name) !== -1 ? 'none' : ''; if (typeof syncHeaderHeight === 'function') syncHeaderHeight(); }
   // the menu entry for the page's section lights up; drawer items follow in syncTabbar

@@ -268,11 +268,12 @@ var PAGE_RENDERERS = {
   chasing: ['renderChasing', 'renderDefending'],
   awards: ['renderStAwards', 'renderAwards'],
   league: ['renderLg'],
-  records: ['renderStRecords', 'renderRecords', 'renderPartnershipRecords', 'renderRecentRecords', 'renderMilestoneTimeline'],
+  records: ['renderStRecords', 'renderRecords', 'renderPartnershipRecords', 'renderMilestoneTimeline'],
   statquery: ['askInit']
 };
 // Charts on a page's hidden tabs: built just after the page appears, so what you see first isn't held up
-var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], trends: ['renderHomeAway', 'renderNRR', 'renderCloseGames'] };
+// (Records' recently-broken list sits far down the page and is the slowest part to work out)
+var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], trends: ['renderHomeAway', 'renderNRR', 'renderCloseGames'], records: ['renderRecentRecords'] };
 var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpells',
    'tblOpponents','tblBatStats','tblPosBat','tblWinSpells','tblBowlPairs',
    'tblExtras','tblBestChases','tblFailedChases','tblBestDef','tblDefLost',
@@ -282,8 +283,22 @@ var _pageStale = {};
 var _pageDeferredPending = 0;
 function _pageLater(fn, ms) { _pageDeferredPending++; setTimeout(function() { try { fn(); } finally { _pageDeferredPending--; } }, ms); }
 function _safeRun(fn, name) { try { fn(); } catch (e) { console.error(name + ' failed:', e); } }
+// Pages you've left: the last few stay drawn; older heavy ones go back to the empty layout they had before their
+// first draw, and are drawn again when you return (phones were holding 50,000+ page elements after a long visit).
+var PAGE_KEEP = 3;
+var PAGE_FORGETTABLE = ['records', 'batting', 'bowling', 'fielding', 'awards', 'fingerprints', 'network', 'streaks', 'form', 'chasing', 'trends', 'weather'];
+var _pageSeen = [], _pageBlank = {};
+function _pageForget(name) {
+  _pageSeen = _pageSeen.filter(function(n) { return n !== name; }); _pageSeen.push(name);
+  while (_pageSeen.length > PAGE_KEEP) {
+    var old = _pageSeen.shift(), el = document.getElementById('page-' + old);
+    if (!(old in _pageBlank) || !el || el.classList.contains('active')) continue;
+    el.innerHTML = _pageBlank[old]; _pageStale[old] = true;
+  }
+}
 function renderPage(name) {
   var list = PAGE_RENDERERS[name]; if (!list) return;
+  if (PAGE_FORGETTABLE.indexOf(name) !== -1 && !(name in _pageBlank)) { var pel = document.getElementById('page-' + name); if (pel) _pageBlank[name] = pel.innerHTML; }
   _pageStale[name] = false;
   list.forEach(function(fnName) { if (typeof window[fnName] === 'function') _safeRun(window[fnName], fnName); });
   if (name === 'overview') _pageLater(function() { _safeRun(renderOverviewSparklines, 'sparklines'); }, 50);
