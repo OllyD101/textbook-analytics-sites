@@ -2362,6 +2362,71 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
   .sqx-li{grid-template-columns:58px minmax(0,1fr) 70px 18px}.sqx-li .crest-xs,.sqx-li>.mt-nocrest{display:none}
   .sqx-card{padding:12px 14px}
 }
+/* Stat Query, redesigned (Dec 2026): the question box in a hero, filters as pills on phones, the leader heading one list */
+#sqx>.sqx-hero{grid-column:1/-1}
+.sqx-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px 26px;align-items:center;padding:22px 26px;border-radius:18px;background:linear-gradient(115deg,#45101a 0%,#24141a 45%,#161b22 100%);border:1px solid rgba(255,255,255,.07)}
+.sqx-hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 16px);pointer-events:none}
+.sqx-hero>*{position:relative;min-width:0}
+.sqx-eye{display:block;margin:0;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#ff8a8e}
+.sqx-hero-t{margin:4px 0 0;font-size:2.1rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.sqx-hero .sqx-ask{height:54px;padding:0 6px 0 16px;border-radius:16px;background:#161b22;border:1px solid #30363d;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.sqx-hero .sqx-ask input{font-size:1rem}
+.sqx-ask button{min-height:42px;padding:0 16px;border:0;border-radius:11px;background:#c8202f;color:#fff;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+.sqx-ask button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sqx-tries{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sqx-try{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:var(--text);font:inherit;font-size:.8rem;cursor:pointer}
+.sqx-try:hover{background:rgba(255,255,255,.12)}
+.sqx-pills{display:flex;flex-wrap:wrap;gap:8px}
+.sqx-pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:10px;background:rgba(13,17,23,.6);border:1px solid #30363d;color:#c9d1d9;font-size:.86rem;font-weight:600}
+.sqx-pill:nth-child(-n+2){background:rgba(200,32,47,.22);border-color:#c8202f;color:var(--text)}
+.sqx-pill.add{border-style:dashed;color:#ff8a8e}
+.sqx-head h1,.sqx-head h2{font-size:1.6rem}
+.sqx-seg.wide{background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0;padding:0;gap:0}
+.sqx-seg.wide button{min-height:44px;border-radius:0;border-bottom:2px solid transparent;color:#8a96a6;font-size:.86rem;font-weight:600}
+.sqx-seg.wide button.on{background:none;border-bottom-color:#c8202f;color:var(--text)}
+.sqx-share{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border-radius:12px}
+.sqx-share svg{width:18px;height:18px;fill:none;stroke:#c9d1d9;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sqx-nmt{display:flex;flex-direction:column;min-width:0;flex:1}
+.sqx-nmt>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sqx-bl{display:block;height:4px;margin-top:6px;border-radius:2px;background:linear-gradient(90deg,#b02a37,#e0646e);min-width:2px}
+.sqx-th .sqx-bl{display:none}
+.sqx-tr.lead{margin:6px 0;padding:12px 10px;border-radius:14px;border:1px solid rgba(229,72,77,.45);background:linear-gradient(135deg,rgba(200,32,47,.28),rgba(22,27,34,.9))}
+.sqx-tr.lead>b{font-family:'Barlow Condensed',sans-serif;font-size:2.2rem;line-height:1}
+.sqx-tr.lead .sqx-nmt>span{font-size:1.02rem;font-weight:800}
+.sqx-tr.lead .sqx-rk{color:#ff8a8e}
+.sqx-tr>b{font-family:'Barlow Condensed',sans-serif;font-size:1.35rem;font-weight:700}
+.sqx-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px 14px}
+.sqx-head .sqx-tools{display:contents}
+.sqx-head .sqx-seg.wide{grid-column:1/-1;grid-row:2}
+.sqx-head .sqx-share{grid-column:2;grid-row:1}
+.sqx-filt>summary .sqx-pills{flex:1;white-space:normal;overflow:visible}
+.sqx-filt>summary .sqx-pill{flex:none;overflow:visible;font-size:.86rem;font-weight:600;color:#c9d1d9}
+.sqx-filt>summary .sqx-pill:nth-child(-n+2){color:var(--text)}
+.sqx-filt>summary .sqx-pill.add{color:#ff8a8e}
+@media(max-width:900px){
+  .sqx-hero{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
+  .sqx-hero-t{font-size:1.5rem}
+  .sqx-side{background:none;border:0;padding:0}
+  .sqx-filt>summary{min-height:0}.sqx-filt>summary::after{display:none}
+  .sqx-filt[open]>summary{margin-bottom:12px}
+  .sqx-filt[open]>.sqx-filt-in{background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px}
+}
+@media(max-width:640px){
+  .sqx-head h1,.sqx-head h2{font-size:1.35rem}
+  .sqx-tr,.sqx-tr.r4{grid-template-columns:22px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:2px}
+  .sqx-tr>.sqx-rk{grid-row:1/3;align-self:center}
+  .sqx-tr>.sqx-nm{grid-column:2;grid-row:1}
+  .sqx-tr>b{grid-column:3;grid-row:1;align-self:center}
+  .sqx-tr>span:nth-child(4){grid-column:2;grid-row:2;justify-self:start;text-align:left!important;font-size:.74rem;color:#a8b3bd!important}
+  .sqx-tr:has(.sqx-nm>.hb-face,.sqx-nm>.sqx-pair)>span:nth-child(4){padding-left:50px}
+  .sqx-tr>span:nth-child(5){grid-column:3;grid-row:2;justify-self:end;font-size:.74rem;color:#a8b3bd!important}
+  .sqx-tr:not(.sqx-th)>span:nth-child(4)::after,.sqx-tr:not(.sqx-th)>span:nth-child(5)::after{content:attr(data-u)}
+  .sqx-th>span:nth-child(4){padding-left:0;justify-self:start}
+  .sqx-th>span:nth-child(3){grid-column:3;grid-row:1}
+  .sqx-tr .sqx-nmt>span{white-space:normal}
+  .sqx-seg.wide{display:flex}.sqx-seg.wide button{flex:1;padding:0 4px;font-size:.8rem}
+  .sqx-tr.lead>b{font-size:1.9rem}
+}
 
 
 /* ── Batting / Bowling / Fielding fronts, Records book, Awards tabs ── */
@@ -14023,8 +14088,10 @@ function _sqxSide() {
   var xis = [['', 'All']].concat(XI_ORDER.filter(function(x) { return CRICKET_DATA.matches.some(function(g) { return g.Team === x; }); }).map(function(x) { return [x, x]; }));
   var minShown = ((document.getElementById('sq-minwrap') || {}).style && document.getElementById('sq-minwrap').style.display !== 'none') || (SQX.sort && SQX.sort.col === 'rate');
   var open = SQX.filtOpen != null ? SQX.filtOpen : window.innerWidth > 900;
-  var h = '<form class="sqx-ask" onsubmit="sqxAsk(event)" role="search"><label for="sqxQ" class="sr-only">Ask a question</label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sqxQ" type="search" autocomplete="off" placeholder="Ask, e.g. most sixes since 2020" value="' + _esc(SQX.asked) + '"></form>' +
-    '<details class="sqx-filt"' + (open ? ' open' : '') + '><summary>Filters <span>' + _esc(_sqxNice(m ? m.label : '')) + ' · ' + _esc(_sqxSummary()) + '</span></summary><div class="sqx-filt-in"><div class="sqx-ftop"><span>Filters</span><button type="button" class="sqx-reset" onclick="sqxReset()">Reset filters</button></div>' +
+  var catName = { batting: 'Batting', bowling: 'Bowling', fielding: 'Fielding', partnerships: 'Partnerships', war: 'WAR' }[cat] || 'Batting';
+  var bits = _sqxSummary().split(' · '), pills = [catName, _sqxNice(m ? m.label : '')].concat(bits.map(function(x) { return x.charAt(0).toUpperCase() + x.slice(1); }));
+  var h = '<details class="sqx-filt"' + (open ? ' open' : '') + '><summary aria-label="Filters: ' + _esc(pills.join(', ')) + '"><span class="sqx-pills" aria-hidden="true">' +
+    pills.map(function(x) { return '<span class="sqx-pill">' + _esc(x) + '</span>'; }).join('') + '<span class="sqx-pill add">+ Filter</span></span></summary><div class="sqx-filt-in"><div class="sqx-ftop"><span>Filters</span><button type="button" class="sqx-reset" onclick="sqxReset()">Reset filters</button></div>' +
     seg('sq-category', [['batting', 'Batting'], ['bowling', 'Bowling'], ['fielding', 'Fielding'], ['partnerships', 'Partnerships'], ['war', 'WAR']]) +
     grp('MEASURE', radio('sq-measure', measures)) +
     grp('TEAM', seg('sq-team', xis)) +
@@ -14038,14 +14105,19 @@ function _sqxSide() {
   return h;
 }
 
-// ── the answer, drawn to suit the question
-function _sqxPodium(rows, m, count) {
-  var order = [1, 0, 2].filter(function(i) { return rows[i]; });
-  return '<div class="sqx-podium">' + order.map(function(i) {
-    var r = rows[i], n = String(r.name);
-    return '<button type="button" class="sqx-pod p' + (i + 1) + '" data-drill="' + _esc(n) + '">' + _sqxFace(n, i === 0 ? 'lg gold' : 'lg') + '<b class="sqx-pn">' + _esc(n) + '</b><span class="sqx-step"><b>' + _esc(r.value) + '</b><small>' + _esc(r.count) + ' ' + _esc(count.toLowerCase()) + '</small></span></button>';
-  }).join('') + '</div>';
+// ── the hero: the question box, and a few questions to try
+var SQX_TRY = ['most sixes since 2020', 'most wickets last season', 'highest partnership for the 1st wicket'];
+function _sqxHero() {
+  var first = (CRICKET_DATA.matches || []).reduce(function(a, g) { return !a || g.Date < a ? g.Date : a; }, '').slice(0, 4);
+  return '<section class="sqx-hero"><div class="sqx-hero-l"><p class="sqx-eye">Stat Query' + (first ? ' · every game since ' + first : '') + '</p><p class="sqx-hero-t">Ask the numbers</p></div>' +
+    '<div class="sqx-hero-r"><form class="sqx-ask" onsubmit="sqxAsk(event)" role="search"><label for="sqxQ" class="sr-only">Ask a question</label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
+    '<input id="sqxQ" type="search" autocomplete="off" placeholder="Try &quot;most sixes since 2020&quot;" value="' + _esc(SQX.asked) + '"><button type="submit">Ask</button></form>' +
+    (SQX.asked ? '' : '<div class="sqx-tries">' + SQX_TRY.map(function(q) { return '<button type="button" class="sqx-try" data-try="' + _esc(q) + '">' + _esc(q.charAt(0).toUpperCase() + q.slice(1)) + '</button>'; }).join('') + '</div>') +
+    '</div></section>';
 }
+function sqxTry(q) { var i = document.getElementById('sqxQ'); if (i) i.value = q; sqxAsk(); }
+
+// ── the answer, drawn to suit the question
 // Which rate column a table has: per innings, per spell or per game, for measures that are counts
 function _sqxRate(m, count) {
   if (!m || ['sum', 'threshold', 'dismissal', 'duck', 'count'].indexOf(m.agg) === -1 || /seasons|xis/i.test(count) || /played/i.test(m.label)) return '';
@@ -14075,14 +14147,21 @@ function sqxSort(col) {
   if (col === 'rate' && !String(_sqv('sq-min')).trim()) _sqs('sq-min', 10);
   sqxPaint();
 }
-function _sqxTable(rows, m, count, drill) {
+function _sqxTable(rows, m, count, drill, lead) {
   var rateLbl = _sqxRate(m, count), rate = !!rateLbl, srt = SQX.sort;
+  var vals = rows.map(function(r) { return _sqxNum(r.value); }).filter(function(v) { return !isNaN(v) && v > 0; }), low = _sqxLowBest(m);
+  var top = vals.length ? (low ? Math.min.apply(null, vals) : Math.max.apply(null, vals)) : 0;
+  var bar = function(r) { var v = _sqxNum(r.value); return isNaN(v) || v <= 0 || !top ? 0 : Math.round(100 * (low ? top / v : v / top)); };
+  // on a phone the count and the rate sit under the name, so they say what they are ("181 innings", "21.04 per inns")
+  var cu = ' ' + String(count || '').toLowerCase(), ru = ' ' + String(rateLbl || '').toLowerCase();
   var th = function(col, label) { if (!label) return '<span></span>'; var on = srt && srt.col === col;
     return '<span><button type="button" class="sqx-sort' + (on ? ' on' : '') + '" data-sort="' + col + '"' + (on ? ' aria-sort="' + (srt.dir > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + _esc(label) + (on ? '<i aria-hidden="true">' + (srt.dir > 0 ? '▲' : '▼') + '</i>' : '') + '</button></span>'; };
   return '<div class="sqx-tbl"><div class="sqx-tr sqx-th' + (rate ? ' r4' : '') + '"><span>#</span>' + th('name', drill ? (_sqxPshp() ? 'Pair' : 'Player') : 'Season') + th('value', m ? (m.label === 'Runs Together' ? 'Runs' : _sqxNice(m.label)) : '') + th('count', count) + (rate ? th('rate', rateLbl) : '') + '</div>' +
     rows.map(function(r, i) {
       var n = String(r.name), q = _sqxRateOf(r);
-      return '<button type="button" class="sqx-tr' + (rate ? ' r4' : '') + '"' + (drill ? ' data-drill="' + _esc(n.split(' —')[0]) + '"' : '') + '><span class="sqx-rk">' + (i + 1) + '</span><span class="sqx-nm' + (drill && n.indexOf(' & ') !== -1 ? ' two' : '') + '">' + (drill ? _sqxFace(n) : '') + '<span title="' + _esc(n) + '">' + _esc(drill ? _sqxShort(n) : n) + '</span></span><b>' + _esc(r.value) + '</b><span>' + _esc(r.count) + '</span>' + (rate ? '<span>' + (isNaN(q) ? '–' : q.toFixed(2)) + '</span>' : '') + '</button>';
+      var ld = lead && i === 0;
+      return '<button type="button" class="sqx-tr' + (rate ? ' r4' : '') + (ld ? ' lead' : '') + '"' + (drill ? ' data-drill="' + _esc(n.split(' —')[0]) + '"' : '') + '><span class="sqx-rk">' + (i + 1) + '</span><span class="sqx-nm' + (drill && n.indexOf(' & ') !== -1 ? ' two' : '') + '">' + (drill ? _sqxFace(n, ld ? 'lg gold' : '') : '') +
+        '<span class="sqx-nmt">' + (ld ? '<small class="sqx-eye">Top of the list</small>' : '') + '<span title="' + _esc(n) + '">' + _esc(drill ? _sqxShort(n) : n) + '</span><i class="sqx-bl" style="width:' + bar(r) + '%"></i></span></span><b>' + _esc(r.value) + '</b><span data-u="' + _esc(cu) + '">' + _esc(r.count) + '</span>' + (rate ? '<span data-u="' + _esc(ru) + '">' + (isNaN(q) ? '–' : q.toFixed(2)) + '</span>' : '') + '</button>';
     }).join('') + '</div>' +
     (srt && srt.col === 'rate' ? '<p class="sqx-note">Ranked by ' + _esc(_sqxLower(_sqxNice(m ? m.label : '')) + ' ' + rateLbl.toLowerCase().replace('inns', 'innings')) + ' among players with at least ' + (parseInt(_sqv('sq-min'), 10) || 10) + ' ' + _esc(SQX.unit === 'inns' ? 'innings' : SQX.unit) + '. Change the minimum under More filters.</p>' : '');
 }
@@ -14147,7 +14226,9 @@ function sqxPaint() {
     (player ? '<div class="sqx-who">' + (SQX.stack.length ? '<button type="button" class="sqx-back" onclick="sqxBack()" aria-label="Back">‹ Back</button>' : '') + _sqxFace(player, 'lg gold') + '<div><h2>' + _esc(player) + '</h2><p>' + _esc(m ? _sqxNice(m.label) : '') + (mode === 'season' ? ' by season' : mode === 'opponent' ? ' by opponent' : '') + ' · ' + _esc(_sqxSummary()) + '</p></div></div>'
       : '<div><h1>' + _esc(title) + '</h1><p>' + _esc(_sqxSummary()) + '</p></div>') +
     '<div class="sqx-tools"><div class="sqx-seg wide">' + modes.map(function(x) { return '<button type="button" data-mode="' + x[0] + '"' + (mode === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
-    '<button type="button" class="sqx-copy" onclick="sqxCopy()">' + (Date.now() - SQX.copied < 2000 ? 'Copied' : 'Copy link') + '</button></div></div>';
+    '<button type="button" class="sqx-copy sqx-share" onclick="sqxCopy()" aria-label="Copy a link to this answer" title="Copy a link to this answer">' +
+      (Date.now() - SQX.copied < 2000 ? 'Copied' : '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M4 14v6h16v-6"/></svg>') + '</button>' +
+    '<span class="sr-only" aria-live="polite">' + (Date.now() - SQX.copied < 2000 ? 'Link copied' : '') + '</span></div></div>';
   var asked = SQX.asked ? '<div class="sqx-asked">' + (document.getElementById('askUnderstood') || {}).innerHTML + (document.getElementById('askAnswer') || {}).innerHTML + '</div>' : '';
   var body = '';
   var empty = '<p class="sqx-empty">No results for this combination. Try fewer filters or a wider range of seasons.</p>';
@@ -14166,14 +14247,16 @@ function sqxPaint() {
     body = '<section class="sqx-card sqx-solo"><b>' + _esc(r0.value) + '</b><span>' + _esc(m ? m.label.replace(/^Total /, '') : '') + '</span><small>' + _esc(r0.count) + ' ' + _esc(count.toLowerCase()) + '</small>' +
       '<div class="sqx-solo-go"><button type="button" class="sqx-copy" data-mode="season">See it by season</button><button type="button" class="sqx-copy" data-mode="opponent">By opponent</button>' + (player.indexOf(' & ') === -1 ? '<button type="button" class="sqx-copy" onclick="sdOpenProfile(\'' + _esc(player).replace(/'/g, "\\'") + '\')">Open profile</button>' : '') + '</div></section>';
   } else {
-    body = (rows.length >= 3 && (!SQX.sort || (SQX.sort.col === 'value' && SQX.sort.dir === (_sqxLowBest(m) ? 1 : -1))) ? '<section class="sqx-card sqx-podcard">' + _sqxPodium(rows, m, count) + '</section>' : '') + '<section class="sqx-card">' + _sqxTable(rows, m, count, true) + '</section>' +
+    var own = !SQX.sort || (SQX.sort.col === 'value' && SQX.sort.dir === (_sqxLowBest(m) ? 1 : -1));   // ranked by its own measure
+    body = '<section class="sqx-card">' + _sqxTable(rows, m, count, true, own && rows.length >= 3) + '</section>' +
       '<p class="sqx-note">Tap a ' + (_sqxPshp() ? 'pair' : 'player') + ' to see their numbers by season' + (_sqv('sq-category') === 'war' ? '' : ' and by opponent') + '.</p>';
   }
   if (_sqxPshp() && !SQX.held) body += '<p class="sqx-note">From games with full scorecards (mostly 2017 onwards).</p>';
   if (m && m.realBalls && !SQX.held) body += '<p class="sqx-note">Balls are only fully recorded from 2025 (most innings from 2021, few before 2017).</p>';
   var scope = (yearFilterLabel() || teamFilterLabel()) ? '<p class="sqx-note">The Years and Team filters at the top of the site also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + ').</p>' : '';
   var side = host.querySelector('.sqx-side'), keepOpen = side && side.querySelector('details[open]');
-  host.innerHTML = '<aside class="sqx-side" aria-label="Filters">' + _sqxSide() + '</aside><div class="sqx-main">' + head + asked + body + scope + '</div>';
+  host.innerHTML = _sqxHero() + '<aside class="sqx-side" aria-label="Filters">' + _sqxSide() + '</aside><div class="sqx-main">' + head + asked + body + scope + '</div>';
+  host.querySelectorAll('[data-try]').forEach(function(b) { b.onclick = function() { sqxTry(b.dataset.try); }; });
   if (keepOpen) { var d = host.querySelector('.sqx-more'); if (d) d.open = true; }
   var fd = host.querySelector('.sqx-filt'); if (fd) fd.addEventListener('toggle', function() { SQX.filtOpen = fd.open; });
   // wire up
