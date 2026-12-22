@@ -15,7 +15,9 @@ def test_league_section_on_the_report(browser, site_url):
     page, errors = _report(browser, site_url)
     first = "#op-league .sc-xi >> nth=0"
     t = page.inner_text(first)
-    assert "Cottingham 1st XI" in t and "1st of 12" in t and "189 pts" in t
+    assert "cottingham 1st xi" in t.lower() and "189 pts" in t
+    assert page.locator(first).locator(".sc-pos b").inner_text() == "1st" and "of 12" in page.locator(first).locator(".sc-pos").inner_text()
+    assert page.inner_text("#op-league .sc-h2") == "Their sides in 2026"
     assert page.evaluate("() => [...document.querySelectorAll('#op-league .sc-xi')[0].querySelectorAll('.lgt-f i')].map(i => i.textContent)") == ["W", "A", "W"]
     assert page.locator(first).locator(".sc-game").count() == 3                     # their last games, against anyone
     bats = page.evaluate("() => [...document.querySelectorAll('#op-league .sc-xi')[0].querySelectorAll('.sc-bat .sc-p b')].map(b => b.textContent)")
@@ -104,4 +106,11 @@ def test_no_fixtures_no_card(browser, site_url):
     page.evaluate("() => { window.HBX && (HBX.fxAsked = false); renderHub(); }")
     page.wait_for_timeout(800)
     assert page.inner_text("#hb-next").strip() == ""
+    assert errors == []
+
+
+def test_switcher_says_which_xi(browser, site_url):
+    page, errors = _report(browser, site_url)
+    labels = page.locator("#op-league .sc-pick button").all_inner_texts()
+    assert labels[0] == "1st XI" and all("Cottingham" not in x for x in labels)
     assert errors == []

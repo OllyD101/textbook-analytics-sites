@@ -1,5 +1,5 @@
-// ════ Scouting in depth: "Their side" on each league card — likely XI, how their best batters get out, our bowlers v them, how they play ════
-// Loaded only when the section is opened: our bowlers v them reads every season's file for the division.
+// ════ Scouting in depth: on the league card on show — how they play, their danger men, their likely XI, who gets them out ════
+// Loaded when its card is shown (the first straight away, the others when picked): who gets them out reads every season's file for the division.
 function _sdHow(h) {
   h = String(h || '').toLowerCase().trim();
   if (/^ct\b|^c\b|caught/.test(h)) return 'Caught';
@@ -14,15 +14,20 @@ function _sdNm(n) { return String(n || '').toLowerCase().replace(/\s+/g, ' ').tr
 // one key per player: the Play-Cricket id, or the id seen with that name elsewhere, or the name
 function _sdKeys(files) { var ids = {}; files.forEach(function(f) { f.games.forEach(function(g) { (g.inn || []).forEach(function(i) { (i.bat || []).forEach(function(b) { if (b[1]) ids[_sdNm(b[0])] = b[1]; }); }); }); }); return function(b) { return b[1] || ids[_sdNm(b[0])] || 'n:' + _sdNm(b[0]); }; }
 function _sdDeepHTML(name, xi, theirXi, y) {
-  return '<details class="sc-deep" data-club="' + _esc(name) + '" data-xi="' + _esc(xi) + '" data-their="' + _esc(theirXi || '') + '" data-y="' + _esc(y) + '"><summary>Their side and how they play</summary><div class="sd-body" aria-live="polite"></div></details>';
+  return '<div class="sc-deep" data-club="' + _esc(name) + '" data-xi="' + _esc(xi) + '" data-their="' + _esc(theirXi || '') + '" data-y="' + _esc(y) + '"><div class="sd-body" aria-live="polite"></div></div>';
 }
-document.addEventListener('toggle', function(e) {
-  var d = e.target; if (!d.classList || !d.classList.contains('sc-deep') || !d.open || d.dataset.done) return;
+// load a card's depth once (again after a failure, from its Try again button)
+function sdStart(card) {
+  var d = card && card.querySelector('.sc-deep'); if (!d || d.dataset.done) return;
   d.dataset.done = '1';
   var body = d.querySelector('.sd-body'); body.innerHTML = '<p class="fx-empty">Reading their scorecards…</p>';
   _sdLoad(d.dataset.club, d.dataset.xi, d.dataset.their, d.dataset.y).then(function(html) { if (document.body.contains(body)) body.innerHTML = html; })
-    .catch(function() { if (document.body.contains(body)) body.innerHTML = '<p class="fx-empty">Couldn’t read their scorecards just now.</p>'; d.dataset.done = ''; });
-}, true);
+    .catch(function() {
+      d.dataset.done = '';
+      if (document.body.contains(body)) body.innerHTML = '<p class="fx-empty">Couldn’t read their scorecards just now. <button type="button" class="sd-retry">Try again</button></p>';
+    });
+}
+document.addEventListener('click', function(e) { var b = e.target.closest && e.target.closest('.sd-retry'); if (b) sdStart(b.closest('.sc-xi')); });
 function _sdLoad(name, xi, theirXi, y) {
   return lgLoadIndex().then(function(idx) {
     if (!idx) throw new Error('no index');
@@ -60,9 +65,11 @@ function _sdHTML(name, theirXi, y, files, others) {
   var xiRows = Object.keys(P).sort(function(a, b) { return P[b].n - P[a].n || P[a].pos / P[a].n - P[b].pos / P[b].n; }).slice(0, 11)
     .sort(function(a, b) { return P[a].pos / P[a].n - P[b].pos / P[b].n; }).map(function(k, i) {
       var p = P[k], tag = also[k] ? '<small class="sd-tag">also ' + Object.keys(also[k]).map(function(x) { return _esc(x) + ' XI'; }).join(', ') + '</small>' : '';
-      return '<li><span class="sd-n">' + _esc(p.name) + '</span>' + tag + '<small>' + p.n + ' of ' + last3.length + ' · ' + p.runs + ' runs</small></li>';
+      var all = last3.length > 1 && p.n === last3.length;
+      return '<li' + (all ? ' class="all"' : '') + ' title="' + p.n + ' of ' + last3.length + ' · ' + p.runs + ' runs"><span class="sd-n">' + _esc(p.name) + '</span>' +
+        (all ? '<i aria-hidden="true">●</i><span class="sr-only"> (played all ' + last3.length + ')</span>' : '') + tag + '</li>';
     }).join('');
-  var xiHTML = '<h4>Likely XI' + (last3.length ? ' <small>from their last ' + (last3.length === 1 ? 'scorecard' : last3.length + ' scorecards') + '</small>' : '') + '</h4>' +
+  var xiHTML = '<h4>Likely XI' + (last3.length ? ' <small>from their last ' + (last3.length === 1 ? 'scorecard' : last3.length + ' scorecards') + (last3.length > 1 ? ' · <i class="sd-dotk" aria-hidden="true">●</i> played all ' + last3.length : '') + '</small>' : '') + '</h4>' +
     (xiRows ? '<ol class="sd-xi">' + xiRows + '</ol>' : '<p class="fx-empty">No scorecards of theirs yet.</p>');
 
   // ── danger men: their top three run scorers, and how they get out
@@ -94,7 +101,7 @@ function _sdHTML(name, theirXi, y, files, others) {
     var m = M[bw], v = Object.keys(m.v).sort(function(a, b) { return m.v[b] - m.v[a]; }).slice(0, 3);
     return '<div class="sc-p"><b>' + _esc(bw) + '</b><span>' + m.w + ' wicket' + (m.w === 1 ? '' : 's') + '</span></div><p class="sd-how">' + v.map(function(n) { return _esc(n) + (m.v[n] > 1 ? ' ×' + m.v[n] : ''); }).join(' · ') + '</p>';
   }).join('');
-  var matchHTML = '<h4>Our bowlers v them <small>' + (since ? 'league games since ' + since : '') + '</small></h4>' +
+  var matchHTML = '<h4>Who gets them out <small>' + (since ? 'our wickets, league games since ' + since : '') + '</small></h4>' +
     (match ? '<div class="sd-match">' + match + '</div>' : '<p class="fx-empty">No league scorecards of us bowling at them yet.</p>');
 
   // ── how they play
@@ -105,13 +112,17 @@ function _sdHTML(name, theirXi, y, files, others) {
     var bf = i0 && i0.t === x.g[x.s]; if (bf) first.push(i0.r);   // every time they batted first, whatever the result
     if (k === 'W' || k === 'L') { R[x.s === 'h' ? 'home' : 'away'][k]++; if (i0) R[bf ? 'bf' : 'ch'][k]++; }
   });
-  var wl = function(o) { return 'won ' + o.W + ', lost ' + o.L; };
   var avg = first.length ? Math.round(first.reduce(function(a, b) { return a + b; }, 0) / first.length) : null;
-  var playHTML = '<h4>How they play' + (span ? ' <small>' + span + '</small>' : '') + '</h4><ul class="sd-play">' +
-    '<li>Batting first: ' + wl(R.bf) + (avg != null ? '<small>average total ' + avg + '</small>' : '') + '</li>' +
-    '<li>Chasing: ' + wl(R.ch) + '</li>' +
-    '<li>Home: ' + wl(R.home) + ' · Away: ' + wl(R.away) + '</li>' +
-    (inns ? '<li>Bowled out in ' + allOut + ' of ' + inns + ' innings</li>' : '') + '</ul>';
+  var wl = function(o) { return 'Won ' + o.W + ', lost ' + o.L; }, n = function(o) { return o.W + o.L; };
+  // the side of their game that wins least, when it's clear: worth knowing before the toss
+  var weak = n(R.bf) >= 5 && n(R.ch) >= 5 ? (R.bf.W / n(R.bf) < R.ch.W / n(R.ch) ? 'bf' : 'ch') : '';
+  if (weak && R[weak].W / n(R[weak]) >= 0.4) weak = '';
+  var tile = function(k, lbl, val, sub) { return '<div class="sd-pt' + (k && k === weak ? ' hot' : '') + '"><small>' + lbl + '</small><b>' + val + '</b>' + (k && k === weak ? '<span>their weak spot</span>' : sub ? '<span>' + sub + '</span>' : '') + '</div>'; };
+  var playHTML = '<h4>How they play' + (span ? ' <small>' + span + '</small>' : '') + '</h4><div class="sd-play">' +
+    tile('bf', 'Batting first', wl(R.bf), avg != null ? 'average total ' + avg : '') + tile('ch', 'Chasing', wl(R.ch)) +
+    (inns ? tile('', 'Bowled out', allOut + ' of ' + inns + ' innings') : '') +
+    tile('', 'Home · away', R.home.W + '–' + R.home.L + ' · ' + R.away.W + '–' + R.away.L, 'won – lost') + '</div>';
 
-  return xiHTML + dangerHTML + matchHTML + playHTML;
+  return playHTML + dangerHTML + xiHTML + matchHTML;
+
 }

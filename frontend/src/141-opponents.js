@@ -65,9 +65,12 @@ function renderOppTeam() {
     '</div></section>';
   // ── win rate by season
   var years = {}; ms.forEach(function(m) { (years[m.Date.slice(0, 4)] = years[m.Date.slice(0, 4)] || []).push(m); });
-  var Y = Object.keys(years).sort();
-  var chart = '<div class="op-card op-season"><div class="op-card-h"><h3>Win rate by season</h3><small>wins / games</small></div><div class="op-cols">' + Y.map(function(y) { var g = years[y], w = g.filter(function(m) { return m.Result === 'W'; }).length, p = Math.round(100 * w / g.length);
-    return '<div class="op-col" title="' + y + ': ' + w + ' won from ' + g.length + '"><small class="op-col-p">' + p + '%</small><i class="op-' + _opTone(p) + '" style="height:' + Math.max(3, Math.round(p * 1.5)) + 'px"></i><span>’' + y.slice(2) + '</span><small>' + w + '/' + g.length + '</small></div>'; }).join('') + '</div></div>';
+  var Y = Object.keys(years).sort(), lastY = Y[Y.length - 1], lastW = years[lastY].filter(function(m) { return m.Result === 'W'; }).length;
+  var chart = '<div class="op-card op-season"><div class="op-card-h"><h3>Season by season</h3><small>one square a game</small></div>' +
+    '<p class="op-sq-key" aria-hidden="true"><span><i class="W"></i>won</span><span><i class="L"></i>lost</span><span><i class="D"></i>drawn</span></p><ol class="op-sq">' +
+    Y.map(function(y) { var g = years[y], w = g.filter(function(m) { return m.Result === 'W'; }).length, l = g.filter(function(m) { return m.Result === 'L'; }).length;
+      return '<li class="op-sq-row"><span class="op-sq-y">' + y + '</span><span class="op-sq-g" role="img" aria-label="' + y + ': won ' + w + ', lost ' + l + (g.length - w - l ? ', drawn ' + (g.length - w - l) : '') + '">' +
+        g.map(function(m) { return '<i class="' + (m.Result === 'W' || m.Result === 'L' ? m.Result : 'D') + '"></i>'; }).join('') + '</span><small>' + w + ' of ' + g.length + '</small></li>'; }).join('') + '</ol></div>';
   // ── key facts, all worked out from the games
   var facts = [], h = _opRec(ms.filter(function(m) { return m['Home/Away'] === 'Home'; })), a = _opRec(ms.filter(function(m) { return m['Home/Away'] === 'Away'; }));
   if (h.n >= 3 && a.n >= 3 && Math.abs(h.pct - a.pct) >= 8) facts.push('<b>Better ' + (h.pct > a.pct ? 'at home' : 'away') + '.</b> ' + a.pct + '% won at their ground, ' + h.pct + '% at Livingstone Road.');
@@ -108,10 +111,11 @@ function renderOppTeam() {
     shown.map(function(m) { return '<tr class="wx-click" data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '"><td>' + _shortDate(m.Date) + '</td><td>' + _esc(m.Team) + ' XI</td><td>' + (m['Home/Away'] === 'Home' ? 'Home' : 'Away') + '</td><td><b class="r-' + m.Result + '">' + m.Result + '</b></td><td>' + _opScore(m['Runs Scored'], m['Wickets Lost']) + '</td><td>' + _opScore(m['Runs Conceded'], m['Wickets Taken']) + '</td><td>' + _esc(_mcMargin(m) || '–') + '</td><td>' + (mo[m.Date + '|' + m.Team] ? sdLink(mo[m.Date + '|' + m.Team]) : '–') + '</td></tr>'; }).join('') +
     '</tbody></table></div>' + (rev.length > 8 ? '<button class="wx-chip op-more">' + (OP.all ? 'Show recent only' : 'See all ' + rev.length + ' games') + '</button>' : '') + '</div>';
   el.innerHTML = back +
-    '<header class="op-mast">' + _opCrest(name) + '<div class="op-mast-t"><small>SCOUTING REPORT' + (r.n >= 20 ? ' · A REGULAR RIVAL' : '') + '</small><h1>' + _esc(name) + '</h1><p>' + r.n + ' game' + (r.n === 1 ? '' : 's') + ' since ' + _shortDate(first) + ' · last met ' + _shortDate(last.Date) + ', ' + _esc(lastTxt) + '</p></div>' +
-    '<div class="op-mast-n"><div><b><span class="up">' + r.W + '</span>–<span class="dn">' + r.L + '</span></b><small>won–lost' + (r.D ? ' · ' + r.D + ' drawn' : '') + '</small></div><div><b>' + r.pct + '%</b><small>win rate</small></div>' +
-    '<div><b>' + (avg('Runs Scored') || '–') + '</b><small>our avg score</small></div><div><b>' + (avg('Runs Conceded') || '–') + '</b><small>their avg score</small></div></div></header>' +
-    sb + '<div id="op-league"></div><div class="op-two">' + chart + factBox + '</div>' + leaders + games +
+    '<header class="op-mast">' + _opCrest(name) + '<div class="op-mast-t"><small>Scouting report' + (r.n >= 20 ? ' · a regular rival' : '') + '</small><h1>' + _esc(name) + '</h1></div>' +
+    '<div class="op-mast-n"><div class="op-box"><small>Our record, ' + r.n + ' game' + (r.n === 1 ? '' : 's') + '</small><b><span class="up">' + r.W + '</span>–<span class="dn">' + r.L + '</span></b>' + (r.D ? '<small> · ' + r.D + ' drawn</small>' : '') + '</div>' +
+    '<div class="op-box"><small>In ' + lastY + '</small><b>' + lastW + ' of ' + years[lastY].length + '</b><small> won</small></div></div>' +
+    '<p class="op-mast-l">Last met ' + _shortDate(last.Date) + ' · <b class="r-' + _esc(last.Result) + '">' + _esc(lastTxt) + '</b> · ' + _esc(last.Team) + ' XI, ' + (last['Home/Away'] === 'Home' ? 'home' : 'away') + '</p></header>' +
+    '<div id="op-league"></div><h2 class="op-hist">Our history with ' + _esc(name) + '</h2>' + sb + '<div class="op-two">' + chart + factBox + '</div>' + leaders + games +
     '<details class="op-card op-their"><summary>All their players against us</summary><div id="opp-players-content"></div></details>';
   el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); OP.sel = null; renderOpponents(); window.scrollTo(0, 0); };
   var more = el.querySelector('.op-more'); if (more) more.onclick = function() { OP.all = !OP.all; renderOppTeam(); };
