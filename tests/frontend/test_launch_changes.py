@@ -22,7 +22,7 @@ def test_old_data_quality_link_lands_on_home(browser, site_url):
 
 
 def _cards(browser, site_url):
-    page, errors = open_site(browser, site_url, width=390, height=844)
+    page, errors = open_site(browser, site_url, width=390, height=844, init="window.CARDS_OFFLINE = true")   # play on this device: no sign-in
     page.goto(site_url + "/cards.html")
     page.wait_for_timeout(1500)
     page.evaluate("ST.starter = true; save(); setView('pack')")   # starter pack already opened

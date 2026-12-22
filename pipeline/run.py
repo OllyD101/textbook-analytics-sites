@@ -156,7 +156,7 @@ def _hidden_rules(people):
     for i, p in enumerate(people or [], 1):
         name = (p.get("name") or "").strip()
         if name:
-            out.append((re.compile(r"(?<![\w])" + re.escape(name) + r"(?![\w])"), (p.get("show_as") or f"Name withheld {i}").strip()))
+            out.append((re.compile(r"(?<![\w])" + re.escape(name) + r"(?![\w])", re.I), (p.get("show_as") or f"Name withheld {i}").strip()))
     return out
 
 
@@ -180,10 +180,10 @@ def no_markup(obj):
         s = obj.replace("<", "").replace(">", "") if ("<" in obj or ">" in obj) else obj
         for pat, rep in HIDDEN:
             if pat.pattern and pat.search(s):
-                s = pat.sub(rep, s)
+                s = pat.sub(lambda _: rep, s)
         return s
     if isinstance(obj, dict):
-        return {k: no_markup(v) for k, v in obj.items()}
+        return {(no_markup(k) if isinstance(k, str) else k): no_markup(v) for k, v in obj.items()}   # some files are keyed by name
     if isinstance(obj, list):
         return [no_markup(v) for v in obj]
     return obj

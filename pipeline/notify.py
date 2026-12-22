@@ -306,7 +306,9 @@ def push_all(title, body, url, tag="hessle-results", build=None):
         return "pywebpush isn't installed - nothing sent."
     try:
         subs = all_subscriptions("endpoint,p256dh,auth,prefs")
-    except Exception:
+    except Exception as e:
+        if getattr(e, "code", None) != 400:   # a passing fault: don't guess, or people get alerts they turned off
+            return f"couldn't read the sign-up list ({e})."
         try:   # no prefs column yet (an old alerts/push_setup.sql): everyone gets the defaults
             subs = all_subscriptions("endpoint,p256dh,auth")
         except Exception as e:

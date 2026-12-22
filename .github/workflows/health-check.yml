@@ -34,6 +34,7 @@ jobs:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
+          set -o pipefail
           python pipeline/health.py | tee health.log
           if grep -q '^KEEP_ALIVE=1' health.log; then echo "keep_alive=yes" >> "$GITHUB_OUTPUT"; fi
           { echo "## Site health"; echo; sed 's/^/- /' health.log | grep -v KEEP_ALIVE; } >> "$GITHUB_STEP_SUMMARY"
@@ -48,7 +49,7 @@ jobs:
               echo "Checked $(date -u +'%d %b %Y %H:%M') UTC. This issue closes by itself once all's well."; } > body.md
             if [ -n "$open" ]; then gh issue edit "$open" --body-file body.md; gh issue comment "$open" --body "Still there on $(date -u +'%d %b %Y')."
             else gh issue create --title "$TITLE" --body-file body.md; fi
-          elif [ -n "$open" ]; then
+          elif [ -f health.txt ] && [ -n "$open" ]; then   # empty = the check ran and found nothing
             gh issue close "$open" --comment "All's well again ($(date -u +'%d %b %Y'))."
           fi
       - name: Keep the scheduled jobs switched on

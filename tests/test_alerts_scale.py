@@ -103,3 +103,35 @@ def test_a_failed_live_alert_is_put_back_for_the_next_check(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["livescore", "--fixtures", fixtures, "--date", "2026-04-25"])
     ls.main()
     assert put_back == [("1st", stale)]
+
+
+def test_no_alert_goes_out_when_it_could_not_be_claimed(monkeypatch):
+    """Claiming failed for a passing reason: hold the alert for the next check, or it goes out twice. With no 'alerted'
+    column at all (the SQL not run yet) alerts still go, as before."""
+    import io
+    import urllib.error
+    import urllib.request
+    import livescore as ls
+    monkeypatch.setenv("SUPABASE_URL", "https://x.test"); monkeypatch.setenv("SUPABASE_SERVICE_KEY", "k")
+    def fail(code):
+        def go(*a, **k):
+            raise urllib.error.HTTPError("u", code, "no", {}, io.BytesIO(b""))
+        return go
+    monkeypatch.setattr(urllib.request, "urlopen", fail(503))
+    assert ls.save_alerted([{"key": "a"}]) is False
+    monkeypatch.setattr(urllib.request, "urlopen", fail(400))
+    assert ls.save_alerted([{"key": "a"}]) is True
+
+
+def test_a_passing_fault_never_sends_to_people_who_opted_out(monkeypatch):
+    import notify
+    for k in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "VAPID_PRIVATE_KEY"):
+        monkeypatch.setenv(k, "x")
+    asked = []
+    def subs(cols):
+        asked.append(cols)
+        raise TimeoutError("slow")
+    monkeypatch.setattr(notify, "all_subscriptions", subs)
+    monkeypatch.setitem(__import__("sys").modules, "pywebpush", type("P", (), {"webpush": None, "WebPushException": Exception}))
+    assert notify.push_all("t", "b", "./").startswith("couldn't read the sign-up list")
+    assert len(asked) == 1

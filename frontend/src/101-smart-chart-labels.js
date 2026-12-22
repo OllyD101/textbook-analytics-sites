@@ -293,7 +293,12 @@ function _pageForget(name) {
   while (_pageSeen.length > PAGE_KEEP) {
     var old = _pageSeen.shift(), el = document.getElementById('page-' + old);
     if (!(old in _pageBlank) || !el || el.classList.contains('active')) continue;
+    // what you'd chosen on it stays: menus with their options, boxes, charts open or shut (table searches start again)
+    var kept = [].map.call(el.querySelectorAll('select[id],input[id]:not(.search-box)'), function(c) { return [c.id, c.value, c.tagName === 'SELECT' ? c.innerHTML : null]; });
+    var folds = [].map.call(el.querySelectorAll('details.chart-fold'), function(d) { return d.open; });
     el.innerHTML = _pageBlank[old]; _pageStale[old] = true;
+    kept.forEach(function(k) { var c = document.getElementById(k[0]); if (!c) return; if (k[2] !== null) c.innerHTML = k[2]; c.value = k[1]; });
+    el.querySelectorAll('details.chart-fold').forEach(function(d, i) { if (folds[i] !== undefined) d.open = folds[i]; });
   }
 }
 function renderPage(name) {

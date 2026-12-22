@@ -50,6 +50,7 @@ def test_one_copy_of_the_page_however_it_was_linked():
 
 
 def test_the_store_has_a_cap():
-    stores = _run([f"https://site.test/league/{i}.json" for i in range(400)])
+    stores = _run(["https://site.test/index.html"] + [f"https://site.test/league/{i}.json" for i in range(700)])
     (name, keys), = stores.items()
-    assert len(keys) <= 150 and "https://site.test/league/399.json" in keys
+    assert len(keys) <= 400 and "https://site.test/league/699.json" in keys
+    assert "https://site.test/index.html" in keys          # the page itself is never the one thrown out

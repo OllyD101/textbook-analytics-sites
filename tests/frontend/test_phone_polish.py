@@ -25,7 +25,7 @@ def test_start_up_screens_exist_for_each_link():
 
 def test_fonts_do_not_hold_up_the_first_paint():
     head = re.sub(r"<noscript>.*?</noscript>", "", (ROOT / "frontend/src/000-head.html").read_text(), flags=re.S)   # only without JavaScript
-    assert not re.search(r'<link href="https://fonts.googleapis.com[^>]*rel="stylesheet"', head)
+    assert not re.search(r'<link[^>]*rel="stylesheet"', head)
     assert 'rel="preload" as="style"' in head
 
 
@@ -46,6 +46,7 @@ def _swipe(page, x0, x1, y=400):
 
 def test_edge_swipe_goes_back_in_the_home_screen_app(browser, site_url):
     page, errors = open_site(browser, site_url, width=390, touch=True, init=STANDALONE)
+    page.wait_for_function("() => !_navRestoring")         # page changes count towards Back once the first page has settled
     page.evaluate("() => showPage('records')")
     page.wait_for_timeout(700)
     page.evaluate("() => showPage('awards')")

@@ -25,8 +25,8 @@ def _d(d):
     return f"{d.day} {d.strftime('%B %Y')}"
 
 
-def missing_results(fixtures, matches, today, grace_days=3):
-    have = {(m["Date"], m["Team"]) for m in matches}
+def missing_results(fixtures, matches, today, grace_days=3, abandoned=()):
+    have = {(m["Date"], m["Team"]) for m in [*matches, *abandoned]}   # a rained-off game has no result to wait for
     out = []
     for g in fixtures:
         if today - timedelta(days=21) <= g["date"] <= today - timedelta(days=grace_days) and (g["date"].isoformat(), g["xi"]) not in have:
@@ -38,7 +38,7 @@ def missing_live(fixtures, live_rows, today):
     y = today - timedelta(days=1)
     if not any(g["date"] == y for g in fixtures):
         return []
-    if any((r.get("updated_at") or "")[:10] == y.isoformat() for r in live_rows):
+    if any((r.get("updated_at") or "")[:10] == y.isoformat() and not str(r.get("game_key") or "").startswith("L|") for r in live_rows):   # L| = other clubs' games
         return []
     return [f"No live scores were saved on {_d(y)}, a match day."]
 
@@ -58,7 +58,7 @@ def _supabase(method, path):
         return json.loads(body) if body else []
 
 
-def main():
+def check():
     sys.path.insert(0, HERE)
     import fixtures
     from run import load_json, load_site_data
@@ -68,10 +68,10 @@ def main():
     fwd = load_json(os.path.join(HERE, "key_map.json"))
     cfg = load_json(os.path.join(HERE, "config.json"))
     data = load_site_data(os.path.join(ROOT, cfg["data_path"]), {v: k for k, v in fwd.items()})
-    problems += missing_results(games, data["matches"], today)
+    problems += missing_results(games, data["matches"], today, abandoned=data.get("abandoned") or [])
     try:
         since = (today - timedelta(days=2)).isoformat()
-        rows = _supabase("GET", "live_scores?" + urllib.parse.urlencode({"select": "updated_at", "updated_at": "gte." + since}))
+        rows = _supabase("GET", "live_scores?" + urllib.parse.urlencode({"select": "game_key,updated_at", "updated_at": "gte." + since}))
         if rows is not None:
             problems += missing_live(games, rows, today)
     except Exception as e:
@@ -90,6 +90,14 @@ def main():
         pass
     for line in notes:
         print("Note: " + line)
+    return problems
+
+
+def main():
+    try:
+        problems = check()
+    except Exception as e:   # say so: an empty health.txt means all's well
+        problems = [f"The health check itself couldn't finish ({type(e).__name__}: {e})."]
     for line in problems:
         print("Problem: " + line)
     with open(os.path.join(ROOT, "health.txt"), "w", encoding="utf-8") as f:

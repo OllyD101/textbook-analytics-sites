@@ -30,3 +30,23 @@ def test_a_match_day_with_no_live_scores_is_flagged():
 def test_quiet_months_need_a_keep_alive():
     assert health.needs_keep_alive(date(2027, 1, 1), date(2027, 2, 25)) is True    # GitHub switches schedules off at 60 days
     assert health.needs_keep_alive(date(2027, 1, 1), date(2027, 1, 20)) is False
+
+
+def test_a_rained_off_game_is_not_missing_and_league_scores_do_not_hide_ours():
+    assert health.missing_results(FIX, [], date(2027, 5, 5), abandoned=[{"Date": "2027-05-01", "Team": "1st"}, {"Date": "2027-05-02", "Team": "3rd"}]) == []
+    league = [{"game_key": "L|123", "updated_at": "2027-05-01T14:05:00+00:00"}]
+    assert health.missing_live(FIX, league, date(2027, 5, 2)) == ["No live scores were saved on 1 May 2027, a match day."]
+
+
+def test_a_crash_is_reported_not_taken_for_all_clear(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(health, "ROOT", str(tmp_path))
+    def boom():
+        raise ValueError("bad file")
+    monkeypatch.setattr(health, "check", boom)
+    health.main()
+    assert "couldn't finish" in (tmp_path / "health.txt").read_text() and "bad file" in (tmp_path / "health.txt").read_text()
+
+
+def test_the_issue_is_only_closed_when_the_check_ran():
+    wf = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows", "health-check.yml")).read()
+    assert "set -o pipefail" in wf and '[ -f health.txt ] && [ -n "$open" ]' in wf

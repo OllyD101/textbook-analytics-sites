@@ -1721,6 +1721,14 @@ function faPrefs(on) {   // what to save for this phone: the stats-site choices 
 async function faReminderState() {
   let on = false;
   try { on = ls.get('hessle.fantasyReminders') === '1' && 'Notification' in window && Notification.permission === 'granted' && !!(await faTimeout(faSub(), 5000, 'Checking')); } catch (e) {}
+  // once a month, say this phone still uses them: sign-ups unused for 12 months are cleared out (privacy.html)
+  try {
+    if (on && LIVE && Date.now() - +(ls.get('hessle.alertsSeen') || 0) > 30 * 864e5) {
+      const j = (await faSub()).toJSON();
+      await faRpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+      ls.set('hessle.alertsSeen', String(Date.now()));
+    }
+  } catch (e) {}
   if (on !== !!S.reminders) { S.reminders = on; if (S.view === 'home') render(); }
 }
 async function faWorker() {

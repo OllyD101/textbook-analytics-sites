@@ -29,7 +29,7 @@ function _jsArg(v) { return _esc(JSON.stringify(v == null ? '' : String(v))); }
 function _liveClean(v) {
   if (typeof v === 'string') return v.replace(/[<>]/g, '').replace(/'/g, '\u2019').replace(/"/g, '\u201d');
   if (Array.isArray(v)) return v.map(_liveClean);
-  if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function(k) { o[k] = _liveClean(v[k]); }); return o; }
+  if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function(k) { o[k] = k === 'site' && typeof v[k] === 'string' ? v[k].replace(/[<>]/g, '') : _liveClean(v[k]); }); return o; }
   return v;
 }
 function _latestMatchDate() {

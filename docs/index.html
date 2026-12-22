@@ -35,7 +35,7 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-750x1334.png">
 <script defer src="vendor/chart-4.4.1.umd.js"></script>
 <link rel="preload" href="data.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="preload" as="style" href="fonts/fonts.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="fonts/fonts.css"></noscript>
 <style>
 :root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2330;--border:#30363d;--accent:#c8202f;--accent2:#8db8f2;--link:#e6edf3;--green:#3fb06a;--red:#e5484d;--blue:#5b93e8;--purple:#9aa4b2;--gold:#e8666f;--club-blue:#3d7fe0;--club-red:#d63a46;--club-green:#2fa35a;--text:#e6edf3;--muted:#8b949e;}
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -4535,7 +4535,12 @@ function _pageForget(name) {
   while (_pageSeen.length > PAGE_KEEP) {
     var old = _pageSeen.shift(), el = document.getElementById('page-' + old);
     if (!(old in _pageBlank) || !el || el.classList.contains('active')) continue;
+    // what you'd chosen on it stays: menus with their options, boxes, charts open or shut (table searches start again)
+    var kept = [].map.call(el.querySelectorAll('select[id],input[id]:not(.search-box)'), function(c) { return [c.id, c.value, c.tagName === 'SELECT' ? c.innerHTML : null]; });
+    var folds = [].map.call(el.querySelectorAll('details.chart-fold'), function(d) { return d.open; });
     el.innerHTML = _pageBlank[old]; _pageStale[old] = true;
+    kept.forEach(function(k) { var c = document.getElementById(k[0]); if (!c) return; if (k[2] !== null) c.innerHTML = k[2]; c.value = k[1]; });
+    el.querySelectorAll('details.chart-fold').forEach(function(d, i) { if (folds[i] !== undefined) d.open = folds[i]; });
   }
 }
 function renderPage(name) {
@@ -5209,7 +5214,7 @@ function _jsArg(v) { return _esc(JSON.stringify(v == null ? '' : String(v))); }
 function _liveClean(v) {
   if (typeof v === 'string') return v.replace(/[<>]/g, '').replace(/'/g, '\u2019').replace(/"/g, '\u201d');
   if (Array.isArray(v)) return v.map(_liveClean);
-  if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function(k) { o[k] = _liveClean(v[k]); }); return o; }
+  if (v && typeof v === 'object') { var o = {}; Object.keys(v).forEach(function(k) { o[k] = k === 'site' && typeof v[k] === 'string' ? v[k].replace(/[<>]/g, '') : _liveClean(v[k]); }); return o; }
   return v;
 }
 function _latestMatchDate() {
@@ -7896,6 +7901,7 @@ function applyDeepLink() {
     showPage('opponents', findNavBtn('opponents'));
     setTimeout(function(){ openOppDetail(opponent); }, 200);
   } else if(page) {
+    if (page === 'opponents' && OP.sel) { OP.sel = null; _pageStale.opponents = true; }   // back from a club: the list, not that club again
     showPage(page, findNavBtn(page));
   }
 }
@@ -9916,7 +9922,7 @@ function renderSeasonAwards() {
   var yearSel = document.getElementById('saYear');
   if (!yearSel) return;
 
-  if (!_seasonAwardsYearsPopulated) {
+  if (!_seasonAwardsYearsPopulated || !yearSel.options.length) {
     var years = Array.from(new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))).sort().reverse();
     yearSel.innerHTML = years.map(function(y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
     _seasonAwardsYearsPopulated = true;
@@ -10915,13 +10921,16 @@ function foldChartGrids() {
     var sm = document.createElement('summary'); sm.textContent = (keepOpen ? 'Charts' : 'Show charts') + ' (' + n + ')';
     d.appendChild(sm); g.parentNode.insertBefore(d, g); d.appendChild(g);
     if (g.parentNode && d.parentNode.querySelectorAll(':scope > .chart-fold').length === 1) d.parentNode.classList.add('rail-host'); else d.parentNode.classList.remove('rail-host');
-    d.addEventListener('toggle', function() {
-      sm.textContent = (d.open ? 'Charts' : 'Show charts') + ' (' + n + ')';
-      try { localStorage.setItem(_CHARTS_KEY, d.open ? '1' : '0'); } catch (e) {}
-      if (d.open) { try { layoutChartGrids(); } catch (e) {} g.querySelectorAll('canvas').forEach(function(c) { var ch = window.Chart && Chart.getChart(c); if (ch) ch.resize(); }); }
-    });
   });
 }
+// one listener for them all, so it still works on a page that was cleared and drawn again (_pageForget)
+document.addEventListener('toggle', function(e) {
+  var d = e.target; if (!d.classList || !d.classList.contains('chart-fold')) return;
+  var cs = d.querySelectorAll('canvas');
+  d.querySelector('summary').textContent = (d.open ? 'Charts' : 'Show charts') + ' (' + cs.length + ')';
+  try { localStorage.setItem(_CHARTS_KEY, d.open ? '1' : '0'); } catch (err) {}
+  if (d.open) { try { layoutChartGrids(); } catch (err) {} cs.forEach(function(c) { var ch = window.Chart && Chart.getChart(c); if (ch) ch.resize(); }); }
+}, true);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', foldChartGrids); else foldChartGrids();
 try { if (matchMedia('(max-width:768px)').matches) document.getElementById('hdrAsk').placeholder = 'Ask anything\u2026'; } catch (e) {}
 
@@ -12770,7 +12779,7 @@ function renderOpponents() {
   qi.oninput = function() { OP.q = this.value; var pos = this.selectionStart; renderOpponents(); var n = document.getElementById('op-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
   if (focus) qi.focus();
   el.querySelectorAll('.op-chips button').forEach(function(b) { b.onclick = function() { OP.sort = b.dataset.s; renderOpponents(); }; });
-  el.querySelectorAll('[data-o]').forEach(function(b) { b.onclick = function() { _opOpen(b.dataset.o); }; });
+  el.querySelectorAll('[data-o]').forEach(function(b) { b.onclick = function() { openOppDetail(b.dataset.o); }; });
 }
 
 // margins as numbers, so games can be ranked: runs as they are, wickets worth 12 runs each
@@ -12857,7 +12866,7 @@ function renderOppTeam() {
     '<p class="op-mast-l">Last met ' + _shortDate(last.Date) + ' · <b class="r-' + _esc(last.Result) + '">' + _esc(lastTxt) + '</b> · ' + _esc(last.Team) + ' XI, ' + (last['Home/Away'] === 'Home' ? 'home' : 'away') + '</p></header>' +
     '<div id="op-league"></div><h2 class="op-hist">Our history with ' + _esc(name) + '</h2>' + sb + '<div class="op-two">' + chart + factBox + '</div>' + leaders + games +
     '<details class="op-card op-their"><summary>All their players against us</summary><div id="opp-players-content"></div></details>';
-  el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); OP.sel = null; renderOpponents(); window.scrollTo(0, 0); };
+  el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); closeOppDetail(); window.scrollTo(0, 0); };
   var more = el.querySelector('.op-more'); if (more) more.onclick = function() { OP.all = !OP.all; renderOppTeam(); };
   scoutLeague(name, document.getElementById('op-league'));
   window._opForce = name;

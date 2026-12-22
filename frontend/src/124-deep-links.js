@@ -105,6 +105,7 @@ function applyDeepLink() {
     showPage('opponents', findNavBtn('opponents'));
     setTimeout(function(){ openOppDetail(opponent); }, 200);
   } else if(page) {
+    if (page === 'opponents' && OP.sel) { OP.sel = null; _pageStale.opponents = true; }   // back from a club: the list, not that club again
     showPage(page, findNavBtn(page));
   }
 }

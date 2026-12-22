@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-PAGES = ["index.html", "fantasy.html", "cards.html", "privacy.html"]
+PAGES = ["index.html", "fantasy.html", "fantasy-demo.html", "cards.html", "privacy.html"]
 OUTSIDE = re.compile(r"fonts\.googleapis|fonts\.gstatic|cdnjs\.cloudflare|cdn\.jsdelivr|unpkg\.com")
 
 

@@ -2,7 +2,7 @@
 // Pages and files from this site: try the network first (so updates show straight away), fall back to the last
 // copy saved on the phone. Nothing from Supabase (teams, points, the league) is ever cached: that's always live.
 const CACHE = 'hessle-v3';   // a new name clears the old store (it kept a copy of the page for every link opened)
-const MAX_FILES = 150;       // the site has fewer files than this; a cap anyway, oldest out first
+const MAX_FILES = 400;       // about twice what the site has; past it the oldest go first (never the CORE files)
 const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/fonts.css', 'vendor/chart-4.4.1.umd.js'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
 function keep(c, url, res) {
   return c.put(new Request(url.origin + url.pathname), res).then(() => c.keys()).then(keys => {
     const extra = keys.length - MAX_FILES;
-    return extra > 0 ? Promise.all(keys.slice(0, extra).map(k => c.delete(k))) : null;
+    return extra > 0 ? Promise.all(keys.filter(k => !CORE.some(f => k.url.endsWith('/' + f))).slice(0, extra).map(k => c.delete(k))) : null;
   }).catch(() => {});
 }
 

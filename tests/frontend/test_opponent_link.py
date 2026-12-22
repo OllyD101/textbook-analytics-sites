@@ -18,3 +18,18 @@ def test_opening_a_club_puts_it_in_the_address_and_survives_a_reload(browser, si
     page.wait_for_timeout(200)
     assert page.evaluate("() => new URL(location.href).searchParams.get('opponent')") is None
     assert not errors
+
+
+def test_back_from_a_club_shows_the_list(browser, site_url):
+    page, errors = open_site(browser, site_url, width=390)
+    page.wait_for_function("() => !_navRestoring")
+    page.evaluate("() => showPage('opponents')")
+    page.wait_for_timeout(1200)
+    page.locator("#page-opponents [data-o]").first.click()
+    page.wait_for_timeout(1200)
+    assert page.evaluate("() => !!OP.sel && new URL(location.href).searchParams.get('opponent') === OP.sel")
+    page.go_back()
+    page.wait_for_timeout(1500)
+    assert page.evaluate("() => OP.sel") is None
+    assert page.locator("#page-opponents [data-o]").first.is_visible()
+    assert not errors

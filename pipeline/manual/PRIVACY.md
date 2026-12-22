@@ -9,6 +9,8 @@ The public promise is `docs/privacy.html`. This is how the club keeps it.
    "Name withheld 1", "Name withheld 2" and so on in list order, so add new people at the end.
 2. Commit it. From the next update, their name is replaced in every file the site publishes: scorecards, records,
    match reports, the league files and live scores. Run **Update dashboard from Play-Cricket** by hand to do it now.
+   Full names only, in any mix of capitals. Initials ("S Example") or another spelling need their own entry with the
+   same `show_as`. Always give a `show_as` if you can: the numbered labels move if an entry is ever removed.
 3. If they have a photo, take it down straight away (below).
 4. Their scorecards are still on Play-Cricket. If they want those changed too, the club asks Play-Cricket.
 
@@ -21,7 +23,7 @@ The public promise is `docs/privacy.html`. This is how the club keeps it.
 
 ## Fantasy and cards accounts
 
-Players delete their own account from the game: **More > Delete my account**. That removes the login, team, picks and
+Players delete their own account from the game: **More > Delete my account** in Fantasy Cricket (cards use the same account). That removes the login, team, picks and
 points (`fantasy/fantasy_delete_account.sql` must have been run once in Supabase). An admin can also remove someone
 in the game's Admin tab, then delete their login in Supabase > Authentication.
 
