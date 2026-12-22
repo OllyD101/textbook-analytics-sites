@@ -63,3 +63,31 @@ def test_home_search_lists_league_players(browser, site_url):
     page.wait_for_selector("#hbAns .hb-find[data-go=lgplayer]", timeout=15000)
     assert "Cottingham" in page.inner_text("#hbAns")
     assert errors == []
+
+
+def test_league_players_survive_the_index_being_rebuilt(browser, site_url):
+    page, errors = open_site(browser, site_url, width=1280)
+    serve_league(page)
+    _gs(page, "P2000")
+    page.wait_for_selector(".gs-result:has-text('P2000')", timeout=15000)
+    page.evaluate("() => { _globalSearchIndex = null; openGlobalSearch(); }")      # the detail data arriving rebuilds the index
+    page.fill("#globalSearchInput", "P2000"); page.wait_for_timeout(200)
+    assert page.locator(".gs-result", has_text="P2000").count() >= 1
+
+
+def test_league_card_from_search_leaves_league_alone(browser, site_url):
+    page, errors = open_site(browser, site_url, width=1280)
+    serve_league(page)
+    page.evaluate("() => { _LGP.files = ['sentinel']; LG.y = '2025'; }")
+    _gs(page, "P2000")
+    page.locator(".gs-result", has_text="P2000").first.click()
+    page.wait_for_selector("#lgc[open]", timeout=10000)
+    assert "2026" in page.inner_text("#lgc .lgc-meta")                            # their latest season, labelled as such
+    assert page.evaluate("() => [_LGP.files[0], LG.y]") == ["sentinel", "2025"]
+    assert errors == []
+
+
+def test_war_and_season_awards_still_found(browser, site_url):
+    page, _ = open_site(browser, site_url, width=1280)
+    _gs(page, "WAR")
+    assert "WAR Leaderboard" in page.inner_text("#globalSearchResults")

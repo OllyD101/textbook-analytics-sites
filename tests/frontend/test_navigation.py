@@ -80,3 +80,29 @@ def test_phone_menu_lists_every_section(browser, site_url):
     page.click("#mobileNavDrawer .mobile-nav-item:has-text('Weather')")
     assert page.evaluate(ACTIVE, "weather")
     assert errors == []
+
+
+def test_focus_stays_on_the_section_links(browser, site_url):
+    page, errors = open_site(browser, site_url, width=1280)
+    page.click("#mainNav [data-sec=stats]")
+    page.locator("#page-batting .sec-strip button", has_text="Fielding").focus()
+    page.keyboard.press("Enter")
+    assert page.evaluate("() => document.activeElement.closest('#page-fielding .sec-strip') !== null && document.activeElement.textContent === 'Fielding'")
+    assert errors == []
+
+
+def test_live_without_a_video_id_still_opens_watch_and_shows_on_laptop(browser, site_url):
+    page, errors = open_site(browser, site_url, width=1280)
+    page.evaluate("() => { STREAMS.live = { live: true }; syncWatchLive(); }")
+    assert "live" in page.get_attribute("#mainNav [data-sec=matches]", "class")
+    page.click("#mainNav [data-sec=matches]")
+    assert page.evaluate(ACTIVE, "watch")
+    assert errors == []
+
+
+def test_laptop_menu_fits_from_tablet_up(browser, site_url):
+    for w in (800, 1024, 1280, 1440):
+        page, _ = open_site(browser, site_url, width=w, height=300)
+        assert page.evaluate("() => { const n = document.getElementById('mainNav'); return n.scrollWidth <= n.clientWidth + 1; }"), w
+        assert page.evaluate("() => document.querySelector('.hdr-ask').offsetWidth") >= 250, w
+        page.context.close()

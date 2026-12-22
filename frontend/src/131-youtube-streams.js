@@ -23,7 +23,8 @@ function _loadStreams() {
 // ── Phone bar: the Matches button shows a LIVE tag (and opens Watch) while a home game is streaming; live.json is re-checked every 2 minutes
 function syncWatchLive() {
   var b = document.querySelector('#tabbar [data-page=matches]'); if (!b) return;
-  var on = !!(STREAMS.live && STREAMS.live.live);
+  var on = navLive();
+  var lb = document.querySelector('#mainNav [data-sec=matches]'); if (lb) lb.classList.toggle('live', on);   // the laptop menu too, so Matches opening Watch makes sense
   b.classList.toggle('live', on);
   b.setAttribute('aria-label', on ? 'Matches: live now, opens Watch' : 'Matches');
 }

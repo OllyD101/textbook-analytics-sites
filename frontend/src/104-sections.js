@@ -22,9 +22,10 @@ var _NAV_LAST = 'hessle.navLast';
 function _navLast() { try { return JSON.parse(sessionStorage.getItem(_NAV_LAST) || '{}') || {}; } catch (e) { return {}; } }
 function _navRemember(page) { var k = navSectionOf(page); if (!k) return; var m = _navLast(); m[k] = page; try { sessionStorage.setItem(_NAV_LAST, JSON.stringify(m)); } catch (e) {} }
 // a menu entry: the page you were last on in that section (this visit), or its first page; Matches goes to Watch while a game is streaming
+function navLive() { return typeof STREAMS !== 'undefined' && !!(STREAMS.live && STREAMS.live.live); }   // a home game is streaming (the bar's LIVE tag uses this too)
 function navGo(k) {
   var s = navSection(k); if (!s) return;
-  var live = k === 'matches' && typeof STREAMS !== 'undefined' && STREAMS.live && STREAMS.live.live && STREAMS.live.id;
+  var live = k === 'matches' && navLive();
   var p = live ? 'watch' : _navLast()[k];
   if (s.pages.indexOf(p) === -1) p = s.pages[0];
   showPage(p);
@@ -32,8 +33,12 @@ function navGo(k) {
 function _navStrip(s, page) {
   return '<nav class="sec-strip" aria-label="' + _esc(s.label) + '">' + s.pages.map(function(p, i) {
     var on = p === page;
-    return '<button type="button"' + (on ? ' aria-current="page" class="on"' : '') + ' onclick="showPage(\'' + p + '\')">' + _esc(s.names[i]) + '</button>';
+    return '<button type="button"' + (on ? ' aria-current="page" class="on"' : '') + ' onclick="navStripGo(\'' + p + '\')">' + _esc(s.names[i]) + '</button>';
   }).join('') + '</nav>';
+}
+function navStripGo(p) {   // keep keyboard focus on the strip: the button pressed is on the page that just hid
+  showPage(p);
+  var b = document.querySelector('#page-' + p + ' > .sec-strip [aria-current]'); if (b) b.focus({ preventScroll: true });
 }
 function navAddStrips() {
   NAV_SECTIONS.forEach(function(s) {

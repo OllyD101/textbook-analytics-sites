@@ -10,6 +10,7 @@ function _buildGlobalSearchIndex() {
   NAV_SECTIONS.forEach(function(sec) { sec.pages.forEach(function(p, i) {
     pages.push({ label: sec.pages.length > 1 ? sec.label + ' \u203a ' + sec.names[i] + (more[p] || '') : sec.label + (more[p] || ''), page: p });
   }); });
+  pages.push({ label: 'Records \u203a Awards \u203a Season Awards', page: 'seasonawards' }, { label: 'Records \u203a Awards \u203a WAR Leaderboard', page: 'warleaderboard' });
   var playerNames = Array.from(new Set(
     CRICKET_DATA.batting.map(function(r) { return r.Batter; })
       .concat(CRICKET_DATA.bowling.map(function(r) { return r.Bowler; }))
@@ -25,6 +26,7 @@ function _buildGlobalSearchIndex() {
   _gsTableClubs().forEach(function(n) { var k = _crestKey(n); if (k && !seen[k]) { seen[k] = 1; items.push({ type: 'Club', label: n }); } });   // clubs in our divisions we've never played
   Array.from(new Set(CRICKET_DATA.matches.map(function(m) { return String(m.Date).slice(0, 4); }))).sort().reverse()
     .forEach(function(y) { items.push({ type: 'Season', label: y + ' season', year: y }); });
+  if (typeof _gsLeague !== 'undefined' && _gsLeague && _gsLeague.ready) Array.prototype.push.apply(items, _gsLeague.add || []);   // the index is rebuilt when the detail data arrives: keep the league players
   return items;
 }
 
@@ -48,10 +50,11 @@ function gsLeagueLoad(done) {
     return Promise.all(idx.files.filter(function(f) { return ys.indexOf(String(f.season)) !== -1; }).map(function(f) { return lgFile(f.season, f.xi); }));
   }).catch(function() { return []; }).then(function(fs) {
     fs = (fs || []).filter(Boolean); _gsLeague.files = fs;
-    var mine = {}; (_globalSearchIndex || []).forEach(function(x) { if (x.type === 'Player') mine[x.label.toLowerCase()] = 1; });
-    var add = lgLeaderStats(fs).filter(function(p) { return p.name && !lgIsHessle(p.team) && !mine[String(p.name).toLowerCase()]; })
-      .map(function(p) { return { type: 'League player', label: p.name, id: p.id, team: lgShort(p.team, {}) + (lgXiOf(p.team) ? ' ' + lgXiOf(p.team) + ' XI' : '') }; });
+    if (!fs.length) { var w0 = _gsLeague.wait; _gsLeague = null; w0.forEach(function(f) { try { f(); } catch (e) {} }); return; }   // offline: try again next time
     if (!_globalSearchIndex) _globalSearchIndex = _buildGlobalSearchIndex();
+    var mine = {}; _globalSearchIndex.forEach(function(x) { if (x.type === 'Player') mine[x.label.toLowerCase()] = 1; });
+    var add = _gsLeague.add = lgLeaderStats(fs).filter(function(p) { return p.name && !lgIsHessle(p.team) && !mine[String(p.name).toLowerCase()]; })
+      .map(function(p) { return { type: 'League player', label: p.name, id: p.id, team: lgShort(p.team, {}) + (lgXiOf(p.team) ? ' ' + lgXiOf(p.team) + ' XI' : '') }; });
     Array.prototype.push.apply(_globalSearchIndex, add);
     _gsLeague.ready = true; var w = _gsLeague.wait; _gsLeague.wait = []; w.forEach(function(f) { try { f(); } catch (e) {} });
   });
@@ -237,6 +240,13 @@ function showTab(page, tab, btn) {
 }
 
 
-function gsOpenLeaguePlayer(id) {   // a league player's card (the League › Leaders card), from anywhere
-  gsLeagueLoad(function() { _LGP.files = _gsLeague.files.slice(); lgOpenPlayer(id); });
+function gsOpenLeaguePlayer(id) {   // a league player's card from anywhere: their latest season in one division, as League › Leaders shows it
+  gsLeagueLoad(function() {
+    if (!_gsLeague) return;
+    var has = function(f) { return f.games.some(function(g) { return (g.inn || []).some(function(i) { return (i.bat || []).concat(i.bowl || []).some(function(b) { return String(b[1]) === String(id); }); }); }); };
+    var f = _gsLeague.files.filter(has).sort(function(a, b) { return String(b.season).localeCompare(String(a.season)) || (b.games.length - a.games.length); })[0]; if (!f) return;
+    var keep = { files: _LGP.files, y: LG.y, span: LG.span };   // put League's own state back afterwards, so its Leaders cards are unchanged
+    _LGP.files = [f]; LG.y = String(f.season); LG.span = 'season';
+    try { lgOpenPlayer(id); } finally { _LGP.files = keep.files; LG.y = keep.y; LG.span = keep.span; }
+  });
 }

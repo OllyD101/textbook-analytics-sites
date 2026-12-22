@@ -1876,10 +1876,16 @@ html{touch-action:manipulation}
 .sec-strip button.on{background:var(--surface2);color:var(--text);border-color:#4a5568}
 .sec-strip button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:768px){.sec-strip{margin-right:-14px;padding-right:14px}}
-/* Laptop menu: ten sections and two links on one line down to tablet widths */
+/* Laptop menu: ten sections and two links. Under 1440px it gets a row of its own below the logo and search, so the search box keeps its width */
 #mainNav{flex-wrap:nowrap}#mainNav .nav-btn{white-space:nowrap}
-@media (max-width:1240px){#mainNav .nav-btn{padding:8px 9px;font-size:.8rem;letter-spacing:0}}
-@media (max-width:1100px){#mainNav .nav-btn{padding:8px 6px;font-size:.78rem}#mainNav .nav-play{display:none}}   /* Fantasy and Cards stay in the phone menu and on Home's Play tiles */
+@media (min-width:769px) and (max-width:1439px){
+  .header{flex-wrap:wrap;row-gap:0}
+  #mainNav{order:3;flex:1 0 100%;margin:0 -8px;padding:0 0 6px;overflow-x:auto;scrollbar-width:none}#mainNav::-webkit-scrollbar{display:none}
+  .hdr-ask{flex:0 1 420px;margin-left:auto}
+}
+@media (max-width:1100px){#mainNav .nav-btn{padding:8px 9px}#mainNav .nav-long{display:none}}   /* 'Fantasy Cricket' becomes 'Fantasy' */
+@media (max-width:920px){#mainNav .nav-btn{padding:8px 6px;font-size:.78rem;letter-spacing:0}}
+#mainNav [data-sec=matches].live::after{content:'LIVE';margin-left:6px;background:#e5484d;color:#fff;font-size:.6rem;font-weight:800;letter-spacing:.5px;padding:1px 4px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -2648,7 +2654,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
     <button class="nav-btn" data-sec="records" onclick="navGo('records')">Records</button>
     <button class="nav-btn" data-sec="statquery" onclick="navGo('statquery')">Stat Query</button>
     <button class="nav-btn" data-sec="methodology" onclick="navGo('methodology')">About</button>
-    <a class="nav-btn nav-link-out nav-play" href="fantasy.html">Fantasy Cricket</a>
+    <a class="nav-btn nav-link-out nav-play" href="fantasy.html">Fantasy<span class="nav-long"> Cricket</span></a>
     <a class="nav-btn nav-link-out nav-play" href="cards.html">Cards</a>
   </nav>
   <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="Menu" aria-expanded="false" aria-haspopup="true">
@@ -4293,6 +4299,7 @@ function _buildGlobalSearchIndex() {
   NAV_SECTIONS.forEach(function(sec) { sec.pages.forEach(function(p, i) {
     pages.push({ label: sec.pages.length > 1 ? sec.label + ' \u203a ' + sec.names[i] + (more[p] || '') : sec.label + (more[p] || ''), page: p });
   }); });
+  pages.push({ label: 'Records \u203a Awards \u203a Season Awards', page: 'seasonawards' }, { label: 'Records \u203a Awards \u203a WAR Leaderboard', page: 'warleaderboard' });
   var playerNames = Array.from(new Set(
     CRICKET_DATA.batting.map(function(r) { return r.Batter; })
       .concat(CRICKET_DATA.bowling.map(function(r) { return r.Bowler; }))
@@ -4308,6 +4315,7 @@ function _buildGlobalSearchIndex() {
   _gsTableClubs().forEach(function(n) { var k = _crestKey(n); if (k && !seen[k]) { seen[k] = 1; items.push({ type: 'Club', label: n }); } });   // clubs in our divisions we've never played
   Array.from(new Set(CRICKET_DATA.matches.map(function(m) { return String(m.Date).slice(0, 4); }))).sort().reverse()
     .forEach(function(y) { items.push({ type: 'Season', label: y + ' season', year: y }); });
+  if (typeof _gsLeague !== 'undefined' && _gsLeague && _gsLeague.ready) Array.prototype.push.apply(items, _gsLeague.add || []);   // the index is rebuilt when the detail data arrives: keep the league players
   return items;
 }
 
@@ -4331,10 +4339,11 @@ function gsLeagueLoad(done) {
     return Promise.all(idx.files.filter(function(f) { return ys.indexOf(String(f.season)) !== -1; }).map(function(f) { return lgFile(f.season, f.xi); }));
   }).catch(function() { return []; }).then(function(fs) {
     fs = (fs || []).filter(Boolean); _gsLeague.files = fs;
-    var mine = {}; (_globalSearchIndex || []).forEach(function(x) { if (x.type === 'Player') mine[x.label.toLowerCase()] = 1; });
-    var add = lgLeaderStats(fs).filter(function(p) { return p.name && !lgIsHessle(p.team) && !mine[String(p.name).toLowerCase()]; })
-      .map(function(p) { return { type: 'League player', label: p.name, id: p.id, team: lgShort(p.team, {}) + (lgXiOf(p.team) ? ' ' + lgXiOf(p.team) + ' XI' : '') }; });
+    if (!fs.length) { var w0 = _gsLeague.wait; _gsLeague = null; w0.forEach(function(f) { try { f(); } catch (e) {} }); return; }   // offline: try again next time
     if (!_globalSearchIndex) _globalSearchIndex = _buildGlobalSearchIndex();
+    var mine = {}; _globalSearchIndex.forEach(function(x) { if (x.type === 'Player') mine[x.label.toLowerCase()] = 1; });
+    var add = _gsLeague.add = lgLeaderStats(fs).filter(function(p) { return p.name && !lgIsHessle(p.team) && !mine[String(p.name).toLowerCase()]; })
+      .map(function(p) { return { type: 'League player', label: p.name, id: p.id, team: lgShort(p.team, {}) + (lgXiOf(p.team) ? ' ' + lgXiOf(p.team) + ' XI' : '') }; });
     Array.prototype.push.apply(_globalSearchIndex, add);
     _gsLeague.ready = true; var w = _gsLeague.wait; _gsLeague.wait = []; w.forEach(function(f) { try { f(); } catch (e) {} });
   });
@@ -4520,8 +4529,15 @@ function showTab(page, tab, btn) {
 }
 
 
-function gsOpenLeaguePlayer(id) {   // a league player's card (the League › Leaders card), from anywhere
-  gsLeagueLoad(function() { _LGP.files = _gsLeague.files.slice(); lgOpenPlayer(id); });
+function gsOpenLeaguePlayer(id) {   // a league player's card from anywhere: their latest season in one division, as League › Leaders shows it
+  gsLeagueLoad(function() {
+    if (!_gsLeague) return;
+    var has = function(f) { return f.games.some(function(g) { return (g.inn || []).some(function(i) { return (i.bat || []).concat(i.bowl || []).some(function(b) { return String(b[1]) === String(id); }); }); }); };
+    var f = _gsLeague.files.filter(has).sort(function(a, b) { return String(b.season).localeCompare(String(a.season)) || (b.games.length - a.games.length); })[0]; if (!f) return;
+    var keep = { files: _LGP.files, y: LG.y, span: LG.span };   // put League's own state back afterwards, so its Leaders cards are unchanged
+    _LGP.files = [f]; LG.y = String(f.season); LG.span = 'season';
+    try { lgOpenPlayer(id); } finally { _LGP.files = keep.files; LG.y = keep.y; LG.span = keep.span; }
+  });
 }
 // ============================================================
 // CHARTS
@@ -4738,9 +4754,10 @@ var _NAV_LAST = 'hessle.navLast';
 function _navLast() { try { return JSON.parse(sessionStorage.getItem(_NAV_LAST) || '{}') || {}; } catch (e) { return {}; } }
 function _navRemember(page) { var k = navSectionOf(page); if (!k) return; var m = _navLast(); m[k] = page; try { sessionStorage.setItem(_NAV_LAST, JSON.stringify(m)); } catch (e) {} }
 // a menu entry: the page you were last on in that section (this visit), or its first page; Matches goes to Watch while a game is streaming
+function navLive() { return typeof STREAMS !== 'undefined' && !!(STREAMS.live && STREAMS.live.live); }   // a home game is streaming (the bar's LIVE tag uses this too)
 function navGo(k) {
   var s = navSection(k); if (!s) return;
-  var live = k === 'matches' && typeof STREAMS !== 'undefined' && STREAMS.live && STREAMS.live.live && STREAMS.live.id;
+  var live = k === 'matches' && navLive();
   var p = live ? 'watch' : _navLast()[k];
   if (s.pages.indexOf(p) === -1) p = s.pages[0];
   showPage(p);
@@ -4748,8 +4765,12 @@ function navGo(k) {
 function _navStrip(s, page) {
   return '<nav class="sec-strip" aria-label="' + _esc(s.label) + '">' + s.pages.map(function(p, i) {
     var on = p === page;
-    return '<button type="button"' + (on ? ' aria-current="page" class="on"' : '') + ' onclick="showPage(\'' + p + '\')">' + _esc(s.names[i]) + '</button>';
+    return '<button type="button"' + (on ? ' aria-current="page" class="on"' : '') + ' onclick="navStripGo(\'' + p + '\')">' + _esc(s.names[i]) + '</button>';
   }).join('') + '</nav>';
+}
+function navStripGo(p) {   // keep keyboard focus on the strip: the button pressed is on the page that just hid
+  showPage(p);
+  var b = document.querySelector('#page-' + p + ' > .sec-strip [aria-current]'); if (b) b.focus({ preventScroll: true });
 }
 function navAddStrips() {
   NAV_SECTIONS.forEach(function(s) {
@@ -10779,7 +10800,8 @@ function _loadStreams() {
 // ── Phone bar: the Matches button shows a LIVE tag (and opens Watch) while a home game is streaming; live.json is re-checked every 2 minutes
 function syncWatchLive() {
   var b = document.querySelector('#tabbar [data-page=matches]'); if (!b) return;
-  var on = !!(STREAMS.live && STREAMS.live.live);
+  var on = navLive();
+  var lb = document.querySelector('#mainNav [data-sec=matches]'); if (lb) lb.classList.toggle('live', on);   // the laptop menu too, so Matches opening Watch makes sense
   b.classList.toggle('live', on);
   b.setAttribute('aria-label', on ? 'Matches: live now, opens Watch' : 'Matches');
 }
@@ -15891,7 +15913,7 @@ function lgOpenPlayer(id, btn) {
     var nc = !lgTotalsOk(o.g) ? '<small class="lgp-nc" title="The scorecard doesn’t add up to the total">not counted</small>' : '';
     var dt = new Date(o.g.d + 'T12:00:00'), ds = isNaN(dt) ? o.g.d : dt.toLocaleDateString('en-GB', five ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
     return '<div class="lgp-g" data-d="' + _esc(o.g.d) + '"><span class="lgp-d">' + _esc(ds) + '</span><span class="lgp-o">' + _lgBadge(T[o.opp] || '') + '<span>v ' + _esc(lgShort(T[o.opp] || '', T)) + '</span></span>' +
-      '<span class="lgp-b">' + bt + (wt ? '<br>' + wt : '') + nc + '</span>' + (lgHasCard(o.g) ? '<button type="button" class="lgr-sc" onclick="lgOpenCard(' + o.g.id + ',this,\'' + String(o.f.season).replace(/[^0-9]/g, '') + '\')">Scorecard</button>' : '<span></span>') + '</div>';
+      '<span class="lgp-b">' + bt + (wt ? '<br>' + wt : '') + nc + '</span>' + (lgHasCard(o.g) ? '<button type="button" class="lgr-sc" onclick="lgOpenCard(' + o.g.id + ',this,\'' + String(o.f.season).replace(/[^0-9]/g, '') + '\',\'' + String(o.f.xi || '').replace(/[^0-9a-z]/gi, '') + '\')">Scorecard</button>' : '<span></span>') + '</div>';
   }).join('') + '</div>';
   var d = _lgcDialog();
   if (!d.open) _LGC.from = btn || document.activeElement;
