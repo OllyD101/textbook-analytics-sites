@@ -72,7 +72,7 @@ def t_live_moments():
     chase = ls.summarise(_stage(2, "15.0"), row, CFG)
     md = _stage(2, "42.0"); md["innings"][1].update({"runs": "125"}); late = ls.summarise(md, row, CFG)
     assert any(t.startswith("Tight finish") and "need 10 from 18" in t for k, t in ls.events(chase, late)), ls.events(chase, late)
-    assert any(t.startswith("Result: Walkington won") for k, t in ls.events(late, ls.summarise(_stage(2, result=True), row, CFG)))
+    assert any(t.startswith("Walkington won") for k, t in ls.events(late, ls.summarise(_stage(2, result=True), row, CFG)))
     # each person gets only what they chose, for the XIs they follow
     import notify as nt
     got = {}

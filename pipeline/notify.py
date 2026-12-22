@@ -208,11 +208,11 @@ def sample_live(kind):
     tag = "hessle-live-test"
     return {
         "stream": (team, f"Test \u00b7 \U0001f534 Live now: {team} XI v {opp}", "Watch the stream on the Hessle CC site.", "hessle-live"),
-        "wickets": (team, head + "61/3 (18.4)", f"Wicket: {out['Batter']} c Smith b Jones {out.get('Runs', 0)} - Hessle 61/3", tag),
+        "wickets": (team, head + "61/3 (18.4)", f"Wicket: {out['Batter']} c Smith b Jones {out.get('Runs', 0)}. Hessle 61/3", tag),
         "milestones": (team, head + "112/3 (24.0)", f"50 for {top} off 48 balls \U0001f44f", tag),
         "overs": (team, head + "98/3 (20.0)", "After 20 overs: Hessle 98/3", tag),
-        "breaks": (team, head + "163/7 (45.0)", f"Innings break: Hessle 163/7 - {opp} need 164 to win", tag),
-        "final": (team, head + "Result", f"Result: Hessle won by 30 runs. Five wickets for {bwl} along the way.", tag),
+        "breaks": (team, head + "163/7 (45.0)", f"Innings break: {opp} need 164 to win", tag),
+        "final": (team, head + "Result", f"Hessle won by 30 runs. Hessle 163/7 (45.0), {opp} 133", tag),
     }[kind]
 
 

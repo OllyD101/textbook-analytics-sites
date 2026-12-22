@@ -27,7 +27,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Hessle CC', {
     body: d.body || 'New results are on the site.',
-    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
+    icon: 'icons/icon-192.png', badge: 'icons/badge-96.png',   // Android's status bar wants one colour on clear
     tag: d.tag || 'hessle-results', renotify: true,
     data: { url: d.url || './' }
   }));
@@ -36,7 +36,10 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) { if (c.url.split('?')[0] === url.split('?')[0] && 'focus' in c) return c.focus(); }
-    return clients.openWindow(url);
+    // the site already open: take it to this notification's page (a scorecard, their scouting report), then bring it forward
+    const c = list.find(c => c.url.split('?')[0] === url.split('?')[0]);
+    if (!c) return clients.openWindow(url);
+    if (c.url === url || !('navigate' in c)) return c.focus();
+    return c.navigate(url).then(w => (w || c).focus()).catch(() => clients.openWindow(url));
   }));
 });
