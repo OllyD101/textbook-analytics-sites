@@ -22,8 +22,9 @@ function scoutLeague(name, el, done, xi) {   // done(html): told what was drawn 
   _lgXIs().forEach(function(x) {
     var rows = _lgRows(x, y), mine = rows.filter(function(r) { return !r.isHessle && _scClub(r.team) === key; });
     // two of their teams in one division with no XI to tell them apart: their games and players would get mixed up, so leave those out
-    var twins = mine.filter(function(r) { return !_scRowXi(r); }).length > 1;
-    mine.forEach(function(r) { spots.push({ xi: x, row: r, n: rows.length, theirXi: _scRowXi(r), twins: twins }); });
+    var xiOf = function(r) { var l = lgRowLabel(r); return _scRowXi(r) || (/^\d/.test(l) ? l : ''); };   // the row's own XI when the table gave it
+    var twins = mine.filter(function(r) { return !xiOf(r) && !lgRowLabel(r); }).length > 1;
+    mine.forEach(function(r) { spots.push({ xi: x, row: r, n: rows.length, theirXi: xiOf(r), twins: twins }); });
   });
   spots.sort(function(a, b) { return (b.xi === first) - (a.xi === first); });
   if (!spots.length) { el.innerHTML = ''; if (done) done(''); return; }

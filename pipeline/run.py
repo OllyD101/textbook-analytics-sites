@@ -667,10 +667,15 @@ def parse_league(lt, team_label):
         club = full.split(" - ")[0].strip()
         n = lambda key: (float(v.get(c[key])) if c[key] and str(v.get(c[key])).strip() not in ("", "-") else 0)
         is_h = "hessle" in club.lower()
-        rows.append({"pos": int(v.get("position") or len(rows) + 1),
-                     "team": (club + (f" {team_label} XI" if team_label != "1st" else "")) if is_h else club,
-                     "short": club.replace(" CC", "").strip(), "P": int(n("P")), "W": int(n("W")), "T": int(n("T")),
-                     "L": int(n("L")), "pts": int(n("pts")), "nrr": round(n("nrr"), 2), "isHessle": is_h, "rem": 0})
+        row = {"pos": int(v.get("position") or len(rows) + 1),
+               "team": (club + (f" {team_label} XI" if team_label != "1st" else "")) if is_h else club,
+               "short": club.replace(" CC", "").strip(), "P": int(n("P")), "W": int(n("W")), "T": int(n("T")),
+               "L": int(n("L")), "pts": int(n("pts")), "nrr": round(n("nrr"), 2), "isHessle": is_h, "rem": 0,
+               # which of the club's teams this is ("3rd XI", "Sunday XI"): a club often has two in our divisions over the years
+               "xi": full.split(" - ", 1)[1].strip() if " - " in full else ""}
+        if str(v.get("team_id") or "").strip():
+            row["tid"] = str(v.get("team_id")).strip()
+        rows.append(row)
     missing = [k for k in ("team", "P", "W", "L", "pts") if not c[k]]
     return {"division_name": lt.get("division_name"), "columns_missing": missing, "rows": rows}
 
