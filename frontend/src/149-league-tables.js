@@ -113,6 +113,9 @@ function _lgTeamClub(r) { return r.isHessle ? 'Hessle' : String(r.team || '').re
 function _lgTeamXi(r) { var m = /\b(\d)(?:st|nd|rd|th)(?:\s+xi)?$/i.exec(String(r.team || '')); return m ? m[1] + ({ 1: 'st', 2: 'nd', 3: 'rd' }[m[1]] || 'th') : ''; }
 // A table row or the Hessle card opens Results for that club
 function _lgTap(k) { return ' role="button" tabindex="0" onclick="lgClubResults(\'' + k + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();lgClubResults(\'' + k + '\')}"'; }
+// a standings row: the whole row clicks; the team name is the button keyboards and screen readers use
+function _lgRowTap(k) { return ' onclick="lgClubResults(\'' + k + '\')"'; }
+function _lgNameTap(k, name) { return ' role="button" tabindex="0" aria-label="' + _esc(name + ': results') + '" onclick="event.stopPropagation();lgClubResults(\'' + k + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();lgClubResults(\'' + k + '\')}"'; }
 function lgClubResults(k) { LG.club = k; lgSetTab('results'); window.scrollTo(0, 0); }
 function _lgFormBoxes(f) { return '<span class="lgt-f">' + f.map(function(k) { return '<i class="' + k + '">' + k + '</i>'; }).join('') + '</span>'; }
 function _lgRun(f) {
@@ -134,13 +137,13 @@ function _lgTables(body, req) {
       if (run) bits.push(run);
       card = '<section class="lgt-card"' + (file ? _lgTap('hessle') : '') + '><div><small>Hessle ' + xi + ' XI</small><div class="lgt-pos"><b>' + _lgOrd(h.pos) + '</b> of ' + n + '</div><p>' + bits.filter(Boolean).map(_esc).join(' · ') + '</p></div><div class="lgt-cpts"><b>' + h.pts + '</b><small>points</small></div></section>';
     }
-    var head = '<div class="lgt-r lgt-h"><span>#</span><span>Team</span><span>P</span><span>W</span>' + (hasF ? '<span class="lgt-fh">Last 5</span>' : '') + '<span>Pts</span></div>';
+    var head = '<div class="lgt-r lgt-h" role="row"><span role="columnheader" aria-label="Position">#</span><span role="columnheader">Team</span><span role="columnheader" aria-label="Played">P</span><span role="columnheader" aria-label="Won">W</span>' + (hasF ? '<span class="lgt-fh" role="columnheader">Last 5</span>' : '') + '<span role="columnheader" aria-label="Points">Pts</span></div>';
     var trs = rows.map(function(r) {
-      return _lgLines(xi, y, r, n, true) + '<div class="lgt-r' + (r.isHessle ? ' me' : '') + '"' + (file ? _lgTap(_crestKey(_lgTeamClub(r)), _lgName(r)) : '') + '><b class="lg-pos ' + _lgZone(xi, y, r.pos, n) + '">' + (pre ? '–' : r.pos) + '</b><span class="lgt-team">' + _lgCrest(r) + '<span>' + _esc(_lgName(r)) + '</span></span><span>' + r.P + '</span><span>' + r.W + '</span>' +
-        (hasF ? _lgFormBoxes(forms[r.pos + r.team]) : '') + '<b class="lgt-pts">' + r.pts + '</b></div>';
+      return _lgLines(xi, y, r, n, true) + '<div class="lgt-r' + (r.isHessle ? ' me' : '') + '" role="row"' + (file ? _lgRowTap(_crestKey(_lgTeamClub(r))) : '') + '><b class="lg-pos ' + _lgZone(xi, y, r.pos, n) + '" role="cell">' + (pre ? '–' : r.pos) + '</b><span class="lgt-team" role="cell"><span class="lgt-tn"' + (file ? _lgNameTap(_crestKey(_lgTeamClub(r)), _lgName(r)) : '') + '>' + _lgCrest(r) + '<span>' + _esc(_lgName(r)) + '</span></span></span><span role="cell">' + r.P + '</span><span role="cell">' + r.W + '</span>' +
+        (hasF ? _lgFormBoxes(forms[r.pos + r.team]).replace('<span class="lgt-f">', '<span class="lgt-f" role="cell">') : '') + '<b class="lgt-pts" role="cell">' + r.pts + '</b></div>';
     }).join('');
     var hy = Object.keys(LEAGUE_HISTORY).sort().filter(_lgFinished);
-    body.innerHTML = card + '<section class="st-card lgt' + (hasF ? '' : ' nf') + '">' + head + trs + (_lgPPG(rows) ? '<div class="lg-note">Ranked on points per game: sides played different numbers of games.</div>' : '') + '</section>' +
+    body.innerHTML = card + '<section class="st-card lgt' + (hasF ? '' : ' nf') + '" role="table" aria-label="' + _esc('Hessle ' + xi + ' XI league table, ' + y) + '">' + head + trs.replace(/<div class="lg-line ([a-z]+)">/g, '<div class="lg-line $1" role="row"><span role="cell" class="lg-line-c">').replace(/(<div class="lg-line [a-z]+" role="row"><span role="cell" class="lg-line-c">)([^]*?)<\/div>/g, '$1$2</span></div>') + '</section>' + (_lgPPG(rows) ? '<div class="lg-note">Ranked on points per game: sides played different numbers of games.</div>' : '') +
       (hy.length ? '<button type="button" class="lgt-hist" onclick="lgOpen(\'' + xi + '\')"><span>Where we’ve finished, ' + hy[0] + '–' + hy[hy.length - 1] + '</span>' + _stIco('<path d="m9 6 6 6-6 6"/>', 18) + '</button>' : '');
     _lgSideDraw(file);
   };

@@ -2036,3 +2036,25 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .mn-privacy{display:block;padding:14px 4px 4px;color:var(--muted);font-size:.85rem;text-decoration:underline;text-underline-offset:3px}
 .meth-privacy{font-size:.9rem;color:var(--muted);margin:0 0 24px}
 .meth-privacy a{color:#ff8a8e}
+
+/* Accessibility (review, Dec 2026) */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:10000;background:#c8202f;color:#fff;font-weight:700;padding:10px 16px;border-radius:10px;text-decoration:none;}
+.skip-link:focus{top:calc(10px + env(safe-area-inset-top));}
+#main:focus{outline:none;}
+/* league standings read as a table: the team name is the row's button; the divider lines are rows too */
+.lgt-tn{display:flex;align-items:center;gap:inherit;min-width:0;border-radius:6px;}
+.lgt-tn>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lgt-r.me .lgt-tn span{font-weight:800}
+.lgt-tn:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.lg-line-c{display:contents}
+/* readable result badges: white on these greens is over 4.5:1 */
+.mc2-res{font-size:11px;}
+.mc2-res.mc2-w{background:#136b35;}
+/* bigger tap areas on dense pages, without changing the look: an invisible layer round small buttons, and
+   vertical padding on player names (padding on an inline link grows what you can tap, not the line) */
+.fm-pill{position:relative;z-index:1;}
+.fm-pill::after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:44px;margin-top:-22px;}   /* .rb-share has its own (36 px + a 48 px layer) */
+a.sdl{padding:4px 0;margin:-4px 0;}   /* the negative margin keeps flex rows the same height */
+.tp-row input[type=checkbox]{width:20px;height:20px;}
+.fm-pills{padding-block:6px;margin-block:-6px;}   /* the strip scrolls sideways, which clips: room for the pills' 44 px tap layer */
+.nw-list{line-height:2.1;}   /* rows 28 px apart, so each name is its own 24 px+ target */

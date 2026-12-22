@@ -1,6 +1,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main" onclick="var m=document.getElementById('main');if(m){m.focus();}return false">Skip to content</a>
 <div id="data-loading-overlay" style="position:fixed;inset:0;background:#0c1016;z-index:9999;">
   <img src="icons/icon-512.png" alt="Hessle CC" style="position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:27px">
   <div style="position:absolute;left:0;right:0;top:calc(50% + 84px);display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;animation:fadeIn .4s ease .3s forwards">
@@ -160,7 +161,7 @@
 .mt-bs b{font-family:'Barlow Condensed',sans-serif;font-size:2.5rem;line-height:1;color:#c9d1d9}.mt-bs.me b{color:#fff}.mt-bs small{font-size:.7rem;color:var(--muted)}
 .mt-v{font-size:.75rem;color:#6e7681;margin-top:70px}
 .mt-verdict{margin:0 12px;padding:7px 10px;border-radius:8px;color:#fff;text-align:center;font-size:.82rem;font-weight:700}
-.mt-verdict-W{background:#1f9d55}.mt-verdict-L{background:#c8202f}.mt-verdict-D{background:#4b5563}
+.mt-verdict-W{background:#167a42}.mt-verdict-L{background:#c8202f}.mt-verdict-D{background:#4b5563}
 .mt-facts{padding:8px 14px 12px}.mt-facts>div{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}.mt-facts>div:first-child{border-top:0}
 .mt-facts span{color:var(--muted)}.mt-facts b{font-weight:600;text-align:right}
 .mt-pips{display:none}
@@ -843,7 +844,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <button type="button" data-page="matches" onclick="navGo('matches')"><span class="tb-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="o"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10h2M15 10h2"/></g><g class="f"><rect x="3" y="5" width="18" height="14" rx="2" fill="currentColor"/><path d="M12 7v10M6.5 10h2.5M15 10h2.5" stroke="#3a0d14" stroke-width="1.7"/></g></svg></span><small>Matches</small></button>
   <button type="button" data-page="players" onclick="navGo('players')"><span class="tb-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="o"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/></g><g class="f"><circle cx="9" cy="8" r="4" fill="currentColor"/><path d="M2 21a7 7 0 0 1 14 0z" fill="currentColor"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/></g></svg></span><small>Players</small></button>
   <button type="button" data-page="league" onclick="showPage('league')"><span class="tb-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="o"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></g><g class="f"><path d="M8 4h8v5a4 4 0 0 1-8 0z" fill="currentColor"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></g></svg></span><small>League</small></button>
-  <button type="button" data-page="menu" onclick="toggleMobileNav()" aria-label="All pages" aria-haspopup="dialog"><span class="tb-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="o"><path d="M4 7h16M4 12h16M4 17h16"/></g><g class="f"><path d="M4 7h16M4 12h16M4 17h16" stroke-width="2.3"/></g></svg></span><small>Menu</small></button>
+  <button type="button" data-page="menu" onclick="toggleMobileNav()" aria-haspopup="dialog"><span class="tb-ic"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="o"><path d="M4 7h16M4 12h16M4 17h16"/></g><g class="f"><path d="M4 7h16M4 12h16M4 17h16" stroke-width="2.3"/></g></svg></span><small>Menu</small></button>
 </nav>
 <!-- Mobile nav overlay -->
 <div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()"></div>
@@ -888,7 +889,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <div id="data-stamp" class="data-stamp" aria-live="polite"></div>
 </div>
 
-<main class="main">
+<main class="main" id="main" tabindex="-1">
 <button type="button" id="navBack" class="nav-back" hidden onclick="navBack()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
 
 <!-- OVERVIEW -->
@@ -1590,7 +1591,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <header class="pg-head"><h1>Player Fingerprints</h1><p>Every player’s career drawn as a fingerprint. Each ring is a season, first in the middle, running clockwise from April. Ridges bulge out for runs and dip in for wickets, so no two are alike.</p></header>
   <div class="fx-filters"><select id="fp-sort" aria-label="Sort players by" onchange="FP.sort=this.value;renderFingerprints()"><option value="games">Most games</option><option value="runs">Most runs</option><option value="wickets">Most wickets</option><option value="name">A–Z</option></select>
   <select id="fp-min" aria-label="Minimum games" onchange="FP.min=+this.value;renderFingerprints()"><option value="10">10+ games</option><option value="30" selected>30+ games</option><option value="60">60+ games</option><option value="100">100+ games</option></select>
-  <input id="fp-q" type="search" placeholder="Find a player" oninput="FP.q=this.value.trim().toLowerCase();renderFingerprints()"><span id="fp-count" class="fx-note" style="margin:0"></span></div>
+  <input id="fp-q" type="search" aria-label="Find a player" placeholder="Find a player" oninput="FP.q=this.value.trim().toLowerCase();renderFingerprints()"><span id="fp-count" class="fx-note" style="margin:0"></span></div>
   <div id="fp-grid" class="fp-grid"></div>
 </div>
 <div id="page-weather" class="page">

@@ -430,7 +430,7 @@ function renderNetwork() {
     f.innerHTML = '<select id="nw-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), NW.from, 'All seasons') + '</select>' +
       '<select id="nw-min" aria-label="Minimum games">' + _fxOpts([10, 15, 25, 40, 60, 100].map(function(v) { return { v: v, l: v + '+ games' }; }), NW.min) + '</select>' +
       '<select id="nw-pair" aria-label="Lines between players">' + _fxOpts([3, 5, 10, 20, 40].map(function(v) { return { v: v, l: 'Lines: ' + v + '+ together' }; }), NW.pair) + '</select>' +
-      '<input id="nw-find" type="search" placeholder="Find a player" list="nw-names" autocomplete="off"><datalist id="nw-names"></datalist>';
+      '<input id="nw-find" type="search" aria-label="Find a player" placeholder="Find a player" list="nw-names" autocomplete="off"><datalist id="nw-names"></datalist>';
     ['from', 'min', 'pair'].forEach(function(k) { document.getElementById('nw-' + k).onchange = function() { NW[k] = k === 'from' ? this.value : +this.value; NW.sel = null; renderNetwork(); }; });
     document.getElementById('nw-find').onchange = function() { var v = this.value; if (NW.G && NW.G.nodes.some(function(x) { return x.p === v; })) { NW.sel = v; nwDraw(); } };
   }

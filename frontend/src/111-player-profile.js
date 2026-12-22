@@ -31,7 +31,7 @@ function sdHasDetail() { return ['partnerships', 'dismissals', 'opp_batting'].so
 var SD_EMPTY = '<div class="sd-empty">Full scorecard detail isn\u2019t available for these games yet.</div>';
 function sdOppKey(id, name, opp) { return id ? 'id:' + id : 'n:' + (name || '?') + '|' + (opp || ''); }
 function sdPair(a, b) { return [a, b].sort().join(' & '); }
-function sdLink(name) { return NOT_PLAYERS.has(name) ? _esc(name) : '<a href="#" onclick="sdOpenProfile(' + _esc(JSON.stringify(name)) + ');return false">' + _esc(name) + '</a>'; }
+function sdLink(name) { return NOT_PLAYERS.has(name) ? _esc(name) : '<a href="#" class="sdl" onclick="sdOpenProfile(' + _esc(JSON.stringify(name)) + ');return false">' + _esc(name) + '</a>'; }
 
 
 

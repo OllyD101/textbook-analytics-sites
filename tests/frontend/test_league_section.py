@@ -153,8 +153,8 @@ def test_tap_team_opens_its_results(browser, site_url):
     assert page.inner_text("#lg-body .lgr-clubs .on").strip() == "Cottingham"
     page.keyboard.press("Shift+Tab")   # rows are reachable and work from the keyboard too
     page.click("#lg [role=tab]:has-text('Tables')")
-    page.wait_for_selector("#lg .lgt-r[role=button]")
-    page.focus("#lg .lgt-r[role=button]:has-text('Welton')")
+    page.wait_for_selector("#lg .lgt-r .lgt-tn[role=button]")   # the team name is the row's button (rows read as a table)
+    page.focus("#lg .lgt-r:has-text('Welton') .lgt-tn[role=button]")
     page.keyboard.press("Enter")
     page.wait_for_selector("#lg-body .lgr-clubs .on")
     assert page.inner_text("#lg-body .lgr-clubs .on").strip() == "Welton"
