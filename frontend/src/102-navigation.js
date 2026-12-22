@@ -13,7 +13,7 @@ function showPage(name, btn) {
   // the menu entry for the page's section lights up; drawer items follow in syncTabbar
   if (typeof navSync === 'function') navSync(name);
   // Scroll to top of page on mobile
-  if(window.innerWidth <= 768) { window.scrollTo({top:0, behavior:'smooth'}); var _tb = document.getElementById('tabbar'); if (_tb) _tb.classList.remove('tb-hide'); }
+  if(window.innerWidth <= 768) { window.scrollTo({top:0, behavior:'smooth'}); var _tb = document.getElementById('tabbar'); if (_tb) _tb.classList.remove('tb-small'); }
   updateURL({page: name==='overview'?null:name, player:null, opponent:null});
 }
 

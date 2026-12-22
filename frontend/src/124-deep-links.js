@@ -66,7 +66,7 @@ function _navRestore(st) {
   var y = (st && st.scroll) || 0;
   var go = function() { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } };
   setTimeout(go, 380); setTimeout(go, 800);   // again once tables and charts have filled in
-  setTimeout(function() { _navRestoring = false; _navSyncBack(); _navSettle(); var tb = document.getElementById('tabbar'); if (tb) tb.classList.remove('tb-hide'); }, 900);
+  setTimeout(function() { _navRestoring = false; _navSyncBack(); _navSettle(); var tb = document.getElementById('tabbar'); if (tb) tb.classList.remove('tb-small'); }, 900);
 }
 
 function getURLParam(key) {

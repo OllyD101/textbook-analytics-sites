@@ -12,7 +12,7 @@
   }
   function canGoBack() { var st = history.state; return !!(st && st.depth > 0); }
   document.addEventListener('touchstart', function(e) {
-    var t = e.touches[0]; on = e.touches.length === 1 && t.clientX <= EDGE && canGoBack() && !document.querySelector('dialog[open]');
+    var t = e.touches[0]; on = e.touches.length === 1 && t.clientX <= EDGE && canGoBack() && !document.querySelector('dialog[open]') && !(e.target.closest && e.target.closest('#tabbar'));   // a drag along the bar isn't a back swipe
     if (on) { sx = t.clientX; sy = t.clientY; }
   }, { passive: true });
   document.addEventListener('touchmove', function(e) {
