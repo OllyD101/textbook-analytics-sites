@@ -85,7 +85,7 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-h
 @media(max-width:768px){
   .hdr-ask{flex:1 1 auto;padding:0 12px;}
   .hamburger{display:none!important;}
-  /* Phone bar: floating glass; a red lens slides to the section you're on (161-tabbar-glass.js); shrinks while you scroll down */
+  /* Phone bar: floating glass; a red lens slides to the section you're on (the phone-bar-lens file); shrinks while you scroll down */
   .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:150;height:66px;padding:5px;border-radius:33px;
     background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 45%),rgba(20,25,32,.6);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
     border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 34px rgba(0,0,0,.5);touch-action:none;-webkit-user-select:none;user-select:none;
@@ -2058,7 +2058,7 @@ a.sdl{padding:4px 0;margin:-4px 0;}   /* the negative margin keeps flex rows the
 .pf2-mates button span:nth-of-type(2){flex:1;min-width:0}
 .pf2-mates button.pf2-mates-all{justify-content:center;min-height:44px;margin-top:12px;border:1px solid var(--border);border-radius:10px;font-weight:600}
 @media(min-width:769px){#hb-next:not(:empty){margin-top:14px}}
-/* ── Trends, Chase & Defend, Weather: the newer look (163-trends-look.js) ── */
+/* ── Trends, Chase & Defend, Weather: the newer look (the trends-and-chase-fronts file) ── */
 #page-trends,#page-chasing,#page-weather{position:relative;isolation:isolate}
 #page-trends::before,#page-chasing::before,#page-weather::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.16),transparent) 0 0/70% 100% no-repeat}
 .tr>.st-card,.tr-grid{margin-top:14px}.tr-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}.tr-grid.even{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-grid>div{display:grid;gap:14px;min-width:0}

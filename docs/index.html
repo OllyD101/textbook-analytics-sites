@@ -124,7 +124,7 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-h
 @media(max-width:768px){
   .hdr-ask{flex:1 1 auto;padding:0 12px;}
   .hamburger{display:none!important;}
-  /* Phone bar: floating glass; a red lens slides to the section you're on (161-tabbar-glass.js); shrinks while you scroll down */
+  /* Phone bar: floating glass; a red lens slides to the section you're on (the phone-bar-lens file); shrinks while you scroll down */
   .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:150;height:66px;padding:5px;border-radius:33px;
     background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 45%),rgba(20,25,32,.6);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
     border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 34px rgba(0,0,0,.5);touch-action:none;-webkit-user-select:none;user-select:none;
@@ -2097,7 +2097,7 @@ a.sdl{padding:4px 0;margin:-4px 0;}   /* the negative margin keeps flex rows the
 .pf2-mates button span:nth-of-type(2){flex:1;min-width:0}
 .pf2-mates button.pf2-mates-all{justify-content:center;min-height:44px;margin-top:12px;border:1px solid var(--border);border-radius:10px;font-weight:600}
 @media(min-width:769px){#hb-next:not(:empty){margin-top:14px}}
-/* ── Trends, Chase & Defend, Weather: the newer look (163-trends-look.js) ── */
+/* ── Trends, Chase & Defend, Weather: the newer look (the trends-and-chase-fronts file) ── */
 #page-trends,#page-chasing,#page-weather{position:relative;isolation:isolate}
 #page-trends::before,#page-chasing::before,#page-weather::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.16),transparent) 0 0/70% 100% no-repeat}
 .tr>.st-card,.tr-grid{margin-top:14px}.tr-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}.tr-grid.even{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-grid>div{display:grid;gap:14px;min-width:0}
@@ -4222,8 +4222,7 @@ function _scheduleDetailData() {
   var go = function() { if (_scheduleDetailData.done) return; _scheduleDetailData.done = true; _loadDetailData(); };
   var act = document.querySelector('.page.active');
   if (act && act.id !== 'page-overview') return go();
-  var _sp = showPage;
-  showPage = function(name) { var r = _sp.apply(this, arguments); if (name !== 'overview') go(); return r; };
+  onPageShown(function(name) { if (name !== 'overview') go(); });
   setTimeout(go, 6000);
 }
 var _detailLoading = null;
@@ -4606,20 +4605,47 @@ function renderAll() {
 // ============================================================
 // Pages that don't use the Year/Team filters (they have their own selectors, or none) — the filter bar hides there
 var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','weather','network','streaks'];
-function showPage(name, btn) {
-  if (!document.getElementById('page-' + name)) { name = 'overview'; btn = null; }   // a page that no longer exists (e.g. an old link to a removed game)
+var OLD_PAGES = { seasonawards: ['awards', 'season'], warleaderboard: ['awards', 'war'] };   // pages that are now a tab of another; old links still work
+
+// "Page shown": anything that must happen whenever a page opens registers here, in the file it belongs to, and is told the
+// page's name once it's on screen. Never replace showPage itself. onTabShown is the same for tabs (page, tab).
+// One listener going wrong doesn't stop the others.
+var _pageShown = [], _tabShown = [];
+function onPageShown(fn) { _pageShown.push(fn); }
+function onTabShown(fn) { _tabShown.push(fn); }
+function _tellAll(list, args) { list.slice().forEach(function(fn) { try { fn.apply(null, args); } catch (e) { console.error('page shown:', e); } }); }
+
+function showPage(name) {
+  var old = OLD_PAGES[name];
+  if (old) { showPage(old[0]); showTab(old[0], old[1], document.querySelector('#page-' + old[0] + ' .tab[onclick*="\'' + old[1] + '\'"]')); return; }
+  if (!document.getElementById('page-' + name)) name = 'overview';   // a page that no longer exists (e.g. an old link to a removed game)
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
   if (_pageStale[name]) renderPage(name);
-  if (typeof _pageForget === 'function') _pageForget(name);
-  if (typeof lgLiveCatchUp === 'function') lgLiveCatchUp();
+  _pageForget(name);
   var _fb = document.querySelector('.filters');
-  if (_fb) { _fb.style.display = FILTERLESS_PAGES.indexOf(name) !== -1 ? 'none' : ''; if (typeof syncHeaderHeight === 'function') syncHeaderHeight(); }
-  // the menu entry for the page's section lights up; drawer items follow in syncTabbar
-  if (typeof navSync === 'function') navSync(name);
+  if (_fb) { _fb.style.display = FILTERLESS_PAGES.indexOf(name) !== -1 ? 'none' : ''; syncHeaderHeight(); }
+  if (name === 'awards') _awardsFilters();
+  navSync(name);   // the menu entry for the page's section lights up
   // Scroll to top of page on mobile
   if(window.innerWidth <= 768) { window.scrollTo({top:0, behavior:'smooth'}); var _tb = document.getElementById('tabbar'); if (_tb) _tb.classList.remove('tb-small'); }
   updateURL({page: name==='overview'?null:name, player:null, opponent:null});
+  _tellAll(_pageShown, [name]);
+}
+function showTab(page, tab, btn) {
+  document.querySelectorAll(`#page-${page} .sub-page`).forEach(p=>p.classList.remove('active'));
+  document.getElementById(`${page}-${tab}`).classList.add('active');
+  document.querySelectorAll(`#page-${page} .tab`).forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  // On mobile, scroll tabs into view
+  if(btn && window.innerWidth <= 768) btn.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+  if (page === 'awards') _awardsFilters();
+  _tellAll(_tabShown, [page, tab]);
+}
+// Season Awards and WAR have their own season pickers, so the Years/Team bar hides on those tabs
+function _awardsFilters() {
+  var act = document.querySelector('#page-awards .sub-page.active'), fb = document.querySelector('.filters'); if (!act || !fb) return;
+  fb.style.display = /^awards-(season|war)$/.test(act.id) ? 'none' : ''; syncHeaderHeight();
 }
 
 // Close the phone menu on Escape, for keyboard users
@@ -4628,8 +4654,6 @@ document.addEventListener('keydown', function(e){
   var drawer = document.getElementById('mobileNavDrawer');
   if (drawer && drawer.classList.contains('open')) closeMobileNav();
 });
-
-
 
 // ============================================================
 // SEARCH INDEX — every player, club, season and page, for the search on Home.
@@ -4765,16 +4789,6 @@ window.addEventListener('popstate', function(e) {
     });
   }, { passive: true });
 })();
-function showTab(page, tab, btn) {
-  document.querySelectorAll(`#page-${page} .sub-page`).forEach(p=>p.classList.remove('active'));
-  document.getElementById(`${page}-${tab}`).classList.add('active');
-  document.querySelectorAll(`#page-${page} .tab`).forEach(t=>t.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  // On mobile, scroll tabs into view
-  if(btn && window.innerWidth <= 768) btn.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
-}
-
-
 function gsOpenLeaguePlayer(id) {   // a league player's card from anywhere: their latest season in one division, as League › Leaders shows it
   gsLeagueLoad(function() {
     if (!_gsLeague) return;
@@ -10694,11 +10708,8 @@ function syncTabbar(name) {
     b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("showPage('" + name + "'") === 0 && (!lt || (typeof LG !== 'undefined' && LG.t === lt)));
   });
 }
-(function() {
-  var _sp = showPage;
-  showPage = function(name, btn) { var r = _sp.apply(this, arguments); try { syncTabbar(name); } catch (e) {} return r; };
-  syncTabbar((document.querySelector('.page.active') || { id: 'page-overview' }).id.replace('page-', ''));
-})();
+onPageShown(syncTabbar);
+syncTabbar((document.querySelector('.page.active') || { id: 'page-overview' }).id.replace('page-', ''));
 
 // ── Fewer charts up front: where a section also has tables or headline numbers,
 // its charts fold behind a "Show charts" button. Sections that are only charts stay open.
@@ -10730,44 +10741,6 @@ document.addEventListener('toggle', function(e) {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', foldChartGrids); else foldChartGrids();
 try { if (matchMedia('(max-width:768px)').matches) document.getElementById('hdrAsk').placeholder = 'Ask anything\u2026'; } catch (e) {}
 
-// ── Overview: leaders (top three in each headline stat) and milestones within reach
-
-
-
-
-// ── Profile: debut, appearances and career span; batting form over time (moved from Batting)
-
-
-
-// ── Old addresses for the merged pages still work
-(function() {
-  var ALIAS = { seasonawards: ['awards', 'season'], warleaderboard: ['awards', 'war'] };
-  var _sp2 = showPage;
-  showPage = function(name, btn) {
-    var a = ALIAS[name];
-    if (!a) {
-      var r0 = _sp2.apply(this, arguments);
-      if (name === 'awards') { var act = document.querySelector('#page-awards .sub-page.active'), fb0 = document.querySelector('.filters');
-        if (act && fb0 && /awards-(season|war)$/.test(act.id)) fb0.style.display = 'none'; }
-      return r0;
-    }
-    var r = _sp2.call(this, a[0], null);
-    var tb = document.querySelector('#page-awards .tab[onclick*="\'' + a[1] + '\'"]');
-    showTab(a[0], a[1], tb);
-    return r;
-  };
-  // Season Awards and WAR have their own season pickers, so the Years/Team bar hides on those tabs
-  var _st = showTab;
-  showTab = function(page, tab, btn) {
-    var r = _st.apply(this, arguments);
-    if (page === 'awards') { var fb = document.querySelector('.filters'); if (fb) { fb.style.display = (tab === 'season' || tab === 'war') ? 'none' : ''; if (typeof syncHeaderHeight === 'function') syncHeaderHeight(); } }
-    return r;
-  };
-})();
-
-// ── Overview: the latest season at a glance, per XI and its leading players
-
-
 // ════ Site settings ════
 var SITE_CONFIG = {
   // Visitor counts (GoatCounter, free, no cookies). Make an account at goatcounter.com, then put your code here,
@@ -10791,10 +10764,8 @@ var SITE_CONFIG = {
   var count = function(path) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: document.title }); } catch (e) {} };
   sc.onload = function() { var a = document.querySelector('.page.active'); count('/' + (a ? a.id.replace('page-', '') : 'overview')); };
   document.head.appendChild(sc);
-  var _sp3 = showPage;
-  showPage = function(name) { var r = _sp3.apply(this, arguments); count('/' + name); return r; };
-  var _st3 = showTab;
-  showTab = function(page, tab) { var r = _st3.apply(this, arguments); count('/' + page + '/' + tab); return r; };
+  onPageShown(function(name) { count('/' + name); });
+  onTabShown(function(page, tab) { count('/' + page + '/' + tab); });
 })();
 
 // ── Overview: fantasy league in season (April to September), live from the fantasy game's database
@@ -11925,8 +11896,7 @@ async function shareProfileCard(player) {
     if (_mcFind(date, team, opponent)) return openMatchCentre(date, team, opponent);
     return _om.apply(this, arguments);
   };
-  var _sp4 = showPage;
-  showPage = function(name) { var r = _sp4.apply(this, arguments); if (name !== 'match') updateURL({ d: null, t: null, o: null, tab: null }); return r; };
+  onPageShown(function(name) { if (name !== 'match') updateURL({ d: null, t: null, o: null, tab: null }); });
   var _adl = applyDeepLink;
   applyDeepLink = function() {
     if (getURLParam('page') === 'match' && getURLParam('d') && getURLParam('t')) { openMatchCentre(getURLParam('d'), getURLParam('t'), getURLParam('o'), getURLParam('tab')); return; }
@@ -12707,7 +12677,7 @@ function _pgHeadMore() {
     p.addEventListener('click', function() { p.classList.toggle('pg-open'); });
   });
 }
-(function() { var _spM = showPage; showPage = function() { var r = _spM.apply(this, arguments); setTimeout(_pgHeadMore, 30); return r; }; })();
+onPageShown(function() { setTimeout(_pgHeadMore, 30); });
 
 // ── jump links along the top of a player profile
 
@@ -12757,7 +12727,7 @@ function _focusableScrollers() {
     w.setAttribute('aria-label', h ? h.textContent.trim().slice(0, 80) : 'Table');
   });
 }
-(function() { var _spF = showPage; showPage = function() { var r = _spF.apply(this, arguments); setTimeout(_focusableScrollers, 60); setTimeout(_focusableScrollers, 600); return r; }; })();
+onPageShown(function() { setTimeout(_focusableScrollers, 60); setTimeout(_focusableScrollers, 600); });
 // ════ Scouting: an opponent's league season on their scouting report, and Scout links on the next fixtures ════
 var SC = { xi: '', req: 0 };
 function _scClub(team) { return _crestKey(String(team || '').replace(/\s+\d+(?:st|nd|rd|th)(?:\s+xi)?$/i, '')); }
@@ -14778,7 +14748,7 @@ function renderStPotmCal() {
 
 
 // ════ Hessle Live: today's games on the Watch page (stream, team sheet, scorecard, head-to-head, fantasy) ════
-// Rows come from LIVE_SCORES (132-off-season.js). Old rows lack newer fields (innings card, sheet, ...): every render tolerates that.
+// Rows come from LIVE_SCORES (the live-scores file). Old rows lack newer fields (innings card, sheet, ...): every render tolerates that.
 // The tab bodies are hlLive / hlScorecard / hlH2H / hlFantasy, defined in the files that follow; until they exist a tab is empty.
 var HL = { team: null, tab: 'live' };
 var HL_TABS = [['live', 'Live'], ['scorecard', 'Scorecard'], ['h2h', 'Rivals'], ['scout', 'Scouting'], ['fantasy', 'Fantasy']];
@@ -16429,6 +16399,7 @@ function renderLeagueLive() {
   }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(loadLeagueLive, 1800); }); else setTimeout(loadLeagueLive, 1800);
+onPageShown(function() { lgLiveCatchUp(); });
 // ════ League live: "If it finished now" — the division's table with today's games added, by the league's points rules ════
 // Win 10, tie 5. The losing side gets a bonus: batting second, 4 for 90%+ of the first innings score, 2 for 75–90%;
 // bowling second, 4 for taking 8–9 wickets, 2 for 6–7. Weather (abandoned, cancelled): 4 each. Conceded: the other
@@ -16710,7 +16681,7 @@ function lpvOpen(i, btn) {
 }
 // ── Phone bar: a red glass lens slides to the section you're on (stretching as it travels, then settling), follows
 // your finger if you drag along the bar, and lets go on the nearest tab. Every movement answers a touch; none with
-// reduced motion. The bar shrinking while you scroll is in 103-search-and-phone-menu.js.
+// reduced motion. The bar shrinking while you scroll is in the phone-menu file.
 (function() {
   var bar = document.getElementById('tabbar'); if (!bar) return;
   var lens = bar.querySelector('.tb-lens'); if (!lens) return;
@@ -16733,14 +16704,13 @@ function lpvOpen(i, btn) {
     ], { duration: 360 + 40 * d, easing: 'cubic-bezier(.25,.8,.3,1)' }).finished.then(function() { lens.style.transition = ''; }, function() {});
     place(to);
   }
-  // follow the lit tab (syncTabbar in 129 lights it whenever the page changes)
+  // follow the lit tab (syncTabbar, in the phone-bar file, lights it whenever a page is shown)
   function follow() {
     var i = -1; btns.forEach(function(b, j) { if (b.classList.contains('active')) i = j; });
     if (i < 0) { lens.classList.add('off'); pos = null; return; }
     lens.classList.remove('off'); slideTo(i);
   }
-  var sync = syncTabbar;
-  syncTabbar = function(name) { sync(name); follow(); };
+  onPageShown(follow);
   follow();
 
   // touch: a press squeezes the icon; a drag along the bar moves the lens with your finger
