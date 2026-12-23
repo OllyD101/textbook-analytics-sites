@@ -1,5 +1,5 @@
 // ════ Hessle Live: today's games on the Watch page (stream, team sheet, scorecard, head-to-head, fantasy) ════
-// Rows come from LIVE_SCORES (132-off-season.js). Old rows lack newer fields (innings card, sheet, ...): every render tolerates that.
+// Rows come from LIVE_SCORES (the live-scores file). Old rows lack newer fields (innings card, sheet, ...): every render tolerates that.
 // The tab bodies are hlLive / hlScorecard / hlH2H / hlFantasy, defined in the files that follow; until they exist a tab is empty.
 var HL = { team: null, tab: 'live' };
 var HL_TABS = [['live', 'Live'], ['scorecard', 'Scorecard'], ['h2h', 'Rivals'], ['scout', 'Scouting'], ['fantasy', 'Fantasy']];

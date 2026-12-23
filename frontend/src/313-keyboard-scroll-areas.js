@@ -18,4 +18,4 @@ function _focusableScrollers() {
     w.setAttribute('aria-label', h ? h.textContent.trim().slice(0, 80) : 'Table');
   });
 }
-(function() { var _spF = showPage; showPage = function() { var r = _spF.apply(this, arguments); setTimeout(_focusableScrollers, 60); setTimeout(_focusableScrollers, 600); return r; }; })();
+onPageShown(function() { setTimeout(_focusableScrollers, 60); setTimeout(_focusableScrollers, 600); });

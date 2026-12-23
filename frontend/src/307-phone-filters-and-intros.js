@@ -22,7 +22,7 @@ function _pgHeadMore() {
     p.addEventListener('click', function() { p.classList.toggle('pg-open'); });
   });
 }
-(function() { var _spM = showPage; showPage = function() { var r = _spM.apply(this, arguments); setTimeout(_pgHeadMore, 30); return r; }; })();
+onPageShown(function() { setTimeout(_pgHeadMore, 30); });
 
 // ── jump links along the top of a player profile
 

@@ -38,6 +38,6 @@ def test_fantasy_and_cards_are_counted():
 
 
 def test_only_the_real_site_counts():
-    for f in [ROOT / "frontend/src/130-site-settings.js", DOCS / "fantasy.html", DOCS / "cards.html"]:
+    for f in [ROOT / "frontend/src/250-visitor-counts.js", DOCS / "fantasy.html", DOCS / "cards.html"]:
         src = f.read_text()
         assert re.search(r"textbookanalytics\\.co\\.uk", src), f"{f.name} should only count on textbookanalytics.co.uk"

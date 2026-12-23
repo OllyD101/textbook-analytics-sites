@@ -113,3 +113,4 @@ function renderLeagueLive() {
   }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(loadLeagueLive, 1800); }); else setTimeout(loadLeagueLive, 1800);
+onPageShown(function() { lgLiveCatchUp(); });

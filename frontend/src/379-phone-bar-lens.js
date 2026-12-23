@@ -1,6 +1,6 @@
 // ── Phone bar: a red glass lens slides to the section you're on (stretching as it travels, then settling), follows
 // your finger if you drag along the bar, and lets go on the nearest tab. Every movement answers a touch; none with
-// reduced motion. The bar shrinking while you scroll is in 103-search-and-phone-menu.js.
+// reduced motion. The bar shrinking while you scroll is in the phone-menu file.
 (function() {
   var bar = document.getElementById('tabbar'); if (!bar) return;
   var lens = bar.querySelector('.tb-lens'); if (!lens) return;
@@ -23,14 +23,13 @@
     ], { duration: 360 + 40 * d, easing: 'cubic-bezier(.25,.8,.3,1)' }).finished.then(function() { lens.style.transition = ''; }, function() {});
     place(to);
   }
-  // follow the lit tab (syncTabbar in 129 lights it whenever the page changes)
+  // follow the lit tab (syncTabbar, in the phone-bar file, lights it whenever a page is shown)
   function follow() {
     var i = -1; btns.forEach(function(b, j) { if (b.classList.contains('active')) i = j; });
     if (i < 0) { lens.classList.add('off'); pos = null; return; }
     lens.classList.remove('off'); slideTo(i);
   }
-  var sync = syncTabbar;
-  syncTabbar = function(name) { sync(name); follow(); };
+  onPageShown(follow);
   follow();
 
   // touch: a press squeezes the icon; a drag along the bar moves the lens with your finger

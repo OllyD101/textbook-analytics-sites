@@ -117,8 +117,7 @@ async function shareProfileCard(player) {
     if (_mcFind(date, team, opponent)) return openMatchCentre(date, team, opponent);
     return _om.apply(this, arguments);
   };
-  var _sp4 = showPage;
-  showPage = function(name) { var r = _sp4.apply(this, arguments); if (name !== 'match') updateURL({ d: null, t: null, o: null, tab: null }); return r; };
+  onPageShown(function(name) { if (name !== 'match') updateURL({ d: null, t: null, o: null, tab: null }); });
   var _adl = applyDeepLink;
   applyDeepLink = function() {
     if (getURLParam('page') === 'match' && getURLParam('d') && getURLParam('t')) { openMatchCentre(getURLParam('d'), getURLParam('t'), getURLParam('o'), getURLParam('tab')); return; }

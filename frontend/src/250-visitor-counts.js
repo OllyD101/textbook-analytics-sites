@@ -9,10 +9,8 @@
   var count = function(path) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: document.title }); } catch (e) {} };
   sc.onload = function() { var a = document.querySelector('.page.active'); count('/' + (a ? a.id.replace('page-', '') : 'overview')); };
   document.head.appendChild(sc);
-  var _sp3 = showPage;
-  showPage = function(name) { var r = _sp3.apply(this, arguments); count('/' + name); return r; };
-  var _st3 = showTab;
-  showTab = function(page, tab) { var r = _st3.apply(this, arguments); count('/' + page + '/' + tab); return r; };
+  onPageShown(function(name) { count('/' + name); });
+  onTabShown(function(page, tab) { count('/' + page + '/' + tab); });
 })();
 
 // ── Overview: fantasy league in season (April to September), live from the fantasy game's database

@@ -66,16 +66,6 @@ window.addEventListener('popstate', function(e) {
     });
   }, { passive: true });
 })();
-function showTab(page, tab, btn) {
-  document.querySelectorAll(`#page-${page} .sub-page`).forEach(p=>p.classList.remove('active'));
-  document.getElementById(`${page}-${tab}`).classList.add('active');
-  document.querySelectorAll(`#page-${page} .tab`).forEach(t=>t.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  // On mobile, scroll tabs into view
-  if(btn && window.innerWidth <= 768) btn.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
-}
-
-
 function gsOpenLeaguePlayer(id) {   // a league player's card from anywhere: their latest season in one division, as League › Leaders shows it
   gsLeagueLoad(function() {
     if (!_gsLeague) return;

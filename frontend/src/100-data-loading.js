@@ -78,8 +78,7 @@ function _scheduleDetailData() {
   var go = function() { if (_scheduleDetailData.done) return; _scheduleDetailData.done = true; _loadDetailData(); };
   var act = document.querySelector('.page.active');
   if (act && act.id !== 'page-overview') return go();
-  var _sp = showPage;
-  showPage = function(name) { var r = _sp.apply(this, arguments); if (name !== 'overview') go(); return r; };
+  onPageShown(function(name) { if (name !== 'overview') go(); });
   setTimeout(go, 6000);
 }
 var _detailLoading = null;

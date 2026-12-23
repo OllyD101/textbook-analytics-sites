@@ -13,9 +13,6 @@ function syncTabbar(name) {
     b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("showPage('" + name + "'") === 0 && (!lt || (typeof LG !== 'undefined' && LG.t === lt)));
   });
 }
-(function() {
-  var _sp = showPage;
-  showPage = function(name, btn) { var r = _sp.apply(this, arguments); try { syncTabbar(name); } catch (e) {} return r; };
-  syncTabbar((document.querySelector('.page.active') || { id: 'page-overview' }).id.replace('page-', ''));
-})();
+onPageShown(syncTabbar);
+syncTabbar((document.querySelector('.page.active') || { id: 'page-overview' }).id.replace('page-', ''));
 
