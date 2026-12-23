@@ -33,7 +33,7 @@ document.addEventListener('click', function(e) {
   var tr = e.target.closest && e.target.closest('tbody tr');
   if (!tr || tr.classList.contains('show-more-row')) return;
   var t = tr.closest('table'); if (!t || MATCH_ROW_TABLES.indexOf(t.id) === -1 || tr.cells.length < 3) return;
-  var date = tr.cells[0].dataset.iso || tr.cells[0].textContent.trim(), team = (tr.cells[1].textContent.match(/1st|2nd/) || [])[0], opp = tr.cells[2].textContent.trim();
+  var date = tr.cells[0].dataset.iso || tr.cells[0].textContent.trim(), team = (tr.cells[1].textContent.match(/1st|2nd|3rd/) || [])[0], opp = tr.cells[2].textContent.trim();
   if (date && team && opp) openMatchDetail(date, opp, team);
 });
 

@@ -5,24 +5,8 @@ function renderHomeAway() {
   const m = getFiltered(CRICKET_DATA.matches);
   const home = m.filter(r=>r['Home/Away']==='Home');
   const away = m.filter(r=>r['Home/Away']==='Away');
-  const hw=home.filter(r=>r.Result==='W').length, aw=away.filter(r=>r.Result==='W').length;
-  const hpct=home.length?Math.round(hw/home.length*100):0;
-  const apct=away.length?Math.round(aw/away.length*100):0;
-  const havg=home.length?Math.round(home.reduce((s,r)=>s+(r['Runs Scored']||0),0)/home.length):0;
-  const aavg=away.length?Math.round(away.reduce((s,r)=>s+(r['Runs Scored']||0),0)/away.length):0;
-  const hcon=home.length?Math.round(home.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/home.length):0;
-  const acon=away.length?Math.round(away.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/away.length):0;
 
-  document.getElementById('ha-kpis').innerHTML = `
-    <div class="kpi green"><div class="kpi-val">${hpct}%</div><div class="kpi-label">Home Win %</div></div>
-    <div class="kpi blue"><div class="kpi-val">${apct}%</div><div class="kpi-label">Away Win %</div></div>
-    <div class="kpi"><div class="kpi-val">${havg}</div><div class="kpi-label">Avg Home Score</div></div>
-    <div class="kpi amber"><div class="kpi-val">${aavg}</div><div class="kpi-label">Avg Away Score</div></div>
-    <div class="kpi"><div class="kpi-val">${hcon}</div><div class="kpi-label">Avg Conceded Home</div></div>
-    <div class="kpi"><div class="kpi-val">${acon}</div><div class="kpi-label">Avg Conceded Away</div></div>
-    <div class="kpi"><div class="kpi-val">${home.length}</div><div class="kpi-label">Home Matches</div></div>
-    <div class="kpi"><div class="kpi-val">${away.length}</div><div class="kpi-label">Away Matches</div></div>
-  `;
+  trHomeFront(m);
 
   const years = [...new Set(m.map(r=>r.Date.slice(0,4)))].sort();
 

@@ -1,37 +1,25 @@
 // ============================================================
 // OVERVIEW — NRR
 // ============================================================
+// overs as a decimal: 24.3 is 24 and a half
+function _ovDec(o) {
+  if(!o||o==='') return 0;
+  const s=String(o); const parts=s.split('.');
+  return parseInt(parts[0]||0)+(parseInt(parts[1]||0)/10)*10/6;
+}
 function renderNRR() {
   const m = getFiltered(CRICKET_DATA.matches);
-  function parseOvers(o) {
-    if(!o||o==='') return 0;
-    const s=String(o); const parts=s.split('.');
-    return parseInt(parts[0]||0)+(parseInt(parts[1]||0)/10)*10/6;
-  }
 
-  const totalRS=m.reduce((s,r)=>s+(r['Runs Scored']||0),0);
-  const totalRC=m.reduce((s,r)=>s+(r['Runs Conceded']||0),0);
-  const totalOB=m.reduce((s,r)=>s+parseOvers(r['Overs Batted']),0);
-  const totalOBw=m.reduce((s,r)=>s+parseOvers(r['Overs Bowled']),0);
-  const rrFor=totalOB>0?(totalRS/totalOB).toFixed(3):'-';
-  const rrAgainst=totalOBw>0?(totalRC/totalOBw).toFixed(3):'-';
-  const nrr=totalOB>0&&totalOBw>0?(totalRS/totalOB-totalRC/totalOBw).toFixed(3):'-';
 
-  document.getElementById('nrr-kpis').innerHTML=`
-    <div class="kpi ${parseFloat(nrr)>=0?'green':''}"><div class="kpi-val">${nrr}</div><div class="kpi-label">Overall NRR</div></div>
-    <div class="kpi blue"><div class="kpi-val">${rrFor}</div><div class="kpi-label">Run Rate For</div></div>
-    <div class="kpi"><div class="kpi-val">${rrAgainst}</div><div class="kpi-label">Run Rate Against</div></div>
-    <div class="kpi amber"><div class="kpi-val">${Math.round(totalRS)}</div><div class="kpi-label">Total Runs Scored</div></div>
-    <div class="kpi"><div class="kpi-val">${Math.round(totalRC)}</div><div class="kpi-label">Total Runs Conceded</div></div>
-  `;
+  trNrrFront(m);
 
   const years=[...new Set(m.map(r=>r.Date.slice(0,4)))].sort();
   const nrrData=years.map(y=>{
     const ym=m.filter(r=>r.Date.slice(0,4)===y);
     const rs=ym.reduce((s,r)=>s+(r['Runs Scored']||0),0);
     const rc=ym.reduce((s,r)=>s+(r['Runs Conceded']||0),0);
-    const ob=ym.reduce((s,r)=>s+parseOvers(r['Overs Batted']),0);
-    const obw=ym.reduce((s,r)=>s+parseOvers(r['Overs Bowled']),0);
+    const ob=ym.reduce((s,r)=>s+_ovDec(r['Overs Batted']),0);
+    const obw=ym.reduce((s,r)=>s+_ovDec(r['Overs Bowled']),0);
     const rrf=ob>0?rs/ob:0; const rra=obw>0?rc/obw:0;
     return {y,rs,rc,ob:ob.toFixed(1),obw:obw.toFixed(1),rrf:rrf.toFixed(3),rra:rra.toFixed(3),nrr:(rrf-rra).toFixed(3),matches:ym.length};
   });
@@ -59,67 +47,12 @@ function themeColor(name) { return getComputedStyle(document.documentElement).ge
 
 function renderCloseGames() {
   const m = getFiltered(CRICKET_DATA.matches);
-  // Close = decided by ≤20 runs (batting first result) or opponent lost last 2 wickets
-  // We detect close run-chase: |scored-conceded|<=20 when batting second
-  // Or last wicket standing: wickets lost=10 with margin ≤20, or wickets taken=10 with conceded close
-  const close=[], comfortable=[];
-  m.forEach(r=>{
-    if(r.Result!=='W'&&r.Result!=='L') return;
-    const hesslesBatFirst = r['Bat/Field First']==='Bat';
-    const scored   = r['Runs Scored']||0;
-    const conceded = r['Runs Conceded']||0;
-    const wktsTaken = r['Wickets Taken']||0; // wickets Hessle bowlers took
-    const wktsLost  = r['Wickets Lost']||0;  // wickets Hessle batters lost
-
-    // Bat/Field First = what HESSLE did first
-    // Hessle BATS first  → set a total → WIN by runs, LOSS by wickets (opponent chased)
-    // Hessle FIELDS first → opponent set total → WIN by wickets (Hessle chased), LOSS by runs
-
-    let margin, marginLabel, isClose;
-
-    if(hesslesBatFirst) {
-      if(r.Result==='W') {
-        // Hessle set total, defended it — won by runs
-        margin = scored - conceded;
-        marginLabel = margin + ' run' + (margin!==1?'s':'');
-        isClose = margin <= 20;
-      } else {
-        // Opponent chased Hessle's total — lost by wickets opponent had remaining
-        margin = 10 - wktsTaken;
-        marginLabel = margin + ' wicket' + (margin!==1?'s':'');
-        isClose = margin <= 2;
-      }
-    } else {
-      // Hessle fielded first — opponent set total, Hessle chased
-      if(r.Result==='W') {
-        // Hessle chased successfully — won by wickets Hessle had remaining
-        margin = 10 - wktsLost;
-        marginLabel = margin + ' wicket' + (margin!==1?'s':'');
-        isClose = margin <= 2;
-      } else {
-        // Hessle couldn't reach the target — lost by runs
-        margin = conceded - scored;
-        marginLabel = margin + ' run' + (margin!==1?'s':'');
-        isClose = margin <= 20;
-      }
-    }
-
-    if(isClose) close.push({...r, margin, marginLabel, hesslesBatFirst});
-    else comfortable.push(r);
-  });
-
+  const {close, other: comfortable} = _trClose(m);   // 20 runs or fewer, or 2 wickets or fewer
   const cw=close.filter(r=>r.Result==='W').length, comw=comfortable.filter(r=>r.Result==='W').length;
   const cpct=close.length?Math.round(cw/close.length*100):0;
   const compct=comfortable.length?Math.round(comw/comfortable.length*100):0;
 
-  document.getElementById('close-kpis').innerHTML=`
-    <div class="kpi"><div class="kpi-val">${close.length}</div><div class="kpi-label">Close Games</div></div>
-    <div class="kpi ${cpct>=50?'green':''}"><div class="kpi-val">${cpct}%</div><div class="kpi-label">Win % in Close Games</div></div>
-    <div class="kpi amber"><div class="kpi-val">${comfortable.length}</div><div class="kpi-label">Comfortable Games</div></div>
-    <div class="kpi ${compct>=50?'green':''}"><div class="kpi-val">${compct}%</div><div class="kpi-label">Win % Comfortable</div></div>
-    <div class="kpi"><div class="kpi-val">${cw}</div><div class="kpi-label">Close Game Wins</div></div>
-    <div class="kpi red"><div class="kpi-val">${close.length-cw}</div><div class="kpi-label">Close Game Losses</div></div>
-  `;
+  trCloseFront(close, comfortable);
 
   makeChart('chartClose1',{type:'bar',data:{labels:['Close (≤20 runs/2 wkts)','Comfortable'],datasets:[
     {label:'Win %',data:[cpct,compct],backgroundColor:[cpct,compct].map(v => v >= 50 ? themeColor('--green') : themeColor('--red')),borderRadius:4}
