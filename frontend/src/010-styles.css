@@ -2110,7 +2110,7 @@ button.tr-bar{min-height:172px;border-radius:8px;cursor:pointer}.tr-bar b{font:7
 /* what's missing (126-whats-missing.js) */
 .gap-note{margin:0 0 14px;font-size:.84rem;line-height:1.5;color:#c3ccd4}
 .gap-more{font:inherit;color:var(--accent2);background:none;border:0;padding:4px 0;min-height:24px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.ab-card .gap-t{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}.ab-card .gap-t th,.ab-card .gap-t td{padding:8px 2px;font-size:.8rem;letter-spacing:0;text-transform:none;white-space:normal;border-bottom:1px solid var(--border);text-align:left}.ab-card .gap-t .num{text-align:right}.ab-card .gap-t .gap-low{color:#f0a63a;font-weight:700}
+.ab-card .gap-t{width:100%;min-width:0;border-collapse:collapse}.ab-card .gap-t th,.ab-card .gap-t td{padding:8px 2px;font-size:.8rem;letter-spacing:0;text-transform:none;white-space:normal;border-bottom:1px solid var(--border);text-align:left}.ab-card .gap-t .num{text-align:right}.ab-card .gap-t .gap-low{color:#f0a63a;font-weight:700}
 #potm-cards:not(.open)>.table-card:nth-child(n+7),#potm-cards.open>.potm-more{display:none}
 .potm-more,.lgr-more,.pf2-more{grid-column:1/-1;display:block;width:100%;min-height:44px;margin-top:10px;font-size:.88rem;color:var(--text)}
 /* About */
@@ -2119,4 +2119,4 @@ button.tr-bar{min-height:172px;border-radius:8px;cursor:pointer}.tr-bar b{font:7
 .ab-card h2{margin:0 0 8px;font-family:'Barlow Condensed',sans-serif;font-size:1.45rem;line-height:1.15}.ab-card h3{margin:18px 0 6px;font-size:.98rem}.ab-card h3:first-child{margin-top:0}
 .ab-card p,.ab-card li{font-size:.92rem;line-height:1.6;color:#c3ccd4}.ab-card p{margin:0 0 10px}.ab-card p:last-child{margin-bottom:0}.ab-card ul{margin:0 0 12px;padding-left:20px}.ab-card li{margin-bottom:5px}.ab-card strong{color:var(--text)}
 .ab-fold{max-width:760px}
-.ab-card .gap-t th{font-size:.75rem;padding:8px 0}.gap-t th:nth-child(1){width:19%}.gap-t th:nth-child(2){width:17%}.gap-t th:nth-child(3){width:16%}.gap-t th:nth-child(4){width:15%}.gap-t th:nth-child(5){width:33%}
+.ab-card .gap-t th{font-size:.75rem;padding:8px 3px}
