@@ -33,8 +33,10 @@ def test_trends_and_records_views(browser, site_url):
     assert on() == ["Chase & Defend"]
     row().nth(2).click()
     assert page.evaluate(ACTIVE) == "trends" and page.locator("#trends-nrr").is_visible() and on() == ["Net Run Rate"]
+    page.wait_for_function("() => !_navRestoring"); page.wait_for_timeout(600)   # page changes under half a second apart are one Back step
     page.evaluate("() => showPage('records')")
     assert row().all_inner_texts() == ["All-time records", "Streaks"]
+    page.wait_for_timeout(600)
     row().nth(1).click()
     assert page.evaluate(ACTIVE) == "streaks" and on() == ["Streaks"]
     assert page.evaluate("() => [...document.querySelectorAll('.page.active .sec-strip .on')].map(b => b.textContent)") == ["Club Records"]
