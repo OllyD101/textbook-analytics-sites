@@ -185,6 +185,10 @@ fixtures file for start times; with no fixtures for today, nothing is sent.
 `?page=league`). Leave "Send it" unticked first: the run's log shows the message without sending it. Links have to
 be pages on the site. It goes to everyone with "Club news" ticked (on unless they untick it).
 
+If a result alert reaches nobody (the database down, a key expired), it's kept in `pipeline/unsent_results.json` and the next
+update tries again; after three days it's dropped. The daily health check mentions any that are waiting. Alerts only ever go
+to the real notification services (Google, Apple, Mozilla, Microsoft): the list is in `notify.py` and `alerts/push_setup.sql`.
+
 ## YouTube streams
 
 Home games are streamed on youtube.com/@HessleCricketClub, and the site shows them in three places:

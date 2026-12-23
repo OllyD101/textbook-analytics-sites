@@ -684,6 +684,46 @@ def prune_partnerships(data, report):
     return len(bad)
 
 
+def add_unbroken_stands(data):
+    """When no wicket fell there's no fall of wickets to read, but the whole total is the opening pair's stand (200 unbroken
+    v Brandesburton in 2020 was missing). Both batters have to be not out. Returns how many were added."""
+    have, n = {(p["Date"], p["Team"]) for p in data.get("partnerships", [])}, 0
+    for m in data["matches"]:
+        k, total = (m["Date"], m["Team"]), m.get("Runs Scored")
+        if k in have or m.get("Wickets Lost") != 0 or not isinstance(total, (int, float)) or total <= 0:
+            continue
+        bat = sorted((r for r in data["batting"] if (r["Date"], r["Team"]) == k and r.get("Dismissal") != "DNB"), key=lambda r: r.get("Pos") or 99)
+        if len(bat) != 2 or any(r.get("Dismissal") != "Not Out" for r in bat):
+            continue
+        row = {"Date": m["Date"], "Team": m["Team"], "Opponent": m["Opponent"], "Wicket": 1, "Runs": total,
+               "Batter1": bat[0]["Batter"], "Batter2": bat[1]["Batter"], "Unbroken": True}
+        if not partnership_problems([row], 0, {r["Batter"]: r.get("Runs") or 0 for r in bat}, {r["Batter"] for r in bat}, total):
+            data.setdefault("partnerships", []).append(row); n += 1
+    return n
+
+
+def fix_overs_in_the_maidens_column(data, report):
+    """2nd XI v Roos, 10 July 2010: the scorer typed every bowler's overs as maidens, so the card read "307/5 in 0 overs" with
+    44 maidens. Only when a whole attack has no overs and everyone has "maidens". Returns how many games were put right."""
+    games, n = {}, 0
+    for r in data["bowling"]:
+        games.setdefault((r["Date"], r["Team"]), []).append(r)
+    for k, rows in games.items():
+        if len(rows) < 3 or any(r.get("Overs") for r in rows) or not all((r.get("Maidens") or 0) > 0 for r in rows):
+            continue
+        balls = sum(6 * r["Maidens"] for r in rows)
+        for r in rows:
+            o = r["Maidens"]
+            r.update({"Overs": o, "Maidens": 0, "Balls": 6 * o, "Economy": round((r.get("Runs") or 0) / o, 2),
+                      "Strike Rate": round(6 * o / r["Wickets"], 2) if r.get("Wickets") else 0, "Opp Overs": r.get("Opp Overs") or balls // 6})
+        for m in data["matches"]:
+            if (m["Date"], m["Team"]) == k and not m.get("Overs Bowled"):
+                m["Overs Bowled"] = balls // 6
+        report["warnings"].append(f"{k[0]} {k[1]} XI: overs had been typed in the maidens column - moved across")
+        n += 1
+    return n
+
+
 def apply_manual(data, report):
     """MoTM and PotM aren't on Play-Cricket scorecards, so they come from two small CSVs."""
     motm_path = os.path.join(HERE, "manual", "motm.csv")
@@ -937,7 +977,9 @@ def main():
         # automatic awards first (match ratings, or Match Value frozen once given), then any captain overrides
         acfg = cfg["awards"]
         today = date.fromisoformat(os.environ["PIPELINE_TODAY"]) if os.environ.get("PIPELINE_TODAY") else None  # tests only
+        fixed = fix_overs_in_the_maidens_column(data, report)   # before the awards, which rate the bowling
         report["pruned"] = prune_partnerships(data, report)
+        fixed += add_unbroken_stands(data)
         n_awards = drop_placeholder_awards(data, report)
         if acfg.get("method") == "ratings":   # every award from the match ratings, as shown on the site
             n_awards += award_by_ratings(data, acfg, report, today=today)
@@ -950,7 +992,7 @@ def main():
             report["errors"] += problems
             write_report(report, names)
             sys.exit("Blocking data problems - nothing was published. See the report.")
-        if report["added"] or report["amended"] or report["removed"] or report["enriched"] or report.get("pruned") or n_awards or os.environ.get("FORCE_WRITE"):
+        if report["added"] or report["amended"] or report["removed"] or report["enriched"] or report.get("pruned") or fixed or n_awards or os.environ.get("FORCE_WRITE"):
             save_site_data(data_path, data, fwd)
             write_new_results(data, report)
             write_meta(os.path.join(os.path.dirname(data_path), "data-meta.json"), data)

@@ -78,13 +78,13 @@ function trHomeFront(m) {
     '<div class="tr-grid"><div>' + _trCard('Season by season', 'win percentage', _trYears('ha', rows, 'Home', 'Away', _trPct, _trMax(rows))) + '</div><div>' + _trScores('At home', H, 'Away', A) + '</div></div>';
 }
 // ── Net run rate
-function trNrrFront(m) {
-  var el = document.getElementById('tr-nrr'); if (!el) return; TR.draw.nrr = function() { trNrrFront(m); };
+function trNrrFront(m, all) {
+  var el = document.getElementById('tr-nrr'); if (!el) return; TR.draw.nrr = function() { trNrrFront(m, all); };
   var rate = function(L, r, o) { var ov = L.reduce(function(s, x) { return s + _ovDec(x[o]); }, 0); return ov ? L.reduce(function(s, x) { return s + (x[r] || 0); }, 0) / ov : null; };
   var f = rate(m, 'Runs Scored', 'Overs Batted'), a = rate(m, 'Runs Conceded', 'Overs Bowled'); if (f == null || a == null) { el.innerHTML = '<div class="st-none big">No overs recorded for these games.</div>'; return; }
   var d = f - a, f2 = function(v) { return v.toFixed(2); };
   var rows = _trSeasons(m, function() { return true; }, function() { return true; }).map(function(r) { var L = m.filter(function(x) { return x.Date.slice(0, 4) === r.y; }); return { y: r.y, a: rate(L, 'Runs Scored', 'Overs Batted'), b: rate(L, 'Runs Conceded', 'Overs Bowled') }; });
-  el.innerHTML = _trHero(_trEye('Run rate', m.length), d >= 0.1 ? 'We score faster than we concede' : d <= -0.1 ? 'They score faster than we do' : 'There’s next to nothing in it', 'Runs an over, across every game. Net run rate is one minus the other.',
+  el.innerHTML = _trHero(_trEye('Run rate', m.length), d >= 0.1 ? 'We score faster than we concede' : d <= -0.1 ? 'They score faster than we do' : 'There’s next to nothing in it', 'Runs an over' + (all > m.length ? ' in the ' + m.length + ' of ' + all + ' games with both sides’ overs recorded' : ', across every game') + '. Net run rate is one minus the other.',
       [['We score', f2(f), 'an over'], ['We concede', f2(a), 'an over'], ['Net run rate', (d > 0 ? '+' : d < 0 ? '−' : '') + f2(Math.abs(d)), '', d >= 0.1 ? 'good' : d <= -0.1 ? 'bad' : '']]) +
     _trCard('Season by season', 'runs an over', _trYears('nrr', rows, 'We score', 'We concede', f2, _trMax(rows)));
 }

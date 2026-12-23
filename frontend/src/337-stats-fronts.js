@@ -45,7 +45,7 @@ function stLB(cat, key, yr, team, min) {
     if (cat === 'batting') {
       var ru = r.Runs || 0;
       x.runs += ru; if (!_ST_NO.test(r.Dismissal || '')) x.outs++;
-      if (realBalls(r)) { x.sr = (x.sr || 0) + ru; x.balls += r.Balls; }
+      if (realBalls(r)) { x.sr = (x.sr || 0) + ru; x.balls += r.Balls; x.bi = (x.bi || 0) + 1; }
       if (key === 'sixes') x.v += r['6s'] || 0;
       if (key === 'fifties' && ru >= 50) x.v++;
       if (key === 'hundreds' && ru >= 100) x.v++;
@@ -67,7 +67,7 @@ function stLB(cat, key, yr, team, min) {
     if (cat === 'batting') {
       if (key === 'runs') v = x.runs;
       else if (key === 'avg') v = x.c >= min && x.outs ? x.runs / x.outs : null;
-      else if (key === 'sr') v = x.c >= min && x.balls ? x.sr / x.balls * 100 : null;
+      else if (key === 'sr') v = x.bi >= (min || 1) && x.balls ? x.sr / x.balls * 100 : null;
       else v = x.v;
       d = key === 'avg' || key === 'sr' ? (v == null ? '' : v.toFixed(1)) : key === 'highscore' ? v + (x.no ? '*' : '') : _stNum(v);
     } else if (cat === 'bowling') {
@@ -79,7 +79,7 @@ function stLB(cat, key, yr, team, min) {
       d = key === 'avg' ? (v == null ? '' : v.toFixed(1)) : key === 'econ' ? (v == null ? '' : v.toFixed(2)) : key === 'bestfigs' ? x.bw + '/' + x.br : _stNum(v);
     } else v = x.v, d = _stNum(v);
     if (v == null || (v <= 0 && key !== 'bestfigs')) return;
-    out.push({ name: n, v: v, d: d, c: games ? (games[n] || x.c) : x.c });
+    out.push({ name: n, v: v, d: d, c: games ? (games[n] || x.c) : key === 'sr' ? x.bi : x.c });   // strike rate: the innings it really rests on
   });
   var low = (cat === 'bowling' && (key === 'avg' || key === 'econ'));
   out.sort(function(p, q) { return low ? p.v - q.v : q.v - p.v; });
@@ -152,7 +152,7 @@ function renderStBat() {
     _stCard('Average', stLB('batting', 'avg', yr, t, mn), 'inns', _stSQjs('batting', 'avg', mn)),
     _stCard('High score', stLB('batting', 'highscore', yr, t), 'inns', _stSQjs('batting', 'highscore')),
     _stCard('Sixes', stLB('batting', 'sixes', yr, t), 'inns', _stSQjs('batting', 'sixes')),
-    _stCard('Strike rate', stLB('batting', 'sr', yr, t, mn), 'inns', _stSQjs('batting', 'sr', mn)),
+    _stCard('Strike rate', stLB('batting', 'sr', yr, t, mn), 'inns with balls recorded', _stSQjs('batting', 'sr', mn)),
     _stCard('50+ scores', stLB('batting', 'fifties', yr, t), 'inns', _stSQjs('batting', 'fifties')),
     _stCard('Most runs', runs, 'inns', _stSQjs('batting', 'runs'))].join('');
   var inns = _stRows('batting', yr, t).filter(function(r) { return (r.Runs || 0) >= (yr ? 100 : 0); }).sort(function(p, q) { return (q.Runs || 0) - (p.Runs || 0) || (p.Date < q.Date ? -1 : 1); });
@@ -292,7 +292,7 @@ function renderStRecords() {
   });
   var pts = (D.partnerships || []), cmpPt = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); }, rankPt = _stRanker(pts, cmpPt);
   pts.filter(function(r) { return String(r.Date).slice(0, 4) === yr; }).forEach(function(r) {
-    var rk = rankPt(r); if (rk.rank <= 5) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'stand', 'highest stand ever'), r.Runs + (r.Unbroken ? '*' : ''), r.Batter1 + ' & ' + r.Batter2, _stOrd(r.Wicket) + ' wicket · v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter1, r.Opponent, 1, _stMC(r))]);
+    var rk = rankPt(r); if (rk.rank <= 5) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'stand', 'highest stand on record'), r.Runs + (r.Unbroken ? '*' : ''), r.Batter1 + ' & ' + r.Batter2, _stOrd(r.Wicket) + ' wicket · v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter1, r.Opponent, 1, _stMC(r))]);
   });
   [['batting', 'Runs', 'runs'], ['bowling', 'Wickets', 'wickets']].forEach(function(c) {
     var nf = c[0] === 'batting' ? 'Batter' : 'Bowler', s = {};

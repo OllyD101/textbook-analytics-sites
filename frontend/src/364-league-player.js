@@ -26,7 +26,7 @@ function lgOpenPlayer(id, btn) {
     var T = o.f.teams, b = o.bat, w = o.bowl;
     var bt = b ? (b[2] == null ? '–' : _esc(String(b[2])) + (lgNotOut(b[4]) ? '*' : '')) + (b[3] ? ' <small>(' + _esc(String(b[3])) + ')</small>' : '') : '<small>did not bat</small>';
     var wt = w ? _esc(String(w[5] || 0)) + '/' + _esc(String(w[4] || 0)) + ' <small>(' + _esc(String(w[2] || '').replace(/\.0$/, '')) + ')</small>' : '';
-    var nc = !lgTotalsOk(o.g) ? '<small class="lgp-nc" title="The scorecard doesn’t add up to the total">not counted</small>' : '';
+    var nc = !lgTotalsOk(o.g) ? '<small class="lgp-nc" title="The batting and extras don’t add up to the total. The game still counts.">card doesn’t add up</small>' : '';
     var dt = new Date(o.g.d + 'T12:00:00'), ds = isNaN(dt) ? o.g.d : dt.toLocaleDateString('en-GB', five ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
     return '<div class="lgp-g" data-d="' + _esc(o.g.d) + '"><span class="lgp-d">' + _esc(ds) + '</span><span class="lgp-o">' + _lgBadge(T[o.opp] || '') + '<span>v ' + _esc(lgShort(T[o.opp] || '', T)) + '</span></span>' +
       '<span class="lgp-b">' + bt + (wt ? '<br>' + wt : '') + nc + '</span>' + (lgHasCard(o.g) ? '<button type="button" class="lgr-sc" onclick="lgOpenCard(' + o.g.id + ',this,\'' + String(o.f.season).replace(/[^0-9]/g, '') + '\',\'' + String(o.f.xi || '').replace(/[^0-9a-z]/gi, '') + '\')">Scorecard</button>' : '<span></span>') + '</div>';
