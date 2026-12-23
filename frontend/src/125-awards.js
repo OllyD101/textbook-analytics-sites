@@ -11,7 +11,7 @@ function openMotmScorecard(date, opponent, team) {
   document.getElementById('motm-sc-meta').textContent = date + ' · ' + match['Home/Away'];
 
   var scoresEl = document.getElementById('motm-sc-scores');
-  var vsStyle = 'style="font-family:Bebas Neue,sans-serif;font-size:1.2rem;color:var(--muted)"';
+  var vsStyle = 'style="font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:1.2rem;color:var(--muted)"';
   scoresEl.innerHTML =
     '<div class="match-score-box"><div class="match-score">' + match['Runs Scored'] + '/' + match['Wickets Lost'] + '</div><div class="match-score-label">Hessle</div></div>' +
     '<div ' + vsStyle + '>VS</div>' +
@@ -154,7 +154,7 @@ function renderMilestoneCardCanvas(card) {
 
     // Big stat
     ctx.fillStyle = '#ffffff';
-    _fitText(ctx, card.statBig, W - 120, 260, "'Bebas Neue', sans-serif", '400', 100);
+    _fitText(ctx, card.statBig, W - 120, 260, "'Barlow Condensed', sans-serif", '700', 100);
     ctx.fillText(card.statBig, W/2, 470);
 
     // Stat label

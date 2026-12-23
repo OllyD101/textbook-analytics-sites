@@ -783,9 +783,9 @@ a.sd-opp{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--a
 .pg-head p{color:var(--muted);font-size:0.9rem;line-height:1.5;margin:4px 0 0;max-width:75ch;}
 @media(max-width:768px){.pg-head{margin-bottom:14px;padding-bottom:10px;}.pg-head h1{font-size:1.35rem;}.pg-head p{font-size:0.84rem;}}
 .pg-scope{font-size:0.75rem;color:var(--muted);margin:-8px 0 16px;}
-#bat-tiles .sd-tile-v,#bowl-tiles .sd-tile-v,#field-tiles .sd-tile-v{font-variant-numeric:tabular-nums;}
-#bat-tiles a,#bowl-tiles a,#field-tiles a{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--muted);}
-#bat-tiles a:hover,#bowl-tiles a:hover,#field-tiles a:hover{color:var(--link);}
+#bat-tiles .sd-tile-v,#bowl-tiles .sd-tile-v{font-variant-numeric:tabular-nums;}
+#bat-tiles a,#bowl-tiles a{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--muted);}
+#bat-tiles a:hover,#bowl-tiles a:hover{color:var(--link);}
 
 /* ---- cleaner tables: readable headings, clearer stripes, headings that stay visible, top-three markers */
 thead th{text-transform:none;letter-spacing:0;font-size:0.78rem;font-weight:600;padding:10px 14px;}
@@ -1238,14 +1238,14 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .mc2-sv small{font-size:1rem;color:var(--muted);}
 .mc2-sumgrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:24px;align-items:start;}
 .mc2-story{padding:28px 30px;}
-.mc2-h1{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:2.75rem;line-height:1.05;letter-spacing:-1px;margin:10px 0 14px;}
+.mc2-h1{font-weight:800;font-size:2.4rem;line-height:1.1;letter-spacing:-.8px;margin:10px 0 14px;}
 .mc2-h1.sm{font-size:2.2rem;margin:8px 0 8px;}
-.mc2-stand{font-family:'Fraunces',Georgia,serif;font-size:1.2rem;line-height:1.45;color:#b7c1cd;margin:0 0 20px;}
-.mc2-stand.sm{font-family:'Inter',sans-serif;font-size:.98rem;margin:0;}
+.mc2-stand{font-size:1.1rem;line-height:1.45;color:#b7c1cd;margin:0 0 20px;}
+.mc2-stand.sm{font-size:.98rem;margin:0;}
 .mc2-cols{columns:2;column-gap:30px;font-size:1rem;line-height:1.7;color:#d3dae3;border-top:1px solid var(--border);padding-top:18px;}
 .mc2-cols p{margin:0 0 14px;break-inside:avoid-column;}
 .mc2-cols a,.mc2-know a,.mc2-rn a,.mc2-sn a,.mc2-t a,.mc2-dnb a,.mc2-hb a,.mc2-ld a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(214,58,70,.7);text-underline-offset:3px;}
-.mc2-drop{float:left;font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:3.9rem;line-height:.85;padding:6px 8px 0 0;color:var(--r3);}
+.mc2-drop{float:left;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:3.9rem;line-height:.85;padding:6px 8px 0 0;color:var(--r3);}
 .mc2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
 .mc2-calls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border-top:1px solid var(--border);padding-top:18px;margin-top:8px;}
 .mc2-calls b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.7rem;line-height:1;}
@@ -1276,7 +1276,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .mc2-seg button.on{background:var(--text);color:#0c1016;font-weight:700;}
 .mc2-inn{margin-bottom:26px;}
 .mc2-innh{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--border);padding-bottom:10px;margin-bottom:14px;flex-wrap:wrap;}
-.mc2-innh h2{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:1.85rem;}
+.mc2-innh h2{margin:0;font-weight:800;font-size:1.6rem;letter-spacing:-.4px;}
 .mc2-innt{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.1rem;line-height:1;}
 .mc2-inng{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start;}
 .mc2-col{display:flex;flex-direction:column;gap:16px;min-width:0;}
@@ -2608,7 +2608,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 /* ── Batting / Bowling / Fielding fronts, Records book, Awards tabs ── */
 #page-batting,#page-bowling,#page-fielding,#page-records,#page-awards{position:relative;isolation:isolate}
 #page-batting::before,#page-bowling::before,#page-fielding::before,#page-records::before,#page-awards::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.16),transparent) 0 0/70% 100% no-repeat,radial-gradient(closest-side,rgba(61,127,224,.09),transparent) 100% 0/60% 90% no-repeat}
-#bat-tiles,#bowl-tiles,#field-tiles{display:none}
+#bat-tiles,#bowl-tiles{display:none}
 .st{width:100%;box-sizing:border-box;margin-bottom:8px}.rail-host.active:has(> .chart-fold[open]) > .st:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > .st-sec-more:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > .pg-head:not(.chart-fold ~ *){grid-column:1 / -1}#potm-cards{display:none}
 .st-ctrls{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin:-6px 0 14px}
 .st-seg{display:inline-flex;background:rgba(13,17,23,.7);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:3px}
@@ -2645,7 +2645,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 .st-link{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;color:#a8b3bd;font:inherit;font-size:.8rem;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(168,179,189,.4);text-underline-offset:3px}
 .st-link svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.st-link:hover{color:#e6edf3}
 .st-grid2,.st-grid3,.st-grid4{display:grid;gap:14px;align-items:start}
-.st-grid2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}.st-grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.st-grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.st-grid2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}.st-grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.st-w2{grid-column:span 2}.st-grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .st-card{background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;min-width:0}
 .st-card h3{margin:0 0 8px;font-size:.95rem;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.st-card h3 small{font-size:.72rem;color:#8b949e;font-weight:500}
 .st-row{display:flex;align-items:center;gap:11px;width:100%;padding:7px 0;border:0;border-top:1px solid rgba(255,255,255,.06);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -2718,7 +2718,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
   .st-hero.cut .st-kpis{margin-bottom:16px}
   .st-pod{gap:6px}.st-pod-n{font-size:.72rem}.st-pod-c.p1 .st-pod-b{height:110px}.st-pod-c.p2 .st-pod-b{height:88px}.st-pod-c.p3 .st-pod-b{height:72px}.st-pod-b .st-big{font-size:1.7rem}.st-pod-c.p1 .st-pod-b .st-big{font-size:2.1rem}
   .st-face.pod{width:46px;height:46px}.st-pod-c.p1 .st-face.pod{width:56px;height:56px}
-  .st-grid2,.st-grid3,.st-grid4{grid-template-columns:minmax(0,1fr)}.st-inns{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st-inn{padding:12px}.st-inn-m .st-big{font-size:1.7rem}.st-inn-m .st-face{width:32px;height:32px}
+  .st-grid2,.st-grid3,.st-grid4{grid-template-columns:minmax(0,1fr)}.st-w2{grid-column:auto}.st-inns{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.st-inn{padding:12px}.st-inn-m .st-big{font-size:1.7rem}.st-inn-m .st-face{width:32px;height:32px}
   .st-rec .st-big{font-size:2.1rem}.st-aw{padding:16px}.st-aw-h h2{font-size:1.3rem}.st-pos-row{gap:8px}.st-pos-p,.st-pos-p img{height:120px}.st-pos-p .st-face.xl{width:74px;height:74px;margin-bottom:24px}.st-pos-n{padding:8px}.st-pos-n b{font-size:.8rem}.st-pos-n small{font-size:.68rem}
   .st-potm{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.st-tl-r{grid-template-columns:44px repeat(3,minmax(0,1fr));gap:8px}.st-tl-c .st-face{display:none}.st-tl-c span:last-child{font-size:.74rem;white-space:normal}.st-tl-y{font-size:1.05rem}
 }
@@ -3355,9 +3355,8 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <!-- FIELDING -->
 <div id="page-fielding" class="page">
   <header class="pg-head"><h1>Fielding</h1><p>Catches, run-outs and wicketkeeping, for the team and for every player.</p></header>
-  <div id="st-field" class="st"></div><div class="st-sec st-sec-more"><h2>Full fielding stats</h2></div>
-  <div id="field-tiles"></div>
-  <div class="kpi-row" id="fielding-kpis"></div>
+  <div id="st-field" class="st"></div>
+  <details class="tr-more"><summary>Charts and full tables</summary>
   <div class="charts-grid">
     <div class="chart-card"><div class="chart-title">Top Fielders (Catches + Run Outs)</div><div class="chart-wrap"><canvas id="chartFielders"></canvas></div></div>
     <div class="chart-card"><div class="chart-title">Wicketkeepers (Catches + Stumpings)</div><div class="chart-wrap"><canvas id="chartKeepers"></canvas></div></div>
@@ -3377,13 +3376,14 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
     </tr></thead><tbody></tbody></table></div>
   </div>
   <div class="table-card" style="margin-top:16px">
-    <div class="table-header"><span class="table-title">Best Bowler–Fielder Catch Partnerships</span></div>
+    <div class="table-header"><span class="table-title">Bowler and catcher</span></div>
     <div class="table-wrap"><table id="tblBowlField"><thead><tr>
       <th onclick="sortTable('tblBowlField',0)">Bowler</th>
       <th onclick="sortTable('tblBowlField',1)">Fielder</th>
       <th onclick="sortTable('tblBowlField',2)">Catches</th>
     </tr></thead><tbody></tbody></table></div>
   </div>
+  </details>
 </div>
 
 <!-- COMPARE -->
@@ -5317,13 +5317,6 @@ function renderFielding() {
   const fp={};
   fRows.forEach(r=>{const name=r.Fielder;if(!name||NOT_PLAYERS.has(name))return;if(!fp[name])fp[name]={name,catches:0,runouts:0};if((r.Dismissal||'').toLowerCase()==='caught')fp[name].catches++;else fp[name].runouts++;});
   const fStats=Object.values(fp).map(v=>({...v,total:v.catches+v.runouts})).sort((a,b)=>b.total-a.total);
-  document.getElementById('fielding-kpis').innerHTML=`
-    <div class="kpi"><div class="kpi-val">${fRows.length}</div><div class="kpi-label">Field Dismissals</div></div>
-    <div class="kpi green"><div class="kpi-val">${fRows.filter(r=>(r.Dismissal||'').toLowerCase()==='caught').length}</div><div class="kpi-label">Catches</div></div>
-    <div class="kpi amber"><div class="kpi-val">${fRows.filter(r=>(r.Dismissal||'').toLowerCase()==='run out').length}</div><div class="kpi-label">Run Outs</div></div>
-    <div class="kpi blue"><div class="kpi-val">${kRows.length}</div><div class="kpi-label">WK Dismissals</div></div>
-    <div class="kpi"><div class="kpi-val">${kRows.filter(r=>(r.Dismissal||'').toLowerCase()==='stumping').length}</div><div class="kpi-label">Stumpings</div></div>
-  `;
   document.querySelector('#tblFielding tbody').innerHTML=fStats.map(s=>`<tr><td><strong>${s.name}</strong></td><td>${s.catches}</td><td>${s.runouts}</td><td class="highlight">${s.total}</td></tr>`).join('');
   if (typeof initTableLimit === 'function') initTableLimit('tblFielding');
   const kp={};
@@ -5709,20 +5702,6 @@ function renderBowlTiles() {
     eco && [eco.econ, 'Best economy', sdLink(eco.name) + ' \u00b7 ' + eco.overs + ' overs \u00b7 ' + (minB / 6) + '+ overs'],
     bf && [bf.Wickets + '/' + (bf.Runs || 0), 'Best figures', sdLink(bf.Bowler) + ' \u00b7 v ' + _esc(bf.Opponent) + ', ' + _shortDate(bf.Date)]
   ]) + '<p class="pg-scope">Leaders for ' + pageTileScope() + '</p>';
-}
-function renderFieldTiles() {
-  var el = document.getElementById('field-tiles'); if (!el) return;
-  var count = function(rows, col, pred) { var t = {}; rows.forEach(function(r) { if (r[col] && pred(r)) t[r[col]] = (t[r[col]] || 0) + 1; }); var k = Object.keys(t).sort(function(a, b) { return t[b] - t[a]; })[0]; return k ? [k, t[k]] : null; };
-  var f = getFiltered(CRICKET_DATA.fielding), k = getFiltered(CRICKET_DATA.keeping);
-  var low = function(r) { return (r.Dismissal || '').toLowerCase(); };
-  var ct = count(f, 'Fielder', function(r) { return low(r) === 'caught'; }), ro = count(f, 'Fielder', function(r) { return low(r) === 'run out'; });
-  var kp = count(k, 'Keeper', function() { return true; }), stp = count(k, 'Keeper', function(r) { return low(r) === 'stumping'; });
-  el.innerHTML = sdTiles([
-    ct && [ct[1], 'Most catches', sdLink(ct[0]) + ' \u00b7 in the field'],
-    ro && [ro[1], 'Most run-outs', sdLink(ro[0])],
-    kp && [kp[1], 'Most wicketkeeping dismissals', sdLink(kp[0])],
-    stp && [stp[1], 'Most stumpings', sdLink(stp[0])]
-  ]) + '<p class="pg-scope">Leaders for ' + pageTileScope() + ' \u00b7 team totals below</p>';
 }
 
 // ---------- shared pieces for the scorecard views
@@ -6682,16 +6661,10 @@ function renderBowlExtras() {
 // FIELDING — BOWLER-FIELDER PARTNERSHIPS
 // ============================================================
 function renderBowlerFielderPartnerships() {
-  const fRows=getFiltered(CRICKET_DATA.fielding).filter(r=>(r.Dismissal||'').toLowerCase()==='caught'&&r.Bowler&&r.Fielder);
-  const pairs={};
-  fRows.forEach(r=>{
-    const key=r.Bowler+'|||'+r.Fielder;
-    pairs[key]=(pairs[key]||0)+1;
-  });
-  const pairList=Object.entries(pairs).map(([k,v])=>{const[bowler,fielder]=k.split('|||');return{bowler,fielder,catches:v};}).sort((a,b)=>b.catches-a.catches);
-  document.querySelector('#tblBowlField tbody').innerHTML=pairList.slice(0,20).map(p=>`<tr>
-    <td><strong>${p.bowler}</strong></td><td><strong>${p.fielder}</strong></td>
-    <td class="highlight">${p.catches}</td>
+  const {pairs,cb}=_fldPairs();
+  document.querySelector('#tblBowlField tbody').innerHTML=pairs.concat(cb).sort((a,b)=>b.v-a.v).slice(0,20).map(p=>`<tr>
+    <td><strong>${p.bowler}</strong></td><td>${p.name===p.bowler?'Caught and bowled':'<strong>'+p.name+'</strong>'}</td>
+    <td class="highlight">${p.v}</td>
   </tr>`).join('');
 }
 
@@ -7774,7 +7747,7 @@ function openMotmScorecard(date, opponent, team) {
   document.getElementById('motm-sc-meta').textContent = date + ' · ' + match['Home/Away'];
 
   var scoresEl = document.getElementById('motm-sc-scores');
-  var vsStyle = 'style="font-family:Bebas Neue,sans-serif;font-size:1.2rem;color:var(--muted)"';
+  var vsStyle = 'style="font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:1.2rem;color:var(--muted)"';
   scoresEl.innerHTML =
     '<div class="match-score-box"><div class="match-score">' + match['Runs Scored'] + '/' + match['Wickets Lost'] + '</div><div class="match-score-label">Hessle</div></div>' +
     '<div ' + vsStyle + '>VS</div>' +
@@ -7917,7 +7890,7 @@ function renderMilestoneCardCanvas(card) {
 
     // Big stat
     ctx.fillStyle = '#ffffff';
-    _fitText(ctx, card.statBig, W - 120, 260, "'Bebas Neue', sans-serif", '400', 100);
+    _fitText(ctx, card.statBig, W - 120, 260, "'Barlow Condensed', sans-serif", '700', 100);
     ctx.fillText(card.statBig, W/2, 470);
 
     // Stat label
@@ -10114,7 +10087,7 @@ function shareSeasonTeamCard() {
     ctx.font = '700 30px "Inter", sans-serif';
     ctx.fillText('HESSLE CRICKET CLUB', W/2, 230);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '400 64px "Bebas Neue", sans-serif';
+    ctx.font = '700 64px "Barlow Condensed", sans-serif';
     ctx.fillText('TEAM OF THE SEASON', W/2, 300);
     ctx.fillStyle = '#e6edf3';
     ctx.font = '600 32px "Inter", sans-serif';
@@ -10539,17 +10512,7 @@ var KPI_BOARDS = [
       .map(function(r) { return { player: r.player, value: _plural(r.months.length, 'month', 'months') }; }); } },
   { box: 'awards-kpis', match: /Most Player of Season/i, title: 'Most Player of the Season awards', note: function() { return 'Top 10, all time (by WAR, one winner per XI each season)'; },
     rows: function() { var w = getPlayerOfSeasonWins(); return Object.keys(w).sort(function(a, b) { return w[b].length - w[a].length; })
-      .map(function(p) { return { player: p, value: _plural(w[p].length, 'season', 'seasons'), detail: w[p].map(function(x) { return x.year + ' ' + x.team; }).join(', ') }; }); } },
-  { box: 'fielding-kpis', match: /^Field Dismissals$/i, title: 'Most fielding dismissals', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.fielding), function(r) { return r.Fielder; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'fielding-kpis', match: /^Catches$/i, title: 'Most catches', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.fielding), function(r) { return r.Fielder; }, function(r) { return (r.Dismissal || '').toLowerCase() === 'caught' ? 1 : 0; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'fielding-kpis', match: /^Run Outs$/i, title: 'Most run outs', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.fielding), function(r) { return r.Fielder; }, function(r) { return (r.Dismissal || '').toLowerCase() === 'run out' ? 1 : 0; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'fielding-kpis', match: /^WK Dismissals$/i, title: 'Most wicketkeeping dismissals', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'fielding-kpis', match: /^Stumpings$/i, title: 'Most stumpings', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }, function(r) { return (r.Dismissal || '').toLowerCase() === 'stumping' ? 1 : 0; }).map(function(e) { return { player: e.player, value: e.n }; }); } }
+      .map(function(p) { return { player: p, value: _plural(w[p].length, 'season', 'seasons'), detail: w[p].map(function(x) { return x.year + ' ' + x.team; }).join(', ') }; }); } }
 ];
 function markKpiBoards() {
   KPI_BOARDS.forEach(function(b, i) {
@@ -14503,7 +14466,7 @@ function _stLink(t, js) { return '<button type="button" class="st-link" onclick=
 function _stCard(title, rows, unit, sq, n, lt) {
   var body = rows.slice(0, n || 5).map(function(r, i) {
     return '<button type="button" class="st-row' + (i ? '' : ' top') + '" onclick="' + _stProf(r.name) + '"><span class="st-rk">' + (i + 1) + '</span>' + _stFace(r.name, i ? '' : 'gold') +
-      '<span class="st-nm"><b>' + _esc(r.name) + '</b>' + (unit ? '<small>' + r.c + ' ' + unit + '</small>' : '') + '</span><b class="st-v">' + r.d + '</b></button>';
+      '<span class="st-nm"><b>' + _esc(r.label || r.name) + '</b>' + (r.sub || unit ? '<small>' + (r.sub || r.c + ' ' + unit) + '</small>' : '') + '</span><b class="st-v">' + r.d + '</b></button>';
   }).join('') || '<div class="st-none">Nobody yet</div>';
   return '<section class="st-card"><h3>' + title + '</h3>' + body + (sq ? '<div class="st-cardf">' + _stLink(lt || 'Full list in Stat Query', sq) + '</div>' : '') + '</section>';
 }
@@ -14632,10 +14595,38 @@ function renderStField() {
     _stCard('Run outs', stLB('fielding', 'runouts', yr, t), 'games', _stSQjs('fielding', 'runouts'))].join('');
   var row2 = yr ? [_stCard('Catches · all time', stLB('fielding', 'catches', '', t), 'games', 'stSQ(\'fielding\',\'catches\',\'\',\'' + t + '\')'),
     _stCard('Stumpings · all time', stLB('fielding', 'stumpings', '', t), 'games', 'stSQ(\'fielding\',\'stumpings\',\'\',\'' + t + '\')'),
-    _stCard('Run outs · all time', stLB('fielding', 'runouts', '', t), 'games', 'stSQ(\'fielding\',\'runouts\',\'\',\'' + t + '\')')].join('') : _stCard('All dismissals', dis, 'games', _stSQjs('fielding', 'dismissals'));
+    _stCard('Run outs · all time', stLB('fielding', 'runouts', '', t), 'games', 'stSQ(\'fielding\',\'runouts\',\'\',\'' + t + '\')')].join('') : '';
   el.innerHTML = _stCtrls() + _stHero('MOST DISMISSALS · ' + _esc(_stScope()).toUpperCase(), _esc(a.name) + ', ' + a.v + ' dismissal' + (a.v > 1 ? 's' : ''), sub, right, 'cut') +
     '<div class="st-sec"><h2>' + (yr ? (yr === '*' ? _stYL(yr) : yr) : 'All time') + '</h2></div><div class="st-grid3">' + row1 + '</div>' +
-    '<div class="st-sec"><h2>' + (yr ? 'All time' : 'Everything else') + '</h2></div><div class="st-grid3">' + row2 + '</div>';
+    '<div class="st-sec"><h2>Everything else</h2></div><div class="st-grid3">' + _stCard('All dismissals', dis, 'games', _stSQjs('fielding', 'dismissals')) + _stFieldMore() + '</div>' +
+    (yr ? '<div class="st-sec"><h2>All time</h2></div><div class="st-grid3">' + row2 + '</div>' : '');
+}
+// Who catches off whom, counting wicketkeepers' catches; { pairs, cb } most first. cb: caught and bowled
+function _fldPairs() {
+  var p = {}, c = {}, list = function(o) { return Object.keys(o).map(function(k) { return o[k]; }).sort(function(a, b) { return b.v - a.v; }); };
+  getFiltered(getSqFieldingRows()).forEach(function(r) {
+    if ((r.Dismissal || '').toLowerCase() !== 'caught' || !r.Bowler || !r.Fielder || NOT_PLAYERS.has(r.Bowler) || NOT_PLAYERS.has(r.Fielder)) return;
+    var own = r.Bowler === r.Fielder, o = own ? c : p, k = r.Bowler + '|' + r.Fielder;
+    o[k] = o[k] || { name: r.Fielder, bowler: r.Bowler, v: 0 }; o[k].d = ++o[k].v;
+  });
+  return { pairs: list(p), cb: list(c) };
+}
+function stFieldAll(id) {   // open the full tables at one of them
+  var d = document.querySelector('#page-fielding .tr-more'), t = document.getElementById(id); if (!d || !t) return;
+  d.open = true; t.closest('.table-card').scrollIntoView({ block: 'start' });
+}
+function _stFieldMore() {
+  var k = {}, low = function(r) { return (r.Dismissal || '').toLowerCase(); }, pr = _fldPairs();
+  getFiltered(CRICKET_DATA.keeping).forEach(function(r) { if (!r.Keeper || NOT_PLAYERS.has(r.Keeper)) return; var o = k[r.Keeper] = k[r.Keeper] || { name: r.Keeper, v: 0, s: 0 }; o.d = ++o.v; if (low(r) === 'stumping') o.s++; });
+  var keep = Object.keys(k).map(function(n) { var o = k[n], c = o.v - o.s; o.sub = c + ' catch' + (c === 1 ? '' : 'es') + ', ' + o.s + ' stumping' + (o.s === 1 ? '' : 's'); return o; }).sort(function(a, b) { return b.v - a.v; });
+  var pairs = pr.pairs.slice(0, 5).map(function(x) { return Object.assign({ label: 'c ' + x.name + ' b ' + x.bowler }, x); });
+  // every dismissal, including the ones the scorecard doesn't credit to a named player
+  var A = CRICKET_DATA._all || CRICKET_DATA, f = getFiltered(A.fielding), w = getFiltered(A.keeping), n = function(l, d) { return _stNum(l.filter(function(r) { return low(r) === d; }).length); };
+  var box = function(l, v) { return '<div class="tr-box"><small>' + l + '</small><b>' + v + '</b></div>'; };
+  return _stCard('Wicketkeepers', keep, '', keep.length > 5 ? "stFieldAll('tblKeeping')" : '', 5, 'All wicketkeepers') +
+    _stCard('Bowler and catcher', pairs, '', pr.pairs.length > 5 ? "stFieldAll('tblBowlField')" : '', 5, 'More pairs') +
+    _stCard('Caught and bowled', pr.cb, '', '') +
+    '<section class="st-card st-w2"><h3>The whole club</h3><div class="tr-boxes">' + box('Catches in the field', n(f, 'caught')) + box('Run outs', n(f, 'run out')) + box('Catches by the keeper', n(w, 'caught')) + box('Stumpings', n(w, 'stumping')) + '</div></section>';
 }
 
 // ── Records book

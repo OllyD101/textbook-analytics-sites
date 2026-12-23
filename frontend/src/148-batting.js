@@ -97,7 +97,7 @@ function _stLink(t, js) { return '<button type="button" class="st-link" onclick=
 function _stCard(title, rows, unit, sq, n, lt) {
   var body = rows.slice(0, n || 5).map(function(r, i) {
     return '<button type="button" class="st-row' + (i ? '' : ' top') + '" onclick="' + _stProf(r.name) + '"><span class="st-rk">' + (i + 1) + '</span>' + _stFace(r.name, i ? '' : 'gold') +
-      '<span class="st-nm"><b>' + _esc(r.name) + '</b>' + (unit ? '<small>' + r.c + ' ' + unit + '</small>' : '') + '</span><b class="st-v">' + r.d + '</b></button>';
+      '<span class="st-nm"><b>' + _esc(r.label || r.name) + '</b>' + (r.sub || unit ? '<small>' + (r.sub || r.c + ' ' + unit) + '</small>' : '') + '</span><b class="st-v">' + r.d + '</b></button>';
   }).join('') || '<div class="st-none">Nobody yet</div>';
   return '<section class="st-card"><h3>' + title + '</h3>' + body + (sq ? '<div class="st-cardf">' + _stLink(lt || 'Full list in Stat Query', sq) + '</div>' : '') + '</section>';
 }
@@ -226,10 +226,38 @@ function renderStField() {
     _stCard('Run outs', stLB('fielding', 'runouts', yr, t), 'games', _stSQjs('fielding', 'runouts'))].join('');
   var row2 = yr ? [_stCard('Catches · all time', stLB('fielding', 'catches', '', t), 'games', 'stSQ(\'fielding\',\'catches\',\'\',\'' + t + '\')'),
     _stCard('Stumpings · all time', stLB('fielding', 'stumpings', '', t), 'games', 'stSQ(\'fielding\',\'stumpings\',\'\',\'' + t + '\')'),
-    _stCard('Run outs · all time', stLB('fielding', 'runouts', '', t), 'games', 'stSQ(\'fielding\',\'runouts\',\'\',\'' + t + '\')')].join('') : _stCard('All dismissals', dis, 'games', _stSQjs('fielding', 'dismissals'));
+    _stCard('Run outs · all time', stLB('fielding', 'runouts', '', t), 'games', 'stSQ(\'fielding\',\'runouts\',\'\',\'' + t + '\')')].join('') : '';
   el.innerHTML = _stCtrls() + _stHero('MOST DISMISSALS · ' + _esc(_stScope()).toUpperCase(), _esc(a.name) + ', ' + a.v + ' dismissal' + (a.v > 1 ? 's' : ''), sub, right, 'cut') +
     '<div class="st-sec"><h2>' + (yr ? (yr === '*' ? _stYL(yr) : yr) : 'All time') + '</h2></div><div class="st-grid3">' + row1 + '</div>' +
-    '<div class="st-sec"><h2>' + (yr ? 'All time' : 'Everything else') + '</h2></div><div class="st-grid3">' + row2 + '</div>';
+    '<div class="st-sec"><h2>Everything else</h2></div><div class="st-grid3">' + _stCard('All dismissals', dis, 'games', _stSQjs('fielding', 'dismissals')) + _stFieldMore() + '</div>' +
+    (yr ? '<div class="st-sec"><h2>All time</h2></div><div class="st-grid3">' + row2 + '</div>' : '');
+}
+// Who catches off whom, counting wicketkeepers' catches; { pairs, cb } most first. cb: caught and bowled
+function _fldPairs() {
+  var p = {}, c = {}, list = function(o) { return Object.keys(o).map(function(k) { return o[k]; }).sort(function(a, b) { return b.v - a.v; }); };
+  getFiltered(getSqFieldingRows()).forEach(function(r) {
+    if ((r.Dismissal || '').toLowerCase() !== 'caught' || !r.Bowler || !r.Fielder || NOT_PLAYERS.has(r.Bowler) || NOT_PLAYERS.has(r.Fielder)) return;
+    var own = r.Bowler === r.Fielder, o = own ? c : p, k = r.Bowler + '|' + r.Fielder;
+    o[k] = o[k] || { name: r.Fielder, bowler: r.Bowler, v: 0 }; o[k].d = ++o[k].v;
+  });
+  return { pairs: list(p), cb: list(c) };
+}
+function stFieldAll(id) {   // open the full tables at one of them
+  var d = document.querySelector('#page-fielding .tr-more'), t = document.getElementById(id); if (!d || !t) return;
+  d.open = true; t.closest('.table-card').scrollIntoView({ block: 'start' });
+}
+function _stFieldMore() {
+  var k = {}, low = function(r) { return (r.Dismissal || '').toLowerCase(); }, pr = _fldPairs();
+  getFiltered(CRICKET_DATA.keeping).forEach(function(r) { if (!r.Keeper || NOT_PLAYERS.has(r.Keeper)) return; var o = k[r.Keeper] = k[r.Keeper] || { name: r.Keeper, v: 0, s: 0 }; o.d = ++o.v; if (low(r) === 'stumping') o.s++; });
+  var keep = Object.keys(k).map(function(n) { var o = k[n], c = o.v - o.s; o.sub = c + ' catch' + (c === 1 ? '' : 'es') + ', ' + o.s + ' stumping' + (o.s === 1 ? '' : 's'); return o; }).sort(function(a, b) { return b.v - a.v; });
+  var pairs = pr.pairs.slice(0, 5).map(function(x) { return Object.assign({ label: 'c ' + x.name + ' b ' + x.bowler }, x); });
+  // every dismissal, including the ones the scorecard doesn't credit to a named player
+  var A = CRICKET_DATA._all || CRICKET_DATA, f = getFiltered(A.fielding), w = getFiltered(A.keeping), n = function(l, d) { return _stNum(l.filter(function(r) { return low(r) === d; }).length); };
+  var box = function(l, v) { return '<div class="tr-box"><small>' + l + '</small><b>' + v + '</b></div>'; };
+  return _stCard('Wicketkeepers', keep, '', keep.length > 5 ? "stFieldAll('tblKeeping')" : '', 5, 'All wicketkeepers') +
+    _stCard('Bowler and catcher', pairs, '', pr.pairs.length > 5 ? "stFieldAll('tblBowlField')" : '', 5, 'More pairs') +
+    _stCard('Caught and bowled', pr.cb, '', '') +
+    '<section class="st-card st-w2"><h3>The whole club</h3><div class="tr-boxes">' + box('Catches in the field', n(f, 'caught')) + box('Run outs', n(f, 'run out')) + box('Catches by the keeper', n(w, 'caught')) + box('Stumpings', n(w, 'stumping')) + '</div></section>';
 }
 
 // ── Records book
