@@ -96,7 +96,7 @@ async function _loadDetailOnce() {
   } catch (e) { console.warn('data-detail.json not loaded', e); }
   DETAIL_READY = true;
   if (typeof SD !== 'undefined') SD._ix = null;
-  if (typeof _globalSearchIndex !== 'undefined') _globalSearchIndex = null;
+  if (typeof _searchIndex !== 'undefined') _searchIndex = null;
   Object.keys(PAGE_RENDERERS).forEach(function(p) { _pageStale[p] = true; });
   var act = document.querySelector('.page.active'), name = act ? act.id.replace('page-', '') : 'overview';
   if (name !== 'overview') {

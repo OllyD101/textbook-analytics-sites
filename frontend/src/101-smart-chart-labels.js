@@ -275,7 +275,7 @@ var PAGE_RENDERERS = {
   matches: ['renderMatchesPage'],
   bestxi: ['renderTeamPicker', 'renderSquadDepth'],
   methodology: ['renderMethodologyMeta'],
-  fingerprints: ['renderFingerprints'], weather: ['renderWeather'], network: ['renderNetwork'], streaks: ['renderStreaksPage'],
+  weather: ['renderWeather'], network: ['renderNetwork'], streaks: ['renderStreaksPage'],
   chasing: ['renderChasing', 'renderDefending'],
   awards: ['renderStAwards', 'renderAwards'],
   league: ['renderLg'],
@@ -297,7 +297,7 @@ function _safeRun(fn, name) { try { fn(); } catch (e) { console.error(name + ' f
 // Pages you've left: the last few stay drawn; older heavy ones go back to the empty layout they had before their
 // first draw, and are drawn again when you return (phones were holding 50,000+ page elements after a long visit).
 var PAGE_KEEP = 3;
-var PAGE_FORGETTABLE = ['records', 'batting', 'bowling', 'fielding', 'awards', 'fingerprints', 'network', 'streaks', 'form', 'chasing', 'trends', 'weather'];
+var PAGE_FORGETTABLE = ['records', 'batting', 'bowling', 'fielding', 'awards', 'network', 'streaks', 'form', 'chasing', 'trends', 'weather'];
 var _pageSeen = [], _pageBlank = {};
 function _pageForget(name) {
   _pageSeen = _pageSeen.filter(function(n) { return n !== name; }); _pageSeen.push(name);

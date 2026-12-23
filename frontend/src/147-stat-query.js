@@ -53,6 +53,8 @@ function sqxReset() { SQX.stack = []; SQX.sort = null; SQX.keep = null; sqReset(
 function sqxAsk(e) {
   if (e) e.preventDefault();
   var v = (document.getElementById('sqxQ') || {}).value || ''; if (!v.trim()) return;
+  var q = null; try { q = askParse(v); } catch (err) {}
+  if (!q || !q.meas) { openSearch(v.trim()); return; }   // a player, a club, "Callis v Driffield": the main search answers those
   SQX.stack = []; document.getElementById('askBox').value = v.trim(); askRun();
 }
 function sqxCopy() {

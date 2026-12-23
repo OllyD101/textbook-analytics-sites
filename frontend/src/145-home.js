@@ -86,10 +86,42 @@ function renderHub() {
   q.addEventListener('keydown', function(e) { if (e.key === 'Escape') { q.value = ''; hbAnswer(); } });
   el.querySelectorAll('[data-ex]').forEach(function(b) { b.onclick = function() { q.value = b.dataset.ex; hbAnswer(); q.focus(); }; });
   el.querySelectorAll('.hb-score[data-mc]').forEach(function(b) { b.onclick = function() { var a = b.dataset.mc.split('|'); openMatchCentre(a[0], a[1], a.slice(2).join('|')); }; });
+  _hbBoxSeen(q);
   scNextUp();
   if (val) hbAnswer();
   if (keep) q.focus();
   if (typeof updateAlertButton === 'function') updateAlertButton();   // shows "Alerts on" once they are
+}
+
+// while this box is on screen, the one at the top hides: one search, not two
+function _hbBoxSeen(q) {
+  if (!window.IntersectionObserver) return;
+  if (HB.io) HB.io.disconnect();
+  HB.io = new IntersectionObserver(function(es) { document.body.classList.toggle('home-search', es[es.length - 1].isIntersecting); }, { rootMargin: '-60px 0px 0px 0px' });
+  HB.io.observe(q);
+}
+// ── Typos: how many letters apart two words are (a swapped pair counts once), and the names closest to what was typed
+function _hbDist(a, b) {
+  var p2 = [], p = [], c = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    c = [i];
+    for (j = 1; j <= b.length; j++) {
+      c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1);
+    }
+    p2 = p; p = c;
+  }
+  return p[b.length];
+}
+function _hbNear(text, types) {   // every word typed has to be close to a word of the name
+  var words = function(t) { return String(t).toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(function(w) { return w.length > 1 && w !== 'cc'; }); };
+  var W = words(text).filter(function(w) { return w.length > 2; }); if (!W.length || !W.some(function(w) { return w.length > 3; })) return [];
+  if (!_searchIndex) _searchIndex = _buildSearchIndex();
+  return _searchIndex.filter(function(x) { return types.indexOf(x.type) !== -1; }).map(function(x) {
+    var N = words(x.label), d = 0;
+    W.every(function(w) { var m = Math.min.apply(null, N.map(function(n) { return Math.abs(n.length - w.length) > 2 ? 9 : _hbDist(w, n); }).concat(9)); if (m > (w.length > 6 ? 2 : w.length > 3 ? 1 : 0)) { d = -1; return false; } d += m; return true; });
+    return { x: x, d: d };
+  }).filter(function(o) { return o.d >= 0; }).sort(function(a, b) { return a.d - b.d || (HB.apps && ((HB.apps[b.x.label] || 0) - (HB.apps[a.x.label] || 0))) || a.x.label.length - b.x.label.length; }).slice(0, 4).map(function(o) { return o.x; });
 }
 
 // Enter: open the full answer (Stat Query) or the top search match
@@ -135,7 +167,10 @@ function _hbWhich(s, v) {
 // a stats question with a part we couldn't use ("in May", "for the 4th XI", "v Atlantis", "1990")
 function _hbMissed(q, missed) {
   var notes = (q.notes || []).filter(function(n) { return /no data|don\u2019t know|can\u2019t/.test(n); });
+  var v = document.getElementById('hbQ').value, near = [];
+  missed.forEach(function(w) { _hbNear(w, ['Player', 'Opponent', 'Club']).forEach(function(x) { near.push({ l: x.label, to: v.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), function() { return x.label; }) }); }); });
   return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">NOT SURE</span></div>' +
+    (near.length ? '<p class="hb-note">Did you mean:</p><div class="hb-chipline">' + near.slice(0, 4).map(function(n) { return '<button type="button" class="hb-chip" data-which="' + _esc(n.to) + '">' + _esc(n.l) + '</button>'; }).join('') + '</div>' : '') +
     (missed.length ? '<p class="hb-note">I didn\u2019t understand: ' + missed.map(function(w) { return '<b>' + _esc(w) + '</b>'; }).join(', ') + '. So I haven\u2019t answered, rather than guess.</p>' : '') +
     notes.map(function(n) { return '<p class="hb-note">' + _esc(n) + '</p>'; }).join('') +
     '<p class="hb-note">Try it without that part, or open it in Stat Query to change it.</p><div class="hb-foot"><button type="button" class="hb-chip strong" data-go="full">Open in Stat Query ' + _hbIco(HB_I.arrow) + '</button></div></div>';
@@ -186,13 +221,14 @@ function _hbStatAnswer(q, v) {
 
 // names: players, clubs and pages that match what was typed
 function _hbFind(v) {
-  if (!_globalSearchIndex) _globalSearchIndex = _buildGlobalSearchIndex();
+  if (!_searchIndex) _searchIndex = _buildSearchIndex();
   var s = v.toLowerCase(); if (s.length < 2) return '';
-  var hit = _globalSearchIndex.filter(function(x) { return x.label.toLowerCase().indexOf(s) !== -1; })
+  var hit = _searchIndex.filter(function(x) { return x.label.toLowerCase().indexOf(s) !== -1; })
     .sort(function(a, b) { return (a.label.toLowerCase().indexOf(s) === 0 ? 0 : 1) - (b.label.toLowerCase().indexOf(s) === 0 ? 0 : 1) || a.label.length - b.label.length; });
   if (!HB.apps) { HB.apps = {}; CRICKET_DATA.batting.forEach(function(r) { HB.apps[r.Batter] = (HB.apps[r.Batter] || 0) + 1; }); CRICKET_DATA.bowling.forEach(function(r) { HB.apps[r.Bowler] = (HB.apps[r.Bowler] || 0) + 1; }); }
   // a name that starts with what was typed first, then the players with the most games
   hit.sort(function(a, b) { var sa = a.label.toLowerCase().indexOf(s) === 0 || a.label.toLowerCase().indexOf(' ' + s) !== -1 ? 0 : 1, sb = b.label.toLowerCase().indexOf(s) === 0 || b.label.toLowerCase().indexOf(' ' + s) !== -1 ? 0 : 1; return sa - sb || (HB.apps[b.label] || 0) - (HB.apps[a.label] || 0) || a.label.length - b.label.length; });
+  if (!hit.length) hit = _hbNear(v, ['Player', 'Opponent', 'Club']);   // nothing spelt that way: the closest names
   var by = function(t) { return hit.filter(function(x) { return x.type === t; }); };
   var pl = by('Player').slice(0, 5), cl = by('Opponent').concat(by('Club')).slice(0, 3), pg = by('Page').slice(0, 3), extra = _hbPages(_hbNorm(v));
   var lp = by('League player').slice(0, 4), ss = by('Season').slice(0, 2);

@@ -45,7 +45,7 @@ def test_single_page_sections_have_no_strip(browser, site_url):
 def test_every_old_address_still_opens_and_lights_its_section(browser, site_url):
     page, errors = open_site(browser, site_url, width=1280)
     want = {"matches": "matches", "season": "matches", "watch": "matches", "profiles": "players", "compare": "players", "form": "players",
-            "fingerprints": "players", "network": "players", "batting": "stats", "bowling": "stats", "fielding": "stats", "trends": "team",
+            "network": "players", "batting": "stats", "bowling": "stats", "fielding": "stats", "trends": "team",
             "chasing": "team", "weather": "team", "bestxi": "team", "records": "records", "awards": "records", "streaks": "records",
             "league": "league", "opponents": "opponents", "statquery": "statquery", "methodology": "methodology"}
     for p, sec in want.items():
@@ -77,8 +77,8 @@ def test_phone_menu_lists_every_section(browser, site_url):
     groups = page.evaluate("() => [...document.querySelectorAll('#mobileNavDrawer .mn-gh')].map(g => g.textContent.trim())")
     assert groups == ["Matches", "League", "Players", "Stats", "Team", "Records", "More"]
     page.evaluate("() => toggleMobileNav()")
-    page.click("#mobileNavDrawer .mobile-nav-item:has-text('Weather')")
-    assert page.evaluate(ACTIVE, "weather")
+    page.click("#mobileNavDrawer .mobile-nav-item:has-text('Trends')")
+    assert page.evaluate(ACTIVE, "trends")
     assert errors == []
 
 

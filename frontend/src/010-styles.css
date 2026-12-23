@@ -223,7 +223,6 @@ tbody td{padding:8px 14px;white-space:nowrap;}
 .close-btn:hover{color:var(--text);}
 .clickable-row{cursor:pointer;}
 .clickable-row:hover td{color:var(--link);}
-.gs-result:hover{background:var(--surface2);}
 #on-this-day-card .table-card:hover{border-color:var(--accent);}
 
 /* DATA ENTRY */
@@ -1385,7 +1384,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .share-btns .cal-btn{padding:11px 6px;font-size:0.84rem;}
 
 
-/* ── Fingerprints, Weather, Network ── */
+/* ── Weather, Network ── */
 .fx-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .fx-filters select,.fx-filters input{font-size:0.9rem;padding:7px 12px}
 .fx-filters input{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;min-width:180px}
@@ -1398,21 +1397,8 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .fx-h2{font-size:1.15rem;margin:26px 0 2px}
 .profile-section-title small{font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:6px;font-size:0.75rem}
 .r-W{color:var(--green)}.r-L{color:var(--red)}.r-D,.r-T{color:var(--muted)}
-/* fingerprints */
-
-
-
-
-
 .wx-k{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 8px;vertical-align:-1px}
 
-.fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.fp-tile{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 10px 12px;cursor:pointer;color:var(--text);transition:border-color .15s,transform .15s;min-width:0}
-.fp-tile:hover{border-color:var(--link);transform:translateY(-2px)}
-.fp-tile .fp-svg{width:100%;max-width:150px;height:auto}
-.fp-name{font-weight:700;font-size:0.92rem;text-align:center}
-.fp-meta{font-size:0.72rem;color:var(--muted);text-align:center}
-@media(max-width:640px){.fp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* weather */
 .wx-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .wx-tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;min-width:0}
@@ -1500,7 +1486,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:900px){.nw-wrap{grid-template-columns:minmax(0,1fr)}}
 @supports (overflow:clip){.main{overflow-x:clip!important}}
 .wx-more{display:block;margin:10px auto 0}
-@media(max-width:640px){#nw-filters select,#wx-filters select,#fp-sort,#fp-min{flex:1 1 40%;min-width:0}#nw-find,#fp-q{flex:1 1 100%}}
+@media(max-width:640px){#nw-filters select,#wx-filters select{flex:1 1 40%;min-width:0}#nw-find{flex:1 1 100%}}
 /* streaks */
 .sk-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .sk-tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;min-width:0}
@@ -1764,11 +1750,6 @@ a{color:var(--link)}
   table.m-cards td[data-l="Date"]{order:-2;flex:1 1 100%;font-size:0.75rem;color:var(--muted)}
   table.m-cards tr.show-more-row td{flex:1 1 100%;text-align:center!important}
   .wx-tw.wx-tall,.wx-tw{max-height:none}
-  /* fingerprints: three to a row */
-  .fp-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
-  .fp-tile{padding:8px 4px 10px;border-radius:10px}
-  .fp-name{font-size:0.74rem;line-height:1.25}
-  .fp-meta{display:none}
   /* club network: list first, graph below with full-screen button */
   .nw-wrap{display:flex;flex-direction:column}
   .nw-side{order:-1}
@@ -2064,3 +2045,16 @@ a.sdl{padding:4px 0;margin:-4px 0;}   /* the negative margin keeps flex rows the
 .no-games button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#c5202f;color:#fff;font:600 .95rem Inter,sans-serif;cursor:pointer}
 .pf2g-miss{margin:0 0 12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
 .hb-nums small{white-space:nowrap}
+/* views of one page (Trends: … Weather; Club Records: … Streaks), each its own address */
+.pg-views{display:flex;gap:2px;width:fit-content;max-width:100%;margin:0 0 20px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow-x:auto;scrollbar-width:none}
+.pg-views::-webkit-scrollbar{display:none}
+.pg-views button{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--muted);font:500 .84rem Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.pg-views button.on{color:var(--text);background:var(--surface2);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.pg-views button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* one search: Home's own big box is on screen, so the one at the top steps aside */
+.home-search .hdr-ask{visibility:hidden}
+/* profile, Career: who they've played with most */
+.pf2-mates button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 0;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pf2-mates button span:nth-of-type(2){flex:1;min-width:0}
+.pf2-mates button.pf2-mates-all{justify-content:center;min-height:44px;margin-top:12px;border:1px solid var(--border);border-radius:10px;font-weight:600}
+@media(min-width:769px){#hb-next:not(:empty){margin-top:14px}}

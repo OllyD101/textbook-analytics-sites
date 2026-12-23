@@ -1,4 +1,4 @@
-// ════ Fingerprints, Weather and the Club Network ════
+// ════ Weather and the club network ════
 // Everything here is drawn from CRICKET_DATA (and docs/weather.json for the weather page).
 
 // ── shared: who played in which game (batting card incl. DNB, bowling, fielding, keeping)
@@ -27,80 +27,7 @@ function _fxSeasons() { var s = new Set(); (CRICKET_DATA.matches || []).forEach(
 function _fxOpts(list, sel, all) { return (all ? '<option value="all">' + all + '</option>' : '') + list.map(function(v) { var x = typeof v === 'object' ? v : { v: v, l: v }; return '<option value="' + _esc(x.v) + '"' + (String(x.v) === String(sel) ? ' selected' : '') + '>' + _esc(x.l) + '</option>'; }).join(''); }
 var _FX_XI_COL = { '1st': 'var(--club-blue)', '2nd': 'var(--club-red)', '3rd': 'var(--club-green)' };
 
-// ═══════════════ 1. PLAYER FINGERPRINTS ═══════════════
-// Each ring is a season (first season innermost). Around the ring runs the season, April at the top, clockwise to September.
-// Ridges push out where the player scored runs that day and pull in where he took wickets.
-// every player's rows, gathered in one pass over the data (it used to be one pass per player)
-var _FP_IDX = null;
-function _fpIndex() {
-  var d = CRICKET_DATA, key = d && [d.batting.length, d.bowling.length, (d.fielding || []).length, (d.keeping || []).length].join('|');
-  if (_FP_IDX && _FP_IDX.d === d && _FP_IDX.key === key) return _FP_IDX.by;
-  var by = {}, get = function(p) { return by[p] = by[p] || { bat: [], bowl: [], fld: [] }; };
-  (d.batting || []).forEach(function(r) { if (r.Batter && r.Date) get(r.Batter).bat.push(r); });
-  (d.bowling || []).forEach(function(r) { if (r.Bowler && r.Date) get(r.Bowler).bowl.push(r); });
-  (d.fielding || []).forEach(function(r) { if (r.Fielder && r.Date) get(r.Fielder).fld.push(r); });
-  (d.keeping || []).forEach(function(r) { if (r.Keeper && r.Date) get(r.Keeper).fld.push(r); });
-  _FP_IDX = { d: d, key: key, by: by };
-  return by;
-}
-function fpData(player) {
-  var bySeason = {}, mine = _fpIndex()[player] || { bat: [], bowl: [], fld: [] };
-  function s(d) { var y = d.slice(0, 4); return bySeason[y] = bySeason[y] || { year: y, events: [], games: new Set(), runs: 0, wkts: 0 }; }
-  mine.bat.forEach(function(r) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Runs)) { o.runs += r.Runs; if (r.Runs > 0) o.events.push({ d: r.Date, run: r.Runs }); } });
-  mine.bowl.forEach(function(r) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Wickets) && r.Wickets > 0) { o.wkts += r.Wickets; o.events.push({ d: r.Date, wk: r.Wickets }); } });
-  mine.fld.forEach(function(r) { s(r.Date).games.add(r.Date + r.Team); });
-  return Object.keys(bySeason).sort().map(function(y) { return bySeason[y]; });
-}
-function _fpAngle(iso) {   // 1 April at the top, 30 September back round
-  var y = +iso.slice(0, 4), t = Date.UTC(y, +iso.slice(5, 7) - 1, +iso.slice(8, 10)), a = Date.UTC(y, 3, 1), b = Date.UTC(y, 8, 30);
-  var f = Math.max(0, Math.min(1, (t - a) / (b - a)));
-  return -Math.PI / 2 + f * Math.PI * 2 * 0.94;   // leave a small gap at the top, between seasons
-}
-function fpSVG(player, size, opts) {
-  opts = opts || {};
-  var seasons = fpData(player); if (!seasons.length) return '';
-  var C = 100, inner = 14, outer = 88, n = seasons.length, step = Math.min(n < 4 ? 22 : 11, (outer - inner) / Math.max(1, n));
-  var N = 220, paths = '';
-  seasons.forEach(function(se, i) {
-    var r0 = inner + step * (i + 0.5), amp = step * 1.25, pts = [];
-    var total = se.runs + se.wkts * 20, bat = total ? se.runs / total : 0.5;
-    // each game's angle and bump worked out once, not again for each of the 221 points round the ring
-    var ev = se.events.map(function(e) { return { a: _fpAngle(e.d), h: e.run ? amp * Math.min(1, e.run / 80) : -amp * 0.75 * Math.min(1, e.wk / 5) }; });
-    for (var k = 0; k <= N; k++) {
-      var th = -Math.PI / 2 + (k / N) * Math.PI * 2, r = r0;
-      for (var j = 0; j < ev.length; j++) {
-        var d = th - ev[j].a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;   // the same as atan2(sin, cos): wrapped to -pi..pi
-        if (d > 0.3 || d < -0.3) continue;   // past 6.6 widths the bump is under a millionth: skip it
-        r += ev[j].h * Math.exp(-(d * d) / (2 * 0.045 * 0.045));
-      }
-      pts.push((C + r * Math.cos(th)).toFixed(1) + ' ' + (C + r * Math.sin(th)).toFixed(1));
-    }
-    // colour runs from bowling red to batting blue through purple
-    var col = 'hsl(' + Math.round(355 - bat * 140) + ',' + (opts.mono ? 0 : 68) + '%,' + (opts.mono ? 70 : 60) + '%)';
-    var sw = Math.max(0.8, Math.min(2.6, 0.6 + se.games.size / 8));
-    paths += '<path d="M' + pts.join('L') + 'Z" fill="none" stroke="' + col + '" stroke-width="' + sw.toFixed(2) + '" stroke-linejoin="round"><title>' + se.year + ': ' + se.games.size + ' games, ' + se.runs + ' runs, ' + se.wkts + ' wickets</title></path>';
-  });
-  return '<svg class="fp-svg" viewBox="0 0 200 200" width="' + size + '" height="' + size + '" role="img" aria-label="' + _esc(player) + ' fingerprint">' + paths + '</svg>';
-}
-
-var FP = { min: 30, sort: 'games', q: '' };
-function renderFingerprints() {
-  var el = document.getElementById('fp-grid'); if (!el) return;
-  var games = fxGames(), count = {};
-  Object.keys(games).forEach(function(k) { games[k].players.forEach(function(p) { count[p] = (count[p] || 0) + 1; }); });
-  var list = Object.keys(count).filter(function(p) { return count[p] >= FP.min && (!FP.q || p.toLowerCase().indexOf(FP.q) >= 0); });
-  var runs = {}, wk = {};
-  (CRICKET_DATA.batting || []).forEach(function(r) { if (_fxNum(r.Runs)) runs[r.Batter] = (runs[r.Batter] || 0) + r.Runs; });
-  (CRICKET_DATA.bowling || []).forEach(function(r) { if (_fxNum(r.Wickets)) wk[r.Bowler] = (wk[r.Bowler] || 0) + r.Wickets; });
-  var by = { games: count, runs: runs, wickets: wk };
-  list.sort(function(a, b) { return FP.sort === 'name' ? a.localeCompare(b) : ((by[FP.sort][b] || 0) - (by[FP.sort][a] || 0)) || a.localeCompare(b); });
-  document.getElementById('fp-count').textContent = list.length + ' players';
-  el.innerHTML = list.length ? list.map(function(p) {
-    return '<button class="fp-tile" onclick="sdOpenProfile(' + _esc(JSON.stringify(p)) + ')">' + fpSVG(p, 150) + '<span class="fp-name">' + _esc(p) + '</span><span class="fp-meta">' + count[p] + ' games · ' + (runs[p] || 0) + ' runs · ' + (wk[p] || 0) + ' wkts</span></button>';
-  }).join('') : '<p class="fx-empty">No players match.</p>';
-}
-
-// ═══════════════ 2. WEATHER ═══════════════
+// ═══════════════ WEATHER ═══════════════
 var WX = { data: null, loading: false, venue: 'all', xi: 'all', from: 'all', err: '' };
 var WX_HOME = [53.718, -0.438];
 var WX_GROUNDS = {"NCCE": [53.775, -0.36], "Cottingham CC": [53.781, -0.414], "Sutton": [53.783, -0.3], "Beverley Town": [53.842, -0.43], "Welton CC": [53.733, -0.553], "Driffield Town": [54.006, -0.443], "Hull Zingari": [53.765, -0.375], "Patrington CC": [53.684, -0.012], "South Holderness": [53.745, -0.215], "Kirkella CC": [53.753, -0.468], "North Ferriby": [53.721, -0.507], "Brandesburton CC": [53.912, -0.3], "Gilberdyke": [53.749, -0.735], "Middleton & ND": [53.928, -0.567], "Humbleton": [53.789, -0.145], "Hornsea CC": [53.911, -0.168], "Walkington": [53.817, -0.497], "Newport CC": [53.76, -0.7], "Skirlaugh": [53.84, -0.27], "Pelican CC": [53.75, -0.33], "Drax CC": [53.733, -0.988], "Hutton Cranswick": [53.956, -0.437], "Eastrington CC": [53.774, -0.787], "Carlton Towers CC": [53.708, -1.032], "Cherry Burton CC": [53.861, -0.502], "Dalton Holme": [53.893, -0.537], "Swanland": [53.741, -0.494], "Hull Strikers CC": [53.76, -0.35], "Goole Town CC": [53.703, -0.877], "North Dalton CC": [53.957, -0.583], "Old Hymerians CC": [53.766, -0.38], "Airmyn CC": [53.722, -0.9], "South Cave & Brantingham CC": [53.77, -0.598], "Hull CC": [53.77, -0.38], "Hill Top CC": [53.75, -0.4], "Roos CC": [53.751, -0.04], "Bransholme": [53.795, -0.325], "Londesborough Park CC": [53.89, -0.68], "East Halton CC": [53.66, -0.3], "Hensall CC": [53.7, -1.11], "Middleton on the Wolds CC": [53.931, -0.564], "Newland CC, Yorks": [53.775, -0.365], "Skidby CC": [53.79, -0.465], "Pocklington CC": [53.93, -0.778], "Filey CC": [54.21, -0.289], "Nafferton CC": [54.017, -0.388], "Fenner CC": [53.745, -0.27], "Leven CC": [53.89, -0.312], "North Cave CC": [53.784, -0.647]};
@@ -397,7 +324,7 @@ function wxTable(G) {
     '</tbody></table></div></div>' + (total > rows.length ? '<button class="wx-chip wx-more" data-wx="gN" data-v="' + (WX.gN + 100) + '">Show more (' + (total - rows.length) + ' left)</button>' : '') + '<p class="fx-note">' + total + ' games. Click a heading to sort, or a game to open it.</p>';
 }
 
-// ═══════════════ 3. CLUB NETWORK ═══════════════
+// ═══════════════ CLUB NETWORK ═══════════════
 // Players are dots, sized by games. A line joins two players who have played together; thicker = more games together.
 var NW = { from: 'all', min: 25, pair: 10, sel: null, layout: null, key: '', zoom: 1, scroll: null };
 function nwBuild() {
@@ -436,6 +363,15 @@ function nwLayout(G) {
     }
   }
   return { X: X, Y: Y, W: W, H: H, maxE: maxE };
+}
+// the map with one player picked out (from their profile). The map only draws players with enough games: lower that if need be.
+function nwOpen(p) {
+  var g = (_pf2Cache().games[p] || new Set()).size;
+  NW.from = 'all'; if (g < NW.min) NW.min = g >= 15 ? 15 : 10;
+  NW.sel = g >= NW.min ? p : null; NW.zoom = 1; NW.scroll = null;
+  showPage('network');
+  ['from', 'min'].forEach(function(k) { var e = document.getElementById('nw-' + k); if (e) e.value = NW[k]; });
+  renderNetwork(); window.scrollTo(0, 0);
 }
 function renderNetwork() {
   var f = document.getElementById('nw-filters'); if (!f) return;
@@ -495,7 +431,7 @@ function nwDraw() {
     var me = G.nodes[sel], mates = [];
     Object.keys(G.pairs).forEach(function(k) { var ab = k.split('\u0001'); if (ab[0] === me.p) mates.push({ p: ab[1], n: G.pairs[k] }); else if (ab[1] === me.p) mates.push({ p: ab[0], n: G.pairs[k] }); });
     mates.sort(function(a, b) { return b.n - a.n || a.p.localeCompare(b.p); });
-    side.innerHTML = '<div class="nw-head">' + fpSVG(me.p, 64) + '<div><div class="nw-name">' + sdLink(me.p) + '</div><div class="fx-note">' + me.g + ' games · played with ' + mates.length + ' teammates</div></div></div>' +
+    side.innerHTML = '<div class="nw-head">' + _hbFace(me.p, 'lg') + '<div><div class="nw-name">' + sdLink(me.p) + '</div><div class="fx-note">' + me.g + ' games · played with ' + mates.length + ' teammates</div></div></div>' +
       '<div class="wx-sub">Most games together</div><ol class="nw-list">' + mates.slice(0, 12).map(function(m) { return '<li><a href="#" onclick="NW.sel=' + _esc(JSON.stringify(m.p)) + ';nwDraw();return false">' + _esc(m.p) + '</a><b>' + m.n + '</b></li>'; }).join('') + '</ol>' +
       '<button class="nw-clear" onclick="NW.sel=null;nwDraw()">Show the whole club</button>' + key;
   } else {

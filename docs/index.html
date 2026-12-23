@@ -262,7 +262,6 @@ tbody td{padding:8px 14px;white-space:nowrap;}
 .close-btn:hover{color:var(--text);}
 .clickable-row{cursor:pointer;}
 .clickable-row:hover td{color:var(--link);}
-.gs-result:hover{background:var(--surface2);}
 #on-this-day-card .table-card:hover{border-color:var(--accent);}
 
 /* DATA ENTRY */
@@ -1424,7 +1423,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .share-btns .cal-btn{padding:11px 6px;font-size:0.84rem;}
 
 
-/* ── Fingerprints, Weather, Network ── */
+/* ── Weather, Network ── */
 .fx-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .fx-filters select,.fx-filters input{font-size:0.9rem;padding:7px 12px}
 .fx-filters input{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;min-width:180px}
@@ -1437,21 +1436,8 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .fx-h2{font-size:1.15rem;margin:26px 0 2px}
 .profile-section-title small{font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:6px;font-size:0.75rem}
 .r-W{color:var(--green)}.r-L{color:var(--red)}.r-D,.r-T{color:var(--muted)}
-/* fingerprints */
-
-
-
-
-
 .wx-k{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 8px;vertical-align:-1px}
 
-.fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.fp-tile{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 10px 12px;cursor:pointer;color:var(--text);transition:border-color .15s,transform .15s;min-width:0}
-.fp-tile:hover{border-color:var(--link);transform:translateY(-2px)}
-.fp-tile .fp-svg{width:100%;max-width:150px;height:auto}
-.fp-name{font-weight:700;font-size:0.92rem;text-align:center}
-.fp-meta{font-size:0.72rem;color:var(--muted);text-align:center}
-@media(max-width:640px){.fp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* weather */
 .wx-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .wx-tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;min-width:0}
@@ -1539,7 +1525,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:900px){.nw-wrap{grid-template-columns:minmax(0,1fr)}}
 @supports (overflow:clip){.main{overflow-x:clip!important}}
 .wx-more{display:block;margin:10px auto 0}
-@media(max-width:640px){#nw-filters select,#wx-filters select,#fp-sort,#fp-min{flex:1 1 40%;min-width:0}#nw-find,#fp-q{flex:1 1 100%}}
+@media(max-width:640px){#nw-filters select,#wx-filters select{flex:1 1 40%;min-width:0}#nw-find{flex:1 1 100%}}
 /* streaks */
 .sk-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .sk-tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;min-width:0}
@@ -1803,11 +1789,6 @@ a{color:var(--link)}
   table.m-cards td[data-l="Date"]{order:-2;flex:1 1 100%;font-size:0.75rem;color:var(--muted)}
   table.m-cards tr.show-more-row td{flex:1 1 100%;text-align:center!important}
   .wx-tw.wx-tall,.wx-tw{max-height:none}
-  /* fingerprints: three to a row */
-  .fp-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
-  .fp-tile{padding:8px 4px 10px;border-radius:10px}
-  .fp-name{font-size:0.74rem;line-height:1.25}
-  .fp-meta{display:none}
   /* club network: list first, graph below with full-screen button */
   .nw-wrap{display:flex;flex-direction:column}
   .nw-side{order:-1}
@@ -2103,6 +2084,19 @@ a.sdl{padding:4px 0;margin:-4px 0;}   /* the negative margin keeps flex rows the
 .no-games button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#c5202f;color:#fff;font:600 .95rem Inter,sans-serif;cursor:pointer}
 .pf2g-miss{margin:0 0 12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
 .hb-nums small{white-space:nowrap}
+/* views of one page (Trends: … Weather; Club Records: … Streaks), each its own address */
+.pg-views{display:flex;gap:2px;width:fit-content;max-width:100%;margin:0 0 20px;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow-x:auto;scrollbar-width:none}
+.pg-views::-webkit-scrollbar{display:none}
+.pg-views button{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--muted);font:500 .84rem Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.pg-views button.on{color:var(--text);background:var(--surface2);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.pg-views button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* one search: Home's own big box is on screen, so the one at the top steps aside */
+.home-search .hdr-ask{visibility:hidden}
+/* profile, Career: who they've played with most */
+.pf2-mates button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 0;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pf2-mates button span:nth-of-type(2){flex:1;min-width:0}
+.pf2-mates button.pf2-mates-all{justify-content:center;min-height:44px;margin-top:12px;border:1px solid var(--border);border-radius:10px;font-weight:600}
+@media(min-width:769px){#hb-next:not(:empty){margin-top:14px}}
 </style>
 </head>
 <body>
@@ -2954,24 +2948,16 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <!-- Mobile nav overlay -->
 <div class="mobile-nav-overlay" id="mobileNavOverlay" onclick="closeMobileNav()"></div>
 
-<div id="globalSearchOverlay" onclick="closeGlobalSearch(event)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:10000;align-items:flex-start;justify-content:center;padding:12vh 16px 0;">
-  <div onclick="event.stopPropagation()" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;width:100%;max-width:560px;max-height:65vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
-    <input id="globalSearchInput" type="text" placeholder="Search players, opponents, pages..." autocomplete="off"
-      oninput="renderGlobalSearchResults(this.value)" onkeydown="globalSearchKeyNav(event)"
-      style="border:none;border-bottom:1px solid var(--border);background:none;color:var(--text);font-size:1.05rem;padding:16px 18px;outline:none;font-family:'Inter',sans-serif;">
-    <div id="globalSearchResults" style="overflow-y:auto;padding:6px"></div>
-  </div>
-</div>
 <div class="mobile-nav-drawer" id="mobileNavDrawer" role="dialog" aria-modal="true" aria-label="All pages">
   <div class="mobile-nav-header">
     <img src="logo.png" alt="" class="mn-crest"><b class="mn-title">Hessle CC</b>
     <button class="mn-close" onclick="closeMobileNav()" aria-label="Close menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="mobile-nav-items">
-    <button type="button" class="mn-search" onclick="closeMobileNav();openGlobalSearch()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg><span>Search players, opponents, pages</span></button>
+    <button type="button" class="mn-search" onclick="openSearch();closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg><span>Search players, opponents, pages</span></button>
     <button type="button" class="mn-alerts" onclick="closeMobileNav();openAlertSettings()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span><b>Notifications</b><small>Match day, live scores and results</small></span></button>
     <a class="mn-fantasy" href="fantasy.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg><span><b>Fantasy Cricket</b><small>Pick your team for this week</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a><a class="mn-fantasy mn-cards" href="cards.html"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="3" width="13" height="17" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg><span><b>The Hammers Collection</b><small>Open your free card packs</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>
-    <div class="mn-group"><div class="mn-gh" style="color:#e35a65">Matches</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('overview',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Home</span></button><button type="button" class="mobile-nav-item" onclick="showPage('matches',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10h2M15 10h2"/></svg><span>Results</span></button><button type="button" class="mobile-nav-item" onclick="showPage('season',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Season</span></button><button type="button" class="mobile-nav-item" onclick="showPage('watch',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg><span>Watch</span></button><button type="button" class="mobile-nav-item" onclick="showPage('opponents',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Opponents</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#d6a33a">League</div><div class="mn-grid"><button type="button" class="mobile-nav-item" data-lgt="tables" onclick="showPage('league',this);lgSetTab('tables');closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg><span>Tables</span></button><button type="button" class="mobile-nav-item" data-lgt="results" onclick="showPage('league',this);lgSetTab('results');closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Results</span></button><button type="button" class="mobile-nav-item" data-lgt="leaders" onclick="showPage('league',this);lgSetTab('leaders');closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg><span>Leaders</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#7fb0f5">Players</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('profiles',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profiles</span></button><button type="button" class="mobile-nav-item" onclick="showPage('compare',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/></svg><span>Compare</span></button><button type="button" class="mobile-nav-item" onclick="showPage('form',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Form</span></button><button type="button" class="mobile-nav-item" onclick="showPage('fingerprints',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 0-8 8M12 8a4 4 0 0 0-4 4v2M12 12v4M16 12a4 4 0 0 0-4-4M20 12a8 8 0 0 0-8-8M16 12v3a5 5 0 0 1-1 3"/></svg><span>Fingerprints</span></button><button type="button" class="mobile-nav-item" onclick="showPage('network',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.3 7l7.4.8M7 8.3l2.2 7.4M16.5 10l-4.8 6"/></svg><span>Network</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#e3b341">Stats</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('batting',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 4 6 6-9 9-4 1 1-4z"/><circle cx="5" cy="19" r="1.6"/></svg><span>Batting</span></button><button type="button" class="mobile-nav-item" onclick="showPage('bowling',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 5.5c2.5 4 2.5 9 0 13M16 5.5c-2.5 4-2.5 9 0 13"/></svg><span>Bowling</span></button><button type="button" class="mobile-nav-item" onclick="showPage('fielding',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 21v-8l-2-4 2-1 2 3V4a1.5 1.5 0 0 1 3 0v6-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v10c0 4-2 6-5 6z"/></svg><span>Fielding</span></button><button type="button" class="mobile-nav-item" onclick="showPage('statquery',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4M9 11h4"/></svg><span>Stat Query</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#5cc8c8">Team</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('trends',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg><span>Trends</span></button><button type="button" class="mobile-nav-item" onclick="showPage('chasing',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg><span>Chase &amp; Defend</span></button><button type="button" class="mobile-nav-item" onclick="showPage('weather',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg><span>Weather</span></button><button type="button" class="mobile-nav-item" onclick="showPage('bestxi',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Team Picker</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#6fd194">Records</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('records',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>Club Records</span></button><button type="button" class="mobile-nav-item" onclick="showPage('awards',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M8 3l4 7 4-7"/></svg><span>Awards</span></button><button type="button" class="mobile-nav-item" onclick="showPage('streaks',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>Streaks</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#9aa4b2">More</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('methodology',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>About</span></button></div></div>
+    <div class="mn-group"><div class="mn-gh" style="color:#e35a65">Matches</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('overview',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Home</span></button><button type="button" class="mobile-nav-item" onclick="showPage('matches',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10h2M15 10h2"/></svg><span>Results</span></button><button type="button" class="mobile-nav-item" onclick="showPage('season',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Season</span></button><button type="button" class="mobile-nav-item" onclick="showPage('watch',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg><span>Watch</span></button><button type="button" class="mobile-nav-item" onclick="showPage('opponents',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Opponents</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#d6a33a">League</div><div class="mn-grid"><button type="button" class="mobile-nav-item" data-lgt="tables" onclick="showPage('league',this);lgSetTab('tables');closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg><span>Tables</span></button><button type="button" class="mobile-nav-item" data-lgt="results" onclick="showPage('league',this);lgSetTab('results');closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>League results</span></button><button type="button" class="mobile-nav-item" data-lgt="leaders" onclick="showPage('league',this);lgSetTab('leaders');closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg><span>Leaders</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#7fb0f5">Players</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('profiles',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profiles</span></button><button type="button" class="mobile-nav-item" onclick="showPage('compare',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/></svg><span>Compare</span></button><button type="button" class="mobile-nav-item" onclick="showPage('form',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Form</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#e3b341">Stats</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('batting',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 4 6 6-9 9-4 1 1-4z"/><circle cx="5" cy="19" r="1.6"/></svg><span>Batting</span></button><button type="button" class="mobile-nav-item" onclick="showPage('bowling',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 5.5c2.5 4 2.5 9 0 13M16 5.5c-2.5 4-2.5 9 0 13"/></svg><span>Bowling</span></button><button type="button" class="mobile-nav-item" onclick="showPage('fielding',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 21v-8l-2-4 2-1 2 3V4a1.5 1.5 0 0 1 3 0v6-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v10c0 4-2 6-5 6z"/></svg><span>Fielding</span></button><button type="button" class="mobile-nav-item" onclick="showPage('statquery',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4M9 11h4"/></svg><span>Stat Query</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#5cc8c8">Team</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('trends',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg><span>Trends</span></button><button type="button" class="mobile-nav-item" onclick="showPage('bestxi',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Team Picker</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#6fd194">Records</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('records',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg><span>Club Records</span></button><button type="button" class="mobile-nav-item" onclick="showPage('awards',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M8 3l4 7 4-7"/></svg><span>Awards</span></button></div></div><div class="mn-group"><div class="mn-gh" style="color:#9aa4b2">More</div><div class="mn-grid"><button type="button" class="mobile-nav-item" onclick="showPage('methodology',this);closeMobileNav()"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>About</span></button></div></div>
     <a class="mn-privacy" href="privacy.html">Privacy: what the site publishes and keeps</a>
   </div>
 </div>
@@ -3028,12 +3014,6 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <!-- TEAM TRENDS -->
 <div id="page-trends" class="page">
   <header class="pg-head"><h1>Team Trends</h1><p>How results change with the toss, the venue and the season, and the games that went down to the wire.</p></header>
-  <div class="tabs">
-    <button class="tab active" onclick="showTab('trends','batfirst',this)">Bat First vs Second</button>
-    <button class="tab" onclick="showTab('trends','homeaway',this)">Home vs Away</button>
-    <button class="tab" onclick="showTab('trends','nrr',this)">Net Run Rate</button>
-    <button class="tab" onclick="showTab('trends','close',this)">Close Games</button>
-  </div>
   <!-- BAT FIRST vs SECOND -->
   <div id="trends-batfirst" class="sub-page active">
     <div class="kpi-row" id="bf-kpis"></div>
@@ -3403,7 +3383,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 
 <!-- CHASING -->
 <div id="page-chasing" class="page">
-  <header class="pg-head"><h1>Chase &amp; Defend</h1><p>How we do chasing and defending totals, by target size and by the score we post.</p></header>
+  <header class="pg-head"><h1>Team Trends</h1><p>How we do chasing and defending totals, by target size and by the score we post.</p></header>
   <div class="tabs">
     <button class="tab active" onclick="showTab('chasing','bands',this)">Chasing by Band</button>
     <button class="tab" onclick="showTab('chasing','best',this)">Best Chases</button>
@@ -3694,15 +3674,8 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 </div>
 
 
-<div id="page-fingerprints" class="page">
-  <header class="pg-head"><h1>Player Fingerprints</h1><p>Every player’s career drawn as a fingerprint. Each ring is a season, first in the middle, running clockwise from April. Ridges bulge out for runs and dip in for wickets, so no two are alike.</p></header>
-  <div class="fx-filters"><select id="fp-sort" aria-label="Sort players by" onchange="FP.sort=this.value;renderFingerprints()"><option value="games">Most games</option><option value="runs">Most runs</option><option value="wickets">Most wickets</option><option value="name">A–Z</option></select>
-  <select id="fp-min" aria-label="Minimum games" onchange="FP.min=+this.value;renderFingerprints()"><option value="10">10+ games</option><option value="30" selected>30+ games</option><option value="60">60+ games</option><option value="100">100+ games</option></select>
-  <input id="fp-q" type="search" aria-label="Find a player" placeholder="Find a player" oninput="FP.q=this.value.trim().toLowerCase();renderFingerprints()"><span id="fp-count" class="fx-note" style="margin:0"></span></div>
-  <div id="fp-grid" class="fp-grid"></div>
-</div>
 <div id="page-weather" class="page">
-  <header class="pg-head"><h1>Weather</h1><p>Every game since <span data-first-season>the start of the records</span> matched with the day’s weather at the ground. How results change with the cold, rain and wind, who handles them best, and what to do at the toss.</p></header>
+  <header class="pg-head"><h1>Team Trends</h1><p>Every game since <span data-first-season>the start of the records</span> matched with the day’s weather at the ground. How results change with the cold, rain and wind, who handles them best, and what to do at the toss.</p></header>
   <div id="wx-filters" class="fx-filters"></div>
   <div id="wx-body"></div>
   <p class="fx-note">Weather from Open-Meteo’s historical records for the ground’s town or village: the day’s highest temperature, total rain and strongest wind, not the conditions at the exact time of play.</p>
@@ -3713,7 +3686,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <div class="nw-wrap"><div id="nw-svg" class="nw-svg"></div><div id="nw-side" class="nw-side"></div></div>
 </div>
 <div id="page-streaks" class="page">
-  <header class="pg-head"><h1>Streaks &amp; Ever-presents</h1><p>The club’s longest winning and losing runs, the players who never miss a weekend, and the runs of form still going.</p></header>
+  <header class="pg-head"><h1>Club Records</h1><p>The club’s longest winning and losing runs, the players who never miss a weekend, and the runs of form still going.</p></header>
   <div id="sk-body"></div>
 </div>
 <div id="page-awards" class="page">
@@ -4221,7 +4194,7 @@ async function _loadDetailOnce() {
   } catch (e) { console.warn('data-detail.json not loaded', e); }
   DETAIL_READY = true;
   if (typeof SD !== 'undefined') SD._ix = null;
-  if (typeof _globalSearchIndex !== 'undefined') _globalSearchIndex = null;
+  if (typeof _searchIndex !== 'undefined') _searchIndex = null;
   Object.keys(PAGE_RENDERERS).forEach(function(p) { _pageStale[p] = true; });
   var act = document.querySelector('.page.active'), name = act ? act.id.replace('page-', '') : 'overview';
   if (name !== 'overview') {
@@ -4525,7 +4498,7 @@ var PAGE_RENDERERS = {
   matches: ['renderMatchesPage'],
   bestxi: ['renderTeamPicker', 'renderSquadDepth'],
   methodology: ['renderMethodologyMeta'],
-  fingerprints: ['renderFingerprints'], weather: ['renderWeather'], network: ['renderNetwork'], streaks: ['renderStreaksPage'],
+  weather: ['renderWeather'], network: ['renderNetwork'], streaks: ['renderStreaksPage'],
   chasing: ['renderChasing', 'renderDefending'],
   awards: ['renderStAwards', 'renderAwards'],
   league: ['renderLg'],
@@ -4547,7 +4520,7 @@ function _safeRun(fn, name) { try { fn(); } catch (e) { console.error(name + ' f
 // Pages you've left: the last few stay drawn; older heavy ones go back to the empty layout they had before their
 // first draw, and are drawn again when you return (phones were holding 50,000+ page elements after a long visit).
 var PAGE_KEEP = 3;
-var PAGE_FORGETTABLE = ['records', 'batting', 'bowling', 'fielding', 'awards', 'fingerprints', 'network', 'streaks', 'form', 'chasing', 'trends', 'weather'];
+var PAGE_FORGETTABLE = ['records', 'batting', 'bowling', 'fielding', 'awards', 'network', 'streaks', 'form', 'chasing', 'trends', 'weather'];
 var _pageSeen = [], _pageBlank = {};
 function _pageForget(name) {
   _pageSeen = _pageSeen.filter(function(n) { return n !== name; }); _pageSeen.push(name);
@@ -4586,7 +4559,7 @@ function renderAll() {
 // NAVIGATION
 // ============================================================
 // Pages that don't use the Year/Team filters (they have their own selectors, or none) — the filter bar hides there
-var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','fingerprints','weather','network','streaks'];
+var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','weather','network','streaks'];
 function showPage(name, btn) {
   if (!document.getElementById('page-' + name)) { name = 'overview'; btn = null; }   // a page that no longer exists (e.g. an old link to a removed game)
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -4613,23 +4586,19 @@ document.addEventListener('keydown', function(e){
 
 
 // ============================================================
-// GLOBAL SEARCH — quick jump to any player, opponent, or page.
+// SEARCH INDEX — every player, club, season and page, for the search on Home.
 // ============================================================
-var _globalSearchIndex = null;
-var _globalSearchSelected = -1;
+var _searchIndex = null;
 
-function _buildGlobalSearchIndex() {
+function _buildSearchIndex() {
   // every page by its section ("Stats › Bowling"), with a few words people search for
   var pages = [], more = { trends: ' (bat first, home & away, NRR, close games)', watch: ' (live streams & replays)', league: ' (tables, results, leaders)' };
   NAV_SECTIONS.forEach(function(sec) { sec.pages.forEach(function(p, i) {
     pages.push({ label: sec.pages.length > 1 ? sec.label + ' \u203a ' + sec.names[i] + (more[p] || '') : sec.label + (more[p] || ''), page: p });
   }); });
   pages.push({ label: 'Records \u203a Awards \u203a Season Awards', page: 'seasonawards' }, { label: 'Records \u203a Awards \u203a WAR Leaderboard', page: 'warleaderboard' });
-  var playerNames = Array.from(new Set(
-    CRICKET_DATA.batting.map(function(r) { return r.Batter; })
-      .concat(CRICKET_DATA.bowling.map(function(r) { return r.Bowler; }))
-      .filter(Boolean)
-  )).sort();
+  Object.keys(NAV_KIDS).forEach(function(k) { var of = NAV_KIDS[k].of, sec = navSection(navSectionOf(of)); pages.push({ label: sec.label + ' \u203a ' + sec.names[sec.pages.indexOf(of)] + ' \u203a ' + NAV_KIDS[k].name, page: k }); });
+  var playerNames = clubPlayers();
   var opponentNames = Array.from(new Set(CRICKET_DATA.matches.map(function(m) { return m.Opponent; }))).sort();
 
   var items = [];
@@ -4665,116 +4634,22 @@ function gsLeagueLoad(done) {
   }).catch(function() { return []; }).then(function(fs) {
     fs = (fs || []).filter(Boolean); _gsLeague.files = fs;
     if (!fs.length) { var w0 = _gsLeague.wait; _gsLeague = null; w0.forEach(function(f) { try { f(); } catch (e) {} }); return; }   // offline: try again next time
-    if (!_globalSearchIndex) _globalSearchIndex = _buildGlobalSearchIndex();
-    var mine = {}; _globalSearchIndex.forEach(function(x) { if (x.type === 'Player') mine[x.label.toLowerCase()] = 1; });
+    if (!_searchIndex) _searchIndex = _buildSearchIndex();
+    var mine = {}; _searchIndex.forEach(function(x) { if (x.type === 'Player') mine[x.label.toLowerCase()] = 1; });
     var add = _gsLeague.add = lgLeaderStats(fs).filter(function(p) { return p.name && !lgIsHessle(p.team) && !mine[String(p.name).toLowerCase()]; })
       .map(function(p) { return { type: 'League player', label: p.name, id: p.id, team: lgShort(p.team, {}) + (lgXiOf(p.team) ? ' ' + lgXiOf(p.team) + ' XI' : '') }; });
-    Array.prototype.push.apply(_globalSearchIndex, add);
+    Array.prototype.push.apply(_searchIndex, add);
     _gsLeague.ready = true; var w = _gsLeague.wait; _gsLeague.wait = []; w.forEach(function(f) { try { f(); } catch (e) {} });
   });
 }
-function openGlobalSearch() {
-  if (!_globalSearchIndex) _globalSearchIndex = _buildGlobalSearchIndex();
-  gsLeagueLoad(function() { var gi = document.getElementById('globalSearchInput'); if (document.getElementById('globalSearchOverlay').style.display === 'flex' && gi.value.trim()) renderGlobalSearchResults(gi.value); });
-  var overlay = document.getElementById('globalSearchOverlay');
-  overlay.style.display = 'flex';
-  var input = document.getElementById('globalSearchInput');
-  input.value = '';
-  renderGlobalSearchResults('');
-  setTimeout(function() { input.focus(); }, 30);
+// The one search is the box on Home: it answers questions and finds players, clubs, seasons and pages. Every other way in
+// (the box at the top, the phone menu, Stat Query when it isn't a stats question) brings you here.
+function openSearch(text) {
+  showPage('overview');
+  var q = document.getElementById('hbQ'); if (!q) return;
+  if (text) { q.value = text; hbAnswer(); } else q.focus();
+  window.scrollTo(0, 0);
 }
-
-function closeGlobalSearch(e) {
-  if (e && e.target && e.target.id !== 'globalSearchOverlay') return;
-  document.getElementById('globalSearchOverlay').style.display = 'none';
-}
-
-function renderGlobalSearchResults(query) {
-  _globalSearchSelected = -1;
-  var q = (query || '').trim().toLowerCase();
-  var results;
-  if (!q) {
-    // No query yet — show a handful of pages as a helpful starting point.
-    results = _globalSearchIndex.filter(function(x) { return x.type === 'Page'; }).slice(0, 8);
-  } else {
-    results = _globalSearchIndex.filter(function(x) { return x.label.toLowerCase().includes(q); })
-      .sort(function(a, b) {
-        var aStarts = a.label.toLowerCase().indexOf(q) === 0 ? 0 : 1;
-        var bStarts = b.label.toLowerCase().indexOf(q) === 0 ? 0 : 1;
-        return aStarts - bStarts || a.label.length - b.label.length;
-      }).slice(0, 30);
-  }
-
-  var container = document.getElementById('globalSearchResults');
-  if (results.length === 0) {
-    container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:0.85rem">No matches</div>';
-    return;
-  }
-  container.innerHTML = results.map(function(r, i) {
-    return '<div class="gs-result" data-idx="' + i + '" onclick="selectGlobalSearchResult(' + i + ')" ' +
-      'style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer">' +
-      '<span>' + _esc(r.label) + (r.team ? ' <small style="color:var(--muted)">' + _esc(r.team) + '</small>' : '') + '</span>' +
-      '<span style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">' + _esc(r.type) + '</span>' +
-    '</div>';
-  }).join('');
-  container._results = results;
-}
-
-function _highlightGlobalSearchRow(idx) {
-  var rows = document.querySelectorAll('.gs-result');
-  rows.forEach(function(row, i) {
-    row.style.background = i === idx ? 'var(--surface2)' : 'none';
-  });
-  if (rows[idx]) rows[idx].scrollIntoView({ block: 'nearest' });
-}
-
-function globalSearchKeyNav(e) {
-  var container = document.getElementById('globalSearchResults');
-  var results = container._results || [];
-  if (e.key === 'Escape') { closeGlobalSearch(); return; }
-  if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    _globalSearchSelected = Math.min(_globalSearchSelected + 1, results.length - 1);
-    _highlightGlobalSearchRow(_globalSearchSelected);
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    _globalSearchSelected = Math.max(_globalSearchSelected - 1, 0);
-    _highlightGlobalSearchRow(_globalSearchSelected);
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
-    var idx = _globalSearchSelected >= 0 ? _globalSearchSelected : 0;
-    if (results[idx]) selectGlobalSearchResult(idx);
-  }
-}
-
-function selectGlobalSearchResult(idx) {
-  var container = document.getElementById('globalSearchResults');
-  var r = (container._results || [])[idx];
-  if (!r) return;
-  closeGlobalSearch();
-  if (r.type === 'Page') {
-    showPage(r.page, null);
-  } else if (r.type === 'Player') {
-    showPage('profiles', null);
-    setTimeout(function() {
-      var sel = document.getElementById('profileSelect');
-      if (sel) { sel.value = r.label; renderProfile(); }
-    }, 100);
-  } else if (r.type === 'Opponent' || r.type === 'Club') {
-    openOppDetail(r.label);
-  } else if (r.type === 'Season') {
-    showPage('season', null); if (typeof ssSetY === 'function') ssSetY(r.year);
-  } else if (r.type === 'League player') {
-    gsOpenLeaguePlayer(r.id);
-  }
-}
-
-document.addEventListener('keydown', function(e) {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    openGlobalSearch();
-  }
-});
 
 // ── Phone menu. Opening it adds a history step, so the phone's back gesture closes the menu instead of leaving the page.
 var _mnavStep = false;
@@ -5062,22 +4937,31 @@ var NAV_SECTIONS = [
   { k: 'matches', label: 'Matches', pages: ['matches', 'season', 'watch'], names: ['Results', 'Season', 'Watch'] },
   { k: 'league', label: 'League', pages: ['league'] },
   { k: 'opponents', label: 'Opponents', pages: ['opponents'] },
-  { k: 'players', label: 'Players', pages: ['profiles', 'compare', 'form', 'fingerprints', 'network'], names: ['Profiles', 'Compare', 'Form', 'Fingerprints', 'Network'] },
+  { k: 'players', label: 'Players', pages: ['profiles', 'compare', 'form'], names: ['Profiles', 'Compare', 'Form'] },
   { k: 'stats', label: 'Stats', pages: ['batting', 'bowling', 'fielding'], names: ['Batting', 'Bowling', 'Fielding'] },
-  { k: 'team', label: 'Team', pages: ['trends', 'chasing', 'weather', 'bestxi'], names: ['Trends', 'Chase & Defend', 'Weather', 'Team Picker'] },
-  { k: 'records', label: 'Records', pages: ['records', 'awards', 'streaks'], names: ['Club Records', 'Awards', 'Streaks'] },
+  { k: 'team', label: 'Team', pages: ['trends', 'bestxi'], names: ['Trends', 'Team Picker'] },
+  { k: 'records', label: 'Records', pages: ['records', 'awards'], names: ['Club Records', 'Awards'] },
   { k: 'statquery', label: 'Stat Query', pages: ['statquery'] },
   { k: 'methodology', label: 'About', pages: ['methodology'] }
 ];
+// pages that sit inside another one: they keep their own address, but the menus and section links show the page they belong to
+var NAV_KIDS = { chasing: { of: 'trends', name: 'Chase & Defend' }, weather: { of: 'trends', name: 'Weather' }, streaks: { of: 'records', name: 'Streaks' }, network: { of: 'profiles', name: 'Club network' } };
+function navHome(page) { return NAV_KIDS[page] ? NAV_KIDS[page].of : page; }
+// the row of views on those pages: [page, tab in it or null, label]
+var PAGE_VIEWS = {
+  trends: [['trends', 'batfirst', 'Bat First vs Second'], ['trends', 'homeaway', 'Home vs Away'], ['trends', 'nrr', 'Net Run Rate'], ['trends', 'close', 'Close Games'], ['chasing', null, 'Chase & Defend'], ['weather', null, 'Weather']],
+  records: [['records', null, 'All-time records'], ['streaks', null, 'Streaks']]
+};
 function navSection(k) { return NAV_SECTIONS.filter(function(s) { return s.k === k; })[0]; }
 function navSectionOf(page) {
   if (page === 'match') return 'matches';   // a game's Match Centre belongs with the results
+  page = navHome(page);
   var s = NAV_SECTIONS.filter(function(x) { return x.pages.indexOf(page) !== -1; })[0];
   return s ? s.k : '';
 }
 var _NAV_LAST = 'hessle.navLast';
 function _navLast() { try { return JSON.parse(sessionStorage.getItem(_NAV_LAST) || '{}') || {}; } catch (e) { return {}; } }
-function _navRemember(page) { var k = navSectionOf(page); if (!k) return; var m = _navLast(); m[k] = page; try { sessionStorage.setItem(_NAV_LAST, JSON.stringify(m)); } catch (e) {} }
+function _navRemember(page) { var k = navSectionOf(page); if (!k) return; var m = _navLast(); m[k] = navHome(page); try { sessionStorage.setItem(_NAV_LAST, JSON.stringify(m)); } catch (e) {} }
 // a menu entry: the page you were last on in that section (this visit), or its first page; Matches goes to Watch while a game is streaming
 function navLive() { return typeof STREAMS !== 'undefined' && !!(STREAMS.live && STREAMS.live.live); }   // a home game is streaming (the bar's LIVE tag uses this too)
 function navGo(k) {
@@ -5089,7 +4973,7 @@ function navGo(k) {
 }
 function _navStrip(s, page) {
   return '<nav class="sec-strip" aria-label="' + _esc(s.label) + '">' + s.pages.map(function(p, i) {
-    var on = p === page;
+    var on = p === navHome(page);
     return '<button type="button"' + (on ? ' aria-current="page" class="on"' : '') + ' onclick="navStripGo(\'' + p + '\')">' + _esc(s.names[i]) + '</button>';
   }).join('') + '</nav>';
 }
@@ -5100,13 +4984,35 @@ function navStripGo(p) {   // keep keyboard focus on the strip: the button press
 function navAddStrips() {
   NAV_SECTIONS.forEach(function(s) {
     if (s.pages.length < 2) return;
-    s.pages.forEach(function(p) {
+    s.pages.concat(Object.keys(NAV_KIDS).filter(function(k) { return s.pages.indexOf(NAV_KIDS[k].of) !== -1; })).forEach(function(p) {
       var el = document.getElementById('page-' + p); if (!el || el.querySelector(':scope > .sec-strip')) return;
       el.insertAdjacentHTML('afterbegin', _navStrip(s, p));
     });
   });
 }
+function navAddViews() {
+  Object.keys(PAGE_VIEWS).forEach(function(k) {
+    var V = PAGE_VIEWS[k], html = '<div class="pg-views" role="group" aria-label="Views">' + V.map(function(v) { return '<button type="button" data-p="' + v[0] + '" data-v="' + (v[1] || '') + '" onclick="navViewGo(\'' + v[0] + '\',\'' + (v[1] || '') + '\')">' + _esc(v[2]) + '</button>'; }).join('') + '</div>';
+    Array.from(new Set(V.map(function(v) { return v[0]; }))).forEach(function(p) { var h = document.querySelector('#page-' + p + ' > .pg-head'); if (h) { h.insertAdjacentHTML('afterend', html); navViewsSync(p); } });
+  });
+}
+function navViewsSync(page) {   // light the view on show, and bring it into sight on a phone
+  var row = document.querySelector('#page-' + page + ' > .pg-views'); if (!row) return null;
+  var tab = document.querySelector('#page-' + page + ' > .sub-page.active'), t = tab ? tab.id.replace(page + '-', '') : '', hit = null;
+  row.querySelectorAll('button').forEach(function(b) {
+    var on = b.dataset.p === page && (!b.dataset.v || b.dataset.v === t);
+    b.classList.toggle('on', on); if (on) { hit = b; b.setAttribute('aria-current', 'true'); } else b.removeAttribute('aria-current');
+  });
+  if (hit) row.scrollLeft = hit.offsetLeft - row.offsetLeft - (row.clientWidth - hit.offsetWidth) / 2;
+  return hit;
+}
+function navViewGo(page, tab) {
+  var a = document.querySelector('.page.active'); if (!a || a.id !== 'page-' + page) showPage(page);
+  if (tab) showTab(page, tab);
+  var b = navViewsSync(page); if (b) b.focus({ preventScroll: true });
+}
 function navSync(page) {
+  navViewsSync(page);
   var k = navSectionOf(page);
   document.querySelectorAll('#mainNav [data-sec]').forEach(function(b) {
     var on = b.dataset.sec === k; b.classList.toggle('active', on);
@@ -5114,7 +5020,7 @@ function navSync(page) {
   });
   _navRemember(page);
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navAddStrips); else navAddStrips();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { navAddStrips(); navAddViews(); }); else { navAddStrips(); navAddViews(); }
 // ============================================================
 // STATS HELPERS
 // ============================================================
@@ -7842,6 +7748,7 @@ function _navLabel() {
   if (a.id === 'page-match' && typeof _MC !== 'undefined' && _MC) return _MC.Team + ' XI v ' + _MC.Opponent;
   var pl = getURLParam('player'); if (a.id === 'page-profiles' && pl) return pl;
   var op = getURLParam('opponent'); if (a.id === 'page-opponents' && op) return op;
+  var kid = NAV_KIDS[a.id.replace('page-', '')]; if (kid) return kid.name;
   var h = a.querySelector('.pg-head h1, h1, h2'); var t = h ? h.textContent.trim() : '';
   return t.length > 30 ? t.slice(0, 28) + '…' : t;
 }
@@ -10879,32 +10786,15 @@ function renderMethodologyMeta() {
 }
 
 
-// ── Header "Ask anything": a stats question goes to Stat Query and is answered there;
-// anything else (a player, an opponent, a page) opens the quick search with the text filled in.
+// ── The search box at the top: Home answers it, so it's the same answer wherever you ask
 function headerAsk(e) {
   if (e) e.preventDefault();
   var box = document.getElementById('hdrAsk'), v = box.value.trim();
-  if (!v) { openGlobalSearch(); return; }
-  // the home page answers it: same answers wherever you ask
-  if (document.getElementById('hub')) {
-    showPage('overview'); window.scrollTo(0, 0);
-    setTimeout(function() { var q = document.getElementById('hbQ'); if (q) { q.value = v; hbAnswer(); } }, 60);
-    box.value = ''; box.blur(); return;
-  }
-  var q = null; try { q = askParse(v); } catch (err) {}
-  if (q && q.meas) {
-    showPage('statquery'); askInit();
-    document.getElementById('askBox').value = v; askRun();
-    box.value = ''; box.blur(); window.scrollTo(0, 0);
-  } else {
-    openGlobalSearch();
-    var gi = document.getElementById('globalSearchInput'); gi.value = v; renderGlobalSearchResults(v);
-    box.value = '';
-  }
+  box.value = ''; box.blur(); openSearch(v);
 }
 document.addEventListener('keydown', function(e) {
   if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K') && document.getElementById('hdrAsk')) {
-    e.preventDefault(); e.stopImmediatePropagation(); document.getElementById('hdrAsk').focus();
+    e.preventDefault(); e.stopImmediatePropagation(); document.getElementById(document.body.classList.contains('home-search') ? 'hbQ' : 'hdrAsk').focus();
   }
 }, true);
 
@@ -10917,6 +10807,7 @@ function syncTabbar(name) {
     b.classList.toggle('active', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
+  name = navHome(name);
   document.querySelectorAll('#mobileNavDrawer .mobile-nav-item').forEach(function(b) {
     var lt = b.getAttribute('data-lgt');   // the League items are one page with three tabs
     b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("showPage('" + name + "'") === 0 && (!lt || (typeof LG !== 'undefined' && LG.t === lt)));
@@ -12160,7 +12051,7 @@ async function shareProfileCard(player) {
     return _adl.apply(this, arguments);
   };
 })();
-// ════ Fingerprints, Weather and the Club Network ════
+// ════ Weather and the club network ════
 // Everything here is drawn from CRICKET_DATA (and docs/weather.json for the weather page).
 
 // ── shared: who played in which game (batting card incl. DNB, bowling, fielding, keeping)
@@ -12189,80 +12080,7 @@ function _fxSeasons() { var s = new Set(); (CRICKET_DATA.matches || []).forEach(
 function _fxOpts(list, sel, all) { return (all ? '<option value="all">' + all + '</option>' : '') + list.map(function(v) { var x = typeof v === 'object' ? v : { v: v, l: v }; return '<option value="' + _esc(x.v) + '"' + (String(x.v) === String(sel) ? ' selected' : '') + '>' + _esc(x.l) + '</option>'; }).join(''); }
 var _FX_XI_COL = { '1st': 'var(--club-blue)', '2nd': 'var(--club-red)', '3rd': 'var(--club-green)' };
 
-// ═══════════════ 1. PLAYER FINGERPRINTS ═══════════════
-// Each ring is a season (first season innermost). Around the ring runs the season, April at the top, clockwise to September.
-// Ridges push out where the player scored runs that day and pull in where he took wickets.
-// every player's rows, gathered in one pass over the data (it used to be one pass per player)
-var _FP_IDX = null;
-function _fpIndex() {
-  var d = CRICKET_DATA, key = d && [d.batting.length, d.bowling.length, (d.fielding || []).length, (d.keeping || []).length].join('|');
-  if (_FP_IDX && _FP_IDX.d === d && _FP_IDX.key === key) return _FP_IDX.by;
-  var by = {}, get = function(p) { return by[p] = by[p] || { bat: [], bowl: [], fld: [] }; };
-  (d.batting || []).forEach(function(r) { if (r.Batter && r.Date) get(r.Batter).bat.push(r); });
-  (d.bowling || []).forEach(function(r) { if (r.Bowler && r.Date) get(r.Bowler).bowl.push(r); });
-  (d.fielding || []).forEach(function(r) { if (r.Fielder && r.Date) get(r.Fielder).fld.push(r); });
-  (d.keeping || []).forEach(function(r) { if (r.Keeper && r.Date) get(r.Keeper).fld.push(r); });
-  _FP_IDX = { d: d, key: key, by: by };
-  return by;
-}
-function fpData(player) {
-  var bySeason = {}, mine = _fpIndex()[player] || { bat: [], bowl: [], fld: [] };
-  function s(d) { var y = d.slice(0, 4); return bySeason[y] = bySeason[y] || { year: y, events: [], games: new Set(), runs: 0, wkts: 0 }; }
-  mine.bat.forEach(function(r) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Runs)) { o.runs += r.Runs; if (r.Runs > 0) o.events.push({ d: r.Date, run: r.Runs }); } });
-  mine.bowl.forEach(function(r) { var o = s(r.Date); o.games.add(r.Date + r.Team); if (_fxNum(r.Wickets) && r.Wickets > 0) { o.wkts += r.Wickets; o.events.push({ d: r.Date, wk: r.Wickets }); } });
-  mine.fld.forEach(function(r) { s(r.Date).games.add(r.Date + r.Team); });
-  return Object.keys(bySeason).sort().map(function(y) { return bySeason[y]; });
-}
-function _fpAngle(iso) {   // 1 April at the top, 30 September back round
-  var y = +iso.slice(0, 4), t = Date.UTC(y, +iso.slice(5, 7) - 1, +iso.slice(8, 10)), a = Date.UTC(y, 3, 1), b = Date.UTC(y, 8, 30);
-  var f = Math.max(0, Math.min(1, (t - a) / (b - a)));
-  return -Math.PI / 2 + f * Math.PI * 2 * 0.94;   // leave a small gap at the top, between seasons
-}
-function fpSVG(player, size, opts) {
-  opts = opts || {};
-  var seasons = fpData(player); if (!seasons.length) return '';
-  var C = 100, inner = 14, outer = 88, n = seasons.length, step = Math.min(n < 4 ? 22 : 11, (outer - inner) / Math.max(1, n));
-  var N = 220, paths = '';
-  seasons.forEach(function(se, i) {
-    var r0 = inner + step * (i + 0.5), amp = step * 1.25, pts = [];
-    var total = se.runs + se.wkts * 20, bat = total ? se.runs / total : 0.5;
-    // each game's angle and bump worked out once, not again for each of the 221 points round the ring
-    var ev = se.events.map(function(e) { return { a: _fpAngle(e.d), h: e.run ? amp * Math.min(1, e.run / 80) : -amp * 0.75 * Math.min(1, e.wk / 5) }; });
-    for (var k = 0; k <= N; k++) {
-      var th = -Math.PI / 2 + (k / N) * Math.PI * 2, r = r0;
-      for (var j = 0; j < ev.length; j++) {
-        var d = th - ev[j].a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;   // the same as atan2(sin, cos): wrapped to -pi..pi
-        if (d > 0.3 || d < -0.3) continue;   // past 6.6 widths the bump is under a millionth: skip it
-        r += ev[j].h * Math.exp(-(d * d) / (2 * 0.045 * 0.045));
-      }
-      pts.push((C + r * Math.cos(th)).toFixed(1) + ' ' + (C + r * Math.sin(th)).toFixed(1));
-    }
-    // colour runs from bowling red to batting blue through purple
-    var col = 'hsl(' + Math.round(355 - bat * 140) + ',' + (opts.mono ? 0 : 68) + '%,' + (opts.mono ? 70 : 60) + '%)';
-    var sw = Math.max(0.8, Math.min(2.6, 0.6 + se.games.size / 8));
-    paths += '<path d="M' + pts.join('L') + 'Z" fill="none" stroke="' + col + '" stroke-width="' + sw.toFixed(2) + '" stroke-linejoin="round"><title>' + se.year + ': ' + se.games.size + ' games, ' + se.runs + ' runs, ' + se.wkts + ' wickets</title></path>';
-  });
-  return '<svg class="fp-svg" viewBox="0 0 200 200" width="' + size + '" height="' + size + '" role="img" aria-label="' + _esc(player) + ' fingerprint">' + paths + '</svg>';
-}
-
-var FP = { min: 30, sort: 'games', q: '' };
-function renderFingerprints() {
-  var el = document.getElementById('fp-grid'); if (!el) return;
-  var games = fxGames(), count = {};
-  Object.keys(games).forEach(function(k) { games[k].players.forEach(function(p) { count[p] = (count[p] || 0) + 1; }); });
-  var list = Object.keys(count).filter(function(p) { return count[p] >= FP.min && (!FP.q || p.toLowerCase().indexOf(FP.q) >= 0); });
-  var runs = {}, wk = {};
-  (CRICKET_DATA.batting || []).forEach(function(r) { if (_fxNum(r.Runs)) runs[r.Batter] = (runs[r.Batter] || 0) + r.Runs; });
-  (CRICKET_DATA.bowling || []).forEach(function(r) { if (_fxNum(r.Wickets)) wk[r.Bowler] = (wk[r.Bowler] || 0) + r.Wickets; });
-  var by = { games: count, runs: runs, wickets: wk };
-  list.sort(function(a, b) { return FP.sort === 'name' ? a.localeCompare(b) : ((by[FP.sort][b] || 0) - (by[FP.sort][a] || 0)) || a.localeCompare(b); });
-  document.getElementById('fp-count').textContent = list.length + ' players';
-  el.innerHTML = list.length ? list.map(function(p) {
-    return '<button class="fp-tile" onclick="sdOpenProfile(' + _esc(JSON.stringify(p)) + ')">' + fpSVG(p, 150) + '<span class="fp-name">' + _esc(p) + '</span><span class="fp-meta">' + count[p] + ' games · ' + (runs[p] || 0) + ' runs · ' + (wk[p] || 0) + ' wkts</span></button>';
-  }).join('') : '<p class="fx-empty">No players match.</p>';
-}
-
-// ═══════════════ 2. WEATHER ═══════════════
+// ═══════════════ WEATHER ═══════════════
 var WX = { data: null, loading: false, venue: 'all', xi: 'all', from: 'all', err: '' };
 var WX_HOME = [53.718, -0.438];
 var WX_GROUNDS = {"NCCE": [53.775, -0.36], "Cottingham CC": [53.781, -0.414], "Sutton": [53.783, -0.3], "Beverley Town": [53.842, -0.43], "Welton CC": [53.733, -0.553], "Driffield Town": [54.006, -0.443], "Hull Zingari": [53.765, -0.375], "Patrington CC": [53.684, -0.012], "South Holderness": [53.745, -0.215], "Kirkella CC": [53.753, -0.468], "North Ferriby": [53.721, -0.507], "Brandesburton CC": [53.912, -0.3], "Gilberdyke": [53.749, -0.735], "Middleton & ND": [53.928, -0.567], "Humbleton": [53.789, -0.145], "Hornsea CC": [53.911, -0.168], "Walkington": [53.817, -0.497], "Newport CC": [53.76, -0.7], "Skirlaugh": [53.84, -0.27], "Pelican CC": [53.75, -0.33], "Drax CC": [53.733, -0.988], "Hutton Cranswick": [53.956, -0.437], "Eastrington CC": [53.774, -0.787], "Carlton Towers CC": [53.708, -1.032], "Cherry Burton CC": [53.861, -0.502], "Dalton Holme": [53.893, -0.537], "Swanland": [53.741, -0.494], "Hull Strikers CC": [53.76, -0.35], "Goole Town CC": [53.703, -0.877], "North Dalton CC": [53.957, -0.583], "Old Hymerians CC": [53.766, -0.38], "Airmyn CC": [53.722, -0.9], "South Cave & Brantingham CC": [53.77, -0.598], "Hull CC": [53.77, -0.38], "Hill Top CC": [53.75, -0.4], "Roos CC": [53.751, -0.04], "Bransholme": [53.795, -0.325], "Londesborough Park CC": [53.89, -0.68], "East Halton CC": [53.66, -0.3], "Hensall CC": [53.7, -1.11], "Middleton on the Wolds CC": [53.931, -0.564], "Newland CC, Yorks": [53.775, -0.365], "Skidby CC": [53.79, -0.465], "Pocklington CC": [53.93, -0.778], "Filey CC": [54.21, -0.289], "Nafferton CC": [54.017, -0.388], "Fenner CC": [53.745, -0.27], "Leven CC": [53.89, -0.312], "North Cave CC": [53.784, -0.647]};
@@ -12559,7 +12377,7 @@ function wxTable(G) {
     '</tbody></table></div></div>' + (total > rows.length ? '<button class="wx-chip wx-more" data-wx="gN" data-v="' + (WX.gN + 100) + '">Show more (' + (total - rows.length) + ' left)</button>' : '') + '<p class="fx-note">' + total + ' games. Click a heading to sort, or a game to open it.</p>';
 }
 
-// ═══════════════ 3. CLUB NETWORK ═══════════════
+// ═══════════════ CLUB NETWORK ═══════════════
 // Players are dots, sized by games. A line joins two players who have played together; thicker = more games together.
 var NW = { from: 'all', min: 25, pair: 10, sel: null, layout: null, key: '', zoom: 1, scroll: null };
 function nwBuild() {
@@ -12598,6 +12416,15 @@ function nwLayout(G) {
     }
   }
   return { X: X, Y: Y, W: W, H: H, maxE: maxE };
+}
+// the map with one player picked out (from their profile). The map only draws players with enough games: lower that if need be.
+function nwOpen(p) {
+  var g = (_pf2Cache().games[p] || new Set()).size;
+  NW.from = 'all'; if (g < NW.min) NW.min = g >= 15 ? 15 : 10;
+  NW.sel = g >= NW.min ? p : null; NW.zoom = 1; NW.scroll = null;
+  showPage('network');
+  ['from', 'min'].forEach(function(k) { var e = document.getElementById('nw-' + k); if (e) e.value = NW[k]; });
+  renderNetwork(); window.scrollTo(0, 0);
 }
 function renderNetwork() {
   var f = document.getElementById('nw-filters'); if (!f) return;
@@ -12657,7 +12484,7 @@ function nwDraw() {
     var me = G.nodes[sel], mates = [];
     Object.keys(G.pairs).forEach(function(k) { var ab = k.split('\u0001'); if (ab[0] === me.p) mates.push({ p: ab[1], n: G.pairs[k] }); else if (ab[1] === me.p) mates.push({ p: ab[0], n: G.pairs[k] }); });
     mates.sort(function(a, b) { return b.n - a.n || a.p.localeCompare(b.p); });
-    side.innerHTML = '<div class="nw-head">' + fpSVG(me.p, 64) + '<div><div class="nw-name">' + sdLink(me.p) + '</div><div class="fx-note">' + me.g + ' games · played with ' + mates.length + ' teammates</div></div></div>' +
+    side.innerHTML = '<div class="nw-head">' + _hbFace(me.p, 'lg') + '<div><div class="nw-name">' + sdLink(me.p) + '</div><div class="fx-note">' + me.g + ' games · played with ' + mates.length + ' teammates</div></div></div>' +
       '<div class="wx-sub">Most games together</div><ol class="nw-list">' + mates.slice(0, 12).map(function(m) { return '<li><a href="#" onclick="NW.sel=' + _esc(JSON.stringify(m.p)) + ';nwDraw();return false">' + _esc(m.p) + '</a><b>' + m.n + '</b></li>'; }).join('') + '</ol>' +
       '<button class="nw-clear" onclick="NW.sel=null;nwDraw()">Show the whole club</button>' + key;
   } else {
@@ -13408,6 +13235,14 @@ function _pf2Donut(how) {
 }
 
 // ── Career tab
+// who they've shared the most games with, and the way in to the club network
+function _pf2MatesCard(p) {
+  var C = _pf2Cache(), mine = C.games[p], M = Object.keys(C.games).filter(function(n) { return n !== p; }).map(function(n) { var t = 0; C.games[n].forEach(function(k) { if (mine.has(k)) t++; }); return { n: n, t: t }; })
+    .filter(function(m) { return m.t; }).sort(function(a, b) { return b.t - a.t || (a.n < b.n ? -1 : 1); });
+  if (!M.length) return '';
+  return _pf2Card('Played with most', '<div class="pf2-mates">' + M.slice(0, 5).map(function(m) { return '<button type="button" data-mate="' + _esc(m.n) + '" onclick="sdOpenProfile(this.dataset.mate)">' + _hbFace(m.n) + '<span>' + _esc(m.n) + '</span><b>' + m.t + ' game' + (m.t === 1 ? '' : 's') + '</b></button>'; }).join('') +
+    '<button type="button" class="pf2-mates-all" data-me="' + _esc(p) + '" onclick="nwOpen(this.dataset.me)">See the whole club</button></div>', '<small>' + M.length + ' teammates</small>');
+}
 function _pf2Career(p) {
   var C = _pf2Cache(), keys = Array.from(C.games[p]).sort(), years = Array.from(new Set(keys.map(function(k) { return k.slice(0, 4); }))).sort();
   var rt = _pf2MyRatings(p), potm = ((CRICKET_DATA.potm || []).find(function(r) { return r.player === p; }) || { months: [] }).months, pots = getPlayerOfSeasonWins()[p] || [];
@@ -13439,7 +13274,7 @@ function _pf2Career(p) {
   var tbl = '<div class="table-wrap"><table class="pf2-tbl m-cards"><thead><tr><th>Season</th><th class="num">Games</th><th class="num">Runs</th><th class="num">Avg</th><th>Best innings</th><th class="num">Wkts</th><th class="num">Avg</th><th>Best bowling</th><th>Awards</th><th class="num">Rating</th></tr></thead><tbody>' +
     seasons.slice().reverse().map(function(x) { var s = x.s, aw = (x.pm.length ? 'Player of the Month: ' + x.pm.join(', ') : '') + (x.ps.length ? (x.pm.length ? ' · ' : '') + 'Player of the Season' : '');
       return '<tr><td><b>' + x.y + '</b></td><td class="num">' + s.games + '</td><td class="num">' + _pf2Fmt(s.runs) + '</td><td class="num">' + (s.avg != null ? s.avg.toFixed(1) : '–') + '</td><td>' + (x.bi ? x.bi.Runs + (/not out/i.test(x.bi.Dismissal || '') ? '*' : '') + ' v ' + _esc(x.bi.Opponent) : '–') + '</td><td class="num">' + s.wk + '</td><td class="num">' + (s.bavg != null ? s.bavg.toFixed(1) : '–') + '</td><td>' + (s.bestW > 0 ? s.bestW + '-' + s.bestR : '–') + '</td><td class="pf2-aw">' + aw + '</td><td class="num">' + _pf2Pill(x.r) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  return _pf2Card('Milestones', tl) + '<div class="pf2-cols pf2-cols-w"><div class="pf2-col">' + _pf2Card('Average rating by season', chart || '<p class="pf2-note">Not enough rated seasons yet.</p>') + '</div><div class="pf2-col">' + _pf2Card('Career at a glance', glance.map(function(g2) { return '<div class="pf2-kv"><span>' + g2[0] + '</span><b>' + _esc(g2[1]) + '</b></div>'; }).join('')) + '</div></div>' + _pf2Card('Season by season', tbl);
+  return _pf2Card('Milestones', tl) + '<div class="pf2-cols pf2-cols-w"><div class="pf2-col">' + _pf2Card('Average rating by season', chart || '<p class="pf2-note">Not enough rated seasons yet.</p>') + '</div><div class="pf2-col">' + _pf2Card('Career at a glance', glance.map(function(g2) { return '<div class="pf2-kv"><span>' + g2[0] + '</span><b>' + _esc(g2[1]) + '</b></div>'; }).join('')) + _pf2MatesCard(p) + '</div></div>' + _pf2Card('Season by season', tbl);
 }
 
 // ── Together: how two players do when they play together, and their partnerships
@@ -13961,10 +13796,42 @@ function renderHub() {
   q.addEventListener('keydown', function(e) { if (e.key === 'Escape') { q.value = ''; hbAnswer(); } });
   el.querySelectorAll('[data-ex]').forEach(function(b) { b.onclick = function() { q.value = b.dataset.ex; hbAnswer(); q.focus(); }; });
   el.querySelectorAll('.hb-score[data-mc]').forEach(function(b) { b.onclick = function() { var a = b.dataset.mc.split('|'); openMatchCentre(a[0], a[1], a.slice(2).join('|')); }; });
+  _hbBoxSeen(q);
   scNextUp();
   if (val) hbAnswer();
   if (keep) q.focus();
   if (typeof updateAlertButton === 'function') updateAlertButton();   // shows "Alerts on" once they are
+}
+
+// while this box is on screen, the one at the top hides: one search, not two
+function _hbBoxSeen(q) {
+  if (!window.IntersectionObserver) return;
+  if (HB.io) HB.io.disconnect();
+  HB.io = new IntersectionObserver(function(es) { document.body.classList.toggle('home-search', es[es.length - 1].isIntersecting); }, { rootMargin: '-60px 0px 0px 0px' });
+  HB.io.observe(q);
+}
+// ── Typos: how many letters apart two words are (a swapped pair counts once), and the names closest to what was typed
+function _hbDist(a, b) {
+  var p2 = [], p = [], c = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    c = [i];
+    for (j = 1; j <= b.length; j++) {
+      c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1);
+    }
+    p2 = p; p = c;
+  }
+  return p[b.length];
+}
+function _hbNear(text, types) {   // every word typed has to be close to a word of the name
+  var words = function(t) { return String(t).toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(function(w) { return w.length > 1 && w !== 'cc'; }); };
+  var W = words(text).filter(function(w) { return w.length > 2; }); if (!W.length || !W.some(function(w) { return w.length > 3; })) return [];
+  if (!_searchIndex) _searchIndex = _buildSearchIndex();
+  return _searchIndex.filter(function(x) { return types.indexOf(x.type) !== -1; }).map(function(x) {
+    var N = words(x.label), d = 0;
+    W.every(function(w) { var m = Math.min.apply(null, N.map(function(n) { return Math.abs(n.length - w.length) > 2 ? 9 : _hbDist(w, n); }).concat(9)); if (m > (w.length > 6 ? 2 : w.length > 3 ? 1 : 0)) { d = -1; return false; } d += m; return true; });
+    return { x: x, d: d };
+  }).filter(function(o) { return o.d >= 0; }).sort(function(a, b) { return a.d - b.d || (HB.apps && ((HB.apps[b.x.label] || 0) - (HB.apps[a.x.label] || 0))) || a.x.label.length - b.x.label.length; }).slice(0, 4).map(function(o) { return o.x; });
 }
 
 // Enter: open the full answer (Stat Query) or the top search match
@@ -14010,7 +13877,10 @@ function _hbWhich(s, v) {
 // a stats question with a part we couldn't use ("in May", "for the 4th XI", "v Atlantis", "1990")
 function _hbMissed(q, missed) {
   var notes = (q.notes || []).filter(function(n) { return /no data|don\u2019t know|can\u2019t/.test(n); });
+  var v = document.getElementById('hbQ').value, near = [];
+  missed.forEach(function(w) { _hbNear(w, ['Player', 'Opponent', 'Club']).forEach(function(x) { near.push({ l: x.label, to: v.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), function() { return x.label; }) }); }); });
   return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">NOT SURE</span></div>' +
+    (near.length ? '<p class="hb-note">Did you mean:</p><div class="hb-chipline">' + near.slice(0, 4).map(function(n) { return '<button type="button" class="hb-chip" data-which="' + _esc(n.to) + '">' + _esc(n.l) + '</button>'; }).join('') + '</div>' : '') +
     (missed.length ? '<p class="hb-note">I didn\u2019t understand: ' + missed.map(function(w) { return '<b>' + _esc(w) + '</b>'; }).join(', ') + '. So I haven\u2019t answered, rather than guess.</p>' : '') +
     notes.map(function(n) { return '<p class="hb-note">' + _esc(n) + '</p>'; }).join('') +
     '<p class="hb-note">Try it without that part, or open it in Stat Query to change it.</p><div class="hb-foot"><button type="button" class="hb-chip strong" data-go="full">Open in Stat Query ' + _hbIco(HB_I.arrow) + '</button></div></div>';
@@ -14061,13 +13931,14 @@ function _hbStatAnswer(q, v) {
 
 // names: players, clubs and pages that match what was typed
 function _hbFind(v) {
-  if (!_globalSearchIndex) _globalSearchIndex = _buildGlobalSearchIndex();
+  if (!_searchIndex) _searchIndex = _buildSearchIndex();
   var s = v.toLowerCase(); if (s.length < 2) return '';
-  var hit = _globalSearchIndex.filter(function(x) { return x.label.toLowerCase().indexOf(s) !== -1; })
+  var hit = _searchIndex.filter(function(x) { return x.label.toLowerCase().indexOf(s) !== -1; })
     .sort(function(a, b) { return (a.label.toLowerCase().indexOf(s) === 0 ? 0 : 1) - (b.label.toLowerCase().indexOf(s) === 0 ? 0 : 1) || a.label.length - b.label.length; });
   if (!HB.apps) { HB.apps = {}; CRICKET_DATA.batting.forEach(function(r) { HB.apps[r.Batter] = (HB.apps[r.Batter] || 0) + 1; }); CRICKET_DATA.bowling.forEach(function(r) { HB.apps[r.Bowler] = (HB.apps[r.Bowler] || 0) + 1; }); }
   // a name that starts with what was typed first, then the players with the most games
   hit.sort(function(a, b) { var sa = a.label.toLowerCase().indexOf(s) === 0 || a.label.toLowerCase().indexOf(' ' + s) !== -1 ? 0 : 1, sb = b.label.toLowerCase().indexOf(s) === 0 || b.label.toLowerCase().indexOf(' ' + s) !== -1 ? 0 : 1; return sa - sb || (HB.apps[b.label] || 0) - (HB.apps[a.label] || 0) || a.label.length - b.label.length; });
+  if (!hit.length) hit = _hbNear(v, ['Player', 'Opponent', 'Club']);   // nothing spelt that way: the closest names
   var by = function(t) { return hit.filter(function(x) { return x.type === t; }); };
   var pl = by('Player').slice(0, 5), cl = by('Opponent').concat(by('Club')).slice(0, 3), pg = by('Page').slice(0, 3), extra = _hbPages(_hbNorm(v));
   var lp = by('League player').slice(0, 4), ss = by('Season').slice(0, 2);
@@ -14354,6 +14225,8 @@ function sqxReset() { SQX.stack = []; SQX.sort = null; SQX.keep = null; sqReset(
 function sqxAsk(e) {
   if (e) e.preventDefault();
   var v = (document.getElementById('sqxQ') || {}).value || ''; if (!v.trim()) return;
+  var q = null; try { q = askParse(v); } catch (err) {}
+  if (!q || !q.meas) { openSearch(v.trim()); return; }   // a player, a club, "Callis v Driffield": the main search answers those
   SQX.stack = []; document.getElementById('askBox').value = v.trim(); askRun();
 }
 function sqxCopy() {
@@ -16918,7 +16791,7 @@ function lpvOpen(i, btn) {
 }
 // ── Phone bar: a red glass lens slides to the section you're on (stretching as it travels, then settling), follows
 // your finger if you drag along the bar, and lets go on the nearest tab. Every movement answers a touch; none with
-// reduced motion. The bar shrinking while you scroll is in 103-global-search.js.
+// reduced motion. The bar shrinking while you scroll is in 103-search-and-phone-menu.js.
 (function() {
   var bar = document.getElementById('tabbar'); if (!bar) return;
   var lens = bar.querySelector('.tb-lens'); if (!lens) return;
