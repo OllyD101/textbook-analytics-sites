@@ -73,13 +73,12 @@ async function _loadCricketData() {
 // The full-scorecard detail (opposition players, dismissals, partnerships) is over half the data but only a few
 // views use it, so it loads just after the first page appears. An older single data.json already has it.
 var DETAIL_READY = false;
-// the home page doesn't need it, so it waits until another page is opened (or a few seconds pass)
+// Home doesn't need it, so it waits until another page is opened
 function _scheduleDetailData() {
   var go = function() { if (_scheduleDetailData.done) return; _scheduleDetailData.done = true; _loadDetailData(); };
   var act = document.querySelector('.page.active');
   if (act && act.id !== 'page-overview') return go();
   onPageShown(function(name) { if (name !== 'overview') go(); });
-  setTimeout(go, 6000);
 }
 var _detailLoading = null;
 function _loadDetailData() { return _detailLoading || (_detailLoading = _loadDetailOnce().finally(function() { _detailLoading = null; })); }
