@@ -38,7 +38,7 @@ window.FANTASY_CONFIG = {
   --hessle:#c8202f;--bat:#d63a46;--bowl:#3d7fe0;--field:#2fa35a;--turf:#13261b;--turf2:#16301f;}
 *{box-sizing:border-box;}
 html{-webkit-text-size-adjust:100%;}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;font-size:15px;line-height:1.45;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.45;}
 a{color:inherit;}
 button,input,select{font-family:inherit;font-size:inherit;color:inherit;}
 :focus-visible{outline:2px solid #8db8f2;outline-offset:2px;}
@@ -97,43 +97,29 @@ input:focus,select:focus{border-color:var(--hessle);box-shadow:0 0 0 2px rgba(20
 .stat b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums;}
 .stat small{color:var(--muted);font-size:.78rem;}
 .stat.bad b{color:#f08a92;}
-.save-box{display:flex;flex-direction:column;gap:6px;justify-content:center;}
+
 .wild{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);cursor:pointer;}
 /* team builder */
-.builder{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start;}
-.ground{position:relative;border-radius:50%/44%;background:radial-gradient(ellipse at center,var(--turf2) 0 34%,var(--turf) 34% 100%);
-  border:2px solid #24452f;padding:30px 22px 34px;box-shadow:inset 0 0 0 10px rgba(255,255,255,.02),inset 0 0 60px rgba(0,0,0,.35);}
-.ground:before{content:'';position:absolute;left:50%;top:50%;width:11%;height:34%;transform:translate(-50%,-50%);background:#3a3322;opacity:.55;border-radius:3px;}
+
 .line{position:relative;display:flex;justify-content:center;gap:8px;margin:10px 0;flex-wrap:nowrap;}
 .slot{width:110px;min-height:76px;border-radius:10px;background:rgba(13,17,23,.78);border:1px dashed #3d5c48;display:flex;flex-direction:column;
   align-items:center;justify-content:center;padding:6px;text-align:center;cursor:pointer;position:relative;}
-.slot.filled{border-style:solid;border-color:#2e4a39;background:rgba(13,17,23,.92);}
-.slot .nm{font-weight:700;font-size:.82rem;line-height:1.15;}
+
 .slot .pr{font-size:.72rem;color:var(--muted);margin-top:2px;}
 .slot .empty{font-size:.74rem;color:#7c9c86;}
-.slot .cv{display:flex;gap:4px;margin-top:5px;}
-.cvb.x:hover{border-color:#d63a46;color:#f08a92;}
-.cvb{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);font-size:.68rem;font-weight:800;cursor:pointer;color:var(--muted);padding:0;}
-.cvb.on{background:var(--hessle);border-color:var(--hessle);color:#fff;}
-.cvb.on.v{background:#8a1520;border-color:#8a1520;}
-.ground-key{display:flex;justify-content:center;gap:12px;margin-top:10px;font-size:.78rem;color:var(--muted);flex-wrap:wrap;}
+
 /* market */
-.market{padding:12px;}
+
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
 .fbtn{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:.82rem;font-weight:600;cursor:pointer;color:var(--muted);}
 .fbtn.on{color:var(--text);border-color:var(--muted);}
-.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.05);}
-.mrow:last-child{border-bottom:none;}
-.mname{font-weight:600;min-width:0;}
-.mname small{display:block;color:var(--muted);font-weight:400;font-size:.76rem;}
+
 .num{font-variant-numeric:tabular-nums;text-align:right;}
 .add{width:34px;height:30px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);font-weight:800;cursor:pointer;}
 .add.in{background:rgba(47,163,90,.2);border-color:rgba(47,163,90,.6);color:#7fd6a0;}
 .add:disabled{opacity:.35;cursor:not-allowed;}
 .mlist{max-height:560px;overflow-y:auto;}
-.mhead{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;padding:4px 6px 6px;font-size:.74rem;color:var(--muted);border-bottom:1px solid var(--border);}
-.problems{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(214,58,70,.08);border:1px solid rgba(214,58,70,.35);font-size:.86rem;}
-.problems ul{margin:4px 0 0;padding-left:18px;}
+
 /* points + league */
 .gw{border-bottom:1px solid var(--border);}
 .gw summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;}
@@ -158,45 +144,38 @@ table.league tbody tr{cursor:pointer;} table.league tbody tr:hover td{background
 .modal{max-width:520px;width:100%;padding:16px;max-height:80vh;overflow-y:auto;}
 .empty-state{padding:30px;text-align:center;color:var(--muted);}
 @media (max-width:900px){
-  .builder{grid-template-columns:1fr;}
+
   .strip{grid-template-columns:repeat(2,minmax(0,1fr));}
-  .save-box{grid-column:1/-1;}
+
   .mlist{max-height:none;}
 }
 @media (max-width:560px){
   .wrap{padding:0 12px;}
   .brand{font-size:1.35rem;}
   .top-links .dash{display:none;}
-  .ground{padding:22px 8px 26px;border-radius:44%/30%;}
+
   .line{gap:4px;}
   .slot{width:78px;min-height:66px;padding:4px;}
-  .slot .nm{font-size:.7rem;}
-  .mrow,.mhead{gap:6px;}
+
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
 .linkish{position:relative;background:none;border:none;padding:0;color:var(--text);text-decoration:underline;text-decoration-color:var(--hessle);text-underline-offset:3px;cursor:pointer;font-size:inherit;}.linkish:hover{color:#fff;text-decoration-thickness:2px;}
 
 .gwnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px;text-align:center;}
 .gwnav .btn{width:42px;height:42px;font-size:1.3rem;padding:0;}
-.pslot{font-family:inherit;color:inherit;}
-.pslot.dnp{opacity:.55;}
-.ptsb{margin:4px 0 2px;min-width:42px;padding:2px 8px;border-radius:7px;background:#e6edf3;color:#0d1117;font-weight:800;font-size:1rem;font-variant-numeric:tabular-nums;}
-.ptsb.hot{background:#7fd6a0;}
-.pslot.dnp .ptsb{background:var(--surface2);color:var(--muted);}
+
 .slot .cap{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--hessle);color:#fff;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;}
 .slot .cap.v{background:#8a1520;}
 
 .bench{margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
-.bench-h{font-weight:700;margin-bottom:2px;}
+
 .bench .line{margin:6px 0 2px;}
-.bslot{position:relative;}
-.bnum{position:absolute;top:4px;left:6px;font-size:.68rem;font-weight:800;color:var(--muted);}
-.swapnote{margin-bottom:10px;padding:8px 12px;border-radius:8px;background:rgba(61,127,224,.12);border:1px solid rgba(61,127,224,.4);font-size:.88rem;}
+
 .slot.swaptarget{border:2px solid #8db8f2;cursor:pointer;font-family:inherit;color:inherit;}
-.slot.swapping{border-color:#8db8f2;box-shadow:0 0 0 2px rgba(141,184,242,.35);}
+
 .pname{background:none;border:none;padding:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;text-align:inherit;}
 .pname:hover{text-decoration:underline;}
-.pslot.cameon{border-color:#2fa35a;}
+
 .fchip,.rchip{display:inline-block;color:#fff;font-weight:800;font-size:.7rem;border-radius:5px;padding:1px 5px;font-variant-numeric:tabular-nums;vertical-align:1px;}
 .fchip.a,.rchip.a{background:#1e7d43;} .fchip.b,.rchip.b{background:#1f6aa0;} .fchip.c,.rchip.c{background:#9a5b1c;} .fchip.d,.rchip.d{background:#7a3434;}
 .rchip.big{font-size:1.15rem;padding:4px 9px;border-radius:7px;}
@@ -242,7 +221,6 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 .wrap{max-width:1280px;}
 /* header */
 .top{background:rgba(12,16,22,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border);}
-.top::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#d63a46 0 33.3%,#3d7fe0 33.3% 66.6%,#2fa35a 66.6%);}
 .top .wrap{height:64px;}
 .top img{height:44px;}
 .brandlink{display:flex;}
@@ -256,16 +234,10 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 /* season band */
 .hero{margin:20px 0 0;border-radius:16px;overflow:hidden;background:linear-gradient(100deg,#b02a37 0%,#6e1420 46%,#16243d 54%,#1f3e73 100%);color:#fff;position:relative;}
 .hero::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#d63a46 0 33.3%,#3d7fe0 33.3% 66.6%,#2fa35a 66.6%);}
-.hero-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:24px 28px 22px;}
+
 .kick{font-size:.72rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.75);}
 .hero h1{font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:2.4rem;line-height:1.05;letter-spacing:-.8px;margin:4px 0 6px;overflow-wrap:anywhere;}
-.hero-sub{font-size:.9rem;color:rgba(255,255,255,.86);}
-.cd{display:inline-block;margin-left:4px;background:rgba(0,0,0,.35);border-radius:999px;padding:1px 9px;font-weight:700;font-size:.8rem;font-variant-numeric:tabular-nums;}
-.hero-stats{display:flex;gap:6px;}
-.hstat{background:rgba(0,0,0,.28);border-radius:12px;padding:10px 16px;min-width:118px;display:flex;flex-direction:column;}
-.hstat b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.5rem;line-height:1;font-variant-numeric:tabular-nums;}
-.hstat span{font-size:.78rem;color:rgba(255,255,255,.85);margin-top:2px;}
-.hstat small{font-size:.72rem;color:rgba(255,255,255,.65);}
+
 /* tabs: underline, like the Match Centre */
 .tabs{margin:0 0 20px;gap:2px;border-bottom:1px solid var(--border);}
 .tab{padding:15px 16px;font-size:.92rem;color:var(--muted);border-bottom:0;box-shadow:none;}
@@ -282,20 +254,17 @@ input:focus,select:focus{border-color:var(--accent2);box-shadow:0 0 0 2px rgba(1
 .strip{gap:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;align-items:stretch;}
 .strip .stat{background:none;border:0;border-radius:0;box-shadow:inset -1px 0 0 var(--border);padding:12px 16px;}
 .strip .stat b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.7rem;line-height:1.1;}
-.save-box{padding:10px 14px;}
-.save-box .btn-red{width:100%;}
+
 /* pitch */
-.ground{background:radial-gradient(ellipse at center,var(--turf2) 0 34%,var(--turf) 34% 100%);border-color:#1f3a2b;}
+
 .slot{background:rgba(12,16,22,.8);border-color:#2f4b3c;border-radius:12px;}
-.slot.filled{background:rgba(18,24,33,.95);border-color:#2a3a4a;}
-.ptsb{background:#e8edf3;color:#0c1016;border-radius:8px;}
-.ptsb.hot{background:#2fa35a;color:#fff;}
-.cvb.on,.slot .cap{background:var(--hessle);border-color:var(--hessle);}
+
+.slot .cap{background:var(--hessle);border-color:var(--hessle);}
 /* market */
-.market{padding:14px;}
+
 .fbtn{border-radius:999px;padding:6px 12px;}
 .fbtn.on{background:var(--text);color:#0c1016;border-color:var(--text);}
-.mrow:hover{background:rgba(143,183,240,.05);}
+
 /* league + points tables */
 table.league th{font-weight:600;font-size:.74rem;padding:12px 14px;}
 table.league td{padding:11px 14px;border-bottom:1px solid rgba(35,44,56,.7);font-variant-numeric:tabular-nums;}
@@ -309,13 +278,12 @@ table.league th.num,table.league td.num{width:110px;}
 .aw-big{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2rem;}
 .toast{border-radius:12px;}
 .modal{border-radius:16px;}
-.strip.t3{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(230px,auto);}
+
 .btn-red:disabled{background:var(--surface2);border-color:var(--border);color:var(--muted);opacity:1;}
 .hero .remind{margin-top:10px;color:#fff;border-color:rgba(255,255,255,.4);background:rgba(0,0,0,.2);font-size:.78rem;padding:6px 12px;}
 .hero .remind.on{color:#b6f0c8;border-color:rgba(127,214,160,.6);}
-@media (max-width:900px){ .strip.t3{grid-template-columns:repeat(3,minmax(0,1fr));} .strip.t3 .save-box{grid-column:1/-1;} }
 @media (max-width:700px){
-  .strip.t3,.strip[style*="repeat(4"],.strip[style*="repeat(3"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+  .strip[style*="repeat(4"],.strip[style*="repeat(3"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
   .strip[style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
   .strip .stat{padding:10px 12px;} .strip .stat b{font-size:1.35rem;} .strip .stat small{font-size:.7rem;line-height:1.3;display:block;}
   .demo-bar .wrap{gap:6px 8px;padding-top:6px;padding-bottom:6px;} .demo-bar #demo-text{flex:1 1 100%;font-size:.74rem;}
@@ -324,49 +292,24 @@ table.league th.num,table.league td.num{width:110px;}
 
 /* ════ Home, Pick team and Transfers (layout chosen Dec 2026: option 1's Home with option 2's table) ════ */
 .tabs{margin-top:18px;}
-.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 16px;}
-.home-head h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:-.6px;line-height:1.1;}
-.hk{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);}
-.hk>div{padding:10px 16px;box-shadow:inset -1px 0 0 var(--border);display:flex;flex-direction:column;}
-.hk b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.9rem;line-height:1.05;font-variant-numeric:tabular-nums;}
-.hk span{font-size:.76rem;color:var(--muted);}
+
 .home-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px;}
 .home-grid.two{grid-template-columns:repeat(2,minmax(0,1fr));}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 16px 8px;font-weight:700;}
 .ch small{color:var(--muted);font-weight:500;font-size:.76rem;}
-.hw{padding:16px 18px;}
-.hw .kick{color:var(--muted);}
-.hw-cd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 10px;}
+
 .big{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.8rem;line-height:.95;font-variant-numeric:tabular-nums;}
-.hw-cd .mut{font-size:.85rem;}
-.hw-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(35,44,56,.7);font-size:.9rem;}
-.tk{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;flex-shrink:0;}
-.tk.ok{background:rgba(47,163,90,.2);color:#7fd6a0;} .tk.todo{background:rgba(224,179,65,.2);color:#e0b341;}
-.hw-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;}
-.hw-btns .remind{margin:0;}
-.hl-score{display:flex;align-items:flex-end;gap:18px;padding:2px 16px 12px;}
-.hl-score .big{display:block;font-size:3.4rem;} .hl-score .mut{font-size:.82rem;} .hl-score b{color:var(--text);}
+
 .hrow{display:flex;align-items:center;gap:9px;padding:8px 16px;border-top:1px solid rgba(35,44,56,.7);font-size:.88rem;}
 .hrow .g{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
 .hrow.me{background:rgba(214,58,70,.1);box-shadow:inset 3px 0 0 var(--hessle);}
 .hrow .num{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.05rem;}
-.hmore{padding:8px 16px 12px;border-top:1px solid rgba(35,44,56,.7);font-size:.85rem;}
-.home-links{text-align:center;color:var(--muted);font-size:.88rem;}
+
 /* one gameweek bar on Pick team and Transfers */
-.gwbar{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px 10px 16px;margin-bottom:14px;font-size:.88rem;}
-.gwbar b{font-weight:700;} .gwbar .bad,.gwbar .bad b{color:#f08a92;}
-.gwb-i{color:var(--muted);} .gwb-i b{color:var(--text);}
-.gwb-x{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto;}
-.gwb-x .wild{margin-right:4px;}
-.gwb-save{min-width:150px;}
+
 /* Pick team: just the pitch, with white player cards */
 .pick{max-width:860px;margin:0 auto;}
-.ground .slot.filled{background:#f4f6f8;color:#0c1016;border:0;box-shadow:0 4px 10px rgba(0,0,0,.35);}
-.ground .slot.filled .pr{color:#5a6472;} .ground .slot.filled .pr b{color:#0c1016;}
-.ground .slot.filled .cvb{background:#e6eaef;border-color:#cfd6de;color:#3c4654;}
-.ground .slot.filled .cvb.on{background:var(--hessle);border-color:var(--hessle);color:#fff;}
-.ground .slot.filled .cvb.on.v{background:#8a1520;border-color:#8a1520;}
-.ground .slot.swaptarget{background:#f4f6f8;color:#0c1016;border:2px solid #8fb7f0;}
+
 .slot{width:122px;min-height:84px;}
 /* Transfers: filters, the table, your squad */
 .tf{display:grid;grid-template-columns:180px minmax(0,1fr) 290px;gap:16px;align-items:start;}
@@ -377,45 +320,24 @@ table.league th.num,table.league td.num{width:110px;}
 .fopt:hover{background:var(--surface2);} .fopt.on{background:var(--surface2);font-weight:700;box-shadow:inset 2px 0 0 var(--hessle);}
 .tf-side select{margin-top:2px;}
 .tf-main{overflow:hidden;}
-.tf-top{display:flex;align-items:center;gap:12px;padding:12px 14px;}
-.tf-n{white-space:nowrap;font-size:.8rem;}
-.tf-chips{display:none;}
-.tf-wrap{max-height:70vh;overflow:auto;}
-.tft{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums;}
-.tft th{position:sticky;top:0;background:var(--surface);z-index:1;color:var(--muted);font-weight:600;font-size:.74rem;text-align:right;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;}
-.tft th:first-child,.tft td:first-child{text-align:left;padding-left:14px;}
-.tft td{padding:8px 10px;border-bottom:1px solid rgba(35,44,56,.7);text-align:right;white-space:nowrap;}
-.tft td:first-child{white-space:normal;}
-.tft tr.in td{background:rgba(47,163,90,.06);}
-.tft tbody tr:hover td{background:rgba(143,183,240,.05);}
-.sortb{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;}
-.sortb.on{color:var(--text);}
+
 .tf-squad{position:sticky;top:84px;overflow:hidden;}
-.tf-sh{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px 6px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:default;}
-.tf-tog{display:none;}
+
 .sqrow{display:flex;align-items:center;gap:8px;padding:6px 14px;border-top:1px solid rgba(35,44,56,.7);font-size:.84rem;}
 .sqrow .g{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
-.sqrow.tot{font-size:.9rem;} .sqrow .bad{color:#f08a92;}
-.rm{background:none;border:0;color:#f08a92;cursor:pointer;font-size:.8rem;padding:2px 4px;}
+ .sqrow .bad{color:#f08a92;}
+
 .more-btn{display:none !important;}
 .mut{color:var(--muted);}
 .moreitem{display:block;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;font-weight:600;cursor:pointer;color:var(--text);text-decoration:none;font-size:.95rem;}
-@media (max-width:1100px){ .tf{grid-template-columns:minmax(0,1fr) 270px;} .tf-side{display:none;} .tf-chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 14px 10px;} .tf-chips::-webkit-scrollbar{display:none} .tf-chips>*{flex-shrink:0} .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));} .home-grid .hlg{grid-column:1/-1;} }
+@media (max-width:1100px){ .tf{grid-template-columns:minmax(0,1fr) 270px;} .tf-side{display:none;} .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
 @media (max-width:700px){
-  .home-head h1{font-size:1.6rem;}
-  .hk{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;} .hk>div{padding:8px 10px;} .hk b{font-size:1.5rem;} .hk span{font-size:.68rem;}
+
   .home-grid,.home-grid.two{grid-template-columns:1fr;gap:12px;margin-bottom:12px;}
-  .gwbar{gap:4px 12px;padding:10px 12px;font-size:.8rem;}
-  .gwb-dl{flex:1 1 100%;}
-  .gwb-x{margin-left:0;flex:1 1 100%;}
-  .gwb-save{flex:1 1 100%;}
+
   .tf{grid-template-columns:1fr;}
   .tf-squad{position:static;order:-1;}
-  .tf-squad:not(.open) .sqrow:not(.tot){display:none;} .tf-tog{display:inline;} .tf-squad.open .tf-tog{display:inline-block;transform:rotate(180deg);}
-  .ground .slot .pr b{display:block;margin-top:1px;}
-  .tf-wrap{max-height:62vh;}
-  .t-xi,.t-ch,.t-last{display:none;}
-  .tft td,.tft th{padding:8px 6px;}
+
   .slot{width:78px;min-height:70px;}
   .more-btn:not([style*="none"]){display:inline-block !important;}
   #acct{display:none !important;}
@@ -428,7 +350,7 @@ table.league th.num,table.league td.num{width:110px;}
 .wel-crest{display:flex;align-items:center;gap:12px;}
 .wel-crest img{height:58px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5));}
 .wel-crest span{font-weight:800;font-size:1.05rem;line-height:1.15;display:flex;flex-direction:column;} .wel-crest b{font-weight:600;font-size:.82rem;color:rgba(255,255,255,.78);}
-.wel h1{font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:2.5rem;line-height:1.05;letter-spacing:-1px;margin:4px 0 0;max-width:15ch;}
+.wel h2{font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:2.5rem;line-height:1.05;letter-spacing:-1px;margin:4px 0 0;max-width:15ch;}
 .wel-steps{list-style:none;margin:0;padding:0;counter-reset:st;display:flex;flex-direction:column;gap:12px;}
 .wel-steps li{counter-increment:st;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:12px;}
 .wel-steps li::before{content:counter(st);grid-row:span 2;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.1rem;}
@@ -462,7 +384,7 @@ table.league th.num,table.league td.num{width:110px;}
   .login{grid-template-columns:1fr;margin:0 -12px 24px;border-radius:0;border-left:0;border-right:0;}
   .wel{padding:22px 18px 20px;gap:14px;}
   .wel-crest{display:none;}
-  .wel h1{font-size:1.75rem;max-width:none;}
+  .wel h2{font-size:1.75rem;max-width:none;}
   .wel-steps{gap:8px;} .wel-steps span{display:none;} .wel-steps li{grid-template-columns:28px minmax(0,1fr);align-items:center;} .wel-steps li::before{width:24px;height:24px;font-size:.9rem;grid-row:auto;}
   .wel-facts{grid-template-columns:repeat(3,minmax(0,1fr));} .wel-facts>div{padding:8px 10px;} .wel-facts b{font-size:1.45rem;} .wel-facts span{font-size:.68rem;}
   .login-card{padding:22px 18px;}
@@ -474,11 +396,9 @@ table.league th.num,table.league td.num{width:110px;}
 .tabbar{display:none;}
 @media (max-width:700px){
   .hero{margin:12px -12px 0;border-radius:0;background:linear-gradient(120deg,#b02a37 0%,#6e1420 48%,#16243d 52%,#1f3e73 100%);}
-  .hero-in{grid-template-columns:1fr;gap:14px;padding:18px 16px 16px;}
+
   .hero h1{font-size:1.75rem;}
-  .hero-sub{font-size:.8rem;}
-  .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
-  .hstat{min-width:0;padding:8px 10px;} .hstat b{font-size:1.9rem;} .hstat span{font-size:.7rem;} .hstat small{display:none;}
+
   .tabs{display:none;}
   #view{margin-top:14px;}
   body.has-tabbar{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px));}
@@ -494,6 +414,107 @@ table.league th.num,table.league td.num{width:110px;}
   .demo-bar .wrap{font-size:.78rem;}
 }
 .linkish::after{content:'';position:absolute;inset:-12px -6px;}
+
+/* ════ The site's newer look (Dec 2026): red banner, dark cards, the pitch with player photos, floating glass bar ════ */
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1c232c;--border:#30363d;--text:#e6edf3;--muted:#a8b3bd;--hessle:#c8202f;--accent2:#8fb7f0;}
+body{position:relative;}
+body::before{content:'';position:absolute;left:0;top:0;width:min(620px,100%);height:560px;background:radial-gradient(closest-side at 0% 30%,rgba(200,32,47,.17),transparent);pointer-events:none;z-index:-1;}
+html{background:var(--bg);} body{background:none;}
+.top{background:rgba(13,17,23,.9);border-bottom:0;} .top .wrap{gap:10px;}
+.top img{height:40px;}
+h1.brand{margin:0;display:block;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.acct{min-height:44px;background:var(--surface);}
+.demo-bar{background:var(--surface);border-bottom:0;}
+.card{background:rgba(22,27,34,.9);border:1px solid rgba(255,255,255,.06);border-radius:16px;}
+section.card,.tf .card{padding:16px;}
+.ch{padding:0;margin-bottom:10px;font-size:.97rem;} .ch small{font-size:.78rem;}
+.btn{min-height:46px;border-radius:12px;background:#0d1117;border:1px solid var(--border);} .btn.sm{min-height:0;}
+.btn-red,#install-btn{background:#e6edf3;border-color:#e6edf3;color:#14181e;font-weight:700;} .btn-red:hover{background:#fff;border-color:#fff;}
+.btn-red:disabled{background:var(--surface2);border-color:var(--border);color:var(--muted);}
+.btn[aria-pressed=true]{background:#8f1a26;border-color:#c8202f;}
+.wfull{width:100%;margin-top:10px;}
+.num,.kp b,.trow-v,.pcd,.pbank b,.lp{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-variant-numeric:tabular-nums;}
+.g{flex:1;min-width:0;} .bad{color:#f08a92;}
+.g b{display:block;font-size:.86rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .g small{display:block;font-size:.78rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* a player's face: the club photo, or his initials */
+.pf{flex:none;display:block;width:42px;height:42px;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#3a4653,#222a33);text-align:center;line-height:42px;font-size:.86rem;font-weight:700;color:#dbe2e9;}
+.pf img{display:block;width:100%;height:155%;object-fit:cover;object-position:top;margin-top:4%;}
+/* the red banner */
+.fh{position:relative;overflow:hidden;border-radius:20px;padding:18px 16px 16px;margin-bottom:14px;border:1px solid rgba(255,255,255,.07);background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 16px),linear-gradient(115deg,#45101a 0%,#24141a 45%,#161b22 100%);}
+.fh>*{position:relative;}
+.fh-k{font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#ffc9cd;}
+.fh h2{margin:10px 0 8px;font-size:1.7rem;line-height:1.08;font-weight:800;letter-spacing:-.02em;}
+.fh p{margin:0;font-size:.88rem;line-height:1.45;color:#e6c9cc;}
+.fh.cut .fh-t{min-height:206px;} .fh.cut h2,.fh.cut p{max-width:57%;}
+.fh .fh-p{position:absolute;right:-6px;top:38px;height:186px;width:auto;}
+.kps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;} .kps.k4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.fh-t+.kps{margin-top:16px;} .fh.cut .fh-t+.kps{margin-top:0;}
+.kp{min-width:0;padding:10px 12px;border-radius:14px;background:rgba(13,17,23,.8);} .kp small,.kp span{display:block;font-size:.75rem;color:#e6c9cc;} .kp b{display:block;font-size:2.05rem;line-height:1.1;}
+.kps.flat{margin-bottom:8px;} .kps.flat .kp{background:var(--surface2);border-radius:12px;} .kps.flat small{color:#c3ccd4;} .kps.flat b{font-size:1.85rem;}
+.fh-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;} .fh-b .btn:not(.btn-red){background:rgba(13,17,23,.55);border-color:rgba(255,255,255,.22);}
+.fh .remind{min-height:42px;width:100%;margin:8px 0 0;border:0;color:#e6c9cc;font-size:.82rem;} .fh .remind.on{color:#b6f0c8;}
+.fh .gwnav{justify-content:space-between;color:#fff;} .fh .gwnav .btn{background:rgba(13,17,23,.55);border-color:rgba(255,255,255,.22);width:46px;height:46px;} .fh .gwnav strong{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;} .fh .hint{color:#e6c9cc;}
+/* rows */
+.hrow{width:100%;padding:8px 0;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;text-align:left;cursor:pointer;min-height:54px;} .hrow .num{font-size:1.45rem;} .hrow .g small::first-letter{text-transform:uppercase;} .hrow .pf{width:36px;height:36px;line-height:36px;font-size:.78rem;}
+.pmove{font-size:.78rem;}
+.lrow{display:flex;align-items:center;gap:10px;width:calc(100% + 16px);min-height:48px;margin:0 -8px;padding:4px 8px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;} .lrow:hover{background:rgba(255,255,255,.04);} .lrow.me{background:rgba(200,32,47,.2);}
+.lp{width:22px;font-size:1.1rem;color:var(--muted);} .lw{width:36px;text-align:right;font-size:.82rem;color:var(--muted);} .lrow .num{width:52px;font-size:1.3rem;}
+.lrow .mv{width:30px;margin:0;}
+.home-grid .lrow .g b,.home-grid .lrow .g small{display:inline;}  .home-grid .lrow .g{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lgap{height:14px;margin:2px 0;background:radial-gradient(circle,#59636e 1.5px,transparent 2px) 0 50%/10px 6px repeat-x;width:30px;}
+.home-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;} .home-col{display:grid;gap:14px;}
+.ftiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.ftile{position:relative;overflow:hidden;padding:8px 0 9px;border:0;border-radius:12px;background:linear-gradient(180deg,#2a323c 0 60%,#151a21 60%);text-align:center;cursor:pointer;min-width:0;}
+.ftile .pf{width:72px;max-width:100%;height:82px;margin:0 auto;border-radius:0;background:none;line-height:82px;font-size:1.3rem;} .ftile .pf img{height:120%;margin:0;}
+.ftile b,.ftile small{position:relative;display:block;padding:0 3px;font-size:.75rem;font-weight:600;background:#151a21;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ftile b{padding-top:6px;} .ftile small{font-weight:400;color:var(--muted);}
+.ftile .fchip{position:absolute;right:5px;top:5px;font-size:.75rem;}
+/* Team: the pitch, the player you tapped, subs and chips */
+.teamg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start;} .tside{display:grid;gap:14px;}
+.pitchc{overflow:hidden;border-radius:20px;border:1px solid rgba(255,255,255,.07);background:var(--surface);}
+.pstrip{display:flex;align-items:center;gap:12px;padding:14px 16px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 16px),linear-gradient(115deg,#45101a 0%,#24141a 45%,#161b22 100%);}
+.pcd{font-size:2.7rem;line-height:1;} .pst{flex:1;min-width:0;font-size:.88rem;} .pst span,.pbank span{display:block;font-size:.78rem;color:#e6c9cc;font-weight:400;} .pbank{text-align:right;white-space:nowrap;} .pbank b{font-size:1.5rem;line-height:1.1;}
+.pitch{display:flex;flex-direction:column;gap:14px;padding:16px 4px 18px;background:radial-gradient(60px 150px at 50% 50%,rgba(214,190,130,.16),transparent),radial-gradient(75% 62% at 50% 50%,#1e4a30 0 62%,#17392a 62.6% 100%);}
+.pitch{border-radius:20px;} .pitchc>.pitch{border-radius:0;} #view>.pitch{max-width:860px;margin:0 auto;}
+.prw{display:flex;justify-content:center;gap:4px;} .prw.subs{justify-content:space-around;}
+.ptk{position:relative;flex:0 1 91px;min-width:0;padding:0;border:0;background:none;text-align:center;cursor:pointer;}
+.ptk .pf{width:62px;height:62px;margin:0 auto;border:2px solid rgba(255,255,255,.18);line-height:58px;font-size:1.05rem;}
+.ptk.sel .pf{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25);} .ptk.swaptarget .pf{border-color:#8fb7f0;box-shadow:0 0 0 3px rgba(143,183,240,.4);} .ptk.dnp .pf{opacity:.55;}
+.ptk.none .pf{background:rgba(13,17,23,.4);border-style:dashed;font-size:1.5rem;font-weight:400;} .tside .ptk.none .pf{border-color:#59636e;}
+.pn{position:relative;display:block;margin:-8px 2px 0;padding:4px 3px 5px;border-radius:9px;background:rgba(13,17,23,.93);} .tside .pn{background:#0d1117;}
+.pn b{display:block;font-size:.75rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pn i{display:block;font-family:'Barlow Condensed',sans-serif;font-style:normal;font-weight:600;font-size:.95rem;line-height:1.2;color:#c3ccd4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ptk.pts .pn i{font-weight:700;font-size:1.25rem;line-height:1.05;color:#fff;} .ptk.hot .pn i{color:#7fdca0;} .ptk.dnp .pn i{color:var(--muted);}
+.pbdg{position:absolute;left:calc(50% + 13px);top:-3px;width:24px;height:24px;border-radius:50%;background:#3a4653;color:#fff;font-size:.78rem;font-weight:800;line-height:24px;} .pbdg.c{background:#c8202f;}
+.psheet{padding:14px 16px 16px;scroll-margin:90px 0 100px;} .has-save .psheet{scroll-margin-bottom:176px;} .ps-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;} .ps-h b{font-size:.97rem;} .ps-h span{font-size:.78rem;color:var(--muted);text-align:right;}
+.ps-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;} .ps-b .btn{flex:1 1 30%;padding:8px 6px;font-size:.86rem;} .ps-b:not(:has(.btn:nth-child(5))) .btn{flex-basis:40%;}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;}
+.chip{min-height:58px;padding:8px 6px;border-radius:12px;border:1px dashed #59636e;background:none;color:var(--text);} .chip b,.chip span{display:block;font-size:.8rem;} .chip span{font-size:.75rem;font-weight:400;color:var(--muted);} .chip.on{border-style:solid;background:#8f1a26;border-color:#c8202f;} .chip.on span{color:#ffd9dc;}
+#savebar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:29;display:flex;align-items:center;gap:8px;width:min(560px,calc(100vw - 28px));padding:10px 10px 10px 16px;border-radius:18px;background:#232b35;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 34px rgba(0,0,0,.55);}
+.sb-t{flex:1;min-width:0;} .sb-t b{display:block;font-size:.88rem;} .sb-t span{display:block;font-size:.78rem;line-height:1.3;color:#c3ccd4;} body.has-save main{padding-bottom:90px;}
+/* Transfers */
+.tf{display:grid;grid-template-columns:180px minmax(0,1fr) 290px;gap:14px;align-items:start;} .tf .fh{grid-column:1/-1;margin:0;}
+.tf-side,.tf-squad{position:sticky;top:76px;} .tf-squad{max-height:none;overflow:visible;} .tf-main{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:12px;overflow:visible;}
+.tf-main input[type=search]{height:48px;padding:0 16px;border-radius:14px;background:var(--surface);font-size:16px;}
+.fseg{display:flex;padding:3px;border-radius:12px;background:#11161d;border:1px solid rgba(255,255,255,.06);} .fseg button{flex:1 1 auto;min-height:44px;padding:0 4px;border:0;border-radius:9px;background:none;color:var(--muted);font-size:.8rem;font-weight:600;line-height:1.2;cursor:pointer;} .fseg small{display:block;font-size:.72rem;font-weight:500;} .fseg .on{background:#30363d;color:var(--text);}
+.tf .ch{align-items:center;} .tf .ch select{width:auto;min-height:40px;padding:0 10px;font-size:.82rem;font-weight:500;}
+.trow{display:flex;align-items:center;gap:11px;min-height:64px;border-top:1px solid rgba(255,255,255,.07);} .trow-n{flex:1;min-width:0;} .trow-n .pname{display:block;max-width:100%;font-size:.86rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .trow-n small{display:block;font-size:.78rem;color:var(--muted);}
+.trow-v{width:36px;text-align:right;font-size:1.4rem;} .trow .fchip{font-size:.75rem;padding:2px 7px;}
+.add{flex:none;width:44px;height:44px;border-radius:12px;background:#0d1117;padding:0;} .add svg{display:block;width:20px;height:20px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;} .add.in{background:#174a2c;border-color:#2fa35a;color:#fff;}
+.sqrow{padding:5px 0;} .sqrow .pf{width:30px;height:30px;line-height:30px;font-size:.7rem;} .sqrow .pname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* sign in */
+.wel{background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 16px),linear-gradient(115deg,#5a1420 0%,#2c151c 55%,#161b22 100%);} .wel::before{display:none;}
+@media (max-width:1100px){ .tf{grid-template-columns:minmax(0,1fr);} .tf-side,.tf-squad{display:none;} .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));} .home-col{grid-column:1/-1;} }
+@media (max-width:800px){ .teamg{grid-template-columns:minmax(0,1fr);} }
+@media (min-width:701px){ .fh{padding:24px 26px;} .fh h2{font-size:2.3rem;} .fh.cut h2,.fh.cut p{max-width:60%;} .fh-t+.kps,.fh-b{max-width:560px;} .fh.cut .fh-t{min-height:130px;} .fh .fh-p{right:30px;top:24px;height:330px;} .pitch{gap:20px;padding:24px 8px 26px;} .ptk{flex-basis:120px;} .ptk .pf{width:76px;height:76px;line-height:72px;} .pn b{font-size:.84rem;} .pbdg{left:calc(50% + 18px);} }
+@media (max-width:700px){
+  .wrap{padding-left:14px;padding-right:14px;} .pitch{gap:10px;padding-bottom:14px;} .home-grid{grid-template-columns:minmax(0,1fr);} .wide{display:none;}
+  .kps.k4{gap:6px;} .kps.k4 .kp{padding:9px 8px;} .kps.k4 b{font-size:1.7rem;}
+  body.has-tabbar{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));}
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));left:max(14px,calc(env(safe-area-inset-left,0px) + 8px));right:max(14px,calc(env(safe-area-inset-right,0px) + 8px));bottom:calc(12px + env(safe-area-inset-bottom,0px));height:66px;padding:5px;border-radius:33px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 45%),rgba(20,25,32,.6);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 34px rgba(0,0,0,.5);}
+  .tabbar button{position:relative;min-height:0;gap:2px;padding:0;color:#c9d1d9;font-size:.66rem;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.3,1.6,.5,1),color .2s;} .tabbar button:active{transform:scale(.9);} .tabbar button.active{background:none;color:#fff;}
+  .tb-lens{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 5);border-radius:999px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),rgba(200,32,47,.34);border:1px solid rgba(255,120,128,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(200,32,47,.35);transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s;} .tb-lens.off{opacity:0;}
+  .has-save .toast{bottom:calc(172px + env(safe-area-inset-bottom,0px));}
+  #savebar{bottom:calc(88px + env(safe-area-inset-bottom,0px));} .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));}
+}
 </style>
 <script>
 // Visitor counts (GoatCounter, free, no cookies), the same account as the stats site. Only the real address counts:
@@ -510,7 +531,7 @@ table.league th.num,table.league td.num{width:110px;}
 <header class="top">
   <div class="wrap">
     <a class="brandlink" href="index.html" title="Hessle CC stats dashboard"><img src="logo.png" alt="Hessle CC crest"></a>
-    <div class="brand">Hessle CC<span>Fantasy Cricket</span></div>
+    <h1 class="brand" id="brand">Fantasy Cricket</h1>
     <div class="top-links">
       <a class="dash" href="fantasy.html">Play for real</a>
       <a class="dash" href="index.html">Stats dashboard</a>
@@ -553,7 +574,7 @@ const money = v => '£' + Number(v).toFixed(1) + 'm';
 
 // ============================================================ state
 const S = { players: [], byName: {}, gws: [], points: {}, session: null, manager: null, entries: [], draft: null,
-  view: 'home', filter: 'ALL', xiFilter: 'ALL', maxPrice: 0, search: '', sort: 'points', sortDir: -1, authMode: 'signin', saving: false };
+  view: 'home', filter: 'ALL', xiFilter: 'ALL', maxPrice: 0, search: '', sort: 'points', sel: null, authMode: 'signin', saving: false };
 
 // ============================================================ shared scoring (same as the database view)
 function entryForGw(entries, gw) { let e = null; for (const x of entries) if (x.gw <= gw && (!e || x.gw > e.gw)) e = x; return e; }
@@ -872,7 +893,6 @@ const API = LIVE ? LiveAPI : DemoAPI;
 // ============================================================ boot
 async function boot() {
   try {
-    S.hero = null;
     await API.init();
     const [pl, gws, pts] = await Promise.all([API.players(), API.gameweeks(), API.points()]);
     S.players = pl; S.byName = Object.fromEntries(pl.map(p => [p.name, p])); S.gws = gws; S.points = pts;
@@ -912,7 +932,7 @@ function renderDemoBar() {
     (DemoAPI.canSave === false ? ' <strong>This browser is blocking storage (private browsing?), so the demo resets if you reload.</strong>' : '');
   document.getElementById('demo-next').disabled = done >= total;
 }
-async function demoNext() { S.hero = null; DemoAPI.st.scored = Math.min(DemoAPI.data.gameweeks.length, DemoAPI.st.scored + 1); DemoAPI.save(); await boot(); toast('Saturday played — points are in. Check the Points and League tabs.'); }
+async function demoNext() { DemoAPI.st.scored = Math.min(DemoAPI.data.gameweeks.length, DemoAPI.st.scored + 1); DemoAPI.save(); await boot(); toast('Saturday played — points are in. Check the Points and League tabs.'); }
 function renameDemo() {
   const n = (prompt('Team name', S.manager.team_name) || '').trim(); if (n.length < 2) return;
   DemoAPI.st.manager.team_name = n.slice(0, 40); DemoAPI.save(); S.manager = DemoAPI.st.manager; render();
@@ -924,52 +944,36 @@ document.getElementById('acct');
 function render() {
   document.getElementById('acct').style.display = S.session && LIVE ? 'inline-block' : 'none';
   document.getElementById('more-btn').style.display = S.session && S.manager ? '' : 'none';
-  const app = document.getElementById('app');
+  const app = document.getElementById('app'), title = document.getElementById('brand'); title.textContent = 'Fantasy Cricket'; document.body.classList.remove('has-save');
   if (!S.session || S.authMode === 'newpass') { app.innerHTML = authView(); renderTabbar([]); return; }
   if (!S.manager) { app.innerHTML = createTeamView(); renderTabbar([]); return; }
-  const tabs = [['home', 'Home'], ['team', S.adminFor ? 'Editing team' : 'Pick team'], ['transfers', 'Transfers'], ['points', 'Points'], ['league', 'League'], ['awards', 'Awards'], ['rules', 'Rules']].concat(S.isAdmin ? [['admin', 'Admin']] : []);
+  const tabs = [['home', 'Home'], ['team', S.adminFor ? 'Editing team' : 'Team'], ['transfers', 'Transfers'], ['points', 'Points'], ['league', 'League'], ['awards', 'Awards'], ['rules', 'Rules']].concat(S.isAdmin ? [['admin', 'Admin']] : []);
   if (S.adminFor && !['team', 'transfers'].includes(S.view)) S.view = 'team';
   app.innerHTML = `<nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<button class="tab ${S.view === k ? 'active' : ''}" role="tab" aria-selected="${S.view === k}" onclick="go('${k}')">${l}</button>`).join('')}</nav><section id="view"></section>`;
   renderTabbar(tabs);
+  title.textContent = ['home', 'team'].includes(S.view) ? (S.adminFor || S.manager).team_name || 'My team' : { rules: 'How to play' }[S.view] || (tabs.find(x => x[0] === S.view) || [])[1];
   if (S.adminFor && !['team', 'transfers'].includes(S.view)) endAdminEdit(false);
   ({ home: homeView, team: teamView, transfers: teamView, points: pointsView, league: leagueView, awards: awardsView, rules: rulesView, admin: adminView })[S.view]();
-}
-// ---------------------------------------------------------------- season band (same look as the stats site's Match Centre scoreboard)
-async function loadHero() {
-  S.hero = { loading: true };
-  try {
-    const rows = await API.standings(), me = rows.find(r => S.session && r.user_id === S.session.id);
-    const sg = scoredGws(API.now()), last = sg[sg.length - 1];
-    S.hero = { total: me ? me.total : 0, pos: me && me.total ? me.position : null, of: rows.length, last: me ? me.last_week : 0, lastNo: last ? gwNumber(last) : null,
-      leader: rows[0] && me && rows[0].user_id !== me.user_id ? rows[0].total - me.total : 0 };
-  } catch (e) { S.hero = { failed: true }; }
-  const h = document.getElementById('hero'); if (h) h.outerHTML = heroHTML();
 }
 function countdown(d) {
   const ms = new Date(d) - API.now(); if (ms <= 0) return 'locked';
   const m = Math.floor(ms / 60000), dd = Math.floor(m / 1440), hh = Math.floor(m % 1440 / 60), mm = m % 60;
   return dd ? `${dd}d ${hh}h` : hh ? `${hh}h ${mm}m` : `${mm}m`;
 }
-function heroHTML() {
-  const ng = nextGw(), h = S.hero || {}, man = S.adminFor || S.manager || {};
-  const num = (v, l, sub) => `<div class="hstat"><b>${v}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
-  const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
-  return `<section class="hero" id="hero" aria-label="Your season">
-    <div class="hero-in">
-      <div class="hero-team">
-        <div class="kick">${S.adminFor ? 'Editing for' : 'Your team'}</div>
-        <h1>${esc(man.team_name || 'My team')}</h1>
-        <div class="hero-sub">${esc(man.manager_name || '')}${ng ? `${man.manager_name ? ' · ' : ''}Gameweek ${gwNumber(ng.gw)} locks ${fmtDeadline(ng.deadline)} <span class="cd">${countdown(ng.deadline)}</span>` : ' · Season finished'}</div>
-        ${LIVE && S.session && !S.adminFor ? `<button type="button" class="remind ${S.reminders ? 'on' : ''}" onclick="toggleFantasyReminders(this)">${S.reminders ? '\uD83D\uDD14 Reminders on' : '\uD83D\uDD14 Remind me before the deadline'}</button>` : ''}
-      </div>
-      <div class="hero-stats">
-        ${num(h.loading ? '…' : (h.total ?? '–'), 'Season points')}
-        ${num(h.loading ? '…' : (h.pos ? ord(h.pos) : '–'), h.of ? `of ${h.of} teams` : 'League position', h.pos && h.pos > 1 && h.leader ? `${h.leader} behind the leader` : h.pos === 1 ? 'Top of the league' : '')}
-        ${num(h.loading ? '…' : (h.lastNo ? h.last : '–'), h.lastNo ? `Gameweek ${h.lastNo}` : 'Last gameweek')}
-      </div>
-    </div>
-  </section>`;
+// ---------------------------------------------------------------- shared pieces: ordinals, short names, a player on the pitch
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const shortName = n => { const w = String(n).trim().split(/\s+/); return w.length > 1 ? w[0][0] + '. ' + w.slice(1).join(' ') : n; };
+function face(n) {
+  const f = (S.photos || {})[n];
+  return `<span class="pf">${f ? `<img src="players/${esc(f)}" alt="" loading="lazy">` : esc(String(n).split(/\s+/).map(w => w[0]).join('').slice(0, 2))}</span>`;
 }
+// o: click, label (read out), under (the small line), badge (C or V), cls, pressed
+function ptk(n, o) {
+  return `<button type="button" class="ptk ${o.cls || ''}" onclick="${o.click}" aria-label="${esc(o.label)}"${o.pressed != null ? ` aria-pressed="${o.pressed}"` : ''}>${face(n)}${o.badge ? `<span class="pbdg ${o.badge === 'C' ? 'c' : ''}">${o.badge}</span>` : ''}<span class="pn"><b>${esc(shortName(n))}</b><i>${o.under}</i></span></button>`;
+}
+const pitch = (label, rows) => `<div class="pitch" aria-label="${esc(label)}">${rows.map(r => `<div class="prw">${r}</div>`).join('')}</div>`;
+const kpi = (label, v, sub) => `<div class="kp"><small>${label}</small><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
 const TAB_ICON = {
   home: '<path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/>',
   team: '<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>',
@@ -980,11 +984,12 @@ const TAB_ICON = {
   rules: '<path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h4"/>',
   admin: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 15H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9.7 4.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/>'
 };
-function renderTabbar(tabs) {
+function renderTabbar(tabs) {   // floating glass bar, the same as the stats site's; the red lens slides to the page you're on
   const bar = document.getElementById('tabbar'); if (!bar) return;
-  const list = tabs.filter(t => ['home', 'team', 'transfers', 'points', 'league'].includes(t[0]));
-  bar.style.gridTemplateColumns = `repeat(${list.length || 1},minmax(0,1fr))`;
-  bar.innerHTML = list.map(([k, l]) => `<button type="button" class="${S.view === k ? 'active' : ''}" aria-current="${S.view === k ? 'page' : 'false'}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k] || ''}</svg>${k === 'team' ? 'Team' : l}</button>`).join('');
+  const list = tabs.filter(t => ['home', 'team', 'transfers', 'points', 'league'].includes(t[0])), at = list.findIndex(t => t[0] === S.view);
+  if (bar.querySelectorAll('button').length !== list.length) bar.innerHTML = list.length ? '<span class="tb-lens off" aria-hidden="true"></span>' + list.map(([k, l]) => `<button type="button" data-v="${k}" onclick="go('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k] || ''}</svg>${k === 'team' ? 'Team' : l}</button>`).join('') : '';
+  bar.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('active', i === at); if (i === at) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const lens = bar.querySelector('.tb-lens'); if (lens) { lens.classList.toggle('off', at < 0); if (at >= 0) lens.style.transform = `translateX(${at * 100}%)`; }
   document.body.classList.toggle('has-tabbar', list.length > 0);
 }
 function go(v) { S.view = v; render(); window.scrollTo(0, 0); }
@@ -1000,7 +1005,7 @@ function welcomePanel() {
   ].filter(Boolean);
   return `<section class="wel" aria-label="About the game">
     <div class="wel-crest"><img src="logo.png" alt="Hessle CC crest"><span>Hessle CC<b>Fantasy Cricket</b></span></div>
-    <h1>Pick the club’s best eleven. Beat everyone else at it.</h1>
+    <h2>Pick the club’s best eleven. Beat everyone else at it.</h2>
     <ol class="wel-steps">
       <li><b>Pick 14 players</b><span>11 starters and 3 subs from all three XIs, with £${RULES.budget}m to spend.</span></li>
       <li><b>Score from real games</b><span>Every run, wicket and catch in Saturday’s scorecards counts. Your captain scores double.</span></li>
@@ -1139,124 +1144,124 @@ function transferInfo() {
 function chipUsed(c) { const ng = nextGw(); const e = S.entries.find(x => x.chip === c && (!ng || x.gw !== ng.gw) && (S.gws.find(g => g.gw === x.gw) || {}).season === (ng || {}).season); return e ? e.gw : null; }
 function wildcardAvailable() { const ng = nextGw(); if (!ng) return false; return !S.entries.some(e => e.wildcard && e.gw !== ng.gw && (S.gws.find(g => g.gw === e.gw) || {}).season === ng.season); }
 function fmtDeadline(d) { return new Date(d).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }); }
-function gwBar(ng) {   // one line, on Pick team and Transfers: deadline, money, transfers, chips, Save
-  const limit = budgetLimit(), cost = draftCost(), left = limit - cost, ti = transferInfo(), saved = S.entries.find(e => e.gw === ng.gw);
-  const errs = squad().length ? checkTeam(S.draft) : [];
-  const base = saved || ti.prev;
+// where this week's team stands: what's wrong with it, whether it's changed since it was saved, transfers and money
+function teamState(ng) {
+  const ti = transferInfo(), saved = S.entries.find(e => e.gw === ng.gw), base = saved || ti.prev, n = squad().length;
   const sig = (pl, bn, c, v, w, ch) => JSON.stringify([pl.slice().sort(), (bn || []).slice(), c, v, !!w, ch || null]);
-  const changed = !base || sig(base.players, base.bench, base.captain, base.vice, saved && saved.wildcard, saved && saved.chip) !== sig(S.draft.players, S.draft.bench, S.draft.captain, S.draft.vice, S.draft.wildcard, S.draft.chip);
-  const saveLabel = !changed ? (saved ? 'Team saved' : 'Team carries over') : (saved ? 'Save changes' : 'Save team');
-  const tLabel = ti.first ? 'free (first team)' : S.draft.wildcard ? `${ti.changes} (wildcard)` : `${ti.changes} of ${RULES.freeTransfers} free` + (ti.hit ? ` · <span class="bad">−${ti.hit} pts</span>` : '');
-  return { errs, html: `<div class="gwbar">
-    <span class="gwb-dl"><b>Gameweek ${gwNumber(ng.gw)}</b> locks ${fmtDeadline(ng.deadline)} <span class="cd">${countdown(ng.deadline)}</span></span>
-    <span class="gwb-i ${left < 0 ? 'bad' : ''}">Bank <b>${money(left)}</b></span>
-    <span class="gwb-i">Squad <b>${squad().length}/14</b></span>
-    <span class="gwb-i ${ti.hit ? 'bad' : ''}">Transfers <b>${tLabel}</b></span>
-    <span class="gwb-x">${!ti.first && wildcardAvailable() ? `<label class="wild"><input type="checkbox" ${S.draft.wildcard ? 'checked' : ''} ${S.draft.chip ? 'disabled' : ''} onchange="S.draft.wildcard=this.checked;teamView()"> Wildcard</label>` : ''}
-      ${['triple', 'bench'].map(c => { const used = chipUsed(c);
-        return `<button class="chip ${S.draft.chip === c ? 'on' : ''}" ${used || S.draft.wildcard ? 'disabled' : ''} title="${used ? 'Used in Gameweek ' + gwNumber(used) : c === 'triple' ? 'Your captain scores ×3 this week' : 'All 14 players’ points count this week'}" onclick="S.draft.chip=S.draft.chip==='${c}'?null:'${c}';teamView()">${c === 'triple' ? 'Triple Captain' : 'Bench Boost'}</button>`; }).join('')}</span>
-    <button class="btn btn-red gwb-save" onclick="saveTeam()" ${errs.length || squad().length < 14 || !changed || S.saving ? 'disabled' : ''}>${saveLabel}</button>
-  </div>` };
+  const changed = base ? sig(base.players, base.bench, base.captain, base.vice, saved && saved.wildcard, saved && saved.chip) !== sig(S.draft.players, S.draft.bench, S.draft.captain, S.draft.vice, S.draft.wildcard, S.draft.chip) : n > 0;
+  return { ti, saved, base, n, changed, errs: n ? checkTeam(S.draft) : [], left: budgetLimit() - draftCost() };
 }
-function teamTop(ng, errs) {
-  return `${S.adminFor ? `<div class="adminbar">Admin: editing <strong>${esc(S.adminFor.team_name)}</strong> for Gameweek ${gwNumber(ng.gw)}${S.adminFor.locked ? ' (already locked: points recalculate when you save)' : ''} · <button class="linkish" onclick="endAdminEdit(true)">Back to admin</button></div>` : ''}
-    ${errs.length && squad().length === 14 ? `<div class="problems"><strong>Before you can save:</strong><ul>${errs.map(e => '<li>' + esc(e) + '</li>').join('')}</ul></div>` : ''}`;
+function transferText(ti) {
+  if (ti.first) return 'Transfers are free until your first deadline';
+  if (S.draft.wildcard) return `${plural(ti.changes, 'transfer')}, all free on your wildcard`;
+  return ti.hit ? `${plural(ti.changes, 'transfer')}, costing ${ti.hit} points` : `${ti.changes} of ${RULES.freeTransfers} free transfers used`;
 }
+// shown on Team and Transfers only while there's something to save
+function saveBar(st) {
+  if (!st.changed) return '';
+  const head = st.n < 14 ? `${st.n} of 14 players` : st.errs.length ? 'Not ready to save' : 'Not saved yet';
+  const sub = st.n < 14 ? `${money(st.left)} left to spend` : st.errs.length ? esc(st.errs[0]) : transferText(st.ti);
+  return `<div id="savebar"><div class="sb-t"><b>${head}</b><span>${sub}</span></div>${st.base ? '<button type="button" class="btn" onclick="resetDraft();teamView()">Undo</button>' : ''}<button type="button" class="btn btn-red" onclick="saveTeam()" ${st.errs.length || st.n < 14 || S.saving ? 'disabled' : ''}>Save</button></div>`;
+}
+function teamTop(ng) {
+  return S.adminFor ? `<div class="adminbar">Admin: editing <strong>${esc(S.adminFor.team_name)}</strong> for Gameweek ${gwNumber(ng.gw)}${S.adminFor.locked ? ' (already locked: points recalculate when you save)' : ''} · <button class="linkish" onclick="endAdminEdit(true)">Back to admin</button></div>` : '';
+}
+function setTeamView(html) { document.getElementById('view').innerHTML = html; document.body.classList.toggle('has-save', !!document.getElementById('savebar')); }
 function teamView() {
-  const ng = nextGw(), v = document.getElementById('view');
-  if (!ng) { v.innerHTML = '<div class="card empty-state">The season’s over. Check the League tab for the final table.</div>'; return; }
-  const bar = gwBar(ng);
-  if (S.view === 'transfers') { v.innerHTML = bar.html + teamTop(ng, bar.errs) + transfersHTML(); return; }
-  v.innerHTML = bar.html + teamTop(ng, bar.errs) +
-    (!squad().length ? `<div class="card empty-state">Your squad is empty. <button class="btn btn-red" style="margin-left:8px" onclick="go('transfers')">Pick your 14 players</button></div>` : '') +
-    `<div class="pick">${groundHTML()}</div>
-    ${!LIVE && !S.adminFor ? `<p class="hint" style="text-align:center">Playing as <strong>${esc(S.manager.team_name)}</strong> · <button class="linkish" onclick="renameDemo()">Rename team</button></p>` : ''}`;
+  const ng = nextGw();
+  if (!ng) { setTeamView('<div class="card empty-state">The season’s over. Check the League tab for the final table.</div>'); return; }
+  const st = teamState(ng);
+  if (S.view === 'transfers') { setTeamView(teamTop(ng) + transfersHTML(st) + saveBar(st)); return; }
+  const [num, unit] = countdown(ng.deadline).split(' ')[0].match(/(\d+)(\D+)/)?.slice(1) || ['', ''];
+  const state = !st.n ? 'Pick your 14 players.' : st.changed ? 'You have unsaved changes.' : st.errs.length ? esc(st.errs[0]) : 'Your team is set.';
+  setTeamView(`${teamTop(ng)}<div class="teamg">
+    <section class="pitchc"><div class="pstrip">${num ? `<b class="pcd">${num}${unit}</b>` : ''}<div class="pst"><b>until Gameweek ${gwNumber(ng.gw)} locks</b><span>${fmtDeadline(ng.deadline)}. ${state}</span></div><div class="pbank"><span>In the bank</span><b class="${st.left < 0 ? 'bad' : ''}">${money(st.left)}</b></div></div>
+      ${groundHTML()}${sheetHTML()}</section>
+    <div class="tside">${subsHTML()}${chipsHTML(st)}
+      ${!LIVE && !S.adminFor ? `<p class="hint" style="text-align:center">Playing as <strong>${esc(S.manager.team_name)}</strong> · <button class="linkish" onclick="renameDemo()">Rename team</button></p>` : ''}</div>
+  </div>${saveBar(st)}`);
 }
-// the full player table, with filters down the side and your squad alongside
-function transfersHTML() {
-  const q = S.search.trim().toLowerCase(), left = budgetLimit() - draftCost();
+// every player you can pick: search, position, sort; on a laptop the XI and price filters and your squad sit alongside
+function transfersHTML(st) {
+  const q = S.search.trim().toLowerCase(), left = st.left, ng = nextGw();
   const count = { WK: 0, BAT: 0, AR: 0, BOWL: 0 }; for (const p of S.draft.players) if (S.byName[p]) count[S.byName[p].position]++;
-  const benchFull = S.draft.bench.length >= RULES.bench;
-  const xis = [...new Set(S.players.map(p => p.xi).filter(Boolean))].sort();
-  let list = S.players.filter(p => (S.filter === 'ALL' || p.position === S.filter) && (S.xiFilter === 'ALL' || p.xi === S.xiFilter) && (!S.maxPrice || p.price <= S.maxPrice + 1e-9) && (!q || p.name.toLowerCase().includes(q)));
-  const val = { price: p => p.price, points: p => S.totals[p.name] || 0, form: p => (formOf(p.name) || {}).avg || 0, change: p => (S.priceMove || {})[p.name] || 0, last: p => S.lastPts[p.name] || 0, name: p => p.name }[S.sort] || (p => p.price);
-  list.sort((a, b) => { const x = val(a), y = val(b); return x < y ? -S.sortDir : x > y ? S.sortDir : a.name.localeCompare(b.name); });   // sortDir -1 = biggest first
-  const th = (k, l, cls) => `<th class="${cls || ''}"><button class="sortb ${S.sort === k ? 'on' : ''}" onclick="sortBy('${k}')">${l}${S.sort === k ? (S.sortDir < 0 ? ' ▾' : ' ▴') : ''}</button></th>`;
+  const benchFull = S.draft.bench.length >= RULES.bench, xis = [...new Set(S.players.map(p => p.xi).filter(Boolean))].sort();
+  const list = S.players.filter(p => (S.filter === 'ALL' || p.position === S.filter) && (S.xiFilter === 'ALL' || p.xi === S.xiFilter) && (!S.maxPrice || p.price <= S.maxPrice + 1e-9) && (!q || p.name.toLowerCase().includes(q)));
+  const val = { price: p => p.price, points: p => S.totals[p.name] || 0, form: p => (formOf(p.name) || {}).avg || 0, change: p => (S.priceMove || {})[p.name] || 0, last: p => S.lastPts[p.name] ?? -99, name: p => p.name }[S.sort] || (p => p.price);
+  const dir = S.sort === 'name' ? 1 : -1;
+  list.sort((a, b) => { const x = val(a), y = val(b); return x < y ? -dir : x > y ? dir : a.name.localeCompare(b.name); });
   const rows = list.map(p => {
-    const inTeam = squad().includes(p.name), full = count[p.position] >= RULES.squad[p.position] && benchFull, dear = p.price > left + 1e-9;
-    const why = inTeam ? 'Remove' : full ? `Your ${POS_NAME[p.position].toLowerCase()}s and subs are full` : dear ? 'Not enough money left' : (count[p.position] >= RULES.squad[p.position] ? 'Add as a sub' : 'Add');
-    const f = formOf(p.name), mv = (S.priceMove || {})[p.name];
-    return `<tr class="${inTeam ? 'in' : ''}"><td><span class="pill pos-${p.position}">${p.position}</span> <button class="pname" onclick="playerCard(${jsArg(p.name)})">${esc(p.name)}</button></td>
-      <td class="t-xi mut">${p.xi ? esc(p.xi) : ''}</td><td>${money(p.price)}</td>
-      <td class="t-ch">${mv ? `<span class="pmove ${mv > 0 ? 'up' : 'down'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv).toFixed(1)}</span>` : '<span class="mut">–</span>'}</td>
-      <td class="t-last">${S.lastPts[p.name] ?? '<span class="mut">–</span>'}</td><td><b>${S.totals[p.name] || 0}</b></td>
-      <td>${f ? `<span class="fchip ${rcls(f.avg)}">${f.avg.toFixed(1)}</span>` : '<span class="mut">–</span>'}</td>
-      <td><button class="add ${inTeam ? 'in' : ''}" title="${why}" aria-label="${why}: ${esc(p.name)}" onclick="toggle(${jsArg(p.name)})" ${!inTeam && (full || dear) ? 'disabled' : ''}>${inTeam ? '✓' : '+'}</button></td></tr>`;
+    const inTeam = squad().includes(p.name), full = count[p.position] >= RULES.squad[p.position] && benchFull, dear = p.price > left + 1e-9, f = formOf(p.name), lp = S.lastPts[p.name];
+    const why = inTeam ? 'Take out' : full ? `Your ${POS_NAME[p.position].toLowerCase()}s and subs are full` : dear ? 'Not enough money left' : (count[p.position] >= RULES.squad[p.position] ? 'Add as a sub' : 'Bring in');
+    return `<div class="trow ${inTeam ? 'in' : ''}" data-n="${esc(p.name)}">${face(p.name)}<div class="trow-n"><button class="pname" onclick="playerCard(${jsArg(p.name)})">${esc(p.name)}</button><small>${POS_NAME[p.position]}, ${money(p.price)}${move(p.name)}<span class="wide">${p.xi ? `, ${esc(p.xi)} XI` : ''}${lp != null ? `, ${lp} last week` : ''}</span></small></div>
+      ${f ? `<span class="fchip ${rcls(f.avg)}" title="Average match rating, last ${f.last.length} games">${f.avg.toFixed(1)}</span>` : ''}<b class="trow-v" title="Points this season">${S.totals[p.name] || 0}</b>
+      <button class="add ${inTeam ? 'in' : ''}" title="${why}" aria-label="${why}: ${esc(p.name)}" onclick="toggle(${jsArg(p.name)})" ${!inTeam && (full || dear) ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${inTeam ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 5v14M5 12h14'}"/></svg></button></div>`;
   }).join('');
-  const opt = (cur, k, l, fn) => `<button class="fopt ${cur === k ? 'on' : ''}" onclick="${fn}">${l}</button>`;
-  const filters = `<aside class="tf-side"><div class="tf-h">Position</div>
-      ${opt(S.filter, 'ALL', 'All players', "setFilter('ALL')")}${POS_ORDER.map(k => opt(S.filter, k, `${POS_NAME[k]}s <span class="mut">${count[k]}/${RULES.squad[k]}</span>`, `setFilter('${k}')`)).join('')}
-      <div class="tf-h">XI</div>${opt(S.xiFilter, 'ALL', 'All', "setXi('ALL')")}${xis.map(x => opt(S.xiFilter, x, x + ' XI', `setXi('${x}')`)).join('')}
-      <div class="tf-h">Most I can pay</div><select onchange="S.maxPrice=+this.value;refreshMarket()" aria-label="Most I can pay"><option value="0">Any price</option>${[12, 11, 10, 9, 8, 7, 6, 5].map(v => `<option value="${v}" ${S.maxPrice === v ? 'selected' : ''}>Up to ${money(v)}</option>`).join('')}<option value="${Math.max(0, Math.floor(left * 10) / 10)}" ${S.maxPrice && ![12, 11, 10, 9, 8, 7, 6, 5].includes(S.maxPrice) ? 'selected' : ''}>What I've got (${money(Math.max(0, left))})</option></select></aside>`;
+  const opt = (cur, k, l, fn) => `<button class="fopt ${cur === k ? 'on' : ''}" aria-pressed="${cur === k}" onclick="${fn}">${l}</button>`;
+  const cap = Math.max(0, Math.floor(left * 10) / 10), caps = [12, 11, 10, 9, 8, 7, 6, 5];
+  const filters = `<aside class="card tf-side"><div class="tf-h">XI</div>${opt(S.xiFilter, 'ALL', 'All', "setXi('ALL')")}${xis.map(x => opt(S.xiFilter, x, esc(x) + ' XI', `setXi('${esc(x)}')`)).join('')}
+      <div class="tf-h">Most I can pay</div><select onchange="S.maxPrice=+this.value;refreshMarket()" aria-label="Most I can pay"><option value="0">Any price</option>${caps.map(v => `<option value="${v}" ${S.maxPrice === v ? 'selected' : ''}>Up to ${money(v)}</option>`).join('')}<option value="${cap}" ${S.maxPrice && !caps.includes(S.maxPrice) ? 'selected' : ''}>What I've got (${money(Math.max(0, left))})</option></select></aside>`;
   const sq = squad(), mine = POS_ORDER.flatMap(pos => sq.filter(n => S.byName[n] && S.byName[n].position === pos));
-  const squadRail = `<aside class="card tf-squad ${S.squadOpen ? 'open' : ''}"><button type="button" class="tf-sh" onclick="S.squadOpen=!S.squadOpen;this.parentNode.classList.toggle('open')" aria-expanded="${!!S.squadOpen}"><b>Your squad</b><span class="mut">${sq.length} of 14 <span class="tf-tog">▾</span></span></button>
-      ${mine.map(n => { const pl = S.byName[n]; return `<div class="sqrow"><span class="pill pos-${pl.position}">${pl.position}</span><button class="pname g" onclick="playerCard(${jsArg(n)})">${esc(n)}</button>${S.draft.bench.includes(n) ? '<span class="mut">sub</span>' : ''}<span class="mut">${money(pl.price)}</span><button class="rm" title="Remove" aria-label="Remove ${esc(n)}" onclick="toggle(${jsArg(n)})">✕</button></div>`; }).join('') || '<p class="hint" style="padding:0 14px">Add players from the table.</p>'}
-      <div class="sqrow tot"><span class="g">Money left</span><b class="${left < 0 ? 'bad' : ''}">${money(left)}</b></div>
-      <div style="padding:10px 14px"><button class="btn" style="width:100%" onclick="go('team')">Pick captain and subs ›</button></div></aside>`;
-  return `<div class="tf">${filters}
-    <div class="card tf-main"><div class="tf-top"><input type="search" placeholder="Search players" value="${esc(S.search)}" oninput="S.search=this.value;refreshMarket()" aria-label="Search players"><span class="mut tf-n">${list.length} of ${S.players.length}</span></div>
-      <div class="tf-chips">${opt(S.filter, 'ALL', 'All', "setFilter('ALL')")}${POS_ORDER.map(k => opt(S.filter, k, `${k} ${count[k]}/${RULES.squad[k]}`, `setFilter('${k}')`)).join('')}</div>
-      <div class="tf-wrap" id="mlist"><table class="tft"><thead><tr><th>Player</th><th class="t-xi">XI</th>${th('price', 'Price')}${th('change', 'Change', 't-ch')}${th('last', 'Last GW', 't-last')}${th('points', 'Points')}${th('form', 'Form')}<th></th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="8" class="empty-state">No players match.</td></tr>'}</tbody></table></div></div>
-    ${squadRail}</div>`;
+  const rail = `<aside class="card tf-squad"><div class="ch">Your squad<small>${sq.length} of 14</small></div>
+      ${mine.map(n => `<div class="sqrow">${face(n)}<button class="pname" onclick="playerCard(${jsArg(n)})">${esc(n)}</button>${S.draft.bench.includes(n) ? '<span class="mut">sub</span>' : ''}<span class="mut">${money(S.byName[n].price)}</span></div>`).join('') || '<p class="hint">Add players from the list.</p>'}
+      <button class="btn wfull" onclick="go('team')">Pick captain and subs</button></aside>`;
+  const seg = { ALL: 'All', WK: 'Keep', BAT: 'Bat', AR: 'All-round', BOWL: 'Bowl' };
+  const free = Math.max(0, RULES.freeTransfers - st.ti.changes);
+  return `<div class="tf"><section class="fh slim"><div class="kps">${kpi('In the bank', money(left))}${st.ti.first || S.draft.wildcard ? kpi('Transfers', 'Free') : st.ti.hit ? kpi('Extra transfers', `−${st.ti.hit}`) : kpi('Free transfers', free)}${kpi('Locks in', countdown(ng.deadline).split(' ')[0])}</div></section>
+    ${filters}
+    <div class="tf-main"><input type="search" placeholder="Search ${S.players.length} players" value="${esc(S.search)}" oninput="S.search=this.value;refreshMarket()" aria-label="Search players">
+      <div class="fseg" role="group" aria-label="Position">${Object.keys(seg).map(k => `<button aria-pressed="${S.filter === k}" class="${S.filter === k ? 'on' : ''}" onclick="setFilter('${k}')">${seg[k]}${k === 'ALL' ? '' : `<small>${count[k]}/${RULES.squad[k]}</small>`}</button>`).join('')}</div>
+      <div class="card" id="mlist"><div class="ch">${list.length === S.players.length ? 'Players' : plural(list.length, 'player')}<select aria-label="Sort players" onchange="sortBy(this.value)">${[['points', 'Most points'], ['form', 'Best form'], ['last', 'Last week'], ['price', 'Highest price'], ['change', 'Price rises'], ['name', 'Name']].map(([k, l]) => `<option value="${k}" ${S.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      ${rows || '<div class="empty-state">No players match.</div>'}</div></div>
+    ${rail}</div>`;
 }
-function sortBy(k) { if (S.sort === k) S.sortDir = -S.sortDir; else { S.sort = k; S.sortDir = k === 'name' ? 1 : -1; } refreshMarket(); }
+function sortBy(k) { S.sort = k; refreshMarket(); }
 function setXi(x) { S.xiFilter = x; refreshMarket(); }
 function groundHTML() {
   const by = { WK: [], BAT: [], AR: [], BOWL: [] }; for (const p of S.draft.players) if (S.byName[p]) by[S.byName[p].position].push(p);
+  if (!squad().includes(S.sel)) S.sel = S.draft.captain;
   const slot = (pos, p) => {
-    if (!p) return `<button class="slot" onclick="S.filter='${pos}';go('transfers')" aria-label="Add a ${POS_NAME[pos].toLowerCase()}"><span class="empty">+ ${POS_NAME[pos]}</span></button>`;
-    const pl = S.byName[p], c = S.draft.captain === p, vc = S.draft.vice === p;
-    const target = S.swap && S.byName[S.swap].position === pl.position;
-    if (target) return `<button class="slot filled swaptarget" onclick="doSwap(${jsArg(p)})"><div class="nm">${esc(p)}</div><div class="pr">${money(pl.price)}</div><div class="hint" style="margin-top:4px">Swap ⇄</div></button>`;
-    const lp = S.lastPts[p];
-    return `<div class="slot filled"><div class="nm"><button class="pname" onclick="playerCard(${jsArg(p)})">${esc(p)}</button></div><div class="pr">${money(pl.price)}${lp != null ? ` · <b title="Points last gameweek">${lp} pts</b>` : ''}</div>
-      <div class="cv"><button class="cvb ${c ? 'on' : ''}" title="Make captain (double points)" aria-label="Make ${esc(p)} captain" aria-pressed="${c}" onclick="setCap(${jsArg(p)},'captain')">C</button><button class="cvb v ${vc ? 'on' : ''}" title="Make vice-captain" aria-label="Make ${esc(p)} vice-captain" aria-pressed="${vc}" onclick="setCap(${jsArg(p)},'vice')">V</button><button class="cvb x" title="Remove from your team" aria-label="Remove ${esc(p)}" onclick="toggle(${jsArg(p)})">✕</button></div></div>`;
+    if (!p) return `<button type="button" class="ptk none" onclick="S.filter='${pos}';go('transfers')" aria-label="Add a ${POS_NAME[pos].toLowerCase()}"><span class="pf">+</span><span class="pn"><b>${POS_NAME[pos]}</b></span></button>`;
+    const pl = S.byName[p], badge = S.draft.captain === p ? 'C' : S.draft.vice === p ? 'V' : '';
+    if (S.swap && S.byName[S.swap].position === pl.position) return ptk(p, { cls: 'swaptarget', click: `doSwap(${jsArg(p)})`, under: 'Swap', badge, label: `Swap ${p} for ${S.swap}` });
+    return ptk(p, { cls: S.sel === p ? 'sel' : '', click: `pickPlayer(${jsArg(p)})`, under: money(pl.price), badge, pressed: S.sel === p, label: `${p}, ${POS_NAME[pos].toLowerCase()}, ${money(pl.price)}${badge === 'C' ? ', captain' : badge ? ', vice-captain' : ''}` });
   };
-  const line = pos => `<div class="line">${Array.from({ length: RULES.squad[pos] }, (_, i) => slot(pos, by[pos][i])).join('')}</div>`;
-  const sw = S.swap ? `<div class="swapnote">Tap the ${POS_NAME[S.byName[S.swap].position].toLowerCase()} in your 11 to swap with <strong>${esc(S.swap)}</strong> · <button class="linkish" onclick="S.swap=null;teamView()">Cancel</button></div>` : '';
-  const benchSlot = (i) => {
-    const p = S.draft.bench[i];
-    if (!p) return `<div class="slot bslot"><span class="bnum">${i + 1}</span><span class="empty">+ Sub</span></div>`;
-    const pl = S.byName[p];
-    return `<div class="slot filled bslot ${S.swap === p ? 'swapping' : ''}"><span class="bnum">${i + 1}</span><div class="nm"><button class="pname" onclick="playerCard(${jsArg(p)})">${esc(p)}</button></div><div class="pr"><span class="pill pos-${pl.position}">${pl.position}</span> ${money(pl.price)}</div>
-      <div class="cv"><button class="cvb" title="Move up the bench" aria-label="Move ${esc(p)} up" onclick="moveSub(${i},-1)" ${i === 0 ? 'disabled' : ''}>▲</button><button class="cvb" title="Move down the bench" aria-label="Move ${esc(p)} down" onclick="moveSub(${i},1)" ${i === S.draft.bench.length - 1 ? 'disabled' : ''}>▼</button><button class="cvb" title="Swap into your 11" aria-label="Swap ${esc(p)} into your 11" onclick="startSwap(${jsArg(p)})">⇄</button><button class="cvb x" title="Remove" aria-label="Remove ${esc(p)}" onclick="toggle(${jsArg(p)})">✕</button></div></div>`;
-  };
-  return `${sw}<div class="ground" aria-label="Your team">${line('WK')}${line('BAT')}${line('AR')}${line('BOWL')}</div>
-    <div class="bench"><div class="bench-h">Subs <span class="hint">come on in this order, only for a starter in the same position</span></div><div class="line">${[0, 1, 2].map(benchSlot).join('')}</div></div>
-    <div class="ground-key"><span><span class="pill pos-WK">WK</span> keeper</span><span><span class="pill pos-BAT">BAT</span> batters</span><span><span class="pill pos-AR">AR</span> all-rounders</span><span><span class="pill pos-BOWL">BOWL</span> bowlers</span><span>C = captain (×2) · V = vice-captain</span></div>`;
+  return pitch('Your team', POS_ORDER.map(pos => Array.from({ length: RULES.squad[pos] }, (_, i) => slot(pos, by[pos][i])).join('')));
 }
-function marketHTML() {
-  const q = S.search.trim().toLowerCase(), left = RULES.budget - draftCost();
-  const count = { WK: 0, BAT: 0, AR: 0, BOWL: 0 }; for (const p of S.draft.players) if (S.byName[p]) count[S.byName[p].position]++;
-  const benchFull = S.draft.bench.length >= RULES.bench;
-  let list = S.players.filter(p => (S.filter === 'ALL' || p.position === S.filter) && (!q || p.name.toLowerCase().includes(q)));
-  const key = { price: p => -p.price, points: p => -(S.totals[p.name] || 0), form: p => -((formOf(p.name) || {}).avg || 0), name: p => p.name }[S.sort];
-  list.sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : a.name.localeCompare(b.name); });
-  const rows = list.map(p => {
-    const inTeam = squad().includes(p.name), full = count[p.position] >= RULES.squad[p.position] && benchFull, dear = p.price > left + 1e-9;
-    const why = inTeam ? 'Remove' : full ? `Your ${POS_NAME[p.position].toLowerCase()}s and subs are full` : dear ? 'Not enough budget left' : (count[p.position] >= RULES.squad[p.position] ? 'Add as a sub' : 'Add');
-    return `<div class="mrow"><div class="mname"><button class="pname" onclick="playerCard(${jsArg(p.name)})">${esc(p.name)}</button>${S.draft.bench.includes(p.name) ? ' <span class="hint">(sub)</span>' : ''}<small><span class="pill pos-${p.position}">${p.position}</span> ${p.xi ? esc(p.xi) + ' XI' : ''} ${formChip(p.name)}</small></div>
-      <div class="num">${money(p.price)}${move(p.name)}</div><div class="num" title="Points this season">${S.totals[p.name] || 0}</div>
-      <button class="add ${inTeam ? 'in' : ''}" title="${why}" aria-label="${why}: ${esc(p.name)}" onclick="toggle(${jsArg(p.name)})" ${!inTeam && (full || dear) ? 'disabled' : ''}>${inTeam ? '✓' : '+'}</button></div>`;
-  }).join('');
-  return `<div class="filters">${['ALL', ...POS_ORDER].map(k => `<button class="fbtn ${S.filter === k ? 'on' : ''}" onclick="setFilter('${k}')">${k === 'ALL' ? 'All' : POS_NAME[k] + 's'}${k !== 'ALL' ? ` ${count[k]}/${RULES.squad[k]}` : ''}</button>`).join('')}</div>
-    <div style="display:flex;gap:8px;margin-bottom:8px"><input type="search" placeholder="Search players" value="${esc(S.search)}" oninput="S.search=this.value;refreshMarket()" aria-label="Search players">
-      <select onchange="S.sort=this.value;refreshMarket()" aria-label="Sort players" style="width:auto"><option value="price" ${S.sort === 'price' ? 'selected' : ''}>Price</option><option value="points" ${S.sort === 'points' ? 'selected' : ''}>Points</option><option value="form" ${S.sort === 'form' ? 'selected' : ''}>Form</option><option value="name" ${S.sort === 'name' ? 'selected' : ''}>Name</option></select></div>
-    <div class="mhead"><span>Player</span><span>Price</span><span>Pts</span><span></span></div>
-    <div class="mlist" id="mlist">${rows || '<div class="empty-state">No players match.</div>'}</div>`;
+function pickPlayer(n) {
+  S.sel = n; S.swap = null; teamView();
+  const sh = document.querySelector('.psheet'); if (sh) sh.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
-function refreshMarket() { const m = document.querySelector('.tf'); if (!m) return teamView(); const s = document.activeElement && document.activeElement.type === 'search'; const box = document.createElement('div'); box.innerHTML = transfersHTML(); m.replaceWith(box.firstElementChild); if (s) { const i = document.querySelector('.tf input[type=search]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+// what you can do with the player you tapped
+function sheetHTML() {
+  const n = S.sel, pl = S.byName[n], d = S.draft; if (!pl) return '';
+  if (S.swap) return `<div class="psheet"><div class="ps-h"><b>Who does ${esc(S.swap)} replace?</b></div><p class="hint">Tap a ${POS_NAME[S.byName[S.swap].position].toLowerCase()} on the pitch. Swapping isn’t a transfer.</p><button type="button" class="btn wfull" onclick="S.swap=null;teamView()">Cancel</button></div>`;
+  const a = jsArg(n), i = d.bench.indexOf(n), sub = d.bench.find(b => S.byName[b] && S.byName[b].position === pl.position), lp = S.lastPts[n];
+  const b = (l, fn, x) => `<button type="button" class="btn" onclick="${fn}" ${x || ''}>${l}</button>`;
+  const acts = i < 0
+    ? b('Captain', `setCap(${a},'captain')`, `aria-pressed="${d.captain === n}"`) + b('Vice', `setCap(${a},'vice')`, `aria-pressed="${d.vice === n}"`) + (sub ? b(`Swap for ${esc(shortName(sub))}`, `S.swap=${jsArg(sub)};doSwap(${a})`) : '')
+    : b('Bring into your 11', `startSwap(${a})`) + (i > 0 ? b('Move up the bench', `moveSub(${i},-1)`) : '') + (i < d.bench.length - 1 ? b('Move down the bench', `moveSub(${i},1)`) : '');
+  return `<div class="psheet"><div class="ps-h"><b>${esc(n)}</b><span>${POS_NAME[pl.position]}, ${money(pl.price)}${lp != null ? `, ${lp} points last week` : ''}</span></div>
+    <div class="ps-b">${acts}${b('Transfer out', `transferOut(${a})`)}${b('Full stats', `playerCard(${a})`)}</div></div>`;
+}
+function transferOut(n) { S.filter = (S.byName[n] || {}).position || 'ALL'; S.search = ''; S.view = 'transfers'; toggle(n); go('transfers'); }
+function subsHTML() {
+  return `<section class="card"><div class="ch">Subs<small>first in line comes on first</small></div><div class="prw subs">${[0, 1, 2].map(i => { const p = S.draft.bench[i], pl = S.byName[p];
+    return pl ? ptk(p, { cls: S.sel === p || S.swap === p ? 'sel' : '', click: `pickPlayer(${jsArg(p)})`, under: `${pl.position}, ${money(pl.price)}`, pressed: S.sel === p, label: `${ordinal(i + 1)} sub: ${p}, ${POS_NAME[pl.position].toLowerCase()}, ${money(pl.price)}` })
+      : `<button type="button" class="ptk none" onclick="S.filter='ALL';go('transfers')" aria-label="Add a sub"><span class="pf">+</span><span class="pn"><b>Sub</b></span></button>`; }).join('')}</div>
+    <p class="hint">A sub only comes on for a starter in the same position who didn’t play.</p></section>`;
+}
+function chipsHTML(st) {
+  const d = S.draft, chip = (on, label, fn, off, note) => `<button type="button" class="chip ${on ? 'on' : ''}" aria-pressed="${on}" onclick="${fn}" ${off ? 'disabled' : ''}><b>${label}</b><span>${note}</span></button>`;
+  const two = ['triple', 'bench'].map(c => { const used = chipUsed(c); return chip(d.chip === c, CHIP_NAME[c], `S.draft.chip=S.draft.chip==='${c}'?null:'${c}';teamView()`, used || d.wildcard, used ? `Used in Gameweek ${gwNumber(used)}` : c === 'triple' ? 'Captain ×3' : 'All 14 score'); }).join('');
+  const wild = st.ti.first ? '' : chip(d.wildcard, 'Wildcard', 'S.draft.wildcard=!S.draft.wildcard;teamView()', !wildcardAvailable() || d.chip, wildcardAvailable() ? 'Free transfers' : 'Already used');
+  return `<section class="card"><div class="ch">Chips<small>each once a season</small></div><div class="chips">${two}${wild}</div></section>`;
+}
+function refreshMarket() {   // redraw as you type or filter, keeping your place in the search box
+  if (S.view !== 'transfers') return teamView();
+  const a = document.activeElement, typing = a && a.type === 'search', at = typing ? a.selectionStart : 0; teamView();
+  if (typing) { const i = document.querySelector('.tf input[type=search]'); i.focus(); i.setSelectionRange(at, at); }
+}
 function setFilter(k) { S.filter = k; S.search = ''; if (S.view !== 'transfers') return go('transfers'); refreshMarket(); }
 function toggle(name) {
   const d = S.draft, i = d.players.indexOf(name), j = d.bench.indexOf(name), pos = (S.byName[name] || {}).position;
@@ -1278,50 +1283,50 @@ async function homeView() {
   let rows = [], all = [];
   try { [rows, all] = await Promise.all([API.standings(), API.allScores()]); } catch (e) {}
   if (S.view !== 'home') return;
-  const me = rows.find(r => S.session && r.user_id === S.session.id) || {}, ng = nextGw();
+  const idx = rows.findIndex(r => S.session && r.user_id === S.session.id), me = rows[idx] || {}, ng = nextGw();
   const sg = scoredGws(API.now()), last = sg[sg.length - 1], P = (last && S.points[last]) || {};
-  const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
   const lastAll = all.filter(x => x.gw === last), avg = lastAll.length ? Math.round(lastAll.reduce((t, x) => t + x.points, 0) / lastAll.length) : null;
-  const high = lastAll.length ? Math.max(...lastAll.map(x => x.points)) : null;
-  // this week
-  let week = '<div class="card hw"><div class="kick">Season finished</div><p class="hint">Check the League for the final table.</p></div>';
+  const high = lastAll.length ? Math.max(...lastAll.map(x => x.points)) : null, n0 = x => Number(x).toLocaleString('en-GB');
+  // the headline: is the team ready, and how long is left
+  let kick = 'Season finished', head = 'That’s the season done', text = 'Check the League for the final table.', btns = `<button class="btn btn-red" onclick="go('league')">Final table</button><button class="btn" onclick="go('awards')">Awards</button>`;
   if (ng) {
-    const saved = S.entries.find(e => e.gw === ng.gw), ti = transferInfo(), base = saved || ti.prev, n = squad().length;
-    const left = budgetLimit() - draftCost();
-    const tick = (ok, t) => `<div class="hw-row"><span class="tk ${ok ? 'ok' : 'todo'}" aria-hidden="true">${ok ? '✓' : '!'}</span><span>${t}</span></div>`;
-    week = `<div class="card hw"><div class="kick">Gameweek ${gwNumber(ng.gw)}</div>
-      <div class="hw-cd"><span class="big">${countdown(ng.deadline)}</span><span class="mut">until it locks, ${fmtDeadline(ng.deadline)}</span></div>
-      ${n < 14 ? tick(false, `Your squad has ${n} of 14 players`) : tick(true, saved ? 'Team saved for this week' : base ? 'Last week’s team carries over' : 'Squad picked')}
-      ${S.draft.captain ? tick(true, `Captain <b>${esc(S.draft.captain)}</b>${S.draft.vice ? ', vice ' + esc(S.draft.vice) : ''}`) : tick(false, 'No captain picked yet')}
-      ${tick(true, ti.first ? 'Transfers are free until your first deadline' : `${Math.max(0, RULES.freeTransfers - ti.changes)} free transfer${RULES.freeTransfers - ti.changes === 1 ? '' : 's'} left · ${money(left)} in the bank`)}
-      <div class="hw-btns"><button class="btn btn-red" onclick="go('transfers')">${n < 14 ? 'Pick your players' : 'Make transfers'}</button><button class="btn" onclick="go('team')">Pick team</button>
-      ${LIVE && S.session ? `<button type="button" class="remind ${S.reminders ? 'on' : ''}" onclick="toggleFantasyReminders(this)">${S.reminders ? '🔔 Reminders on' : '🔔 Remind me'}</button>` : ''}</div></div>`;
+    const st = teamState(ng), days = Math.floor((new Date(ng.deadline) - API.now()) / 864e5), left = days > 0 ? plural(days, 'day') : countdown(ng.deadline), free = Math.max(0, RULES.freeTransfers - st.ti.changes);
+    kick = `Gameweek ${gwNumber(ng.gw)} · locks ${fmtDeadline(ng.deadline)}`;
+    btns = `<button class="btn btn-red" onclick="go('transfers')">Make transfers</button><button class="btn" onclick="go('team')">Change team</button>`;
+    if (!st.n) { head = 'Pick your 14 players'; text = `You have ${money(RULES.budget)} to spend and ${left} to do it.`; }
+    else if (st.n < 14) { head = `${plural(14 - st.n, 'more player')} to pick`; text = `You have ${money(st.left)} left to spend and ${left} to do it.`; }
+    else if (st.changed) { head = 'Your changes aren’t saved'; text = st.errs[0] ? esc(st.errs[0]) : `Save them before it locks, in ${left}.`; btns = `<button class="btn btn-red" onclick="go('team')">Review and save</button><button class="btn" onclick="resetDraft();go('home')">Undo changes</button>`; }
+    else if (st.errs.length) { head = 'Your team needs a change'; text = esc(st.errs[0]); }
+    else { head = `Team set, ${left} to go`; text = `${esc(S.draft.captain)} is captain. ${st.ti.first ? 'Transfers are free until your first deadline.' : `You have ${plural(free, 'free transfer')} and ${money(st.left)} in the bank.`}`; }
+    if (st.n < 14) btns = `<button class="btn btn-red" onclick="go('transfers')">Pick your players</button><button class="btn" onclick="go('rules')">How to play</button>`;
   }
+  const cap = ng && S.draft.captain, ph = cap && (S.photos || {})[cap], gap = idx > 0 ? rows[idx - 1].total - me.total : rows[1] ? me.total - rows[1].total : null;
+  const hero = `<section class="fh ${ph ? 'cut' : ''}">${ph ? `<img class="fh-p" src="players/${esc(ph)}" alt="${esc(cap)}">` : ''}<div class="fh-t"><div class="fh-k">${kick}</div><h2>${head}</h2><p>${text}</p></div>
+    <div class="kps">${kpi('Season', n0(me.total || 0), 'points')}${kpi('League', me.total ? ordinal(me.position) : '–', rows.length ? `of ${rows.length} teams` : 'position')}${me.total && gap != null ? kpi(idx > 0 ? 'Next place' : 'Lead', gap ? n0(gap) : 'Level', gap ? (idx > 0 ? 'points away' : 'points clear') : 'on points') : kpi('Next place', '–', 'after Saturday')}</div>
+    <div class="fh-b">${btns}</div>${LIVE && S.session && ng ? `<button type="button" class="remind ${S.reminders ? 'on' : ''}" onclick="toggleFantasyReminders(this)">${S.reminders ? '🔔 Reminders on' : '🔔 Remind me before it locks'}</button>` : ''}</section>`;
   // last gameweek
-  let lastCard = '<div class="card hl"><div class="ch">Last gameweek</div><p class="hint" style="padding:0 16px 14px">No points yet. They arrive the evening after your first Saturday.</p></div>';
+  let lastCard = '<section class="card"><div class="ch">Last gameweek</div><p class="hint">No points yet. They arrive the evening after your first Saturday.</p></section>';
   if (last) {
     const e = entryForGw(S.entries, last), mine = (all.find(x => x.gw === last && S.session && x.user_id === S.session.id) || {}).points;
-    const best = e ? e.players.map(n => ({ n, pts: (P[n] || {}).points ?? null })).filter(x => x.pts != null).map(x => Object.assign(x, { shown: x.n === e.captain ? x.pts * (e.chip === 'triple' ? 3 : 2) : x.pts })).sort((a, b) => b.shown - a.shown).slice(0, 3) : [];
-    lastCard = `<div class="card hl"><div class="ch">Gameweek ${gwNumber(last)}<small>${new Date(last + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</small></div>
-      <div class="hl-score"><div><span class="big">${mine ?? '–'}</span><span class="mut">your points</span></div>${avg != null ? `<div class="mut">average <b>${avg}</b><br>highest <b>${high}</b></div>` : ''}</div>
-      ${best.map(x => `<div class="hrow"><span class="pill pos-${S.byName[x.n].position}">${S.byName[x.n].position}</span><button class="pname g" onclick="playerCard(${jsArg(x.n)})">${esc(x.n)}</button>${x.n === e.captain ? '<span class="mut">C</span>' : ''}<b>${x.shown}</b></div>`).join('')}
-      <div class="hmore"><button class="linkish" onclick="go('points')">All your points ›</button></div></div>`;
+    const best = e ? e.players.filter(n => P[n] && S.byName[n]).map(n => ({ n, pts: P[n].points * (n === e.captain ? (e.chip === 'triple' ? 3 : 2) : 1), x: P[n] })).sort((a, b) => b.pts - a.pts).slice(0, 3) : [];
+    const why = x => Object.entries(x.parts || {}).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${PART_NAME[k] || k} ${n > 0 ? '+' : ''}${n}`).join(', ') || 'Played, no points';
+    lastCard = `<section class="card"><div class="ch">Gameweek ${gwNumber(last)}<small>${new Date(last + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</small></div>
+      <div class="kps flat">${kpi('You', mine ?? '–')}${kpi('Average', avg ?? '–')}${kpi('Highest', high ?? '–')}</div>
+      ${best.map(b => `<button type="button" class="hrow" onclick="playerCard(${jsArg(b.n)})">${face(b.n)}<span class="g"><b>${esc(b.n)}${b.n === e.captain ? ' (C)' : ''}</b><small>${esc(why(b.x))}</small></span><b class="num">${b.pts}</b></button>`).join('')}
+      <button class="btn wfull" onclick="go('points')">All your points</button></section>`;
   }
   // league around you
-  const idx = rows.findIndex(r => r === me), show = rows.length <= 6 ? rows : idx < 5 ? rows.slice(0, 6) : rows.slice(0, 3).concat([null], rows.slice(idx - 1, idx + 2));
-  const league = `<div class="card hlg"><div class="ch">League<small>this week · total</small></div>${show.map(r => r ? `<div class="hrow ${r === me ? 'me' : ''}"><span class="num" style="width:20px">${r.position}</span><span class="g"><b>${esc(r.team_name)}</b> <span class="mut">${esc(r.manager_name || '')}</span></span><span class="mut">${r.last_week}</span><b class="num" style="width:40px;text-align:right">${r.total}</b></div>` : '<div class="hrow mut" style="justify-content:center">⋯</div>').join('') || '<p class="hint" style="padding:0 16px">No teams yet.</p>'}
-    <div class="hmore"><button class="linkish" onclick="go('league')">Full table ›</button></div></div>`;
+  const show = rows.length <= 6 ? rows : idx < 5 ? rows.slice(0, 6) : rows.slice(0, 3).concat([null], rows.slice(idx - 1, idx + 2));
+  const league = `<section class="card"><div class="ch">League<small>this week, total</small></div>${show.map(r => r ? leagueRow(r) : '<div class="lgap" aria-hidden="true"></div>').join('') || '<p class="hint">No teams yet.</p>'}<button class="btn wfull" onclick="go('league')">Full table</button></section>`;
   // form and prices
-  const formers = S.players.map(p => ({ p, f: formOf(p.name) })).filter(x => x.f && x.f.last.length >= 2).sort((a, b) => b.f.avg - a.f.avg).slice(0, 5);
-  const form = `<div class="card"><div class="ch">In form<small>match rating, last 5 games</small></div>${formers.map(({ p, f }) => `<div class="hrow"><span class="pill pos-${p.position}">${p.position}</span><button class="pname g" onclick="playerCard(${jsArg(p.name)})">${esc(p.name)}</button><span class="mut">${money(p.price)}</span><span class="fchip ${rcls(f.avg)}">${f.avg.toFixed(1)}</span></div>`).join('') || '<p class="hint" style="padding:0 16px 14px">Ratings appear once games have been played.</p>'}</div>`;
-  const moves = Object.entries(S.priceMove || {}).filter(([n, m]) => m && S.byName[n]).sort((a, b) => b[1] - a[1]);
-  const pm = moves.slice(0, 3).concat(moves.length > 3 ? moves.slice(-2).filter(x => x[1] < 0) : []);
-  const prices = `<div class="card"><div class="ch">Price changes<small>latest update</small></div>${pm.map(([n, m]) => `<div class="hrow"><button class="pname g" onclick="playerCard(${jsArg(n)})">${esc(n)}</button><span class="pmove ${m > 0 ? 'up' : 'down'}">${m > 0 ? '▲' : '▼'}${Math.abs(m).toFixed(1)}</span><span>${money(S.byName[n].price)}</span></div>`).join('') || '<p class="hint" style="padding:0 16px 14px">No price changes yet.</p>'}</div>`;
-  v.innerHTML = `<div class="home-head"><div><div class="mut" style="font-size:.8rem">Your team</div><h1>${esc(S.manager.team_name)}</h1></div>
-      <div class="hk"><div><b>${me.total ?? 0}</b><span>season points</span></div><div><b>${me.total ? ord(me.position) : '–'}</b><span>${rows.length ? `of ${rows.length} teams` : 'league position'}</span></div><div><b>${rows[0] && me.total && rows[0] !== me ? rows[0].total - me.total : '–'}</b><span>${rows[0] === me && me.total ? 'top of the league' : 'behind the leader'}</span></div></div></div>
-    <div class="home-grid">${week}${lastCard}${league}</div>
-    <div class="home-grid two">${form}${prices}</div>
-    <p class="home-links"><button class="linkish" onclick="go('awards')">Awards</button> · <button class="linkish" onclick="go('rules')">How to play</button>${S.isAdmin ? ' · <button class="linkish" onclick="go(\'admin\')">Admin</button>' : ''}</p>`;
+  const formers = S.players.map(p => ({ p, f: formOf(p.name) })).filter(x => x.f && x.f.last.length >= 2).sort((a, b) => b.f.avg - a.f.avg).slice(0, 4);
+  const form = `<section class="card"><div class="ch">In form<small>match rating, last 5 games</small></div>${formers.length ? `<div class="ftiles">${formers.map(({ p, f }) => `<button type="button" class="ftile" onclick="playerCard(${jsArg(p.name)})" aria-label="${esc(p.name)}, rating ${f.avg.toFixed(1)}, ${money(p.price)}">${face(p.name)}<span class="fchip ${rcls(f.avg)}">${f.avg.toFixed(1)}</span><b>${esc(p.name.split(/\s+/).slice(1).join(' ') || p.name)}</b><small>${money(p.price)}</small></button>`).join('')}</div>` : '<p class="hint">Ratings appear once games have been played.</p>'}</section>`;
+  const moves = Object.entries(S.priceMove || {}).filter(([n, m]) => m && S.byName[n]).sort((a, b) => b[1] - a[1]), pm = moves.slice(0, 3).concat(moves.length > 3 ? moves.slice(-2).filter(x => x[1] < 0) : []);
+  const prices = `<section class="card"><div class="ch">Price changes<small>latest update</small></div>${pm.map(([n, m]) => `<button type="button" class="hrow" onclick="playerCard(${jsArg(n)})">${face(n)}<span class="g"><b>${esc(n)}</b><small>now ${money(S.byName[n].price)}</small></span><span class="pmove ${m > 0 ? 'up' : 'down'}">${m > 0 ? '▲' : '▼'} £${Math.abs(m).toFixed(1)}m</span></button>`).join('') || '<p class="hint">No price changes yet.</p>'}</section>`;
+  v.innerHTML = `${hero}<div class="home-grid">${lastCard}${league}<div class="home-col">${form}${prices}</div></div>`;
+}
+function leagueRow(r, arrow) {
+  return `<button type="button" class="lrow ${S.session && r.user_id === S.session.id ? 'me' : ''}" onclick="showTeam(${jsArg(r.user_id)},${jsArg(r.team_name)})"><span class="lp">${r.position}</span>${arrow || ''}<span class="g"><b>${esc(r.team_name)}</b> <small>${esc(r.manager_name || '')}</small></span><span class="lw">${r.last_week}</span><b class="num">${Number(r.total).toLocaleString('en-GB')}</b></button>`;
 }
 function moreMenu() {
   const mb = document.getElementById('modal-body');
@@ -1347,7 +1352,7 @@ async function saveTeam() {
   try {
     const payload = { gw: ng.gw, players: S.draft.players, bench: S.draft.bench, captain: S.draft.captain, vice: S.draft.vice, wildcard: S.draft.wildcard, chip: S.draft.chip };
     const row = S.adminFor ? await API.adminSaveEntry(S.adminFor.user_id, payload) : await API.saveEntry(payload);
-    S.entries = S.entries.filter(e => e.gw !== ng.gw).concat([row]); S.hero = null;
+    S.entries = S.entries.filter(e => e.gw !== ng.gw).concat([row]);
     toast((S.adminFor ? `${S.adminFor.team_name}: ` : '') + `Team saved for Gameweek ${gwNumber(ng.gw)}.` + (row.hit ? ` ${row.transfers} transfers: −${row.hit} points.` : '') + (row.wildcard ? ' Wildcard played.' : '') + (row.chip ? ' ' + CHIP_NAME[row.chip] + ' played.' : ''));
   } catch (e) { toast(e.message, true); }
   S.saving = false; teamView();
@@ -1375,32 +1380,23 @@ function drawPoints() {
   if (e) for (const p of eff.eleven) by[(S.byName[p] || { position: 'BAT' }).position].push(p);
   const benchNow = e ? (e.bench || []).map(b => cameOn.has(b) ? Object.keys(eff.subs).find(k => eff.subs[k] === b) : b) : [];
   const slot = (p, onBench) => {
-    const x = P[p], dbl = s.doubled === p && !onBench, mult = dbl ? (chip === 'triple' ? 3 : 2) : 1, pts = x ? x.points * mult : null, off = onBench && eff.subs[p], counts = !onBench || chip === 'bench';
-    const badge = e.captain === p ? '<span class="cap">C</span>' : (e.vice === p ? '<span class="cap v">V</span>' : '');
-    const note = off ? `Subbed off for ${esc(eff.subs[p])}` : onBench ? (chip === 'bench' ? (x ? 'Bench Boost ✓' : 'Bench · didn\u2019t play') : (x ? 'On the bench' : 'Bench · didn\u2019t play')) : cameOn.has(p) ? '↑ Came on' : !x ? 'Didn\u2019t play' : dbl ? (p === e.captain ? 'Captain' : 'Vice-captain') + ' ×' + mult : '&nbsp;';
-    return `<button class="slot filled pslot ${!x || !counts ? 'dnp' : ''} ${cameOn.has(p) && !onBench ? 'cameon' : ''}" onclick="playerBreakdown(${jsArg(p)})" aria-label="${esc(p)}: ${x ? pts + ' points' : 'did not play'}${onBench ? ' (bench)' : ''}">
-      ${onBench ? '' : badge}<div class="nm">${esc(p)}</div><div class="ptsb ${pts != null && pts >= 40 && !onBench ? 'hot' : ''}">${x ? pts : '–'}</div>
-      <div class="pr">${note}</div></button>`;
+    const x = P[p], dbl = s.doubled === p && !onBench, pts = x ? x.points * (dbl ? (chip === 'triple' ? 3 : 2) : 1) : null, counts = !onBench || chip === 'bench';
+    const note = onBench && eff.subs[p] ? `subbed off for ${eff.subs[p]}` : cameOn.has(p) && !onBench ? 'came on as a sub' : dbl ? 'doubled' : '';
+    return ptk(p, { cls: `pts ${!x || !counts ? 'dnp' : pts >= 40 ? 'hot' : ''}`, click: `playerBreakdown(${jsArg(p)})`, under: x ? pts : '–', badge: onBench ? '' : e.captain === p ? 'C' : e.vice === p ? 'V' : '', label: `${p}: ${x ? pts + ' points' : 'didn’t play'}${note ? ', ' + note : ''}${onBench ? ' (bench)' : ''}` });
   };
-  const line = pos => `<div class="line">${by[pos].map(p => slot(p, false)).join('')}</div>`;
   const label = gw => `Gameweek ${gwNumber(gw)}`;
   v.innerHTML = `
     ${chip ? `<div class="chipnote">${chip === 'triple' ? `<strong>Triple Captain</strong> played: ${esc(s.doubled || 'nobody')} ${s.doubled ? 'scored ×3' : '(neither captain nor vice played)'}` : '<strong>Bench Boost</strong> played: all 14 players\u2019 points counted'}</div>` : ''}
-    <div class="gwnav">
+    <section class="fh"><div class="gwnav">
       <button class="btn" onclick="ptsStep(-1)" ${i === 0 ? 'disabled' : ''} aria-label="Previous gameweek">‹</button>
       <div><strong>${label(s.gw)}</strong><div class="hint">${new Date(s.gw).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}${weekendOpen(s.gw) ? ' \u00b7 ' + openNote(s.gw) : ''}</div></div>
       <button class="btn" onclick="ptsStep(1)" ${i === scores.length - 1 ? 'disabled' : ''} aria-label="Next gameweek">›</button>
     </div>
-    <div class="strip" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-      <div class="stat"><b>${s.points}</b><small>Your points</small></div>
-      <div class="stat"><b>${avg}</b><small>Average</small></div>
-      <div class="stat"><b>${high}</b><small>Highest</small></div>
-      <div class="stat"><b>${total}</b><small>Season total${s.hit ? ` · −${s.hit} transfers this week` : ''}</small></div>
-    </div>
-    ${e ? `<div class="ground pground" aria-label="Your team's points for ${label(s.gw)}">${line('WK')}${line('BAT')}${line('AR')}${line('BOWL')}</div>
-    ${benchNow.length ? `<div class="bench"><div class="bench-h">Bench <span class="hint">${chip === 'bench' ? 'Bench Boost played: all three subs\u2019 points count this week' : 'bench points only count when a sub comes on'}</span></div><div class="line">${benchNow.map(p => slot(p, true)).join('')}</div></div>` : ''}
-    <p class="hint" style="text-align:center">Tap a player to see how they scored. ${s.doubled ? `${esc(s.doubled)} scored double${s.doubled !== e.captain ? ' (vice-captain, as your captain didn\u2019t play)' : ''}.` : 'Neither your captain nor vice-captain played, so nobody scored double.'}</p>` : ''}
-    <div class="card" style="margin-top:12px"><div class="detail" style="padding:6px 14px">${e ? eff.eleven.concat(chip === 'bench' ? (e.bench || []) : []).sort((a, b) => ((P[b] || {}).points || -99) - ((P[a] || {}).points || -99)).map(p => {
+    <div class="kps k4">${kpi('You', s.points)}${kpi('Average', avg)}${kpi('Highest', high)}${kpi('Season', total.toLocaleString('en-GB'))}</div></section>
+    ${e ? `<div class="teamg"><div>${pitch(`Your team's points for ${label(s.gw)}`, POS_ORDER.map(pos => by[pos].map(p => slot(p, false)).join('')))}</div><div class="tside">
+    ${benchNow.length ? `<section class="card"><div class="ch">Bench<small>${chip === 'bench' ? 'Bench Boost: all three count' : 'only counts when a sub comes on'}</small></div><div class="prw subs">${benchNow.map(p => slot(p, true)).join('')}</div></section>` : ''}
+    <p class="hint" style="text-align:center">Tap a player to see how they scored. ${s.doubled ? `${esc(s.doubled)} scored double${s.doubled !== e.captain ? ' (vice-captain, as your captain didn\u2019t play)' : ''}.` : 'Neither your captain nor vice-captain played, so nobody scored double.'}</p></div></div>` : ''}
+    <div class="card" style="margin-top:14px"><div class="detail" style="padding:6px 14px">${e ? eff.eleven.concat(chip === 'bench' ? (e.bench || []) : []).sort((a, b) => ((P[b] || {}).points || -99) - ((P[a] || {}).points || -99)).map(p => {
       const x = P[p], dbl = s.doubled === p, mult = dbl ? (chip === 'triple' ? 3 : 2) : 1;
       const parts = x ? Object.entries(x.parts || {}).filter(([, n]) => n).map(([k, n]) => `${PART_NAME[k] || k} ${n > 0 ? '+' : ''}${n}`).join(', ') || 'played, no points' : 'didn\u2019t play';
       return `<div class="prow"><div><span class="pill pos-${(S.byName[p] || {}).position || 'BAT'}">${(S.byName[p] || {}).position || ''}</span> ${esc(p)} ${dbl ? `<span class="pill pos-AR">×${mult}</span>` : ''}${cameOn.has(p) ? ' <span class="hint">(came on)</span>' : ''}${(e.bench || []).includes(p) && chip === 'bench' ? ' <span class="hint">(bench boost)</span>' : ''}<br><small>${esc(parts)}</small></div><div class="num"><b>${x ? x.points * mult : 0}</b></div></div>`;
@@ -1429,11 +1425,8 @@ async function leagueView() {
     for (const u in now) mv[u] = before[u] - now[u];
   }
   const arrow = u => mv[u] > 0 ? `<span class="mv up" title="Up ${mv[u]} since last week">▲${mv[u]}</span>` : mv[u] < 0 ? `<span class="mv down" title="Down ${-mv[u]} since last week">▼${-mv[u]}</span>` : `<span class="mv same" title="No change">–</span>`;
-  const me = S.session && S.session.id;
   const open = gwsDone.length && weekendOpen(gwsDone[gwsDone.length - 1]);
-  v.innerHTML = `${open ? `<p class="hint">${openNote(gwsDone[gwsDone.length - 1])}.</p>` : ''}<div class="card" style="overflow-x:auto"><table class="league"><thead><tr><th>#</th><th>Team</th><th class="num">This week</th><th class="num">Total</th></tr></thead><tbody>
-    ${rows.map(r => `<tr class="${r.user_id === me ? 'me' : ''}" onclick="showTeam(${jsArg(r.user_id)},${jsArg(r.team_name)})"><td>${r.position} ${gwsDone.length > 1 ? arrow(r.user_id) : ''}</td><td><strong>${esc(r.team_name)}</strong><br><small class="muted">${esc(r.manager_name)}</small></td><td class="num">${r.last_week}</td><td class="num"><strong>${r.total}</strong></td></tr>`).join('')}
-    </tbody></table></div><p class="hint">Tap a team to see who they picked. Teams are only shown once each gameweek has locked.</p>`;
+  v.innerHTML = `${open ? `<p class="hint">${openNote(gwsDone[gwsDone.length - 1])}.</p>` : ''}<section class="card lg"><div class="ch">${plural(rows.length, 'team')}<small>this week, total</small></div>${rows.map(r => leagueRow(r, gwsDone.length > 1 ? arrow(r.user_id) : '')).join('')}</section><p class="hint">Tap a team to see who they picked. Teams are only shown once each gameweek has locked.</p>`;
 }
 async function showTeam(uid, name) {
   const e = await API.lockedTeam(uid), mb = document.getElementById('modal-body');
@@ -1524,9 +1517,7 @@ function drawAwards() {
   // team of the week
   const best = {}; for (const pos of POS_ORDER) best[pos] = Object.keys(P).filter(p => (S.byName[p] || {}).position === pos).sort((a, b) => P[b].points - P[a].points || a.localeCompare(b)).slice(0, RULES.squad[pos]);
   const totw = Object.values(best).flat(), totwPts = totw.reduce((t, p) => t + P[p].points, 0);
-  const slot = (pos, p) => p ? `<button class="slot filled pslot" onclick="playerCard(${jsArg(p)})"><div class="nm">${esc(p)}</div><div class="ptsb ${P[p].points >= 40 ? 'hot' : ''}">${P[p].points}</div><div class="pr">${POS_NAME[pos]}</div></button>`
-    : `<div class="slot"><span class="empty">No ${POS_NAME[pos].toLowerCase()} played</span></div>`;
-  const line = pos => `<div class="line">${Array.from({ length: RULES.squad[pos] }, (_, k) => slot(pos, best[pos][k])).join('')}</div>`;
+  const slot = (pos, p) => p ? ptk(p, { cls: `pts ${P[p].points >= 40 ? 'hot' : ''}`, click: `playerCard(${jsArg(p)})`, under: P[p].points, label: `${p}, ${POS_NAME[pos].toLowerCase()}: ${P[p].points} points` }) : '';
   // manager of the week
   const week = all.filter(x => x.gw === gw), top = week.length ? Math.max(...week.map(x => x.points)) : null, motw = week.filter(x => x.points === top);
   // manager of the month (calendar month of this gameweek, gameweeks played so far)
@@ -1550,7 +1541,7 @@ function drawAwards() {
       <div class="card aw-card"><div class="aw-h">Manager of the Month · ${monthName(month)}${complete ? '' : ' (so far)'}</div>${motm.length ? motm.map(u => `<div>${team(u)}</div>`).join('') + `<div class="aw-big">${mTop} pts</div>` : '<div class="muted">No teams yet</div>'}</div>
     </div>
     <div class="aw-h" style="margin:16px 0 8px">Team of the Week <span class="hint">· ${totwPts} points between them${weekendOpen(gw) ? ' · ' + openNote(gw) : ''}</span></div>
-    <div class="ground pground" aria-label="Team of the Week">${line('WK')}${line('BAT')}${line('AR')}${line('BOWL')}</div>
+    ${pitch('Team of the Week', POS_ORDER.map(pos => Array.from({ length: RULES.squad[pos] }, (_, k) => slot(pos, best[pos][k])).join('')))}
     <div class="card" style="margin-top:14px"><div class="detail" style="padding:6px 14px"><div class="aw-h" style="padding:8px 0">Roll of honour: Manager of the Month</div>${roll}
       ${mostWins ? `<div class="prow"><div>Most Manager of the Week wins<br><small>${team(mostWins[0])}</small></div><div class="num"><b>${mostWins[1]}</b></div></div>` : ''}</div></div>`;
 }
