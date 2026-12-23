@@ -46,5 +46,6 @@ def test_profile_and_awards_notes(browser, site_url):
 def test_the_season_table_fits_the_narrowest_phone(browser, site_url):
     page, _ = open_site(browser, site_url, width=320, height=700, touch=True)
     page.evaluate("() => showPage('methodology')")
+    page.add_style_tag(content=".gap-t{letter-spacing:.06em!important} .gap-t *{letter-spacing:inherit!important}")   # a wider font, as some phones have
     spill = page.evaluate("() => [...document.querySelectorAll('.gap-t, .gap-t th, .gap-t td')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 20))")
     assert spill == []

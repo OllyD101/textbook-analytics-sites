@@ -47,7 +47,7 @@ function fillGapNotes(page) {
 // About: every season, what it has and what it hasn't
 function gapTable() {
   var by = seasonCover();
-  return '<table class="gap-t"><thead><tr><th>Season</th><th class="num">Games</th><th class="num">Scorecards</th><th class="num">Balls faced</th><th class="num">Abandoned</th></tr></thead><tbody>' +
+  return '<p>Cards: games with a scorecard. Balls: how many innings have balls faced written down.</p><table class="gap-t"><thead><tr><th>Season</th><th class="num">Games</th><th class="num">Cards</th><th class="num">Balls</th><th class="num">Abandoned</th></tr></thead><tbody>' +
     Object.keys(by).sort().reverse().map(function(y) {
       var s = by[y], pc = s.inns ? Math.round(100 * s.balls / s.inns) : null;
       return '<tr><td>' + y + '</td><td class="num">' + s.n + '</td><td class="num' + (s.cards < s.n ? ' gap-low' : '') + '">' + s.cards + '</td><td class="num">' + (pc === null ? '–' : pc === 100 && s.balls < s.inns ? '99%' : pc + '%') + '</td><td class="num">' + (s.ab || '–') + '</td></tr>';
