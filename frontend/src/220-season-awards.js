@@ -152,7 +152,7 @@ function renderSeasonAwards() {
       return '<div style="display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--border)' + (newGroup ? ';margin-top:12px' : '') + '">' +
         '<div style="width:24px;color:var(--muted);font-weight:700;font-size:0.85rem">' + (i + 1) + '</div>' +
         '<div style="flex:1;min-width:0"><strong>' + s.player + '</strong> ' +
-          '<span style="font-size:0.72rem;color:' + (roleColor[s.role] || 'var(--muted)') + ';font-weight:600;margin-left:6px">' + s.role + '</span></div>' +
+          '<span style="font-size:.75rem;color:' + (roleColor[s.role] || 'var(--muted)') + ';font-weight:600;margin-left:6px">' + s.role + '</span></div>' +
         '<div style="font-size:0.78rem;color:var(--muted)">' + s.impact.runs + ' runs \u00b7 ' + s.impact.wickets + ' wkts \u00b7 ' + s.impact.field + ' field</div>' +
       '</div>';
     }).join('');

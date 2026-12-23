@@ -77,7 +77,7 @@ function renderAwards() {
   potmLbBody.innerHTML = potm.map(function(r,i){
     var medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
     var monthsHTML = r.months.map(function(m){
-      return '<button class="potm-lb-month" data-month="' + m + '" style="font-size:0.68rem;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;margin:1px">' + m + '</button>';
+      return '<button class="potm-lb-month" data-month="' + m + '" style="font-size:.75rem;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;margin:1px">' + m + '</button>';
     }).join(' ');
     return '<tr>' +
       '<td><strong>' + medal + (i+1) + '</strong></td>' +
@@ -118,7 +118,7 @@ function renderAwards() {
   var sortedMotmData = [...motm].sort(function(a,b){return a.Date<b.Date?1:-1;});
   motmLogBody.innerHTML = sortedMotmData.map(function(r, i){
     return '<tr class=\"clickable-row\" data-idx=\"'+i+'\">' +
-      '<td>'+r.Date+' <span style=\"font-size:0.65rem;color:var(--accent)\">→</span></td>' +
+      '<td>'+r.Date+' <span style=\"font-size:.75rem;color:var(--accent)\">→</span></td>' +
       '<td><span class=\"badge badge-'+xiClass(r.Team)+'\">'+r.Team+' XI</span></td>' +
       '<td>'+r.Opponent+'</td>' +
       '<td><strong>'+r.MOTM+'</strong></td>' +
@@ -153,7 +153,7 @@ function renderAwards() {
     card.appendChild(header);
 
     var hint = document.createElement('div');
-    hint.style.cssText = 'font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px';
+    hint.style.cssText = 'font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px';
     hint.textContent = 'Click a month to see stats';
     card.appendChild(hint);
 
@@ -162,7 +162,7 @@ function renderAwards() {
 
     r.months.forEach(function(m) {
       var btn = document.createElement('button');
-      btn.style.cssText = 'font-size:0.7rem;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:3px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;transition:all 0.15s';
+      btn.style.cssText = 'font-size:.75rem;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:3px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;transition:all 0.15s';
       btn.textContent = m;
       btn.dataset.month = m;
       btn.addEventListener('mouseover', function(){ this.style.borderColor='var(--accent)'; this.style.color='var(--text)'; });
@@ -184,7 +184,7 @@ function renderAwards() {
     seasonLbBody.innerHTML = seasonLbSorted.map(function(r,i) {
       var medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
       var seasonsHTML = r[1].map(function(w) {
-        return '<span class="badge badge-'+xiClass(w.team)+'" style="font-size:0.68rem;margin:1px">'+w.year+' ('+w.team+')</span>';
+        return '<span class="badge badge-'+xiClass(w.team)+'" style="font-size:.75rem;margin:1px">'+w.year+' ('+w.team+')</span>';
       }).join(' ');
       return '<tr>' +
         '<td><strong>' + medal + (i+1) + '</strong></td>' +
