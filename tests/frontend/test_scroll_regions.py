@@ -15,7 +15,7 @@ REFERENCE = """() => [...document.querySelectorAll('.page.active *')].filter(w =
 
 def test_every_scrolling_area_is_reachable_and_named(browser, site_url):
     page, errors = open_site(browser, site_url, width=390, height=844)
-    page.wait_for_function("() => typeof DETAIL_READY !== 'undefined' && DETAIL_READY", timeout=60000)
+    page.evaluate("() => _loadDetailData()")          # Home doesn't fetch the scorecards by itself
     for name in PAGES:
         page.evaluate("(n) => showPage(n)", name)
         page.wait_for_timeout(900)                     # the helper runs 60 ms and 600 ms after a page change
@@ -26,7 +26,7 @@ def test_every_scrolling_area_is_reachable_and_named(browser, site_url):
 
 def test_checks_only_boxes_that_can_scroll(browser, site_url):
     page, errors = open_site(browser, site_url, width=390, height=844)
-    page.wait_for_function("() => typeof DETAIL_READY !== 'undefined' && DETAIL_READY", timeout=60000)
+    page.evaluate("() => _loadDetailData()")          # Home doesn't fetch the scorecards by itself
     page.evaluate("() => showPage('batting')")
     page.wait_for_timeout(900)
     calls = page.evaluate("""() => { let n = 0; const g = window.getComputedStyle; window.getComputedStyle = function() { n++; return g.apply(this, arguments); };

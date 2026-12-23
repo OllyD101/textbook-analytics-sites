@@ -66,13 +66,13 @@ function renderMilestoneTimeline() {
       '<div style="flex:1;min-width:0">' +
         '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
           '<a class="player-link" href="#" data-player="' + m.player + '" style="color:var(--text);font-weight:600;text-decoration:none;font-size:0.88rem">' + m.player + '</a>' +
-          '<span class="badge badge-' + xiClass(m.team) + '" style="font-size:0.65rem">' + m.team + '</span>' +
-          '<span style="font-size:0.7rem;color:' + typeColor[m.type] + ';font-weight:600">' + m.label + '</span>' +
+          '<span class="badge badge-' + xiClass(m.team) + '" style="font-size:.75rem">' + m.team + '</span>' +
+          '<span style="font-size:.75rem;color:' + typeColor[m.type] + ';font-weight:600">' + m.label + '</span>' +
         '</div>' +
         '<div style="font-size:0.78rem;color:var(--muted);margin-top:2px">' + m.detail + ' vs ' + m.opponent + '</div>' +
       '</div>' +
-      '<button onclick="shareMilestoneCard(\'timeline\',' + idx + ')" title="Share as image" style="flex-shrink:0;background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:0.7rem;font-weight:600">Share</button>' +
-      '<div style="font-size:0.72rem;color:var(--muted);flex-shrink:0;text-align:right">' + m.date + '</div>' +
+      '<button onclick="shareMilestoneCard(\'timeline\',' + idx + ')" title="Share as image" style="flex-shrink:0;background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;min-height:36px;padding:4px 14px;cursor:pointer;font-size:.75rem;font-weight:600">Share</button>' +
+      '<div style="font-size:.75rem;color:var(--muted);flex-shrink:0;text-align:right">' + m.date + '</div>' +
     '</div>';
   }).join('');
 
@@ -563,7 +563,7 @@ function renderRecords() {
       <div class="kpi-label">${r.label}</div>
       <div class="kpi-val" style="font-size:1.9rem;">${r.value}</div>
       <div style="font-size:0.85rem;font-weight:600;color:var(--text);margin-top:4px;">${r.who}</div>
-      <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">${r.detail}</div>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:2px;">${r.detail}</div>
     </div>
   `).join('');
 

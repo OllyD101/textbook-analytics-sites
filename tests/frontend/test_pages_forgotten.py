@@ -14,7 +14,7 @@ def _text(page, name):
 
 def test_a_cleared_page_comes_back_the_same(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
-    page.wait_for_function("() => typeof DETAIL_READY === 'undefined' || DETAIL_READY", timeout=20000)
+    page.evaluate("() => _loadDetailData()")          # Home doesn't fetch the scorecards by itself
     for name in HEAVY:
         first = _text(page, name)
         for o in OTHER[:4]:

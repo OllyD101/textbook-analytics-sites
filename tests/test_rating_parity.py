@@ -1,4 +1,4 @@
-"""The rating curve exists twice: pipeline/ratings.py (rating) and docs/index.html (_mcRating).
+"""The rating curve exists twice: pipeline/ratings.py (rating) and frontend/src (_mcRating).
 This runs both over the same scores and fails if they ever disagree."""
 import json, pathlib, re, shutil, subprocess, sys
 import pytest
@@ -12,9 +12,9 @@ SCORES = [x / 4 for x in range(-120, 801)] + [-1000, 1000]  # -30 .. 200 in 0.25
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 def test_js_rating_matches_python():
-    src = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    src = "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "src").glob("*.js")))
     m = re.search(r"function _mcRating\(score\) \{.*?\n", src)
-    assert m, "_mcRating not found in docs/index.html"
+    assert m, "_mcRating not found in frontend/src"
     js = m.group(0) + f"console.log(JSON.stringify({json.dumps(SCORES)}.map(_mcRating)));"
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
     js_vals = json.loads(out)

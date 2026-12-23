@@ -179,7 +179,7 @@ function renderStatQueryWar(cat, measure) {
   document.getElementById('sq-thead').innerHTML =
     `<th>Rank</th><th>${groupBy === 'season' ? 'Player \u2014 Season' : 'Player'}</th><th>${measure.label}</th><th>${groupBy === 'season' ? 'XIs' : 'Seasons'}</th>`;
   document.querySelector('#tblStatQuery tbody').innerHTML =
-    `<tr><td colspan="4" style="font-size:0.72rem;color:var(--muted);padding:6px 10px;background:var(--surface2)">Showing ${scopeLabel} \u2014 opponent, home/away, innings and position filters don't apply to WAR</td></tr>` +
+    `<tr><td colspan="4" style="font-size:.75rem;color:var(--muted);padding:6px 10px;background:var(--surface2)">Showing ${scopeLabel} \u2014 opponent, home/away, innings and position filters don't apply to WAR</td></tr>` +
     (results.map((r, i) => `
     <tr>
       <td>${i+1}</td>

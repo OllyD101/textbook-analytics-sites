@@ -2,12 +2,14 @@
 
 - A game in docs/fixtures.csv more than 3 days ago with no result on the site (the results update is failing).
 - Yesterday was a match day but no live scores were saved (the live-score job is failing quietly).
+- With --live (hourly on match days): today's live scores have stopped updating, said the same day.
 - Notification sign-ups unused for 12 months are cleared out (docs/privacy.html promises it).
 - After 50 days with no commits (the off season), it says so, so the workflow can make a keep-alive commit:
   GitHub switches off a public repository's scheduled jobs after 60 days without one.
 
 Prints one line per problem and writes them to health.txt (empty when all's well). Never fails the run itself.
-    python pipeline/health.py
+    python pipeline/health.py          # the daily check
+    python pipeline/health.py --live   # only: are today's live scores still updating?
 """
 import json
 import os
@@ -16,6 +18,7 @@ import sys
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -43,6 +46,21 @@ def missing_live(fixtures, live_rows, today):
     return [f"No live scores were saved on {_d(y)}, a match day."]
 
 
+def live_stopped(fixtures, live_rows, now, limit_minutes=45):
+    """There's a game today: has one of our live scores been saved lately? The job saves every game at every check, whether
+    it has started, is going on or is over, so an old time means the job has stopped. GitHub can run it 20 to 30 minutes late."""
+    if not any(g["date"] == now.date() for g in fixtures):
+        return []
+    times = [datetime.fromisoformat(r["updated_at"].replace("Z", "+00:00")) for r in live_rows
+             if r.get("updated_at") and not str(r.get("game_key") or "").startswith("L|")]
+    times = [t for t in times if t.date() == now.date()]
+    if times and now - max(times) <= timedelta(minutes=limit_minutes):
+        return []
+    what = f"Live scores haven't updated since {max(times).astimezone(ZoneInfo('Europe/London')):%H:%M}" if times else "No live scores have been saved today"
+    return [f"{what}, and there's a game today. Look at the latest run of \"Match day live (stream and score)\" in the Actions tab "
+            "for the reason. If the game was moved, change its date in docs/fixtures.csv."]
+
+
 def needs_keep_alive(last_commit, today, days=50):
     return (today - last_commit).days >= days
 
@@ -58,6 +76,28 @@ def _supabase(method, path):
         return json.loads(body) if body else []
 
 
+def _live_rows(since):
+    return _supabase("GET", "live_scores?" + urllib.parse.urlencode({"select": "game_key,updated_at", "updated_at": "gte." + since}))
+
+
+NO_READ = "Couldn't read live scores from Supabase ({}). If it's been idle a week, Supabase may have paused it."
+
+
+def check_live(now=None, games=None):
+    now = now or datetime.now(timezone.utc)
+    if games is None:
+        sys.path.insert(0, HERE)
+        import fixtures
+        games, _ = fixtures.load()
+    if not any(g["date"] == now.date() for g in games):
+        return []
+    try:
+        rows = _live_rows(now.date().isoformat())
+    except Exception as e:
+        return [NO_READ.format(e)]
+    return [] if rows is None else live_stopped(games, rows, now)   # None: Supabase isn't set up
+
+
 def check():
     sys.path.insert(0, HERE)
     import fixtures
@@ -71,11 +111,11 @@ def check():
     problems += missing_results(games, data["matches"], today, abandoned=data.get("abandoned") or [])
     try:
         since = (today - timedelta(days=2)).isoformat()
-        rows = _supabase("GET", "live_scores?" + urllib.parse.urlencode({"select": "game_key,updated_at", "updated_at": "gte." + since}))
+        rows = _live_rows(since)
         if rows is not None:
             problems += missing_live(games, rows, today)
     except Exception as e:
-        problems.append(f"Couldn't read live scores from Supabase ({e}). If it's been idle a week, Supabase may have paused it.")
+        problems.append(NO_READ.format(e))
     try:
         cutoff = (datetime.now(timezone.utc) - timedelta(days=365)).isoformat()
         if _supabase("DELETE", "push_subscriptions?" + urllib.parse.urlencode({"last_seen": "lt." + cutoff})) is not None:
@@ -95,7 +135,7 @@ def check():
 
 def main():
     try:
-        problems = check()
+        problems = check_live() if "--live" in sys.argv else check()
     except Exception as e:   # say so: an empty health.txt means all's well
         problems = [f"The health check itself couldn't finish ({type(e).__name__}: {e})."]
     for line in problems:

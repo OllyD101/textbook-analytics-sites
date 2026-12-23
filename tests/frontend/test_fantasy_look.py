@@ -155,3 +155,10 @@ def test_the_demo_is_the_real_page():
     assert len(a) == len(b)
     diff = [x for x, y in zip(a, b) if x != y]
     assert all(re.search(r"<meta |supabase|fantasy-demo\.html", x) for x in diff), diff
+
+
+def test_the_number_boxes_hold_their_numbers_on_the_narrowest_phone(browser, site_url):
+    page, _, _ = _demo(browser, site_url, width=320, pick=False)
+    _go(page, "transfers")
+    spill = page.evaluate("""() => [...document.querySelectorAll('.kps .kp')].filter(k => k.getBoundingClientRect().width).map(k => { const r = document.createRange(); r.selectNodeContents(k); return r.getBoundingClientRect().right - k.getBoundingClientRect().right; })""")
+    assert spill and max(spill) <= 0, spill

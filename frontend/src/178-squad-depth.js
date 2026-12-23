@@ -164,7 +164,7 @@ function renderSquadDepth() {
       roleSection.style.cssText = 'margin-bottom:20px';
 
       const roleHeader = document.createElement('div');
-      roleHeader.style.cssText = 'font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;display:flex;align-items:center;gap:8px';
+      roleHeader.style.cssText = 'font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;display:flex;align-items:center;gap:8px';
       const roleLabel = document.createElement('span');
       roleLabel.textContent = rg.label;
       const roleCount = document.createElement('span');
@@ -199,7 +199,7 @@ function renderSquadDepth() {
         nameEl.style.cssText = 'font-size:0.88rem;font-weight:600;color:var(--text)';
         nameEl.textContent = p.name;
         const badge = document.createElement('span');
-        badge.style.cssText = 'font-size:0.62rem;font-weight:700;color:'+(p.roleColour==='#e5484d'?'#ff8a8e':p.roleColour)+';background:'+p.roleColour+'22;padding:2px 6px;border-radius:3px;flex-shrink:0;margin-left:6px';
+        badge.style.cssText = 'font-size:.75rem;font-weight:700;color:'+(p.roleColour==='#e5484d'?'#ff8a8e':p.roleColour)+';background:'+p.roleColour+'22;padding:2px 6px;border-radius:3px;flex-shrink:0;margin-left:6px';
         badge.textContent = p.roleBadge;
         nameRow.appendChild(nameEl);
         nameRow.appendChild(badge);
@@ -221,7 +221,7 @@ function renderSquadDepth() {
 
         // Appearances
         const appsRow = document.createElement('div');
-        appsRow.style.cssText = 'display:flex;justify-content:space-between;margin-top:4px;font-size:0.68rem;color:var(--muted)';
+        appsRow.style.cssText = 'display:flex;justify-content:space-between;margin-top:4px;font-size:.75rem;color:var(--muted)';
         const appsLeft = document.createElement('span');
         appsLeft.textContent = p.apps+' app'+(p.apps!==1?'s':'');
         const appsRight = document.createElement('span');
