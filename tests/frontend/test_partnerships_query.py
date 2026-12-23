@@ -108,7 +108,7 @@ def test_before_detail_loads(browser, site_url):
 # ── Task 2: the page
 
 HEADS = "() => [...document.querySelectorAll('#sqx .sqx-th > span')].map(s => s.textContent.replace(/[▲▼]/g, '').trim())"
-NOTE = "From games with full scorecards (mostly 2017 onwards)."
+NOTE = "games whose scorecards show when each wicket fell (mostly 2017 onwards)."
 
 
 def test_partnerships_tab_on_screen(browser, site_url):

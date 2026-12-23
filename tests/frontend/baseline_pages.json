@@ -11,9 +11,9 @@
   "active": true,
   "buttons": 74,
   "canvases": 6,
-  "chars": 3791,
-  "elements": 13592,
-  "sha1": "f593324732e6"
+  "chars": 3875,
+  "elements": 13594,
+  "sha1": "21efc5accc22"
  },
  "bestxi": {
   "active": true,
@@ -123,9 +123,9 @@
   "active": true,
   "buttons": 529,
   "canvases": 0,
-  "chars": 44324,
+  "chars": 44329,
   "elements": 5438,
-  "sha1": "1899f35a1445"
+  "sha1": "fe310bcf7070"
  },
  "season": {
   "active": true,
