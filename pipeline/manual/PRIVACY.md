@@ -4,15 +4,19 @@ The public promise is `docs/privacy.html`. This is how the club keeps it.
 
 ## Someone asks to be taken off the site
 
-1. Add them to `pipeline/manual/hidden_people.json`:
-   `{"name": "Full Name As On The Site", "show_as": "Player A"}`. `show_as` is optional. Without it they become
-   "Name withheld 1", "Name withheld 2" and so on in list order, so add new people at the end.
-2. Commit it. From the next update, their name is replaced in every file the site publishes: scorecards, records,
-   match reports, the league files and live scores. Run **Update dashboard from Play-Cricket** by hand to do it now.
-   Full names only, in any mix of capitals. Initials ("S Example") or another spelling need their own entry with the
-   same `show_as`. Always give a `show_as` if you can: the numbered labels move if an entry is ever removed.
-3. If they have a photo, take it down straight away (below).
-4. Their scorecards are still on Play-Cricket. If they want those changed too, the club asks Play-Cricket.
+1. On GitHub: **Settings > Secrets and variables > Actions > HIDDEN_PEOPLE** (New repository secret the first time).
+   One person a line: `Full Name As On The Site = Player A`. GitHub doesn't show a secret again once it's saved, so keep
+   your own copy somewhere private and paste the whole list in each time. Never put a name in a file here: this project is public.
+2. **Actions > Remove people from the site > Run workflow.** It replaces the name in every published file, deletes their
+   photo, then reads everything again and turns red if the name is left anywhere. The log says "Person 1", never a name.
+   It also runs by itself early each morning.
+3. Full names only, in any mix of capitals. Initials ("S Example") or another spelling need their own line with the
+   same label. Without a label they become "Name withheld 1", "Name withheld 2" and so on in list order.
+4. If they've been in the fantasy game: fill in the two names in `fantasy/rename_player.sql` and run it in Supabase
+   (don't save the filled-in copy here).
+5. Their scorecards are still on Play-Cricket. If they want those changed too, the club asks Play-Cricket.
+6. Older copies of the files stay in this project's public history, and the test files under `tests/` hold real
+   scorecards. If the person wants those gone as well, that's a separate job: the history has to be rewritten.
 
 ## Photos
 

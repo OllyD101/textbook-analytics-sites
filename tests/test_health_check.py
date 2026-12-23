@@ -111,3 +111,15 @@ def test_a_live_check_that_cannot_reach_play_cricket_fails_its_step():
     env = {k: v for k, v in os.environ.items() if k not in ("PLAY_CRICKET_API_TOKEN", "SUPABASE_URL", "SUPABASE_SERVICE_KEY")}
     r = subprocess.run([sys.executable, "pipeline/livescore.py", "--dry"], cwd=WF.parents[1], env=env, capture_output=True, text=True)
     assert r.returncode == 1 and "couldn't reach Play-Cricket" in r.stdout
+
+
+def test_a_season_with_no_fixtures_is_said_out_loud():
+    assert len(health.missing_fixtures(FIX, date(2028, 4, 2))) == 1 and "2028" in health.missing_fixtures([], date(2028, 9, 30))[0]
+    assert health.missing_fixtures(FIX, date(2027, 6, 1)) == [] and health.missing_fixtures([], date(2028, 2, 1)) == []
+
+
+def test_alerts_waiting_to_go_are_mentioned(tmp_path):
+    f = tmp_path / "unsent_results.json"
+    assert health.waiting_alerts(str(f)) == []
+    f.write_text('[{"team": "1st"}]')
+    assert health.waiting_alerts(str(f))[0].startswith("1 result alert reached nobody")

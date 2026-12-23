@@ -28,6 +28,9 @@ concurrency:
   group: update-dashboard-data      # never run two updates at once
   cancel-in-progress: false
 
+env:
+  HIDDEN_PEOPLE: ${{ secrets.HIDDEN_PEOPLE }}   # people taken off the site (pipeline/manual/PRIVACY.md)
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -121,6 +124,15 @@ jobs:
         run: |
           pip install --quiet pywebpush==2.0.3 || true
           python pipeline/notify.py
+
+      - name: Keep any alerts that reached nobody for the next run
+        if: success() && steps.gate.outputs.go == 'yes'
+        run: |
+          git add -A pipeline/unsent_results.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Result alerts waiting to be sent"
+            bash pipeline/push_retry.sh
+          fi
 
       # The data checker (pipeline/check_data.py): anything new goes in this run's summary page.
       # It never stops the update; accepted findings live in pipeline/manual/data_checks_accepted.json.

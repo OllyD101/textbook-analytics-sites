@@ -193,7 +193,7 @@ def _save(path, obj):
     import json
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(no_markup(obj), f, ensure_ascii=False, separators=(",", ":"))   # games kept from earlier runs too
     os.replace(tmp, path)
 
 

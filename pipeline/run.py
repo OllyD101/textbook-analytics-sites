@@ -141,6 +141,7 @@ def write_new_results(data, report, days=7):
         out.append({
             "result": res or "",
             "team": team,
+            "date": d,
             "icon": {"W": "\u2705", "L": "\u274c"}.get(res, "\u2796"),
             "headline": f"{team} XI {word} {opp}",
             "margin": _margin(m),
@@ -151,35 +152,45 @@ def write_new_results(data, report, days=7):
 
 
 def _hidden_rules(people):
-    """(pattern, replacement) for each person in pipeline/manual/hidden_people.json: their full name, as whole words."""
+    """(pattern, replacement, name) for each person who asked to be removed: their full name, as whole words, however the
+    apostrophe is written. The replacement is kept to letters, numbers, spaces, dots and hyphens: it goes into page code."""
     out = []
     for i, p in enumerate(people or [], 1):
-        name = (p.get("name") or "").strip()
+        name = " ".join((p.get("name") or "").split())
         if name:
-            out.append((re.compile(r"(?<![\w])" + re.escape(name) + r"(?![\w])", re.I), (p.get("show_as") or f"Name withheld {i}").strip()))
+            body = re.escape(name).replace(r"\ ", r"\s+").replace("'", r"(?:\\?'|\u2019|&#39;)")
+            show = " ".join(re.sub(r"[^\w .-]", "", p.get("show_as") or "").split()) or f"Name withheld {i}"
+            out.append((re.compile(r"(?<![\w])" + body + r"(?![\w])", re.I), show, name))
     return out
+
+
+def _hidden_from_secret(text):
+    """The HIDDEN_PEOPLE secret: one person a line, "Full Name = Player A" (without the "=" they become Name withheld 1, 2...)."""
+    lines = [x.split("=", 1) for x in (text or "").splitlines() if x.strip()]
+    return [{"name": x[0].strip(), "show_as": x[1].strip() if len(x) > 1 else ""} for x in lines]
 
 
 def _load_hidden():
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "manual", "hidden_people.json"), encoding="utf-8") as f:
-            return _hidden_rules(json.load(f).get("people"))
+            people = json.load(f).get("people") or []
     except (OSError, ValueError):
-        return []
+        people = []
+    return _hidden_rules(_hidden_from_secret(os.environ.get("HIDDEN_PEOPLE")) + people)
 
 
 HIDDEN = _load_hidden()   # people who asked to be removed (pipeline/manual/PRIVACY.md)
 
 
 def no_markup(obj):
-    """A copy of obj with < and > taken out of every text, and anyone in hidden_people.json replaced. Names come
+    """A copy of obj with < and > taken out of every text, and anyone who asked to be removed replaced. Names come
     from Play-Cricket, where any club's scorer can type them, and some older parts of the site show a name as it
     is: without these two characters it can't become markup there. Real names and results never contain them.
     Every file the pipeline publishes goes through here, so a hidden name is gone from all of them."""
     if isinstance(obj, str):
         s = obj.replace("<", "").replace(">", "") if ("<" in obj or ">" in obj) else obj
-        for pat, rep in HIDDEN:
-            if pat.pattern and pat.search(s):
+        for pat, rep, _ in HIDDEN:
+            if pat.search(s):
                 s = pat.sub(lambda _: rep, s)
         return s
     if isinstance(obj, dict):
@@ -777,6 +788,7 @@ def main():
         data.setdefault(ds, [])   # the full-scorecard sets are new: older data files don't have them yet
     state = load_json(state_path, {"last_run": None, "matches": {}, "players": {}})
     aliases = load_json(os.path.join(HERE, "aliases.json"), {"opponents": {}, "players": {}})
+    aliases["players"] = {**{k: no_markup(v) for k, v in aliases.get("players", {}).items()}, **{name: show for _, show, name in HIDDEN}}   # removed people, by the name shown instead
 
     names = site_names(data, aliases, state.setdefault("players", {}))
     report = {"mode": mode, "added": [], "amended": [], "unchanged": [], "identical": [], "compared_ok": [], "compared_diff": {},

@@ -1,19 +1,32 @@
 // ════ Live scores (Supabase live_scores, saved every few minutes on match days by pipeline/livescore.py) ════
 var LIVE_SCORES = [], _lsTimer = null;
 function _todayStartIso() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); }
+// The wait before looking again, or 0 to stop. A game going on, or a request that failed: a minute. Nothing yet, but it's
+// the time of year and day when a game could start: five minutes. Everything finished, or out of season: stop.
+function _liveWait(games, failed) {
+  if (failed || games.some(function(g) { return g.status !== 'result'; })) return 60000;
+  var u = _lgUK(), m = +u.date.slice(5, 7), h = +u.hm.slice(0, 2);
+  return !games.length && m >= 4 && m <= 9 && h >= 10 && h < 20 ? 300000 : 0;
+}
+var _lsFails = 0;
 async function loadLiveScores() {
   if (!SITE_CONFIG.supabaseUrl || !SITE_CONFIG.supabaseKey) return;
+  clearTimeout(_lsTimer);
+  var ok = false;
   try {
     var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&game_key=not.like.' + encodeURIComponent('L|*') + '&order=game_key.asc',
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
-    if (!r.ok) return;
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     var rows = await r.json();
     LIVE_SCORES = rows.map(function(x) { return _liveClean(x.data); }).sort(function(a, b) { return XI_ORDER.indexOf(a.team) - XI_ORDER.indexOf(b.team); });
-  } catch (e) { return; }
-  renderLiveScores();
-  // keep refreshing every minute while any of today's games is still going (and the page is on screen)
+    ok = true;
+  } catch (e) {}
+  _lsFails = ok ? 0 : _lsFails + 1;
+  if (ok) renderLiveScores();
+  // look again later (when the page is on screen): a weak signal, or opening the site before the start, used to end it for good
+  var wait = _liveWait(LIVE_SCORES, !ok) * (_lsFails > 5 ? 5 : 1);   // still failing after five minutes: ease off
   clearTimeout(_lsTimer);
-  if (LIVE_SCORES.some(function(g) { return g.status !== 'result'; })) _lsTimer = setTimeout(function() { if (!document.hidden) loadLiveScores(); else document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); loadLiveScores(); } }); }, 60000);
+  if (wait) _lsTimer = setTimeout(function() { if (!document.hidden) loadLiveScores(); else document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); loadLiveScores(); } }); }, wait);
 }
 function _ago(iso) {
   var m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));

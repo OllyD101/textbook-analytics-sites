@@ -3,6 +3,8 @@ name: Site health check
 # Every morning: is anything quietly broken? (pipeline/health.py)
 #  - a game more than 3 days old with no result on the site
 #  - yesterday was a match day but no live scores were saved
+#  - it's the season but docs/fixtures.csv has no fixtures for it (the match-day checks go by them)
+#  - result alerts that reached nobody
 # On match days, once an hour from 12:38 to 8:38pm UK time (`--live`): are today's live scores still updating? If not it
 # opens "Live scores have stopped updating", and closes it when they're back.
 # Daily problems go in one GitHub issue, "Site health: something needs a look" (GitHub emails you about it), updated each

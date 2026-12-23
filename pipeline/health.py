@@ -2,6 +2,8 @@
 
 - A game in docs/fixtures.csv more than 3 days ago with no result on the site (the results update is failing).
 - Yesterday was a match day but no live scores were saved (the live-score job is failing quietly).
+- In season, no fixtures in docs/fixtures.csv for this year: the live check, match-day alerts and this one need them.
+- Result alerts that reached nobody and are waiting to be sent again.
 - With --live (hourly on match days): today's live scores have stopped updating, said the same day.
 - Notification sign-ups unused for 12 months are cleared out (docs/privacy.html promises it).
 - After 50 days with no commits (the off season), it says so, so the workflow can make a keep-alive commit:
@@ -61,6 +63,24 @@ def live_stopped(fixtures, live_rows, now, limit_minutes=45):
             "for the reason. If the game was moved, change its date in docs/fixtures.csv."]
 
 
+def missing_fixtures(fixtures, today):
+    """The live-score check, match-day alerts and weekday updates all go by the fixtures file: with none, they'd stay silent."""
+    if not 4 <= today.month <= 9 or any(g["date"].year == today.year for g in fixtures):
+        return []
+    return [f"No {today.year} fixtures in docs/fixtures.csv, so nothing can warn you when live scores stop, and match-day "
+            "notifications won't go out. Add the season's fixtures to that file."]
+
+
+def waiting_alerts(path=os.path.join(HERE, "unsent_results.json")):
+    try:
+        with open(path, encoding="utf-8") as f:
+            n = len(json.load(f) or [])
+    except (OSError, ValueError):
+        return []
+    return [f"{n} result alert{'' if n == 1 else 's'} reached nobody and {'is' if n == 1 else 'are'} waiting to go. Look at the "
+            "\"Send result alerts\" step of the latest results update for the reason."] if n else []
+
+
 def needs_keep_alive(last_commit, today, days=50):
     return (today - last_commit).days >= days
 
@@ -108,6 +128,7 @@ def check():
     fwd = load_json(os.path.join(HERE, "key_map.json"))
     cfg = load_json(os.path.join(HERE, "config.json"))
     data = load_site_data(os.path.join(ROOT, cfg["data_path"]), {v: k for k, v in fwd.items()})
+    problems += missing_fixtures(games, today) + waiting_alerts()
     problems += missing_results(games, data["matches"], today, abandoned=data.get("abandoned") or [])
     try:
         since = (today - timedelta(days=2)).isoformat()

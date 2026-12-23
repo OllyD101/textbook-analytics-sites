@@ -143,6 +143,7 @@ def test_delivered_classification():
     assert ls.delivered("pywebpush isn't installed - nothing sent.")
     assert not ls.delivered("couldn't read the sign-up list (boom). Has alerts/push_setup.sql been run?")
     assert not ls.delivered("sent to 0 of 2 subscriber(s), 2 failed (500: x). Message: x")
+    assert not ls.delivered("sent to 0 of 900 subscriber(s), ran out of time with 900 not reached. Message: x")
 
 
 def test_save_alerted_prints_one_failure_line_per_run(monkeypatch, capsys):
