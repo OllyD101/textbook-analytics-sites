@@ -12,7 +12,7 @@ def test_team_name_cannot_run_code_from_the_league_table(browser, site_url, page
     page.goto(f"{site_url}/{pagefile}")
     page.wait_for_function("() => typeof DemoAPI !== 'undefined' && DemoAPI.st && DemoAPI.st.manager", timeout=30000)
     page.evaluate("(n) => { DemoAPI.st.manager.team_name = n; DemoAPI.save(); S.manager = DemoAPI.st.manager; go('league'); }", ATTACK)
-    row = page.locator("tr.me")
+    row = page.locator("#view .lrow.me")
     row.wait_for(timeout=10000)
     row.click()
     page.wait_for_timeout(500)
