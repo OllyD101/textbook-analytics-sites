@@ -52,5 +52,5 @@ def test_cards_copy_has_no_weekly_allowance(browser, site_url):
     assert "every Monday" not in text and "PACKS WAITING" not in text.upper()
     assert "Open all" not in text
     tab = page.locator("#tabs").inner_text()
-    assert "Open packs" in tab and not any(ch.isdigit() for ch in tab.split("Collection")[0])
+    assert "Packs" in tab and not any(ch.isdigit() for ch in tab.split("Collection")[0])
     assert not errors
