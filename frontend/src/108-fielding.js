@@ -7,13 +7,6 @@ function renderFielding() {
   const fp={};
   fRows.forEach(r=>{const name=r.Fielder;if(!name||NOT_PLAYERS.has(name))return;if(!fp[name])fp[name]={name,catches:0,runouts:0};if((r.Dismissal||'').toLowerCase()==='caught')fp[name].catches++;else fp[name].runouts++;});
   const fStats=Object.values(fp).map(v=>({...v,total:v.catches+v.runouts})).sort((a,b)=>b.total-a.total);
-  document.getElementById('fielding-kpis').innerHTML=`
-    <div class="kpi"><div class="kpi-val">${fRows.length}</div><div class="kpi-label">Field Dismissals</div></div>
-    <div class="kpi green"><div class="kpi-val">${fRows.filter(r=>(r.Dismissal||'').toLowerCase()==='caught').length}</div><div class="kpi-label">Catches</div></div>
-    <div class="kpi amber"><div class="kpi-val">${fRows.filter(r=>(r.Dismissal||'').toLowerCase()==='run out').length}</div><div class="kpi-label">Run Outs</div></div>
-    <div class="kpi blue"><div class="kpi-val">${kRows.length}</div><div class="kpi-label">WK Dismissals</div></div>
-    <div class="kpi"><div class="kpi-val">${kRows.filter(r=>(r.Dismissal||'').toLowerCase()==='stumping').length}</div><div class="kpi-label">Stumpings</div></div>
-  `;
   document.querySelector('#tblFielding tbody').innerHTML=fStats.map(s=>`<tr><td><strong>${s.name}</strong></td><td>${s.catches}</td><td>${s.runouts}</td><td class="highlight">${s.total}</td></tr>`).join('');
   if (typeof initTableLimit === 'function') initTableLimit('tblFielding');
   const kp={};

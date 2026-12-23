@@ -411,7 +411,7 @@ function shareSeasonTeamCard() {
     ctx.font = '700 30px "Inter", sans-serif';
     ctx.fillText('HESSLE CRICKET CLUB', W/2, 230);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '400 64px "Bebas Neue", sans-serif';
+    ctx.font = '700 64px "Barlow Condensed", sans-serif';
     ctx.fillText('TEAM OF THE SEASON', W/2, 300);
     ctx.fillStyle = '#e6edf3';
     ctx.font = '600 32px "Inter", sans-serif';
@@ -836,17 +836,7 @@ var KPI_BOARDS = [
       .map(function(r) { return { player: r.player, value: _plural(r.months.length, 'month', 'months') }; }); } },
   { box: 'awards-kpis', match: /Most Player of Season/i, title: 'Most Player of the Season awards', note: function() { return 'Top 10, all time (by WAR, one winner per XI each season)'; },
     rows: function() { var w = getPlayerOfSeasonWins(); return Object.keys(w).sort(function(a, b) { return w[b].length - w[a].length; })
-      .map(function(p) { return { player: p, value: _plural(w[p].length, 'season', 'seasons'), detail: w[p].map(function(x) { return x.year + ' ' + x.team; }).join(', ') }; }); } },
-  { box: 'fielding-kpis', match: /^Field Dismissals$/i, title: 'Most fielding dismissals', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.fielding), function(r) { return r.Fielder; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'fielding-kpis', match: /^Catches$/i, title: 'Most catches', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.fielding), function(r) { return r.Fielder; }, function(r) { return (r.Dismissal || '').toLowerCase() === 'caught' ? 1 : 0; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'fielding-kpis', match: /^Run Outs$/i, title: 'Most run outs', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.fielding), function(r) { return r.Fielder; }, function(r) { return (r.Dismissal || '').toLowerCase() === 'run out' ? 1 : 0; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'fielding-kpis', match: /^WK Dismissals$/i, title: 'Most wicketkeeping dismissals', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'fielding-kpis', match: /^Stumpings$/i, title: 'Most stumpings', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }, function(r) { return (r.Dismissal || '').toLowerCase() === 'stumping' ? 1 : 0; }).map(function(e) { return { player: e.player, value: e.n }; }); } }
+      .map(function(p) { return { player: p, value: _plural(w[p].length, 'season', 'seasons'), detail: w[p].map(function(x) { return x.year + ' ' + x.team; }).join(', ') }; }); } }
 ];
 function markKpiBoards() {
   KPI_BOARDS.forEach(function(b, i) {

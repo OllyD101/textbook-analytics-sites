@@ -49,11 +49,11 @@
  },
  "fielding": {
   "active": true,
-  "buttons": 35,
+  "buttons": 52,
   "canvases": 2,
-  "chars": 3450,
-  "elements": 1744,
-  "sha1": "fe4db6012d85"
+  "chars": 1819,
+  "elements": 1850,
+  "sha1": "b2393b1d2781"
  },
  "form": {
   "active": true,

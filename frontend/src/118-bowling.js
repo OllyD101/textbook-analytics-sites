@@ -31,16 +31,10 @@ function renderBowlExtras() {
 // FIELDING — BOWLER-FIELDER PARTNERSHIPS
 // ============================================================
 function renderBowlerFielderPartnerships() {
-  const fRows=getFiltered(CRICKET_DATA.fielding).filter(r=>(r.Dismissal||'').toLowerCase()==='caught'&&r.Bowler&&r.Fielder);
-  const pairs={};
-  fRows.forEach(r=>{
-    const key=r.Bowler+'|||'+r.Fielder;
-    pairs[key]=(pairs[key]||0)+1;
-  });
-  const pairList=Object.entries(pairs).map(([k,v])=>{const[bowler,fielder]=k.split('|||');return{bowler,fielder,catches:v};}).sort((a,b)=>b.catches-a.catches);
-  document.querySelector('#tblBowlField tbody').innerHTML=pairList.slice(0,20).map(p=>`<tr>
-    <td><strong>${p.bowler}</strong></td><td><strong>${p.fielder}</strong></td>
-    <td class="highlight">${p.catches}</td>
+  const {pairs,cb}=_fldPairs();
+  document.querySelector('#tblBowlField tbody').innerHTML=pairs.concat(cb).sort((a,b)=>b.v-a.v).slice(0,20).map(p=>`<tr>
+    <td><strong>${p.bowler}</strong></td><td>${p.name===p.bowler?'Caught and bowled':'<strong>'+p.name+'</strong>'}</td>
+    <td class="highlight">${p.v}</td>
   </tr>`).join('');
 }
 

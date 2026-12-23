@@ -74,20 +74,6 @@ function renderBowlTiles() {
     bf && [bf.Wickets + '/' + (bf.Runs || 0), 'Best figures', sdLink(bf.Bowler) + ' \u00b7 v ' + _esc(bf.Opponent) + ', ' + _shortDate(bf.Date)]
   ]) + '<p class="pg-scope">Leaders for ' + pageTileScope() + '</p>';
 }
-function renderFieldTiles() {
-  var el = document.getElementById('field-tiles'); if (!el) return;
-  var count = function(rows, col, pred) { var t = {}; rows.forEach(function(r) { if (r[col] && pred(r)) t[r[col]] = (t[r[col]] || 0) + 1; }); var k = Object.keys(t).sort(function(a, b) { return t[b] - t[a]; })[0]; return k ? [k, t[k]] : null; };
-  var f = getFiltered(CRICKET_DATA.fielding), k = getFiltered(CRICKET_DATA.keeping);
-  var low = function(r) { return (r.Dismissal || '').toLowerCase(); };
-  var ct = count(f, 'Fielder', function(r) { return low(r) === 'caught'; }), ro = count(f, 'Fielder', function(r) { return low(r) === 'run out'; });
-  var kp = count(k, 'Keeper', function() { return true; }), stp = count(k, 'Keeper', function(r) { return low(r) === 'stumping'; });
-  el.innerHTML = sdTiles([
-    ct && [ct[1], 'Most catches', sdLink(ct[0]) + ' \u00b7 in the field'],
-    ro && [ro[1], 'Most run-outs', sdLink(ro[0])],
-    kp && [kp[1], 'Most wicketkeeping dismissals', sdLink(kp[0])],
-    stp && [stp[1], 'Most stumpings', sdLink(stp[0])]
-  ]) + '<p class="pg-scope">Leaders for ' + pageTileScope() + ' \u00b7 team totals below</p>';
-}
 
 // ---------- shared pieces for the scorecard views
 var SD_HOW_COL = { 'Caught': 'var(--accent2)', 'Ct & B': 'var(--blue)', 'Bowled': 'var(--accent)', 'LBW': 'var(--green)', 'Stumped': 'var(--gold)', 'Run Out': '#b58cf0', 'Hit Wicket': '#e3b341' };
