@@ -407,7 +407,7 @@ def main():
         client = FixtureClient(a.fixtures) if a.fixtures else PlayCricketClient(os.environ.get("PLAY_CRICKET_API_TOKEN"), 0.5)
         listing = [m for m in client.matches(site_id, day.year) if (m.get("match_date") or "") == day.strftime("%d/%m/%Y")]
     except PlayCricketError as e:
-        print(f"Live scores: couldn't reach Play-Cricket ({e})."); return
+        print(f"Live scores: couldn't reach Play-Cricket ({e})."); return 1   # shows as a failed step; the other live steps carry on
     from run import hessle_xi, no_markup
     try:
         names = _names(cfg)
@@ -446,7 +446,8 @@ def main():
             add_history(r, _PREV_DATA.get(r["key"]))
         except Exception as e:
             print(f"Live scores: score history not added for {r.get('team')} XI ({e})")
-    print("Live scores: " + save(rows))
+    saved = save(rows)
+    print("Live scores: " + saved)
     advance = []
     try:   # all of today's games share one sending allowance, so this job always finishes inside its 8 minutes
         import notify as _push
@@ -470,7 +471,8 @@ def main():
             restore_alerted(r["key"], before.get(r["key"]))
             print(f"  {r['team']} XI: alert not delivered, will retry at the next check.")
     save_alerted(advance)
+    return 1 if saved.startswith("couldn't") else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

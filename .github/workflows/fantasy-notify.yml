@@ -6,7 +6,7 @@ on:
   schedule:
     # UTC times. Deadlines are 12:00 UK time: 09:15-11:15 UTC covers both summer (BST) and winter.
     - cron: "15 8-11 * * 6"
-    - cron: "0 19 * * 1,2"        # round-up once the weekend's over (Tuesday too, for bank holiday Mondays)
+    - cron: "6 19 * * 1,2"        # round-up once the weekend's over (Tuesday too, for bank holiday Mondays)
   workflow_dispatch:
     inputs:
       what:
@@ -38,7 +38,7 @@ jobs:
           pip install --quiet pywebpush==2.0.3 || true
           if [ -n "${{ github.event.inputs.what }}" ]; then
             python pipeline/fantasy_notify.py --${{ github.event.inputs.what }}
-          elif [ "${{ github.event.schedule }}" = "0 19 * * 1,2" ]; then
+          elif [ "${{ github.event.schedule }}" = "6 19 * * 1,2" ]; then
             python pipeline/fantasy_notify.py --roundup
           else
             python pipeline/fantasy_notify.py --deadline

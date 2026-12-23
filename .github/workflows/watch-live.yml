@@ -4,11 +4,13 @@ name: Match day live (stream and score)
 #  - live scores: today's Hessle games from Play-Cricket, saved to Supabase for the site's live scoreboard
 #  - the stream: is the club's YouTube channel live? When a stream starts, the site shows it on the Overview and the
 #    Watch page and everyone with alerts on gets "Live now". When it ends, the site goes back.
-# Times are UTC (UK summer time is UTC+1), so this covers roughly 11am to 9pm.
+# Times are UTC (UK summer time is UTC+1), so this covers roughly 11am to 9pm. The checks are at 4, 9, 14... minutes past:
+# everyone's jobs start on the hour, so GitHub starts those late. A step that fails doesn't stop the others; if the scores
+# stop updating, health-check.yml notices within the hour and opens a GitHub issue.
 on:
   schedule:
-    - cron: "*/5 10-19 * 4-9 6,0"     # Saturdays and Sundays, April to September
-    - cron: "*/5 10-19 * 4-9 1-5"     # weekdays: only goes ahead on a game day (fixtures file, else bank holidays)
+    - cron: "4-59/5 10-19 * 4-9 6,0"     # Saturdays and Sundays, April to September
+    - cron: "4-59/5 10-19 * 4-9 1-5"     # weekdays: only goes ahead on a game day (fixtures file, else bank holidays)
   workflow_dispatch:
 
 permissions:
@@ -30,7 +32,7 @@ jobs:
       - name: Game day check (weekday runs only)
         id: gate
         run: |
-          if [ "${{ github.event.schedule }}" = "*/5 10-19 * 4-9 1-5" ] && ! python pipeline/fixtures.py --today-has-games; then
+          if [ "${{ github.event.schedule }}" = "4-59/5 10-19 * 4-9 1-5" ] && ! python pipeline/fixtures.py --today-has-games; then
             echo "go=no" >> "$GITHUB_OUTPUT"
           else
             echo "go=yes" >> "$GITHUB_OUTPUT"

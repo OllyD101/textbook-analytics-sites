@@ -188,7 +188,7 @@ be pages on the site. It goes to everyone with "Club news" ticked (on unless the
 ## YouTube streams
 
 Home games are streamed on youtube.com/@HessleCricketClub, and the site shows them in three places:
-- **Live:** on match days in the season, `.github/workflows/watch-live.yml` checks every 10 minutes whether the channel
+- **Live:** on match days in the season, `.github/workflows/watch-live.yml` checks every 5 minutes whether the channel
   is live. When a stream starts, the Overview and the Watch page play it and everyone with alerts on gets "Live now".
   When it ends, the site goes back to normal. (`docs/live.json`)
 - **Replays:** every update run reads the channel's videos and matches each stream to its game from the title
@@ -206,6 +206,9 @@ On match days in the season, `.github/workflows/watch-live.yml` (every 5 minutes
 Play-Cricket with `pipeline/livescore.py` and saves each game's score to Supabase. The Overview and the Watch page show
 "Today's scores" and refresh every minute: the score, the batters in, the chase, the innings break and the result.
 It works when the scorers use the Play-Cricket Scorer app with live scoring on (the scorecard fills in as they score).
+If they stop updating on a match day (an expired key, Supabase paused, GitHub not running the job), `health-check.yml` notices
+within the hour and opens the GitHub issue "Live scores have stopped updating". GitHub emails you once, and the issue closes itself when
+the scores are back. It goes by `docs/fixtures.csv`, so the season's fixtures need to be in there.
 Set up once: Supabase > SQL Editor > paste `alerts/live_scores_setup.sql` > Run.
 Also run `alerts/live_alert_snapshot.sql` there once, so alerts keep their own snapshot of what they last sent.
 

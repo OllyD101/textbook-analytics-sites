@@ -2,10 +2,11 @@ name: Update dashboard from Play-Cricket
 
 on:
   schedule:
-    # GitHub runs schedules in UTC (UK summer time is UTC+1). Runs can start a few minutes late.
-    - cron: "*/30 12-22 * * 6,0"   # every 30 minutes, Saturday and Sunday afternoons and evenings
-    - cron: "0 21 * * 1-5"          # once each weekday evening (midweek games, late scorecard edits)
-    - cron: "*/30 12-20 * * 1-5"    # weekday afternoons: only goes ahead on a game day (fixtures file, else bank holidays)
+    # GitHub runs schedules in UTC (UK summer time is UTC+1). Runs can start a few minutes late,
+    # and more so on the hour and half hour, so these avoid both.
+    - cron: "7,37 12-22 * * 6,0"   # every 30 minutes, Saturday and Sunday afternoons and evenings
+    - cron: "11 21 * * 1-5"         # once each weekday evening (midweek games, late scorecard edits)
+    - cron: "7,37 12-20 * * 1-5"    # weekday afternoons: only goes ahead on a game day (fixtures file, else bank holidays)
   workflow_dispatch:                # "Run workflow" button in the Actions tab
     inputs:
       mode:
@@ -41,7 +42,7 @@ jobs:
       - name: Game day check (weekday afternoon runs only)
         id: gate
         run: |
-          if [ "${{ github.event.schedule }}" = "*/30 12-20 * * 1-5" ] && ! python pipeline/fixtures.py --today-has-games; then
+          if [ "${{ github.event.schedule }}" = "7,37 12-20 * * 1-5" ] && ! python pipeline/fixtures.py --today-has-games; then
             echo "No game today, so this weekday afternoon run stops here."
             echo "go=no" >> "$GITHUB_OUTPUT"
           else
