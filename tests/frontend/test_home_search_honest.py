@@ -19,7 +19,7 @@ def _home(browser, site_url):
 def test_questions_it_cant_answer_get_no_answer(browser, site_url):
     page, errors = _home(browser, site_url)
     for q, word in [("most runs in May", "may"), ("most runs for the 4th xi", "4th"), ("most runs 1990", "1990"),
-                    ("most wickets v Atlantis", "atlantis"), ("most catches by a keeper", "kept wicket")]:
+                    ("most wickets v Atlantis", "atlantis")]:
         text = _ask(page, q)
         assert "ANSWER" not in text, (q, text[:200])
         assert word in text.lower(), (q, text[:200])

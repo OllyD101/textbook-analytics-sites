@@ -618,12 +618,17 @@ const RQ_MEASURES = {
     {key:'fivewkts', label:'5-Wicket Hauls', agg:'threshold', field:'Wickets', min:5},
     {key:'bestfigs', label:'Best Figures (single match)', agg:'bestbowl'},
     {key:'spells', label:'Spells Bowled', agg:'count'},
+    {key:'wides', label:'Wides', agg:'sum', field:'Wides'},
+    {key:'noballs', label:'No Balls', agg:'sum', field:'No Balls'},
   ],
   fielding: [
     {key:'catches', label:'Catches Taken', agg:'dismissal', match:'Caught'},
     {key:'runouts', label:'Run Outs', agg:'dismissal', match:'Run Out'},
     {key:'stumpings', label:'Stumpings', agg:'dismissal', match:'Stumping'},
     {key:'dismissals', label:'Total Dismissals Involved In', agg:'count'},
+    // keeper: only what they did while keeping wicket
+    {key:'kpdis', label:'Dismissals as Keeper', agg:'count', keeper:true},
+    {key:'kpct', label:'Catches as Keeper', agg:'dismissal', match:'Caught', keeper:true},
   ],
   // WAR is a season-level aggregate, not a per-innings stat, so it gets its
   // own category rather than being scattered across batting/bowling/fielding
