@@ -1,7 +1,7 @@
 """Baseline for the dashboard front end: open every page and record what it shows.
 
 This is the safety net for refactoring docs/index.html. Each page's visible text is reduced to a short
-fingerprint and compared with tests/frontend/baseline_pages.json, so if a change alters what any page
+summary and compared with tests/frontend/baseline_pages.json, so if a change alters what any page
 says, the test names the page. It also fails on any JavaScript error.
 
   pytest tests/frontend                       compare with the saved baseline
@@ -23,7 +23,7 @@ BASELINE = HERE / "baseline_pages.json"
 SHOTS = HERE / "_shots"
 
 PAGES = ["overview", "matches", "watch", "league", "season", "opponents", "profiles", "compare", "form",
-         "fingerprints", "bestxi", "batting", "bowling", "fielding", "records", "awards", "streaks", "trends",
+         "bestxi", "batting", "bowling", "fielding", "records", "awards", "streaks", "trends",
          "chasing", "network", "weather", "statquery", "methodology"]
 
 
@@ -47,7 +47,7 @@ def settle(page, name, quiet_ms=300):
             return
 
 
-def fingerprint(page, name):
+def summary(page, name):
     page.evaluate(f"showPage('{name}')")
     settle(page, name)
     info = page.evaluate("""(name) => {
@@ -65,7 +65,7 @@ def fingerprint(page, name):
 
 def collect(browser, url):
     page, errors = open_site(browser, url)
-    out = {name: fingerprint(page, name) for name in PAGES}
+    out = {name: summary(page, name) for name in PAGES}
     page.context.close()
     return out, errors
 

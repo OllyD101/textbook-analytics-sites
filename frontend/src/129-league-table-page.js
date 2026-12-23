@@ -1006,32 +1006,15 @@ function renderMethodologyMeta() {
 }
 
 
-// ── Header "Ask anything": a stats question goes to Stat Query and is answered there;
-// anything else (a player, an opponent, a page) opens the quick search with the text filled in.
+// ── The search box at the top: Home answers it, so it's the same answer wherever you ask
 function headerAsk(e) {
   if (e) e.preventDefault();
   var box = document.getElementById('hdrAsk'), v = box.value.trim();
-  if (!v) { openGlobalSearch(); return; }
-  // the home page answers it: same answers wherever you ask
-  if (document.getElementById('hub')) {
-    showPage('overview'); window.scrollTo(0, 0);
-    setTimeout(function() { var q = document.getElementById('hbQ'); if (q) { q.value = v; hbAnswer(); } }, 60);
-    box.value = ''; box.blur(); return;
-  }
-  var q = null; try { q = askParse(v); } catch (err) {}
-  if (q && q.meas) {
-    showPage('statquery'); askInit();
-    document.getElementById('askBox').value = v; askRun();
-    box.value = ''; box.blur(); window.scrollTo(0, 0);
-  } else {
-    openGlobalSearch();
-    var gi = document.getElementById('globalSearchInput'); gi.value = v; renderGlobalSearchResults(v);
-    box.value = '';
-  }
+  box.value = ''; box.blur(); openSearch(v);
 }
 document.addEventListener('keydown', function(e) {
   if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K') && document.getElementById('hdrAsk')) {
-    e.preventDefault(); e.stopImmediatePropagation(); document.getElementById('hdrAsk').focus();
+    e.preventDefault(); e.stopImmediatePropagation(); document.getElementById(document.body.classList.contains('home-search') ? 'hbQ' : 'hdrAsk').focus();
   }
 }, true);
 
@@ -1044,6 +1027,7 @@ function syncTabbar(name) {
     b.classList.toggle('active', on);
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
+  name = navHome(name);
   document.querySelectorAll('#mobileNavDrawer .mobile-nav-item').forEach(function(b) {
     var lt = b.getAttribute('data-lgt');   // the League items are one page with three tabs
     b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("showPage('" + name + "'") === 0 && (!lt || (typeof LG !== 'undefined' && LG.t === lt)));

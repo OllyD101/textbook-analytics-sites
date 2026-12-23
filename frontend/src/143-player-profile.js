@@ -254,6 +254,14 @@ function _pf2Donut(how) {
 }
 
 // ── Career tab
+// who they've shared the most games with, and the way in to the club network
+function _pf2MatesCard(p) {
+  var C = _pf2Cache(), mine = C.games[p], M = Object.keys(C.games).filter(function(n) { return n !== p; }).map(function(n) { var t = 0; C.games[n].forEach(function(k) { if (mine.has(k)) t++; }); return { n: n, t: t }; })
+    .filter(function(m) { return m.t; }).sort(function(a, b) { return b.t - a.t || (a.n < b.n ? -1 : 1); });
+  if (!M.length) return '';
+  return _pf2Card('Played with most', '<div class="pf2-mates">' + M.slice(0, 5).map(function(m) { return '<button type="button" data-mate="' + _esc(m.n) + '" onclick="sdOpenProfile(this.dataset.mate)">' + _hbFace(m.n) + '<span>' + _esc(m.n) + '</span><b>' + m.t + ' game' + (m.t === 1 ? '' : 's') + '</b></button>'; }).join('') +
+    '<button type="button" class="pf2-mates-all" data-me="' + _esc(p) + '" onclick="nwOpen(this.dataset.me)">See the whole club</button></div>', '<small>' + M.length + ' teammates</small>');
+}
 function _pf2Career(p) {
   var C = _pf2Cache(), keys = Array.from(C.games[p]).sort(), years = Array.from(new Set(keys.map(function(k) { return k.slice(0, 4); }))).sort();
   var rt = _pf2MyRatings(p), potm = ((CRICKET_DATA.potm || []).find(function(r) { return r.player === p; }) || { months: [] }).months, pots = getPlayerOfSeasonWins()[p] || [];
@@ -285,7 +293,7 @@ function _pf2Career(p) {
   var tbl = '<div class="table-wrap"><table class="pf2-tbl m-cards"><thead><tr><th>Season</th><th class="num">Games</th><th class="num">Runs</th><th class="num">Avg</th><th>Best innings</th><th class="num">Wkts</th><th class="num">Avg</th><th>Best bowling</th><th>Awards</th><th class="num">Rating</th></tr></thead><tbody>' +
     seasons.slice().reverse().map(function(x) { var s = x.s, aw = (x.pm.length ? 'Player of the Month: ' + x.pm.join(', ') : '') + (x.ps.length ? (x.pm.length ? ' · ' : '') + 'Player of the Season' : '');
       return '<tr><td><b>' + x.y + '</b></td><td class="num">' + s.games + '</td><td class="num">' + _pf2Fmt(s.runs) + '</td><td class="num">' + (s.avg != null ? s.avg.toFixed(1) : '–') + '</td><td>' + (x.bi ? x.bi.Runs + (/not out/i.test(x.bi.Dismissal || '') ? '*' : '') + ' v ' + _esc(x.bi.Opponent) : '–') + '</td><td class="num">' + s.wk + '</td><td class="num">' + (s.bavg != null ? s.bavg.toFixed(1) : '–') + '</td><td>' + (s.bestW > 0 ? s.bestW + '-' + s.bestR : '–') + '</td><td class="pf2-aw">' + aw + '</td><td class="num">' + _pf2Pill(x.r) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  return _pf2Card('Milestones', tl) + '<div class="pf2-cols pf2-cols-w"><div class="pf2-col">' + _pf2Card('Average rating by season', chart || '<p class="pf2-note">Not enough rated seasons yet.</p>') + '</div><div class="pf2-col">' + _pf2Card('Career at a glance', glance.map(function(g2) { return '<div class="pf2-kv"><span>' + g2[0] + '</span><b>' + _esc(g2[1]) + '</b></div>'; }).join('')) + '</div></div>' + _pf2Card('Season by season', tbl);
+  return _pf2Card('Milestones', tl) + '<div class="pf2-cols pf2-cols-w"><div class="pf2-col">' + _pf2Card('Average rating by season', chart || '<p class="pf2-note">Not enough rated seasons yet.</p>') + '</div><div class="pf2-col">' + _pf2Card('Career at a glance', glance.map(function(g2) { return '<div class="pf2-kv"><span>' + g2[0] + '</span><b>' + _esc(g2[1]) + '</b></div>'; }).join('')) + _pf2MatesCard(p) + '</div></div>' + _pf2Card('Season by season', tbl);
 }
 
 // ── Together: how two players do when they play together, and their partnerships

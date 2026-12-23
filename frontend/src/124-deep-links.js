@@ -26,6 +26,7 @@ function _navLabel() {
   if (a.id === 'page-match' && typeof _MC !== 'undefined' && _MC) return _MC.Team + ' XI v ' + _MC.Opponent;
   var pl = getURLParam('player'); if (a.id === 'page-profiles' && pl) return pl;
   var op = getURLParam('opponent'); if (a.id === 'page-opponents' && op) return op;
+  var kid = NAV_KIDS[a.id.replace('page-', '')]; if (kid) return kid.name;
   var h = a.querySelector('.pg-head h1, h1, h2'); var t = h ? h.textContent.trim() : '';
   return t.length > 30 ? t.slice(0, 28) + '…' : t;
 }

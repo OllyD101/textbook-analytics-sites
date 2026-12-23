@@ -1,21 +1,17 @@
 // ============================================================
-// GLOBAL SEARCH — quick jump to any player, opponent, or page.
+// SEARCH INDEX — every player, club, season and page, for the search on Home.
 // ============================================================
-var _globalSearchIndex = null;
-var _globalSearchSelected = -1;
+var _searchIndex = null;
 
-function _buildGlobalSearchIndex() {
+function _buildSearchIndex() {
   // every page by its section ("Stats › Bowling"), with a few words people search for
   var pages = [], more = { trends: ' (bat first, home & away, NRR, close games)', watch: ' (live streams & replays)', league: ' (tables, results, leaders)' };
   NAV_SECTIONS.forEach(function(sec) { sec.pages.forEach(function(p, i) {
     pages.push({ label: sec.pages.length > 1 ? sec.label + ' \u203a ' + sec.names[i] + (more[p] || '') : sec.label + (more[p] || ''), page: p });
   }); });
   pages.push({ label: 'Records \u203a Awards \u203a Season Awards', page: 'seasonawards' }, { label: 'Records \u203a Awards \u203a WAR Leaderboard', page: 'warleaderboard' });
-  var playerNames = Array.from(new Set(
-    CRICKET_DATA.batting.map(function(r) { return r.Batter; })
-      .concat(CRICKET_DATA.bowling.map(function(r) { return r.Bowler; }))
-      .filter(Boolean)
-  )).sort();
+  Object.keys(NAV_KIDS).forEach(function(k) { var of = NAV_KIDS[k].of, sec = navSection(navSectionOf(of)); pages.push({ label: sec.label + ' \u203a ' + sec.names[sec.pages.indexOf(of)] + ' \u203a ' + NAV_KIDS[k].name, page: k }); });
+  var playerNames = clubPlayers();
   var opponentNames = Array.from(new Set(CRICKET_DATA.matches.map(function(m) { return m.Opponent; }))).sort();
 
   var items = [];
@@ -51,116 +47,22 @@ function gsLeagueLoad(done) {
   }).catch(function() { return []; }).then(function(fs) {
     fs = (fs || []).filter(Boolean); _gsLeague.files = fs;
     if (!fs.length) { var w0 = _gsLeague.wait; _gsLeague = null; w0.forEach(function(f) { try { f(); } catch (e) {} }); return; }   // offline: try again next time
-    if (!_globalSearchIndex) _globalSearchIndex = _buildGlobalSearchIndex();
-    var mine = {}; _globalSearchIndex.forEach(function(x) { if (x.type === 'Player') mine[x.label.toLowerCase()] = 1; });
+    if (!_searchIndex) _searchIndex = _buildSearchIndex();
+    var mine = {}; _searchIndex.forEach(function(x) { if (x.type === 'Player') mine[x.label.toLowerCase()] = 1; });
     var add = _gsLeague.add = lgLeaderStats(fs).filter(function(p) { return p.name && !lgIsHessle(p.team) && !mine[String(p.name).toLowerCase()]; })
       .map(function(p) { return { type: 'League player', label: p.name, id: p.id, team: lgShort(p.team, {}) + (lgXiOf(p.team) ? ' ' + lgXiOf(p.team) + ' XI' : '') }; });
-    Array.prototype.push.apply(_globalSearchIndex, add);
+    Array.prototype.push.apply(_searchIndex, add);
     _gsLeague.ready = true; var w = _gsLeague.wait; _gsLeague.wait = []; w.forEach(function(f) { try { f(); } catch (e) {} });
   });
 }
-function openGlobalSearch() {
-  if (!_globalSearchIndex) _globalSearchIndex = _buildGlobalSearchIndex();
-  gsLeagueLoad(function() { var gi = document.getElementById('globalSearchInput'); if (document.getElementById('globalSearchOverlay').style.display === 'flex' && gi.value.trim()) renderGlobalSearchResults(gi.value); });
-  var overlay = document.getElementById('globalSearchOverlay');
-  overlay.style.display = 'flex';
-  var input = document.getElementById('globalSearchInput');
-  input.value = '';
-  renderGlobalSearchResults('');
-  setTimeout(function() { input.focus(); }, 30);
+// The one search is the box on Home: it answers questions and finds players, clubs, seasons and pages. Every other way in
+// (the box at the top, the phone menu, Stat Query when it isn't a stats question) brings you here.
+function openSearch(text) {
+  showPage('overview');
+  var q = document.getElementById('hbQ'); if (!q) return;
+  if (text) { q.value = text; hbAnswer(); } else q.focus();
+  window.scrollTo(0, 0);
 }
-
-function closeGlobalSearch(e) {
-  if (e && e.target && e.target.id !== 'globalSearchOverlay') return;
-  document.getElementById('globalSearchOverlay').style.display = 'none';
-}
-
-function renderGlobalSearchResults(query) {
-  _globalSearchSelected = -1;
-  var q = (query || '').trim().toLowerCase();
-  var results;
-  if (!q) {
-    // No query yet — show a handful of pages as a helpful starting point.
-    results = _globalSearchIndex.filter(function(x) { return x.type === 'Page'; }).slice(0, 8);
-  } else {
-    results = _globalSearchIndex.filter(function(x) { return x.label.toLowerCase().includes(q); })
-      .sort(function(a, b) {
-        var aStarts = a.label.toLowerCase().indexOf(q) === 0 ? 0 : 1;
-        var bStarts = b.label.toLowerCase().indexOf(q) === 0 ? 0 : 1;
-        return aStarts - bStarts || a.label.length - b.label.length;
-      }).slice(0, 30);
-  }
-
-  var container = document.getElementById('globalSearchResults');
-  if (results.length === 0) {
-    container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:0.85rem">No matches</div>';
-    return;
-  }
-  container.innerHTML = results.map(function(r, i) {
-    return '<div class="gs-result" data-idx="' + i + '" onclick="selectGlobalSearchResult(' + i + ')" ' +
-      'style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer">' +
-      '<span>' + _esc(r.label) + (r.team ? ' <small style="color:var(--muted)">' + _esc(r.team) + '</small>' : '') + '</span>' +
-      '<span style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">' + _esc(r.type) + '</span>' +
-    '</div>';
-  }).join('');
-  container._results = results;
-}
-
-function _highlightGlobalSearchRow(idx) {
-  var rows = document.querySelectorAll('.gs-result');
-  rows.forEach(function(row, i) {
-    row.style.background = i === idx ? 'var(--surface2)' : 'none';
-  });
-  if (rows[idx]) rows[idx].scrollIntoView({ block: 'nearest' });
-}
-
-function globalSearchKeyNav(e) {
-  var container = document.getElementById('globalSearchResults');
-  var results = container._results || [];
-  if (e.key === 'Escape') { closeGlobalSearch(); return; }
-  if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    _globalSearchSelected = Math.min(_globalSearchSelected + 1, results.length - 1);
-    _highlightGlobalSearchRow(_globalSearchSelected);
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    _globalSearchSelected = Math.max(_globalSearchSelected - 1, 0);
-    _highlightGlobalSearchRow(_globalSearchSelected);
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
-    var idx = _globalSearchSelected >= 0 ? _globalSearchSelected : 0;
-    if (results[idx]) selectGlobalSearchResult(idx);
-  }
-}
-
-function selectGlobalSearchResult(idx) {
-  var container = document.getElementById('globalSearchResults');
-  var r = (container._results || [])[idx];
-  if (!r) return;
-  closeGlobalSearch();
-  if (r.type === 'Page') {
-    showPage(r.page, null);
-  } else if (r.type === 'Player') {
-    showPage('profiles', null);
-    setTimeout(function() {
-      var sel = document.getElementById('profileSelect');
-      if (sel) { sel.value = r.label; renderProfile(); }
-    }, 100);
-  } else if (r.type === 'Opponent' || r.type === 'Club') {
-    openOppDetail(r.label);
-  } else if (r.type === 'Season') {
-    showPage('season', null); if (typeof ssSetY === 'function') ssSetY(r.year);
-  } else if (r.type === 'League player') {
-    gsOpenLeaguePlayer(r.id);
-  }
-}
-
-document.addEventListener('keydown', function(e) {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    openGlobalSearch();
-  }
-});
 
 // ── Phone menu. Opening it adds a history step, so the phone's back gesture closes the menu instead of leaving the page.
 var _mnavStep = false;

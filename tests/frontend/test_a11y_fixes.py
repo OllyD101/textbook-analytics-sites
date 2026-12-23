@@ -110,7 +110,7 @@ def test_small_controls_are_easy_to_tap(browser, site_url):
 def test_search_boxes_have_names(browser, site_url):
     page, errors = open_site(browser, site_url, width=1280)
     missing = []
-    for p in ("batting", "bowling", "fielding", "fingerprints", "network"):
+    for p in ("batting", "bowling", "fielding", "network"):
         page.evaluate("p => showPage(p)", p); page.wait_for_timeout(500)
         missing += page.evaluate("""p => [...document.querySelectorAll('.page.active input[type=search], .page.active input[type=text]')]
             .filter(i => i.getClientRects().length && !i.getAttribute('aria-label') && !(i.labels && i.labels.length) && !i.getAttribute('aria-labelledby'))
