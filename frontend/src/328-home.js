@@ -154,7 +154,7 @@ function hbAnswer() {
   else if (intent) html = intent;
   else if (q && q.meas && !q.suggest.length && !q.blocked) html = _hbStatAnswer(q, v);
   else if (q && q.meas) html = '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">ALMOST THERE</span></div><p class="hb-note">I’m not sure which you mean. <button type="button" class="hb-chip" onclick="hbGo()">Open the question page</button></p>' + (askHelpHtml(q) || '') + '</div>';
-  var finds = (intent && /data-go="profile"|HEAD TO HEAD/.test(intent)) || which || missed.length ? '' : _hbFind(v);
+  var finds = (intent && /data-go="profile"|HEAD TO HEAD|LEAGUE TABLE/.test(intent)) || (q && (q.means || q.cant)) || which || missed.length ? '' : _hbFind(v);
   if (finds) html += finds;
   if (!html) html = '<div class="hb-card"><p class="hb-note">Nothing found for “' + _esc(v) + '”. Try a player’s name, a club, or a question like “most wickets in 2025”.</p></div>';
   out.innerHTML = html;

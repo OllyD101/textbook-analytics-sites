@@ -156,8 +156,11 @@ select:hover{border-color:var(--accent);}
 table{width:100%;border-collapse:collapse;font-size:0.83rem;}
 thead th{background:var(--surface2);padding:9px 14px;text-align:left;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none;}
 thead th:hover{color:var(--text);}
-thead th.sort-asc::after{content:" ▲";color:var(--accent);}
-thead th.sort-desc::after{content:" ▼";color:var(--accent);}
+.th-b{display:block;width:calc(100% + 28px);margin:-10px -14px;padding:10px 14px;min-height:36px;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;text-transform:inherit;white-space:inherit;cursor:pointer;}
+.th-b:focus-visible{outline:2px solid var(--accent2);outline-offset:-3px;border-radius:6px;}
+thead th.sort-asc .th-b::after{content:" ▲" / "";color:var(--accent);}
+thead th.sort-desc .th-b::after{content:" ▼" / "";color:var(--accent);}
+.tbl-note{margin:0;padding:8px 14px;font-size:.78rem;color:var(--muted);}
 tbody tr{border-bottom:1px solid rgba(48,54,61,0.5);transition:background 0.1s;}
 tbody tr:hover{background:var(--surface2);}
 tbody td{padding:8px 14px;white-space:nowrap;}
@@ -762,7 +765,7 @@ tbody tr:hover,tbody tr:nth-child(even):hover{background:var(--surface2);}
 #tblBatStats tbody tr:nth-child(1) td:first-child::before,#tblBowlStats tbody tr:nth-child(1) td:first-child::before,#tblFielding tbody tr:nth-child(1) td:first-child::before,#tblKeeping tbody tr:nth-child(1) td:first-child::before,#tblMotmLeaderboard tbody tr:nth-child(1) td:first-child::before,#tblPotmLeaderboard tbody tr:nth-child(1) td:first-child::before,#tblSeasonLeaderboard tbody tr:nth-child(1) td:first-child::before,#tblWar tbody tr:nth-child(1) td:first-child::before{background:#e3b341;box-shadow:0 0 0 2px rgba(227,179,65,0.25);}
 #tblBatStats tbody tr:nth-child(2) td:first-child::before,#tblBowlStats tbody tr:nth-child(2) td:first-child::before,#tblFielding tbody tr:nth-child(2) td:first-child::before,#tblKeeping tbody tr:nth-child(2) td:first-child::before,#tblMotmLeaderboard tbody tr:nth-child(2) td:first-child::before,#tblPotmLeaderboard tbody tr:nth-child(2) td:first-child::before,#tblSeasonLeaderboard tbody tr:nth-child(2) td:first-child::before,#tblWar tbody tr:nth-child(2) td:first-child::before{background:#c0c6cf;box-shadow:0 0 0 2px rgba(192,198,207,0.22);}
 #tblBatStats tbody tr:nth-child(3) td:first-child::before,#tblBowlStats tbody tr:nth-child(3) td:first-child::before,#tblFielding tbody tr:nth-child(3) td:first-child::before,#tblKeeping tbody tr:nth-child(3) td:first-child::before,#tblMotmLeaderboard tbody tr:nth-child(3) td:first-child::before,#tblPotmLeaderboard tbody tr:nth-child(3) td:first-child::before,#tblSeasonLeaderboard tbody tr:nth-child(3) td:first-child::before,#tblWar tbody tr:nth-child(3) td:first-child::before{background:#c98a5b;box-shadow:0 0 0 2px rgba(201,138,91,0.22);}
-@media(max-width:768px){thead th{font-size:.75rem;padding:8px 10px;}td{padding:8px 10px;}}
+@media(max-width:768px){.th-b{width:calc(100% + 20px);margin:-8px -10px;padding:8px 10px;}thead th{font-size:.75rem;padding:8px 10px;}td{padding:8px 10px;}}
 
 /* ---- Stat Query: ask a question */
 .ask-card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:18px;}

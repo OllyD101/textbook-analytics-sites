@@ -54,7 +54,7 @@ def test_team_questions_get_team_answers(home):
     assert f"{two['Runs Scored']}/" in ask("highest total chased by the 2nd XI")
     first = [m["Runs Scored"] for m in M if m["Bat/Field First"] == "Bat"]
     text = ask("average score batting first")
-    assert f"{round(sum(first) / len(first))} {len(first)} games" in text and "all seasons" in text and "1st XI" not in text, text
+    assert f"{round(sum(first) / len(first))} Batting first {len(first)} games" in text and "all seasons" in text and "1st XI" not in text, text
 
 
 def test_last_week_means_the_last_games_not_all_time(home):
@@ -80,7 +80,7 @@ def test_a_word_is_explained_when_asked(home, q, word):
     assert "WHAT IT MEANS" in text and word.lower() in text.lower(), text
 
 
-@pytest.mark.parametrize("q,goes", [("league table", "League tables"), ("where are the 2nd XI in the league", "2nd XI:"), ("alerts", "Notifications"), ("notifications", "Notifications"), ("privacy", "Privacy"),
+@pytest.mark.parametrize("q,goes", [("league table", "Open the tables"), ("where are the 2nd XI in the league", "2nd XI:"), ("alerts", "Notifications"), ("notifications", "Notifications"), ("privacy", "Privacy"),
                                     ("most wides", "Wides"), ("highest team score", "Highest Hessle totals"), ("who won on saturday", "the last weekend")])
 def test_ordinary_things_are_found(home, q, goes):
     text = home[0](q)
