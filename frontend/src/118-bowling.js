@@ -59,19 +59,7 @@ function renderChasing() {
 
   const won   = chasing.filter(r=>r.Result==='W');
   const lost  = chasing.filter(r=>r.Result==='L');
-  const winPct = chasing.length ? Math.round(won.length/chasing.length*100) : 0;
-  const avgTarget  = chasing.length ? Math.round(chasing.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/chasing.length) : 0;
-  const avgChased  = chasing.length ? Math.round(chasing.reduce((s,r)=>s+(r['Runs Scored']||0),0)/chasing.length)   : 0;
-  const highestChase = won.length ? Math.max(...won.map(r=>r['Runs Conceded']||0)) : 0;
 
-  document.getElementById('chase-kpis').innerHTML = `
-    <div class="kpi"><div class="kpi-val">${chasing.length}</div><div class="kpi-label">Chasing Games</div></div>
-    <div class="kpi green"><div class="kpi-val">${won.length}</div><div class="kpi-label">Successful Chases</div></div>
-    <div class="kpi red"><div class="kpi-val" style="color:var(--red)">${lost.length}</div><div class="kpi-label">Failed Chases</div></div>
-    <div class="kpi amber"><div class="kpi-val">${winPct}%</div><div class="kpi-label">Chase Win Rate</div></div>
-    <div class="kpi blue"><div class="kpi-val">${avgTarget}</div><div class="kpi-label">Avg Target Faced</div></div>
-    <div class="kpi purple"><div class="kpi-val">${highestChase}</div><div class="kpi-label">Highest Successful Chase</div></div>
-  `;
 
   // Target bands
   const bands = [
@@ -120,6 +108,7 @@ function renderChasing() {
 
   // Band table
   _chaseBandData = bandData;
+  trRunsFront('chase', bandData, won, lost);
   document.querySelector('#tblChaseBands tbody').innerHTML = bandData.map((b,i)=>`<tr class='clickable-row' onclick='openChaseBand(${i})' title='Click to see games'><td><strong>${b.label}</strong></td>
     <td>${b.played}</td>
     <td class="text-green">${b.won}</td>

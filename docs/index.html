@@ -1427,10 +1427,10 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 .fx-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .fx-filters select,.fx-filters input{font-size:0.9rem;padding:7px 12px}
 .fx-filters input{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;min-width:180px}
-.fx-seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.fx-seg button{background:var(--surface);color:var(--muted);border:0;padding:7px 14px;font-size:0.85rem;cursor:pointer}
-.fx-seg button+button{border-left:1px solid var(--border)}
-.fx-seg button.on{background:var(--accent);color:#fff}
+.fx-seg{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;background:rgba(13,17,23,.7);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:3px}
+.fx-seg::-webkit-scrollbar{display:none}
+.fx-seg button{flex:0 0 auto;min-height:38px;background:none;color:#a8b3bd;border:0;border-radius:8px;padding:0 13px;font:600 .82rem Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.fx-seg button.on{background:#30363d;color:#e6edf3}
 .fx-empty{color:var(--muted);font-size:0.9rem;padding:12px 0}
 .fx-note{color:var(--muted);font-size:0.8rem;line-height:1.5;margin:6px 0 14px}
 .fx-h2{font-size:1.15rem;margin:26px 0 2px}
@@ -1460,7 +1460,7 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
 
 @media(max-width:1000px){.wx-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.wx-charts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.wx-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.wx-tabs{margin-bottom:16px;flex-wrap:wrap}
+.wx-tabs{margin-bottom:16px}
 .wx-metric{margin:4px 0 12px}
 .wx-v{background:var(--accent2)}
 .wx-tile[data-mc]{cursor:pointer}.wx-tile[data-mc]:hover{border-color:var(--link)}
@@ -2097,6 +2097,50 @@ a.sdl{padding:4px 0;margin:-4px 0;}   /* the negative margin keeps flex rows the
 .pf2-mates button span:nth-of-type(2){flex:1;min-width:0}
 .pf2-mates button.pf2-mates-all{justify-content:center;min-height:44px;margin-top:12px;border:1px solid var(--border);border-radius:10px;font-weight:600}
 @media(min-width:769px){#hb-next:not(:empty){margin-top:14px}}
+/* ── Trends, Chase & Defend, Weather: the newer look (163-trends-look.js) ── */
+#page-trends,#page-chasing,#page-weather{position:relative;isolation:isolate}
+#page-trends::before,#page-chasing::before,#page-weather::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.16),transparent) 0 0/70% 100% no-repeat}
+.tr>.st-card,.tr-grid{margin-top:14px}.tr-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}.tr-grid.even{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-grid>div{display:grid;gap:14px;min-width:0}
+.st-hero.tr-hero{min-height:0;align-items:center}.tr-hero .st-kpi b span{font:inherit}.tr-hero .st-kpi .tr-good{color:#8fe3ae}.tr-hero .st-kpi .tr-bad{color:#ffb3b5}.tr-hero .st-kpis{grid-template-columns:repeat(2,156px)}.tr-hero .st-kpis.k3{grid-template-columns:repeat(3,116px)}.tr-good{color:#8fe3ae}.tr-bad{color:#ffb3b5}
+.tr-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 8px;font-size:.78rem;color:#c3ccd4}.tr-key span{display:flex;align-items:center;gap:6px}.tr-key i{width:12px;height:8px;border-radius:3px}
+.tr i.a{background:#5b93e8}.tr i.b{background:#d9a441}
+.tr-yr{display:grid;grid-template-columns:42px minmax(0,1fr) 44px 44px;gap:10px;align-items:center;min-height:42px;border-top:1px solid rgba(255,255,255,.06);font-size:.85rem}
+.tr-yb{display:grid;gap:4px}.tr-yb i{display:block;height:8px;border-radius:4px}
+.tr-n{text-align:right;font:700 1.25rem 'Barlow Condensed',sans-serif}.tr-n.a{color:#9dc1fa}.tr-n.b{color:#edc478}
+.tr-all{display:block;width:100%;min-height:46px;margin-top:10px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font:600 .88rem Inter,sans-serif;cursor:pointer}
+.tr-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tr-boxes.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tr-box{padding:11px 12px;border-radius:12px;background:#1c232c;min-width:0}.tr-box.on{background:#16402a}.tr-box small{display:block;font-size:.76rem;color:#c3ccd4}.tr-box b{display:block;font:700 1.9rem/1.15 'Barlow Condensed',sans-serif}
+.tr-link{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.tr-link b{width:58px;font:700 1.75rem 'Barlow Condensed',sans-serif}.tr-link span{flex:1;font-size:.85rem;font-weight:600}.tr-link small{display:block;font-size:.78rem;font-weight:400;color:#a8b3bd}.tr-link svg{flex-shrink:0;fill:none;stroke:#a8b3bd;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tr-game{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:5px 0;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.tr-game:hover .tr-gm b{text-decoration:underline}.tr-big{width:46px;flex-shrink:0;font:700 1.6rem 'Barlow Condensed',sans-serif}
+.tr-gm{flex:1;min-width:0}.tr-gm b{display:block;font-size:.85rem;font-weight:600}.tr-gm small{display:block;font-size:.78rem;color:#a8b3bd}
+.tr-game>span:last-child{flex-shrink:0;text-align:right;font-size:.8rem;font-weight:700}.tr-game>span:last-child small{display:block;font-size:.76rem;font-weight:500}
+.tr-bars{position:relative;display:flex;align-items:flex-end;gap:6px;margin-top:8px}
+.tr-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0;border:0;background:none;color:var(--text);font:inherit}
+button.tr-bar{min-height:172px;border-radius:8px;cursor:pointer}.tr-bar b{font:700 1.25rem/1 'Barlow Condensed',sans-serif;position:relative}.tr-bar i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#4d6480}
+.tr-bar.good i{background:#2f9e5b}.tr-bar.good b{color:#8fe3ae}.tr-bar.bad i{background:#c93a42}.tr-bar.bad b{color:#ffb3b5}.tr-bar.few i{background:#30363d}
+.tr-bar span{height:36px;margin-top:3px;font-size:.75rem;font-weight:500;line-height:1.35;text-align:center;white-space:nowrap}.tr-bar small{display:block;font-size:.75rem;font-weight:400;color:#a8b3bd}
+.tr-bar[aria-pressed=true]{background:rgba(255,255,255,.08);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.tr-bars.wind{gap:8px}.tr-bars.wind>s{position:absolute;left:0;right:0;border-top:1px dashed rgba(230,237,243,.5)}.tr-bars.wind .tr-bar b{padding:0 4px;background:#161b22}
+.tr-note{margin:10px 0 0;font-size:.78rem;line-height:1.45;color:#a8b3bd}
+.tr-band{margin-top:14px}.tr-band h4{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:.92rem}.tr-band h4 small{font-size:.78rem;font-weight:500;color:#a8b3bd}
+.tr-more{margin-top:18px}.tr-more>summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:.9rem;font-weight:600;cursor:pointer;list-style:none}
+.tr-more>summary::-webkit-details-marker{display:none}.tr-more>summary::after{content:'▾';color:var(--muted)}.tr-more[open]>summary::after{content:'▴'}.tr-more[open]>summary{margin-bottom:16px}.tr-more .table-card{margin-bottom:16px}
+.wx-pick{display:flex;align-items:center;gap:10px;margin-top:8px}.wx-pick>span{width:42px;flex-shrink:0;font-size:.82rem;font-weight:600;color:#e6c9cc}.wx-pick>div{flex:1;display:flex;gap:6px;min-width:0}
+.wx-pick button{flex:1 1 0;min-width:0;min-height:50px;padding:4px 2px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(13,17,23,.45);color:#e6edf3;font:700 .88rem/1.2 Inter,sans-serif;cursor:pointer}
+.wx-pick small{display:block;font-size:.75rem;font-weight:500;color:#d9b3b7}.wx-pick button[aria-pressed=true]{background:#e6edf3;border-color:#e6edf3;color:#0d1117}.wx-pick button[aria-pressed=true] small{color:#424b55}
+.wx-day h2{margin-top:0!important}.wx-ans{flex:0 1 400px;padding:14px 16px;border-radius:14px;background:rgba(13,17,23,.55)}.wx-ans-t{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.wx-ans-t div b{display:block;font-size:1.06rem;font-weight:800}.wx-ans-t span,.st-hero .wx-ans p{font-size:.8rem;color:#d9b3b7}.st-hero .wx-ans p{margin-top:8px}.wx-ans-p{font:700 3.6rem/.85 'Barlow Condensed',sans-serif}.wx-ans-p small{font-size:2rem}
+.wx-meter{position:relative;height:10px;margin-top:14px;border-radius:5px;background:rgba(255,255,255,.1)}.wx-meter i{display:block;height:10px;border-radius:5px;background:#8b949e}.wx-meter .good{background:#3fb06a}.wx-meter .bad{background:#e5484d}.wx-meter .mid{background:#6f8fb5}.wx-meter s{position:absolute;top:-4px;width:2px;height:18px;background:#e6edf3}
+.wx-toss{margin:0 0 12px;font-size:1.3rem;font-weight:800;letter-spacing:-.01em}.wx-lead-p{margin:0 0 6px;font-size:.88rem;line-height:1.45;color:#c3ccd4}#wx-filters{margin:14px 0 4px}
+.wx-kind{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0;border:0;border-top:1px solid rgba(255,255,255,.05);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.wx-kind>span:first-child{width:132px;flex-shrink:0;font-size:.82rem;font-weight:500}.wx-kb{position:relative;flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.07)}.wx-kb i{display:block;height:9px;border-radius:5px;background:#4d6480}.wx-kb s{position:absolute;top:-3px;width:1px;height:15px;background:rgba(230,237,243,.6)}
+.wx-kind.on .wx-kb i{background:#e6edf3}.wx-kind.on>span:first-child{font-weight:700}.wx-kind b{width:38px;text-align:right;font:700 1.2rem 'Barlow Condensed',sans-serif}.wx-kind>small{width:28px;text-align:right;font-size:.76rem;color:#a8b3bd}
+.tr button:focus-visible,.tr-more>summary:focus-visible{outline:2px solid #e6edf3;outline-offset:2px}
+@media(max-width:1100px){.wx-ans{flex:1 1 auto}.st-hero.tr-hero{align-items:stretch}}
+@media(max-width:820px){.tr-grid,.tr-grid.even{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.tr-hero .st-hero-r{display:block}.tr-hero .st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-hero .st-kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.tr-hero .st-kpi b{font-size:2.3rem}.tr-hero .st-kpis.k3 .st-kpi{padding:11px 10px}.tr-hero .st-kpis.k3 b{font-size:1.8rem}#page-chasing>.tabs{width:100%}#page-chasing>.tabs .tab{flex:1;min-height:44px;text-align:center;justify-content:center}#wx-filters select{flex:1 1 40%;min-width:0}}
 </style>
 </head>
 <body>
@@ -3016,7 +3060,8 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <header class="pg-head"><h1>Team Trends</h1><p>How results change with the toss, the venue and the season, and the games that went down to the wire.</p></header>
   <!-- BAT FIRST vs SECOND -->
   <div id="trends-batfirst" class="sub-page active">
-    <div class="kpi-row" id="bf-kpis"></div>
+    <div id="tr-bf" class="st tr"></div>
+    <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
       <div class="chart-card"><div class="chart-title">Win Rate — Batting First vs Second by Season</div><div class="chart-wrap"><canvas id="chartBF1"></canvas></div></div>
       <div class="chart-card"><div class="chart-title">Avg Runs Scored — Batting First vs Second by Season</div><div class="chart-wrap"><canvas id="chartBF2"></canvas></div></div>
@@ -3030,11 +3075,13 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
         <th onclick="sortTable('tblBF',5)">Field First P</th><th onclick="sortTable('tblBF',6)">Field First W</th><th onclick="sortTable('tblBF',7)">Field First Win%</th><th onclick="sortTable('tblBF',8)">Field First Avg</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
+    </details>
   </div>
 
   <!-- HOME vs AWAY -->
   <div id="trends-homeaway" class="sub-page">
-    <div class="kpi-row" id="ha-kpis"></div>
+    <div id="tr-ha" class="st tr"></div>
+    <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
       <div class="chart-card"><div class="chart-title">Win Rate — Home vs Away by Season</div><div class="chart-wrap"><canvas id="chartHA1"></canvas></div></div>
       <div class="chart-card"><div class="chart-title">Avg Runs Scored — Home vs Away by Season</div><div class="chart-wrap"><canvas id="chartHA2"></canvas></div></div>
@@ -3048,11 +3095,13 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
         <th onclick="sortTable('tblHA',5)">Away P</th><th onclick="sortTable('tblHA',6)">Away W</th><th onclick="sortTable('tblHA',7)">Away Win%</th><th onclick="sortTable('tblHA',8)">Away Avg</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
+    </details>
   </div>
 
   <!-- NRR -->
   <div id="trends-nrr" class="sub-page">
-    <div class="kpi-row" id="nrr-kpis"></div>
+    <div id="tr-nrr" class="st tr"></div>
+    <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
       <div class="chart-card"><div class="chart-title">Net Run Rate by Season</div><div class="chart-wrap"><canvas id="chartNRR1"></canvas></div></div>
       <div class="chart-card"><div class="chart-title">Runs Scored vs Conceded per Over by Season</div><div class="chart-wrap"><canvas id="chartNRR2"></canvas></div></div>
@@ -3067,11 +3116,13 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
         <th onclick="sortTable('tblNRR',8)">NRR</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
+    </details>
   </div>
 
   <!-- CLOSE GAMES -->
   <div id="trends-close" class="sub-page">
-    <div class="kpi-row" id="close-kpis"></div>
+    <div id="tr-close" class="st tr"></div>
+    <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
       <div class="chart-card"><div class="chart-title">Close Game Win Rate vs Comfortable</div><div class="chart-wrap"><canvas id="chartClose1"></canvas></div></div>
       <div class="chart-card"><div class="chart-title">Margin Distribution</div><div class="chart-wrap"><canvas id="chartClose2"></canvas></div></div>
@@ -3085,6 +3136,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
         <th onclick="sortTable('tblClose',6)">Margin</th><th onclick="sortTable('tblClose',7)">MoTM</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
+    </details>
   </div>
 </div>
 
@@ -3385,16 +3437,14 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <div id="page-chasing" class="page">
   <header class="pg-head"><h1>Team Trends</h1><p>How we do chasing and defending totals, by target size and by the score we post.</p></header>
   <div class="tabs">
-    <button class="tab active" onclick="showTab('chasing','bands',this)">Chasing by Band</button>
-    <button class="tab" onclick="showTab('chasing','best',this)">Best Chases</button>
-    <button class="tab" onclick="showTab('chasing','failed',this)">Near Misses</button>
+    <button class="tab active" onclick="showTab('chasing','bands',this)">Chasing</button>
     <button class="tab" onclick="showTab('chasing','defending',this)">Defending</button>
-    <button class="tab" onclick="showTab('chasing','defbest',this)">Best Defences</button>
   </div>
 
   <!-- BY TARGET BAND -->
   <div id="chasing-bands" class="sub-page active">
-    <div class="kpi-row" id="chase-kpis"></div>
+    <div id="tr-chase" class="st tr"></div>
+    <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
       <div class="chart-card"><div class="chart-title">Win Rate by Target Band</div><div class="chart-wrap"><canvas id="chartChaseWR"></canvas></div></div>
       <div class="chart-card"><div class="chart-title">Matches Played by Target Band</div><div class="chart-wrap"><canvas id="chartChasePlayed"></canvas></div></div>
@@ -3423,10 +3473,6 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
         </tr></thead><tbody></tbody></table></div>
       </div>
     </div>
-  </div>
-
-  <!-- BEST CHASES -->
-  <div id="chasing-best" class="sub-page">
     <div class="table-card">
       <div class="table-header"><span class="table-title">Best Successful Chases</span></div>
       <div class="table-wrap"><table id="tblBestChases" data-limit="10"><thead><tr>
@@ -3440,10 +3486,6 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
         <th onclick="sortTable('tblBestChases',7)">MoTM</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
-  </div>
-
-  <!-- NEAR MISSES -->
-  <div id="chasing-failed" class="sub-page">
     <div class="table-card">
       <div class="table-header"><span class="table-title">Near Misses — Closest Failed Chases</span></div>
       <div class="table-wrap"><table id="tblFailedChases" data-limit="10"><thead><tr>
@@ -3457,11 +3499,15 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
         <th onclick="sortTable('tblFailedChases',7)">MoTM</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
+    </details>
   </div>
+
+
 
   <!-- DEFENDING -->
   <div id="chasing-defending" class="sub-page">
-    <div class="kpi-row" id="defend-kpis"></div>
+    <div id="tr-def" class="st tr"></div>
+    <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
       <div class="chart-card"><div class="chart-title">Win Rate by Score Posted</div><div class="chart-wrap"><canvas id="chartDefWR"></canvas></div></div>
       <div class="chart-card"><div class="chart-title">Matches by Score Band</div><div class="chart-wrap"><canvas id="chartDefPlayed"></canvas></div></div>
@@ -3490,10 +3536,6 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
         </tr></thead><tbody></tbody></table></div>
       </div>
     </div>
-  </div>
-
-  <!-- BEST DEFENCES -->
-  <div id="chasing-defbest" class="sub-page">
     <div class="table-card">
       <div class="table-header"><span class="table-title">Best Defences — Lowest Totals Successfully Defended</span></div>
       <div class="table-wrap"><table id="tblBestDef" data-limit="10"><thead><tr>
@@ -3520,7 +3562,10 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
         <th onclick="sortTable('tblDefLost',6)">MoTM</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
+    </details>
   </div>
+
+  <!-- BEST DEFENCES -->
 </div>
 
 <!-- DATA ENTRY -->
@@ -3676,8 +3721,9 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 
 <div id="page-weather" class="page">
   <header class="pg-head"><h1>Team Trends</h1><p>Every game since <span data-first-season>the start of the records</span> matched with the day’s weather at the ground. How results change with the cold, rain and wind, who handles them best, and what to do at the toss.</p></header>
+  <div id="wx-front" class="st tr"></div><div id="wx-say" class="sr-only" aria-live="polite"></div>
   <div id="wx-filters" class="fx-filters"></div>
-  <div id="wx-body"></div>
+  <div id="wx-body" class="tr"></div>
   <p class="fx-note">Weather from Open-Meteo’s historical records for the ground’s town or village: the day’s highest temperature, total rain and strongest wind, not the conditions at the exact time of play.</p>
 </div>
 <div id="page-network" class="page">
@@ -6184,25 +6230,8 @@ function renderBatFirst() {
   const batFirst  = m.filter(r=>r['Bat/Field First']==='Bat');
   const fieldFirst = m.filter(r=>r['Bat/Field First']==='Field');
 
-  const bf_w   = batFirst.filter(r=>r.Result==='W').length;
-  const ff_w   = fieldFirst.filter(r=>r.Result==='W').length;
-  const bf_avg = batFirst.length  ? Math.round(batFirst.reduce((s,r)=>s+(r['Runs Scored']||0),0)/batFirst.length)  : 0;
-  const ff_avg = fieldFirst.length? Math.round(fieldFirst.reduce((s,r)=>s+(r['Runs Scored']||0),0)/fieldFirst.length): 0;
-  const bf_pct = batFirst.length  ? Math.round(bf_w/batFirst.length*100)  : 0;
-  const ff_pct = fieldFirst.length? Math.round(ff_w/fieldFirst.length*100): 0;
-  const bf_con = batFirst.length  ? Math.round(batFirst.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/batFirst.length)  : 0;
-  const ff_con = fieldFirst.length? Math.round(fieldFirst.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/fieldFirst.length): 0;
 
-  document.getElementById('bf-kpis').innerHTML = `
-    <div class="kpi green"><div class="kpi-val">${bf_pct}%</div><div class="kpi-label">Win % Batting First</div></div>
-    <div class="kpi blue"><div class="kpi-val">${ff_pct}%</div><div class="kpi-label">Win % Fielding First</div></div>
-    <div class="kpi"><div class="kpi-val">${bf_avg}</div><div class="kpi-label">Avg Score Bat First</div></div>
-    <div class="kpi amber"><div class="kpi-val">${ff_avg}</div><div class="kpi-label">Avg Score Field First</div></div>
-    <div class="kpi"><div class="kpi-val">${bf_con}</div><div class="kpi-label">Avg Conceded Bat First</div></div>
-    <div class="kpi"><div class="kpi-val">${ff_con}</div><div class="kpi-label">Avg Conceded Field First</div></div>
-    <div class="kpi"><div class="kpi-val">${batFirst.length}</div><div class="kpi-label">Times Batted First</div></div>
-    <div class="kpi"><div class="kpi-val">${fieldFirst.length}</div><div class="kpi-label">Times Fielded First</div></div>
-  `;
+  trTossFront(m);
 
   const years = [...new Set(m.map(r=>r.Date.slice(0,4)))].sort();
 
@@ -6266,24 +6295,8 @@ function renderHomeAway() {
   const m = getFiltered(CRICKET_DATA.matches);
   const home = m.filter(r=>r['Home/Away']==='Home');
   const away = m.filter(r=>r['Home/Away']==='Away');
-  const hw=home.filter(r=>r.Result==='W').length, aw=away.filter(r=>r.Result==='W').length;
-  const hpct=home.length?Math.round(hw/home.length*100):0;
-  const apct=away.length?Math.round(aw/away.length*100):0;
-  const havg=home.length?Math.round(home.reduce((s,r)=>s+(r['Runs Scored']||0),0)/home.length):0;
-  const aavg=away.length?Math.round(away.reduce((s,r)=>s+(r['Runs Scored']||0),0)/away.length):0;
-  const hcon=home.length?Math.round(home.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/home.length):0;
-  const acon=away.length?Math.round(away.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/away.length):0;
 
-  document.getElementById('ha-kpis').innerHTML = `
-    <div class="kpi green"><div class="kpi-val">${hpct}%</div><div class="kpi-label">Home Win %</div></div>
-    <div class="kpi blue"><div class="kpi-val">${apct}%</div><div class="kpi-label">Away Win %</div></div>
-    <div class="kpi"><div class="kpi-val">${havg}</div><div class="kpi-label">Avg Home Score</div></div>
-    <div class="kpi amber"><div class="kpi-val">${aavg}</div><div class="kpi-label">Avg Away Score</div></div>
-    <div class="kpi"><div class="kpi-val">${hcon}</div><div class="kpi-label">Avg Conceded Home</div></div>
-    <div class="kpi"><div class="kpi-val">${acon}</div><div class="kpi-label">Avg Conceded Away</div></div>
-    <div class="kpi"><div class="kpi-val">${home.length}</div><div class="kpi-label">Home Matches</div></div>
-    <div class="kpi"><div class="kpi-val">${away.length}</div><div class="kpi-label">Away Matches</div></div>
-  `;
+  trHomeFront(m);
 
   const years = [...new Set(m.map(r=>r.Date.slice(0,4)))].sort();
 
@@ -6342,37 +6355,25 @@ function renderHomeAway() {
 // ============================================================
 // OVERVIEW — NRR
 // ============================================================
+// overs as a decimal: 24.3 is 24 and a half
+function _ovDec(o) {
+  if(!o||o==='') return 0;
+  const s=String(o); const parts=s.split('.');
+  return parseInt(parts[0]||0)+(parseInt(parts[1]||0)/10)*10/6;
+}
 function renderNRR() {
   const m = getFiltered(CRICKET_DATA.matches);
-  function parseOvers(o) {
-    if(!o||o==='') return 0;
-    const s=String(o); const parts=s.split('.');
-    return parseInt(parts[0]||0)+(parseInt(parts[1]||0)/10)*10/6;
-  }
 
-  const totalRS=m.reduce((s,r)=>s+(r['Runs Scored']||0),0);
-  const totalRC=m.reduce((s,r)=>s+(r['Runs Conceded']||0),0);
-  const totalOB=m.reduce((s,r)=>s+parseOvers(r['Overs Batted']),0);
-  const totalOBw=m.reduce((s,r)=>s+parseOvers(r['Overs Bowled']),0);
-  const rrFor=totalOB>0?(totalRS/totalOB).toFixed(3):'-';
-  const rrAgainst=totalOBw>0?(totalRC/totalOBw).toFixed(3):'-';
-  const nrr=totalOB>0&&totalOBw>0?(totalRS/totalOB-totalRC/totalOBw).toFixed(3):'-';
 
-  document.getElementById('nrr-kpis').innerHTML=`
-    <div class="kpi ${parseFloat(nrr)>=0?'green':''}"><div class="kpi-val">${nrr}</div><div class="kpi-label">Overall NRR</div></div>
-    <div class="kpi blue"><div class="kpi-val">${rrFor}</div><div class="kpi-label">Run Rate For</div></div>
-    <div class="kpi"><div class="kpi-val">${rrAgainst}</div><div class="kpi-label">Run Rate Against</div></div>
-    <div class="kpi amber"><div class="kpi-val">${Math.round(totalRS)}</div><div class="kpi-label">Total Runs Scored</div></div>
-    <div class="kpi"><div class="kpi-val">${Math.round(totalRC)}</div><div class="kpi-label">Total Runs Conceded</div></div>
-  `;
+  trNrrFront(m);
 
   const years=[...new Set(m.map(r=>r.Date.slice(0,4)))].sort();
   const nrrData=years.map(y=>{
     const ym=m.filter(r=>r.Date.slice(0,4)===y);
     const rs=ym.reduce((s,r)=>s+(r['Runs Scored']||0),0);
     const rc=ym.reduce((s,r)=>s+(r['Runs Conceded']||0),0);
-    const ob=ym.reduce((s,r)=>s+parseOvers(r['Overs Batted']),0);
-    const obw=ym.reduce((s,r)=>s+parseOvers(r['Overs Bowled']),0);
+    const ob=ym.reduce((s,r)=>s+_ovDec(r['Overs Batted']),0);
+    const obw=ym.reduce((s,r)=>s+_ovDec(r['Overs Bowled']),0);
     const rrf=ob>0?rs/ob:0; const rra=obw>0?rc/obw:0;
     return {y,rs,rc,ob:ob.toFixed(1),obw:obw.toFixed(1),rrf:rrf.toFixed(3),rra:rra.toFixed(3),nrr:(rrf-rra).toFixed(3),matches:ym.length};
   });
@@ -6400,67 +6401,12 @@ function themeColor(name) { return getComputedStyle(document.documentElement).ge
 
 function renderCloseGames() {
   const m = getFiltered(CRICKET_DATA.matches);
-  // Close = decided by ≤20 runs (batting first result) or opponent lost last 2 wickets
-  // We detect close run-chase: |scored-conceded|<=20 when batting second
-  // Or last wicket standing: wickets lost=10 with margin ≤20, or wickets taken=10 with conceded close
-  const close=[], comfortable=[];
-  m.forEach(r=>{
-    if(r.Result!=='W'&&r.Result!=='L') return;
-    const hesslesBatFirst = r['Bat/Field First']==='Bat';
-    const scored   = r['Runs Scored']||0;
-    const conceded = r['Runs Conceded']||0;
-    const wktsTaken = r['Wickets Taken']||0; // wickets Hessle bowlers took
-    const wktsLost  = r['Wickets Lost']||0;  // wickets Hessle batters lost
-
-    // Bat/Field First = what HESSLE did first
-    // Hessle BATS first  → set a total → WIN by runs, LOSS by wickets (opponent chased)
-    // Hessle FIELDS first → opponent set total → WIN by wickets (Hessle chased), LOSS by runs
-
-    let margin, marginLabel, isClose;
-
-    if(hesslesBatFirst) {
-      if(r.Result==='W') {
-        // Hessle set total, defended it — won by runs
-        margin = scored - conceded;
-        marginLabel = margin + ' run' + (margin!==1?'s':'');
-        isClose = margin <= 20;
-      } else {
-        // Opponent chased Hessle's total — lost by wickets opponent had remaining
-        margin = 10 - wktsTaken;
-        marginLabel = margin + ' wicket' + (margin!==1?'s':'');
-        isClose = margin <= 2;
-      }
-    } else {
-      // Hessle fielded first — opponent set total, Hessle chased
-      if(r.Result==='W') {
-        // Hessle chased successfully — won by wickets Hessle had remaining
-        margin = 10 - wktsLost;
-        marginLabel = margin + ' wicket' + (margin!==1?'s':'');
-        isClose = margin <= 2;
-      } else {
-        // Hessle couldn't reach the target — lost by runs
-        margin = conceded - scored;
-        marginLabel = margin + ' run' + (margin!==1?'s':'');
-        isClose = margin <= 20;
-      }
-    }
-
-    if(isClose) close.push({...r, margin, marginLabel, hesslesBatFirst});
-    else comfortable.push(r);
-  });
-
+  const {close, other: comfortable} = _trClose(m);   // 20 runs or fewer, or 2 wickets or fewer
   const cw=close.filter(r=>r.Result==='W').length, comw=comfortable.filter(r=>r.Result==='W').length;
   const cpct=close.length?Math.round(cw/close.length*100):0;
   const compct=comfortable.length?Math.round(comw/comfortable.length*100):0;
 
-  document.getElementById('close-kpis').innerHTML=`
-    <div class="kpi"><div class="kpi-val">${close.length}</div><div class="kpi-label">Close Games</div></div>
-    <div class="kpi ${cpct>=50?'green':''}"><div class="kpi-val">${cpct}%</div><div class="kpi-label">Win % in Close Games</div></div>
-    <div class="kpi amber"><div class="kpi-val">${comfortable.length}</div><div class="kpi-label">Comfortable Games</div></div>
-    <div class="kpi ${compct>=50?'green':''}"><div class="kpi-val">${compct}%</div><div class="kpi-label">Win % Comfortable</div></div>
-    <div class="kpi"><div class="kpi-val">${cw}</div><div class="kpi-label">Close Game Wins</div></div>
-    <div class="kpi red"><div class="kpi-val">${close.length-cw}</div><div class="kpi-label">Close Game Losses</div></div>
-  `;
+  trCloseFront(close, comfortable);
 
   makeChart('chartClose1',{type:'bar',data:{labels:['Close (≤20 runs/2 wkts)','Comfortable'],datasets:[
     {label:'Win %',data:[cpct,compct],backgroundColor:[cpct,compct].map(v => v >= 50 ? themeColor('--green') : themeColor('--red')),borderRadius:4}
@@ -6764,19 +6710,7 @@ function renderChasing() {
 
   const won   = chasing.filter(r=>r.Result==='W');
   const lost  = chasing.filter(r=>r.Result==='L');
-  const winPct = chasing.length ? Math.round(won.length/chasing.length*100) : 0;
-  const avgTarget  = chasing.length ? Math.round(chasing.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/chasing.length) : 0;
-  const avgChased  = chasing.length ? Math.round(chasing.reduce((s,r)=>s+(r['Runs Scored']||0),0)/chasing.length)   : 0;
-  const highestChase = won.length ? Math.max(...won.map(r=>r['Runs Conceded']||0)) : 0;
 
-  document.getElementById('chase-kpis').innerHTML = `
-    <div class="kpi"><div class="kpi-val">${chasing.length}</div><div class="kpi-label">Chasing Games</div></div>
-    <div class="kpi green"><div class="kpi-val">${won.length}</div><div class="kpi-label">Successful Chases</div></div>
-    <div class="kpi red"><div class="kpi-val" style="color:var(--red)">${lost.length}</div><div class="kpi-label">Failed Chases</div></div>
-    <div class="kpi amber"><div class="kpi-val">${winPct}%</div><div class="kpi-label">Chase Win Rate</div></div>
-    <div class="kpi blue"><div class="kpi-val">${avgTarget}</div><div class="kpi-label">Avg Target Faced</div></div>
-    <div class="kpi purple"><div class="kpi-val">${highestChase}</div><div class="kpi-label">Highest Successful Chase</div></div>
-  `;
 
   // Target bands
   const bands = [
@@ -6825,6 +6759,7 @@ function renderChasing() {
 
   // Band table
   _chaseBandData = bandData;
+  trRunsFront('chase', bandData, won, lost);
   document.querySelector('#tblChaseBands tbody').innerHTML = bandData.map((b,i)=>`<tr class='clickable-row' onclick='openChaseBand(${i})' title='Click to see games'><td><strong>${b.label}</strong></td>
     <td>${b.played}</td>
     <td class="text-green">${b.won}</td>
@@ -6891,20 +6826,7 @@ function renderDefending() {
 
   const won  = defending.filter(r=>r.Result==='W');
   const lost = defending.filter(r=>r.Result==='L');
-  const winPct    = defending.length ? Math.round(won.length/defending.length*100) : 0;
-  const avgScore  = defending.length ? Math.round(defending.reduce((s,r)=>s+(r['Runs Scored']||0),0)/defending.length)   : 0;
-  const avgConc   = defending.length ? Math.round(defending.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/defending.length) : 0;
-  const highScore = defending.length ? Math.max(...defending.map(r=>r['Runs Scored']||0)) : 0;
-  const lowestDef = won.length       ? Math.min(...won.map(r=>r['Runs Scored']||0))       : 0;
 
-  document.getElementById('defend-kpis').innerHTML = `
-    <div class="kpi"><div class="kpi-val">${defending.length}</div><div class="kpi-label">Defending Games</div></div>
-    <div class="kpi green"><div class="kpi-val">${won.length}</div><div class="kpi-label">Successful Defences</div></div>
-    <div class="kpi red"><div class="kpi-val" style="color:var(--red)">${lost.length}</div><div class="kpi-label">Failed Defences</div></div>
-    <div class="kpi amber"><div class="kpi-val">${winPct}%</div><div class="kpi-label">Defence Win Rate</div></div>
-    <div class="kpi blue"><div class="kpi-val">${avgScore}</div><div class="kpi-label">Avg Score Posted</div></div>
-    <div class="kpi purple"><div class="kpi-val">${lowestDef}</div><div class="kpi-label">Lowest Score Defended</div></div>
-  `;
 
   const bands = [
     {label:'< 100',  min:0,   max:99},
@@ -6927,6 +6849,7 @@ function renderDefending() {
     return {...b, played:games.length, won:w.length, lost:l.length, wp, avgS, avgC, avgMgn, games};
   }).filter(b=>b.played>0);
   _defBandData = bandData;
+  trRunsFront('def', bandData, won, lost);
 
   makeChart('chartDefWR',{type:'bar',data:{
     labels:bandData.map(b=>b.label),
@@ -8146,7 +8069,7 @@ document.addEventListener('click', function(e) {
   var tr = e.target.closest && e.target.closest('tbody tr');
   if (!tr || tr.classList.contains('show-more-row')) return;
   var t = tr.closest('table'); if (!t || MATCH_ROW_TABLES.indexOf(t.id) === -1 || tr.cells.length < 3) return;
-  var date = tr.cells[0].dataset.iso || tr.cells[0].textContent.trim(), team = (tr.cells[1].textContent.match(/1st|2nd/) || [])[0], opp = tr.cells[2].textContent.trim();
+  var date = tr.cells[0].dataset.iso || tr.cells[0].textContent.trim(), team = (tr.cells[1].textContent.match(/1st|2nd|3rd/) || [])[0], opp = tr.cells[2].textContent.trim();
   if (date && team && opp) openMatchDetail(date, opp, team);
 });
 
@@ -10626,12 +10549,7 @@ var KPI_BOARDS = [
   { box: 'fielding-kpis', match: /^WK Dismissals$/i, title: 'Most wicketkeeping dismissals', note: _filterNote,
     rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
   { box: 'fielding-kpis', match: /^Stumpings$/i, title: 'Most stumpings', note: _filterNote,
-    rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }, function(r) { return (r.Dismissal || '').toLowerCase() === 'stumping' ? 1 : 0; }).map(function(e) { return { player: e.player, value: e.n }; }); } },
-  { box: 'chase-kpis', match: /^Highest Successful Chase$/i, title: 'Highest successful chases', note: _filterNote,
-    rows: function() { return getFiltered(CRICKET_DATA.matches).filter(function(r) { return r['Bat/Field First'] === 'Field' && r.Result === 'W'; })
-      .sort(function(a, b) { return (b['Runs Conceded'] || 0) - (a['Runs Conceded'] || 0); })
-      .map(function(r) { return { player: 'vs ' + r.Opponent, noLink: true, value: (r['Runs Conceded'] || 0) + ' target',
-        detail: r.Date + ' \u00b7 ' + r.Team + ' XI \u00b7 made ' + (r['Runs Scored'] || 0) + '/' + (r['Wickets Lost'] || 0) }; }); } }
+    rows: function() { return _countBy(getFiltered(CRICKET_DATA.keeping), function(r) { return r.Keeper; }, function(r) { return (r.Dismissal || '').toLowerCase() === 'stumping' ? 1 : 0; }).map(function(e) { return { player: e.player, value: e.n }; }); } }
 ];
 function markKpiBoards() {
   KPI_BOARDS.forEach(function(b, i) {
@@ -10826,7 +10744,7 @@ function foldChartGrids() {
   var st = null; try { st = localStorage.getItem(_CHARTS_KEY); } catch (e) {}
   var keepOpen = st === '1' || (st === null && window.matchMedia && matchMedia('(min-width:1240px)').matches);
   document.querySelectorAll('.main .charts-grid').forEach(function(g) {
-    if (g.parentNode.classList.contains('chart-fold') || g.closest('.chart-fold')) return;
+    if (g.closest('.chart-fold, .tr-more')) return;
     var box = g.closest('.sub-page') || g.closest('.page'); if (!box) return;
     var other = Array.prototype.some.call(box.querySelectorAll('.table-card, .kpi-row'), function(x) { return !g.contains(x); });
     if (!other) return;
@@ -10839,8 +10757,9 @@ function foldChartGrids() {
 }
 // one listener for them all, so it still works on a page that was cleared and drawn again (_pageForget)
 document.addEventListener('toggle', function(e) {
-  var d = e.target; if (!d.classList || !d.classList.contains('chart-fold')) return;
+  var d = e.target; if (!d.classList || !/chart-fold|tr-more/.test(d.className)) return;
   var cs = d.querySelectorAll('canvas');
+  if (d.classList.contains('tr-more')) { if (d.open) { try { layoutChartGrids(); } catch (err) {} cs.forEach(function(c) { var ch = window.Chart && Chart.getChart(c); if (ch) ch.resize(); }); } return; }
   d.querySelector('summary').textContent = (d.open ? 'Charts' : 'Show charts') + ' (' + cs.length + ')';
   try { localStorage.setItem(_CHARTS_KEY, d.open ? '1' : '0'); } catch (err) {}
   if (d.open) { try { layoutChartGrids(); } catch (err) {} cs.forEach(function(c) { var ch = window.Chart && Chart.getChart(c); if (ch) ch.resize(); }); }
@@ -12176,12 +12095,21 @@ function renderWeather() {
     document.getElementById('wx-xi').onchange = function() { WX.xi = this.value; renderWeather(); };
     document.getElementById('wx-from').onchange = function() { WX.from = this.value; renderWeather(); };
   }
-  if (!WX.data) { el.innerHTML = '<p class="fx-empty">Loading the weather…</p>'; wxLoad(); return; }
+  var front = document.getElementById('wx-front');
+  if (!WX.data) { front.innerHTML = ''; el.innerHTML = '<p class="fx-empty">Loading the weather…</p>'; wxLoad(); return; }
   var G = _wxGames();
-  if (!G.length) { el.innerHTML = '<p class="fx-empty">' + (WX.err || 'No weather yet for these games. It fills in after the nightly update runs.') + '</p>'; return; }
+  if (!G.length) { front.innerHTML = ''; el.innerHTML = '<p class="fx-empty">' + (WX.err || 'No weather yet for these games. It fills in after the nightly update runs.') + '</p>'; return; }
   var tabs = '<div class="fx-seg wx-tabs">' + WX_TABS.map(function(t) { return '<button data-tab="' + t[0] + '"' + (WX.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>';
-  var body = WX.tab === 'toss' ? wxToss(G) : WX.tab === 'games' ? wxScatter(G) : WX.tab === 'build' ? wxBuild(G) : WX.tab === 'player' ? wxPlayer(G) : WX.tab === 'table' ? wxTable(G) : wxOverview(G);
-  el.innerHTML = (WX.err ? '<p class="fx-note">' + _esc(WX.err) + '</p>' : '') + tabs + body;
+  var fa = document.activeElement, fk = fa && fa.dataset && fa.dataset.day ? '#wx-front [data-day="' + fa.dataset.day + '"][data-i="' + fa.dataset.i + '"]' : fa && fa.dataset && fa.dataset.kind ? '#wx-body [data-kind="' + fa.dataset.kind + '"]' : '';
+  front.innerHTML = wxFront(G);
+  var body = !WX.more ? '' : WX.tab === 'toss' ? wxToss(G) : WX.tab === 'games' ? wxScatter(G) : WX.tab === 'build' ? wxBuild(G) : WX.tab === 'player' ? wxPlayer(G) : WX.tab === 'table' ? wxTable(G) : wxOverview(G);
+  el.innerHTML = (WX.err ? '<p class="fx-note">' + _esc(WX.err) + '</p>' : '') + wxRest(G) + '<details class="tr-more" id="wx-more"' + (WX.more ? ' open' : '') + '><summary>More weather tools</summary>' + (WX.more ? tabs + body : '') + '</details>';
+  if (fk) { var fb = document.querySelector(fk); if (fb) fb.focus({ preventScroll: true }); }
+  document.getElementById('wx-more').addEventListener('toggle', function() { if (this.open !== WX.more) { WX.more = this.open; renderWeather(); var sm = document.querySelector('#wx-more summary'); if (sm) sm.focus({ preventScroll: true }); } });
+  var pickDay = function() { renderWeather(); document.getElementById('wx-say').textContent = WX.say + '. ' + (document.querySelector('.wx-ans-t span') || {}).textContent; };
+  front.querySelectorAll('[data-day]').forEach(function(b) { b.onclick = function() { WX.day[b.dataset.day] = +b.dataset.i; pickDay(); }; });
+  el.querySelectorAll('[data-kind]').forEach(function(b) { b.onclick = function() { var k = b.dataset.kind; WX.day = { t: +k[0], r: +k[1], w: +k[2] }; pickDay(); front.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
+  el.querySelector('.wx-players').onclick = wxPlayersInThis;
   document.querySelectorAll('#wx-venue button').forEach(function(b) { b.classList.toggle('on', b.dataset.v === WX.venue); });
   el.querySelectorAll('.wx-tabs button').forEach(function(b) { b.onclick = function() { WX.tab = b.dataset.tab; renderWeather(); }; });
   el.querySelectorAll('[data-wx]').forEach(function(c) {   // every control: data-wx="path" sets WX[path] and redraws
@@ -16902,6 +16830,221 @@ function lpvOpen(i, btn) {
     else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
   }, true);
 })();
+// ════ Trends, Chase & Defend: the front of each view. A headline worked out from the games on show (so it changes with the
+// Years and Team filters, and says so when there are too few), then the detail. The charts and full tables sit below it. ════
+var TR = { all: {}, band: { chase: null, def: null }, bandAll: false, chase: null, def: null };
+function _trRec(list) { var w = 0, l = 0; list.forEach(function(m) { if (m.Result === 'W') w++; else if (m.Result === 'L') l++; }); return { w: w, l: l, n: list.length, p: list.length ? Math.round(100 * w / list.length) : 0 }; }
+// is a's win rate really above b's? 1 yes, -1 the other way, 0 too close to call, null not enough games
+function _trEdge(a, b) {
+  if (a.n < 10 || b.n < 10) return null;
+  var d = 100 * a.w / a.n - 100 * b.w / b.n, need = Math.max(3, 100 * Math.sqrt(0.25 / a.n + 0.25 / b.n));
+  return d >= need ? 1 : d <= -need ? -1 : 0;
+}
+function _trEye(what, n) { return _esc((what + ' · ' + n + ' game' + (n === 1 ? '' : 's') + ' · ' + (yearFilterLabel() || 'since ' + firstSeason()) + (teamFilterLabel() ? ' · ' + teamFilterLabel() : '')).toUpperCase()); }
+function _trHero(eye, h, p, kpis) {
+  return '<section class="st-hero tr-hero"><div class="st-hero-l"><div class="st-eye">' + eye + '</div><h2>' + h + '</h2><p>' + p + '</p></div>' +
+    '<div class="st-hero-r"><div class="st-kpis' + (kpis.length === 3 ? ' k3' : '') + '">' + kpis.map(function(k) { return _stKpi(k[0], k[3] ? '<span class="tr-' + k[3] + '">' + k[1] + '</span>' : k[1], k[2]); }).join('') + '</div></div></section>';
+}
+function _trWon(r) { return 'won ' + r.w + ' of ' + r.n; }
+var _TR_FEW = 'There need to be at least 10 games of each kind. Try more seasons, or all XIs.';
+function _trCard(title, small, inner, cls) { return '<section class="st-card' + (cls ? ' ' + cls : '') + '"><h3>' + title + (small ? ' <small>' + small + '</small>' : '') + '</h3>' + inner + '</section>'; }
+
+// ── two things side by side, season by season. rows: { y, a, b } (null = no games)
+function _trYears(id, rows, la, lb, fmt, max) {
+  var show = TR.all[id] ? rows : rows.slice(0, 8);
+  var bar = function(v, c) { return '<i class="' + c + '" style="width:' + (v == null ? 0 : Math.max(1, Math.round(100 * v / max))) + '%"></i>'; };
+  return '<div class="tr-key"><span><i class="a"></i>' + la + '</span><span><i class="b"></i>' + lb + '</span></div>' +
+    show.map(function(r) {
+      return '<div class="tr-yr"><b>' + r.y + '</b><span class="tr-yb" aria-hidden="true">' + bar(r.a, 'a') + bar(r.b, 'b') + '</span><b class="tr-n a"><span class="sr-only">' + la + ' </span>' + (r.a == null ? '–' : fmt(r.a)) + '</b><b class="tr-n b"><span class="sr-only">' + lb + ' </span>' + (r.b == null ? '–' : fmt(r.b)) + '</b></div>';
+    }).join('') +
+    (rows.length > 8 ? '<button type="button" class="tr-all" aria-expanded="' + !!TR.all[id] + '" onclick="trMore(\'' + id + '\')">' + (TR.all[id] ? 'Show fewer' : 'All ' + rows.length + ' seasons') + '</button>' : '');
+}
+function trMore(id) {
+  TR.all[id] = !TR.all[id]; TR.draw[id]();
+  var b = document.querySelector('#tr-' + id + ' .tr-all'); if (b) b.focus({ preventScroll: true });
+}
+TR.draw = {};
+function _trSeasons(m, isA, isB) {
+  return Array.from(new Set(m.map(function(r) { return r.Date.slice(0, 4); }))).sort().reverse().map(function(y) {
+    var ym = m.filter(function(r) { return r.Date.slice(0, 4) === y; }), a = _trRec(ym.filter(isA)), b = _trRec(ym.filter(isB));
+    return { y: y, a: a.n ? a.p : null, b: b.n ? b.p : null, ra: a, rb: b };
+  });
+}
+// " It’s been true in 4 of the last 5 seasons."
+function _trHeld(rows, dir) {
+  var R = rows.filter(function(r) { return r.ra.n >= 3 && r.rb.n >= 3; }).slice(0, 5); if (R.length < 3) return '';
+  var k = R.filter(function(r) { return dir * (r.ra.w / r.ra.n - r.rb.w / r.rb.n) > 0; }).length;
+  return k * 2 > R.length ? ' It’s been true in ' + k + ' of the last ' + R.length + ' seasons.' : ' It’s only been true in ' + k + ' of the last ' + R.length + ' seasons, though.';
+}
+var _trPct = function(v) { return v + '%'; };
+function _trMax(rows) { return Math.max.apply(null, rows.map(function(r) { return Math.max(r.a || 0, r.b || 0); }).concat([1])); }
+function _trAvg(list, f) { return list.length ? Math.round(list.reduce(function(s, r) { return s + (r[f] || 0); }, 0) / list.length) : '–'; }
+function _trScores(la, A, lb, B) {   // what we score and concede, two ways
+  var box = function(l, L) { return '<div class="tr-box"><small>' + l + '</small><b>' + _trAvg(L, 'Runs Scored') + '</b><small>they make ' + _trAvg(L, 'Runs Conceded') + '</small></div>'; };
+  return _trCard('What we score', 'average total', '<div class="tr-boxes">' + box(la, A) + box(lb, B) + '</div>');
+}
+function _trLinks(items) {
+  return _trCard('Also in Trends', '', items.map(function(x) { return '<button type="button" class="tr-link" onclick="navViewGo(\'trends\',\'' + x[0] + '\')"><b>' + x[1] + '</b><span>' + x[2] + '<small>' + x[3] + '</small></span>' + _stIco(_ST_ARROW, 14) + '</button>'; }).join(''));
+}
+
+// ── Bat first vs second
+function trTossFront(m) {
+  var el = document.getElementById('tr-bf'); if (!el) return; TR.draw.bf = function() { trTossFront(m); };
+  var isF = function(r) { return r['Bat/Field First'] === 'Field'; }, isB = function(r) { return r['Bat/Field First'] === 'Bat'; };
+  var F = m.filter(isF), B = m.filter(isB), f = _trRec(F), b = _trRec(B), e = _trEdge(f, b), rows = _trSeasons(m, isF, isB);
+  var h = e === null ? 'Not enough games to call it' : e > 0 ? 'Win the toss, field first' : e < 0 ? 'Win the toss, bat first' : 'The toss hardly matters';
+  var p = e === null ? _TR_FEW : e > 0 ? 'We win more when we field first.' + _trHeld(rows, 1) : e < 0 ? 'We win more when we bat first.' + _trHeld(rows, -1) : 'There’s too little between batting first and fielding first to call it.';
+  var ha = m.filter(function(r) { return r['Home/Away'] === 'Home'; }), aw = m.filter(function(r) { return r['Home/Away'] === 'Away'; }), cl = _trClose(m);
+  el.innerHTML = _trHero(_trEye('The toss', f.n + b.n), h, p, [['Fielding first', f.p + '%', _trWon(f)], ['Batting first', b.p + '%', _trWon(b)]]) +
+    '<div class="tr-grid"><div>' + _trCard('Season by season', 'win percentage', _trYears('bf', rows, 'Fielding first', 'Batting first', _trPct, _trMax(rows))) + '</div><div>' + _trScores('When we bat first', B, 'When we chase', F) +
+    _trLinks([['close', _trRec(cl.close).p + '%', 'Won in close games', _trRec(cl.other).p + '% when it isn’t close'], ['homeaway', _trRec(ha).p + '%', 'Won at home', _trRec(aw).p + '% away']]) + '</div></div>';
+}
+// ── Home vs away
+function trHomeFront(m) {
+  var el = document.getElementById('tr-ha'); if (!el) return; TR.draw.ha = function() { trHomeFront(m); };
+  var isH = function(r) { return r['Home/Away'] === 'Home'; }, isA = function(r) { return r['Home/Away'] === 'Away'; };
+  var H = m.filter(isH), A = m.filter(isA), h = _trRec(H), a = _trRec(A), e = _trEdge(h, a), rows = _trSeasons(m, isH, isA);
+  el.innerHTML = _trHero(_trEye('Home and away', h.n + a.n), e === null ? 'Not enough games to call it' : e > 0 ? 'We’re better at home' : e < 0 ? 'We’re better away' : 'Home or away, it’s much the same',
+      e === null ? _TR_FEW : e > 0 ? 'We win more at home than on the road.' + _trHeld(rows, 1) : e < 0 ? 'We win more on the road than at home.' + _trHeld(rows, -1) : 'There’s too little between them to call it.',
+      [['At home', h.p + '%', _trWon(h)], ['Away', a.p + '%', _trWon(a)]]) +
+    '<div class="tr-grid"><div>' + _trCard('Season by season', 'win percentage', _trYears('ha', rows, 'Home', 'Away', _trPct, _trMax(rows))) + '</div><div>' + _trScores('At home', H, 'Away', A) + '</div></div>';
+}
+// ── Net run rate
+function trNrrFront(m) {
+  var el = document.getElementById('tr-nrr'); if (!el) return; TR.draw.nrr = function() { trNrrFront(m); };
+  var rate = function(L, r, o) { var ov = L.reduce(function(s, x) { return s + _ovDec(x[o]); }, 0); return ov ? L.reduce(function(s, x) { return s + (x[r] || 0); }, 0) / ov : null; };
+  var f = rate(m, 'Runs Scored', 'Overs Batted'), a = rate(m, 'Runs Conceded', 'Overs Bowled'); if (f == null || a == null) { el.innerHTML = '<div class="st-none big">No overs recorded for these games.</div>'; return; }
+  var d = f - a, f2 = function(v) { return v.toFixed(2); };
+  var rows = _trSeasons(m, function() { return true; }, function() { return true; }).map(function(r) { var L = m.filter(function(x) { return x.Date.slice(0, 4) === r.y; }); return { y: r.y, a: rate(L, 'Runs Scored', 'Overs Batted'), b: rate(L, 'Runs Conceded', 'Overs Bowled') }; });
+  el.innerHTML = _trHero(_trEye('Run rate', m.length), d >= 0.1 ? 'We score faster than we concede' : d <= -0.1 ? 'They score faster than we do' : 'There’s next to nothing in it', 'Runs an over, across every game. Net run rate is one minus the other.',
+      [['We score', f2(f), 'an over'], ['We concede', f2(a), 'an over'], ['Net run rate', (d > 0 ? '+' : d < 0 ? '−' : '') + f2(Math.abs(d)), '', d >= 0.1 ? 'good' : d <= -0.1 ? 'bad' : '']]) +
+    _trCard('Season by season', 'runs an over', _trYears('nrr', rows, 'We score', 'We concede', f2, _trMax(rows)));
+}
+// ── Close games: decided by 20 runs or fewer, or 2 wickets or fewer
+function _closeMargin(r) {
+  if (r.Result !== 'W' && r.Result !== 'L') return null;
+  var bat = r['Bat/Field First'] === 'Bat', s = r['Runs Scored'] || 0, c = r['Runs Conceded'] || 0, runs = bat === (r.Result === 'W');
+  var n = runs ? (bat ? s - c : c - s) : 10 - ((bat ? r['Wickets Taken'] : r['Wickets Lost']) || 0);
+  return { margin: n, marginLabel: n + (runs ? ' run' : ' wicket') + (n !== 1 ? 's' : ''), hesslesBatFirst: bat, isClose: n <= (runs ? 20 : 2) };
+}
+function _trClose(m) {
+  var o = { close: [], other: [] };
+  m.forEach(function(r) { var c = _closeMargin(r); if (!c) return; if (c.isClose) o.close.push(Object.assign({}, r, c)); else o.other.push(r); });
+  return o;
+}
+function trCloseFront(close, other) {
+  var el = document.getElementById('tr-close'); if (!el) return;
+  var c = _trRec(close), o = _trRec(other), e = _trEdge(c, o);
+  var top = close.filter(function(m) { return m.margin >= 0; }).sort(function(a, b) { return a.margin - b.margin || (/run/.test(a.marginLabel) ? 0 : 1) - (/run/.test(b.marginLabel) ? 0 : 1) || (a.Date < b.Date ? 1 : -1); }).slice(0, 6);
+  el.innerHTML = _trHero(_trEye('Close games', c.n), e === null ? 'Not enough games to call it' : e > 0 ? 'We hold our nerve' : e < 0 ? 'The tight ones get away from us' : 'Close or not, we win about as often',
+      e === null ? _TR_FEW : 'Close means decided by 20 runs or fewer, or by 2 wickets or fewer.', [['In close games', c.p + '%', _trWon(c)], ['In the rest', o.p + '%', _trWon(o)]]) +
+    (top.length ? _trCard('Closest of all', 'our total', top.map(function(m) { return _trGame(m, m['Runs Scored'], _trTop(m)); }).join(''), 'tr-list') : '');
+}
+
+// ── one game as a row: the big number, who and when, and how it ended
+function _trGame(m, big, sub) {
+  var won = m.Result === 'W', mg = _mcMargin(m); if (/-/.test(mg)) mg = '';   // the score and result don't add up (a revised target, or a slip in an old book)
+  return '<button type="button" class="tr-game" onclick="' + _stMC(m) + '"><b class="tr-big">' + big + '</b><span class="tr-gm"><b>' + _esc(_stShort(m.Opponent)) + ', ' + _esc(m.Team) + ' XI</b><small>' + (sub ? _esc(sub) + ' · ' : '') + _shortDate(m.Date) + '</small></span>' +
+    '<span class="' + (won ? 'tr-good' : m.Result === 'L' ? 'tr-bad' : '') + '">' + (won ? 'Won' : m.Result === 'L' ? 'Lost' : 'Drawn') + (mg ? '<small>' + mg.replace(/wicket/, 'wkt') + '</small>' : '') + '</span></button>';
+}
+function _trTop(m) {   // our top scorer that day
+  var t = CRICKET_DATA.batting.filter(function(b) { return b.Date === m.Date && b.Team === m.Team && b.Opponent === m.Opponent && b.Dismissal !== 'DNB' && typeof b.Runs === 'number'; }).sort(function(a, b) { return b.Runs - a.Runs; })[0];
+  return t ? t.Batter + ' ' + t.Runs + (/not out/i.test(t.Dismissal || '') ? '*' : '') : '';
+}
+
+// ── Chasing and defending, by the size of the total
+function _trOften(p) {
+  if (p < 5) return 'hardly ever'; if (p > 95) return 'nearly every time';
+  var W = [[10, 'one time in ten'], [20, 'one time in five'], [25, 'one time in four'], [33, 'one time in three'], [40, 'four times in ten'], [50, 'half the time'], [60, 'six times in ten'], [67, 'two times in three'], [70, 'seven times in ten'], [75, 'three times in four'], [80, 'eight times in ten'], [90, 'nine times in ten']];
+  return W.reduce(function(a, b) { return Math.abs(b[0] - p) < Math.abs(a[0] - p) ? b : a; })[1];
+}
+// the total where it turns: the first band we lose more than we win (chasing), or win at least half (defending)
+function _trTurn(B, def) {
+  var sum = function(L) { var w = 0, n = 0; L.forEach(function(b) { w += b.won; n += b.played; }); return { w: w, n: n, p: n ? Math.round(100 * w / n) : 0 }; };
+  for (var i = 1; i < B.length; i++) {
+    if (B[i].played < 5 || (def ? B[i].wp < 50 : B[i].wp >= 50)) continue;
+    var lo = sum(B.slice(0, i)), hi = sum(B.slice(i)), good = def ? hi : lo, bad = def ? lo : hi;
+    return lo.n >= 10 && hi.n >= 10 && good.p >= 55 && bad.p <= 45 ? { at: B[i].min, lo: lo, hi: hi } : null;
+  }
+  return null;
+}
+function trRunsFront(kind, B, won, lost) {
+  TR[kind] = [B, won, lost]; if (TR.band[kind] != null && !B[TR.band[kind]]) TR.band[kind] = null;
+  _trRunsDraw(kind);
+}
+function _trRunsDraw(kind) {
+  var el = document.getElementById('tr-' + kind), D = TR[kind]; if (!el || !D) return;
+  var B = D[0], won = D[1], lost = D[2], def = kind === 'def', key = def ? 'Runs Scored' : 'Runs Conceded', all = _trRec(won.concat(lost)), t = _trTurn(B, def);
+  if (!all.n) { el.innerHTML = '<div class="st-none big">No games like that with these filters.</div>'; return; }
+  var few = all.n < 10, h, p, k;
+  if (t && !def) { h = 'Keep them under ' + t.at + ' and we win'; p = 'Below that we chase it down ' + _trOften(t.lo.p) + '. From ' + t.at + ' up, it’s ' + _trOften(t.hi.p) + '.'; k = [['Chasing under ' + t.at, t.lo.p + '%', _trWon(t.lo), 'good'], ['Chasing ' + t.at + ' or more', t.hi.p + '%', _trWon(t.hi), 'bad']]; }
+  else if (t) { h = 'Get to ' + t.at + ' and we usually win'; p = 'With ' + t.at + ' or more on the board we win ' + _trOften(t.hi.p) + '. With less, it’s ' + _trOften(t.lo.p) + '.'; k = [['Defending ' + t.at + ' or more', t.hi.p + '%', _trWon(t.hi), 'good'], ['Defending under ' + t.at, t.lo.p + '%', _trWon(t.lo), 'bad']]; }
+  else { h = few ? 'Not enough games to call it' : def ? 'We defend our total ' + _trOften(all.p) : 'We chase it down ' + _trOften(all.p); p = few ? 'There need to be at least 10 games. Try more seasons, or all XIs.' : 'There’s no one total where it clearly turns.';
+    k = [[def ? 'Defending' : 'Chasing', all.p + '%', _trWon(all)], [def ? 'We post' : 'Target', _trAvg(won.concat(lost), key), 'on average']]; }
+  var sel = TR.band[kind], band = '';
+  if (sel != null) {
+    var b = B[sel], G = b.games.slice().sort(function(x, y) { return x.Date < y.Date ? 1 : -1; }), show = TR.bandAll ? G : G.slice(0, 5);
+    band = '<div class="tr-band" tabindex="-1"><h4>' + (def ? 'Totals' : 'Targets') + ' ' + (b.max > 900 ? 'of ' + b.min + ' or more' : b.min ? 'of ' + b.min + ' to ' + b.max : 'under 100') + ' <small>won ' + b.won + ' of ' + b.played + '</small></h4>' +
+      show.map(function(m) { return _trGame(m, m[key], ''); }).join('') + (G.length > 5 ? '<button type="button" class="tr-all" onclick="trBandAll(\'' + kind + '\')">' + (TR.bandAll ? 'Show fewer' : 'All ' + G.length + ' games') + '</button>' : '') + '</div>';
+  }
+  var bars = '<div class="tr-bars">' + B.map(function(b, i) {
+    var lab = b.max > 900 ? b.min + '+' : b.min ? b.min + '+' : '&lt;100';
+    return '<button type="button" class="tr-bar ' + (b.wp >= 50 ? 'good' : 'bad') + '" aria-pressed="' + (sel === i) + '" aria-label="' + (b.max > 900 ? b.min + ' or more' : b.min + ' to ' + b.max) + ': won ' + b.wp + '% of ' + b.played + ' games" onclick="trBand(\'' + kind + '\',' + i + ')"><b>' + b.wp + '%</b><i style="height:' + Math.max(3, Math.round(b.wp * 1.3)) + 'px"></i><span>' + lab + '<small>' + b.played + '</small></span></button>';
+  }).join('') + '</div><p class="tr-note">The small number is games played. Tap a bar for those games.</p>';
+  var L1 = def ? won.filter(function(m) { return m['Runs Scored'] >= m['Runs Conceded']; }).sort(function(a, b) { return (a[key] || 0) - (b[key] || 0); }) : won.slice().sort(function(a, b) { return (b[key] || 0) - (a[key] || 0); });
+  var L2 = def ? lost.slice().sort(function(a, b) { return (b[key] || 0) - (a[key] || 0); }) : lost.slice().sort(function(a, b) { return (a['Runs Conceded'] - a['Runs Scored']) - (b['Runs Conceded'] - b['Runs Scored']); });
+  var list = function(t2, L) { return L.length ? _trCard(t2, def ? 'our total' : 'target', L.slice(0, 5).map(function(m) { return _trGame(m, m[key], _trTop(m)); }).join(''), 'tr-list') : ''; };
+  el.innerHTML = _trHero(_trEye(def ? 'Defending' : 'Chasing', all.n), h, p, k) + _trCard(def ? 'How often we defend it' : 'How often we chase it', def ? 'by our total' : 'by target', bars + band) +
+    '<div class="tr-grid even"><div>' + list(def ? 'Lowest totals defended' : 'Biggest chases', L1) + '</div><div>' + list(def ? 'Not quite enough' : 'The ones that got away', L2) + '</div></div>';
+}
+function trBand(kind, i) {
+  TR.band[kind] = TR.band[kind] === i ? null : i; TR.bandAll = false; _trRunsDraw(kind);
+  var b = document.querySelectorAll('#tr-' + kind + ' .tr-bar')[i]; if (b) b.focus({ preventScroll: true });
+}
+function trBandAll(kind) { TR.bandAll = !TR.bandAll; _trRunsDraw(kind); var b = document.querySelector('#tr-' + kind + ' .tr-band .tr-all'); if (b) b.focus({ preventScroll: true }); }
+
+// ════ Weather: pick Saturday's forecast, see how we've done on days like it ════
+var WX_DAY = { t: [[null, 14, 'Cold', 'under 14°'], [14, 20, 'Mild', '14 to 20°'], [20, null, 'Warm', '20° and up']], r: [[null, 0.1, 'Dry', 'none all day'], [0.1, null, 'Wet', 'any rain']], w: [[null, 20, 'Calm', 'under 20'], [20, 30, 'Breezy', '20 to 30'], [30, null, 'Windy', '30 km/h up']] };
+WX.day = null; WX.more = false;
+function _wxDayI(k, v) { var c = WX_DAY[k]; for (var i = 0; i < c.length; i++) if ((c[i][0] == null || v >= c[i][0]) && (c[i][1] == null || v < c[i][1])) return i; return 0; }
+function _wxDays(G) { var o = {}; G.forEach(function(x) { var k = [_wxDayI('t', x.w.t), _wxDayI('r', x.w.r), _wxDayI('w', x.w.w)].join(''); (o[k] = o[k] || []).push(x.m); }); return o; }
+function wxFront(G) {
+  var days = _wxDays(G), avg = _trRec(G.map(function(x) { return x.m; }));
+  if (!WX.day) { var top = Object.keys(days).sort(function(a, b) { return days[b].length - days[a].length; })[0]; WX.day = { t: +top[0], r: +top[1], w: +top[2] }; }   // starts on the weather we play in most
+  var D = WX.day, me = '' + D.t + D.r + D.w, L = days[me] || [], r = _trRec(L), few = r.n < 15, up = r.p >= avg.p + 5, down = r.p <= avg.p - 5;
+  var row = function(k, name) { return '<div class="wx-pick" role="group" aria-label="' + name + '"><span>' + name + '</span><div>' + WX_DAY[k].map(function(c, i) { return '<button type="button" data-day="' + k + '" data-i="' + i + '" aria-pressed="' + (D[k] === i) + '">' + c[2] + '<small>' + c[3] + '</small></button>'; }).join('') + '</div></div>'; };
+  var B = L.filter(function(m) { return m['Bat/Field First'] === 'Bat'; }), F = L.filter(function(m) { return m['Bat/Field First'] === 'Field'; }), b = _trRec(B), f = _trRec(F);
+  var enough = b.n >= 20 && f.n >= 20, call = enough && Math.abs(b.p - f.p) >= 10 ? (b.p > f.p ? 'bat' : 'field') : '';
+  var first = L.map(function(m) { return m['Bat/Field First'] === 'Bat' ? m['Runs Scored'] : m['Runs Conceded']; }).filter(_fxNum), par = first.length >= 5 ? Math.round(first.reduce(function(s, v) { return s + v; }, 0) / first.length) : '–';
+  WX.say = r.n ? (few ? 'Too few games to say' : up ? 'Our kind of day' : down ? 'We’ve struggled in this' : 'About our usual') : 'We’ve never played in this';
+  var rec = 'Won ' + r.w + ', lost ' + r.l + ' of ' + r.n + ' game' + (r.n === 1 ? '' : 's');
+  var box = function(l, v, s, on) { return '<div class="tr-box' + (on ? ' on' : '') + '"><small>' + l + '</small><b>' + v + '</b><small>' + s + '</small></div>'; };
+  return '<section class="st-hero tr-hero wx-day"><div class="st-hero-l"><h2>What’s Saturday looking like?</h2>' + row('t', 'Temp') + row('r', 'Rain') + row('w', 'Wind') + '</div>' +
+      '<div class="wx-ans"><div class="wx-ans-t"><div><b>' + WX.say + '</b><span>' + rec + '</span></div>' + (r.n ? '<b class="wx-ans-p">' + r.p + '<small>%</small></b>' : '') + '</div>' +
+      '<div class="wx-meter" aria-hidden="true"><i class="' + (few ? '' : up ? 'good' : down ? 'bad' : 'mid') + '" style="width:' + r.p + '%"></i><s style="left:' + avg.p + '%"></s></div><p>Won in this weather. The marker is our ' + avg.p + '% average.</p></div></section>' +
+    _trCard('If we win the toss', '', '<p class="wx-toss">' + (call === 'bat' ? 'Bat first' : call === 'field' ? 'Field first' : enough ? 'No clear edge either way' : 'Not enough games to call it') + '</p><div class="tr-boxes k3">' +
+      box('Batting first', b.n ? b.p + '%' : '–', _trWon(b), call === 'bat') + box('Fielding first', f.n ? f.p + '%' : '–', _trWon(f), call === 'field') + box('Par score', par, 'average') + '</div>');
+}
+function _wxDayName(k) { return WX_DAY.t[+k[0]][2] + ', ' + WX_DAY.r[+k[1]][2].toLowerCase() + ', ' + WX_DAY.w[+k[2]][2].toLowerCase(); }
+function wxRest(G) {
+  var days = _wxDays(G), avg = _trRec(G.map(function(x) { return x.m; })), me = '' + WX.day.t + WX.day.r + WX.day.w;
+  var list = Object.keys(days).filter(function(k) { return days[k].length >= 20; }).map(function(k) { return { k: k, r: _trRec(days[k]) }; }).sort(function(a, b) { return b.r.p - a.r.p || b.r.n - a.r.n; });
+  var max = Math.max.apply(null, list.map(function(x) { return x.r.p; }).concat([avg.p])) * 1.15;
+  var kinds = list.length > 2 ? _trCard('Every kind of day', 'win percentage, games', list.map(function(x) {
+    return '<button type="button" class="wx-kind' + (x.k === me ? ' on' : '') + '" data-kind="' + x.k + '"><span>' + _wxDayName(x.k) + '</span><span class="wx-kb" aria-hidden="true"><i style="width:' + Math.round(100 * x.r.p / max) + '%"></i><s style="left:' + (100 * avg.p / max).toFixed(1) + '%"></s></span><b>' + x.r.p + '%</b><small>' + x.r.n + '<span class="sr-only"> games</span></small></button>';
+  }).join('') + '<p class="tr-note">Kinds of day we’ve played in at least 20 times. The line is our ' + avg.p + '% average.</p>') : '';
+  // the wind: the one thing in the weather that makes a real difference to us
+  var W = WX_BUCKETS.w.cuts.map(function(c, i) { return _trRec(G.filter(function(x) { return _wxBucket('w', x.w.w) === i; }).map(function(x) { return x.m; })); }), g = W[3], bad = g.n >= 15 && g.p <= avg.p - 8;
+  var lab = ['Under 15', '15 to 24', '25 to 34', '35 and up'];
+  var wind = _trCard(bad ? 'A gale is the one that beats us' : 'What the wind does', 'top wind, km/h', '<p class="wx-lead-p">' + (bad ? 'When the wind gets to 35 km/h we’ve won just ' + g.w + ' of ' + g.n + '. Our average is ' + avg.p + '%.' : 'How often we win as it picks up.') + '</p>' +
+    '<div class="tr-bars wind"><s style="bottom:' + (45 + avg.p * 1.4).toFixed(0) + 'px"></s>' + W.map(function(r, i) { return '<div class="tr-bar ' + (i === 3 && bad ? 'bad' : r.n < 10 ? 'few' : 'mid') + '"><b>' + (r.n ? r.p + '%' : '–') + '</b><i style="height:' + Math.max(3, Math.round(r.p * 1.4)) + 'px"></i><span>' + lab[i] + '<small>' + r.n + '</small></span></div>'; }).join('') + '</div><p class="tr-note">Win percentage. The dashed line is our average, and the small number is games played.</p>');
+  return '<button type="button" class="tr-all wx-players">How each player goes in this weather</button><div class="tr-grid even"><div>' + kinds + '</div><div>' + wind + '</div></div>';
+}
+function wxPlayersInThis() {
+  ['t', 'r', 'w'].forEach(function(k) { var c = WX_DAY[k][WX.day[k]]; WX.cond[k] = [c[0], c[1]]; });
+  WX.tab = 'build'; WX.more = true; renderWeather();
+  var m = document.getElementById('wx-more'); if (m) { m.scrollIntoView({ behavior: 'smooth', block: 'start' }); m.querySelector('summary').focus({ preventScroll: true }); }
+}
 </script>
 </body>
 </html>

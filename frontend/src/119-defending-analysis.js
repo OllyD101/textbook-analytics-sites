@@ -7,20 +7,7 @@ function renderDefending() {
 
   const won  = defending.filter(r=>r.Result==='W');
   const lost = defending.filter(r=>r.Result==='L');
-  const winPct    = defending.length ? Math.round(won.length/defending.length*100) : 0;
-  const avgScore  = defending.length ? Math.round(defending.reduce((s,r)=>s+(r['Runs Scored']||0),0)/defending.length)   : 0;
-  const avgConc   = defending.length ? Math.round(defending.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/defending.length) : 0;
-  const highScore = defending.length ? Math.max(...defending.map(r=>r['Runs Scored']||0)) : 0;
-  const lowestDef = won.length       ? Math.min(...won.map(r=>r['Runs Scored']||0))       : 0;
 
-  document.getElementById('defend-kpis').innerHTML = `
-    <div class="kpi"><div class="kpi-val">${defending.length}</div><div class="kpi-label">Defending Games</div></div>
-    <div class="kpi green"><div class="kpi-val">${won.length}</div><div class="kpi-label">Successful Defences</div></div>
-    <div class="kpi red"><div class="kpi-val" style="color:var(--red)">${lost.length}</div><div class="kpi-label">Failed Defences</div></div>
-    <div class="kpi amber"><div class="kpi-val">${winPct}%</div><div class="kpi-label">Defence Win Rate</div></div>
-    <div class="kpi blue"><div class="kpi-val">${avgScore}</div><div class="kpi-label">Avg Score Posted</div></div>
-    <div class="kpi purple"><div class="kpi-val">${lowestDef}</div><div class="kpi-label">Lowest Score Defended</div></div>
-  `;
 
   const bands = [
     {label:'< 100',  min:0,   max:99},
@@ -43,6 +30,7 @@ function renderDefending() {
     return {...b, played:games.length, won:w.length, lost:l.length, wp, avgS, avgC, avgMgn, games};
   }).filter(b=>b.played>0);
   _defBandData = bandData;
+  trRunsFront('def', bandData, won, lost);
 
   makeChart('chartDefWR',{type:'bar',data:{
     labels:bandData.map(b=>b.label),

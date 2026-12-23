@@ -33,11 +33,11 @@
  },
  "chasing": {
   "active": true,
-  "buttons": 19,
+  "buttons": 50,
   "canvases": 4,
-  "chars": 801,
-  "elements": 9194,
-  "sha1": "670030761619"
+  "chars": 1326,
+  "elements": 9424,
+  "sha1": "a58788cd3a1b"
  },
  "compare": {
   "active": true,
@@ -153,11 +153,11 @@
  },
  "trends": {
   "active": true,
-  "buttons": 8,
+  "buttons": 19,
   "canvases": 10,
-  "chars": 1412,
-  "elements": 2040,
-  "sha1": "56408edccd72"
+  "chars": 1034,
+  "elements": 2355,
+  "sha1": "3e2dbdb71d22"
  },
  "watch": {
   "active": true,
@@ -169,10 +169,10 @@
  },
  "weather": {
   "active": true,
-  "buttons": 21,
+  "buttons": 32,
   "canvases": 0,
-  "chars": 1725,
-  "elements": 212,
-  "sha1": "1fc81ca98f7e"
+  "chars": 1967,
+  "elements": 239,
+  "sha1": "917589e26200"
  }
 }

@@ -51,25 +51,8 @@ function renderBatFirst() {
   const batFirst  = m.filter(r=>r['Bat/Field First']==='Bat');
   const fieldFirst = m.filter(r=>r['Bat/Field First']==='Field');
 
-  const bf_w   = batFirst.filter(r=>r.Result==='W').length;
-  const ff_w   = fieldFirst.filter(r=>r.Result==='W').length;
-  const bf_avg = batFirst.length  ? Math.round(batFirst.reduce((s,r)=>s+(r['Runs Scored']||0),0)/batFirst.length)  : 0;
-  const ff_avg = fieldFirst.length? Math.round(fieldFirst.reduce((s,r)=>s+(r['Runs Scored']||0),0)/fieldFirst.length): 0;
-  const bf_pct = batFirst.length  ? Math.round(bf_w/batFirst.length*100)  : 0;
-  const ff_pct = fieldFirst.length? Math.round(ff_w/fieldFirst.length*100): 0;
-  const bf_con = batFirst.length  ? Math.round(batFirst.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/batFirst.length)  : 0;
-  const ff_con = fieldFirst.length? Math.round(fieldFirst.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/fieldFirst.length): 0;
 
-  document.getElementById('bf-kpis').innerHTML = `
-    <div class="kpi green"><div class="kpi-val">${bf_pct}%</div><div class="kpi-label">Win % Batting First</div></div>
-    <div class="kpi blue"><div class="kpi-val">${ff_pct}%</div><div class="kpi-label">Win % Fielding First</div></div>
-    <div class="kpi"><div class="kpi-val">${bf_avg}</div><div class="kpi-label">Avg Score Bat First</div></div>
-    <div class="kpi amber"><div class="kpi-val">${ff_avg}</div><div class="kpi-label">Avg Score Field First</div></div>
-    <div class="kpi"><div class="kpi-val">${bf_con}</div><div class="kpi-label">Avg Conceded Bat First</div></div>
-    <div class="kpi"><div class="kpi-val">${ff_con}</div><div class="kpi-label">Avg Conceded Field First</div></div>
-    <div class="kpi"><div class="kpi-val">${batFirst.length}</div><div class="kpi-label">Times Batted First</div></div>
-    <div class="kpi"><div class="kpi-val">${fieldFirst.length}</div><div class="kpi-label">Times Fielded First</div></div>
-  `;
+  trTossFront(m);
 
   const years = [...new Set(m.map(r=>r.Date.slice(0,4)))].sort();
 

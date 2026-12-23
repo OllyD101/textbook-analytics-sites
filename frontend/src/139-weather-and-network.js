@@ -123,12 +123,21 @@ function renderWeather() {
     document.getElementById('wx-xi').onchange = function() { WX.xi = this.value; renderWeather(); };
     document.getElementById('wx-from').onchange = function() { WX.from = this.value; renderWeather(); };
   }
-  if (!WX.data) { el.innerHTML = '<p class="fx-empty">Loading the weather…</p>'; wxLoad(); return; }
+  var front = document.getElementById('wx-front');
+  if (!WX.data) { front.innerHTML = ''; el.innerHTML = '<p class="fx-empty">Loading the weather…</p>'; wxLoad(); return; }
   var G = _wxGames();
-  if (!G.length) { el.innerHTML = '<p class="fx-empty">' + (WX.err || 'No weather yet for these games. It fills in after the nightly update runs.') + '</p>'; return; }
+  if (!G.length) { front.innerHTML = ''; el.innerHTML = '<p class="fx-empty">' + (WX.err || 'No weather yet for these games. It fills in after the nightly update runs.') + '</p>'; return; }
   var tabs = '<div class="fx-seg wx-tabs">' + WX_TABS.map(function(t) { return '<button data-tab="' + t[0] + '"' + (WX.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>';
-  var body = WX.tab === 'toss' ? wxToss(G) : WX.tab === 'games' ? wxScatter(G) : WX.tab === 'build' ? wxBuild(G) : WX.tab === 'player' ? wxPlayer(G) : WX.tab === 'table' ? wxTable(G) : wxOverview(G);
-  el.innerHTML = (WX.err ? '<p class="fx-note">' + _esc(WX.err) + '</p>' : '') + tabs + body;
+  var fa = document.activeElement, fk = fa && fa.dataset && fa.dataset.day ? '#wx-front [data-day="' + fa.dataset.day + '"][data-i="' + fa.dataset.i + '"]' : fa && fa.dataset && fa.dataset.kind ? '#wx-body [data-kind="' + fa.dataset.kind + '"]' : '';
+  front.innerHTML = wxFront(G);
+  var body = !WX.more ? '' : WX.tab === 'toss' ? wxToss(G) : WX.tab === 'games' ? wxScatter(G) : WX.tab === 'build' ? wxBuild(G) : WX.tab === 'player' ? wxPlayer(G) : WX.tab === 'table' ? wxTable(G) : wxOverview(G);
+  el.innerHTML = (WX.err ? '<p class="fx-note">' + _esc(WX.err) + '</p>' : '') + wxRest(G) + '<details class="tr-more" id="wx-more"' + (WX.more ? ' open' : '') + '><summary>More weather tools</summary>' + (WX.more ? tabs + body : '') + '</details>';
+  if (fk) { var fb = document.querySelector(fk); if (fb) fb.focus({ preventScroll: true }); }
+  document.getElementById('wx-more').addEventListener('toggle', function() { if (this.open !== WX.more) { WX.more = this.open; renderWeather(); var sm = document.querySelector('#wx-more summary'); if (sm) sm.focus({ preventScroll: true }); } });
+  var pickDay = function() { renderWeather(); document.getElementById('wx-say').textContent = WX.say + '. ' + (document.querySelector('.wx-ans-t span') || {}).textContent; };
+  front.querySelectorAll('[data-day]').forEach(function(b) { b.onclick = function() { WX.day[b.dataset.day] = +b.dataset.i; pickDay(); }; });
+  el.querySelectorAll('[data-kind]').forEach(function(b) { b.onclick = function() { var k = b.dataset.kind; WX.day = { t: +k[0], r: +k[1], w: +k[2] }; pickDay(); front.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
+  el.querySelector('.wx-players').onclick = wxPlayersInThis;
   document.querySelectorAll('#wx-venue button').forEach(function(b) { b.classList.toggle('on', b.dataset.v === WX.venue); });
   el.querySelectorAll('.wx-tabs button').forEach(function(b) { b.onclick = function() { WX.tab = b.dataset.tab; renderWeather(); }; });
   el.querySelectorAll('[data-wx]').forEach(function(c) {   // every control: data-wx="path" sets WX[path] and redraws
