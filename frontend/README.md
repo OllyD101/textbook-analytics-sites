@@ -6,6 +6,7 @@ more; the name is the topic. Everything is one script, so a function in one file
 | Looking for | Files |
 |---|---|
 | Page layout and styles | `010-styles.css`, `020-body.html` (its styles come later, so they win) |
+| Games and catches: the one count every page uses | `games-played` (`gamesByPlayer`), `getSqFieldingRows` in `stat-query-sums` |
 | Loading data, filters, building pages | `data-loading`, `filters-and-xis`, `page-building` |
 | Moving between pages | `page-switching`, `menu-sections`, `addresses-and-back`, `phone-menu`, `phone-bar`, `phone-bar-lens`, `edge-swipe` |
 | Search and questions | `search`, `header-search`, `home-search-answers`, `ask-a-question`, `stat-query-sums`, `stat-query-page` |

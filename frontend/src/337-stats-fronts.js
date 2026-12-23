@@ -29,10 +29,8 @@ function _stRows(cat, yr, team) {
   });
 }
 function _stGames(yr, team) {
-  var g = {};
-  CRICKET_DATA.batting.concat(CRICKET_DATA.bowling).forEach(function(r) {
-    var n = r.Batter || r.Bowler; if (!n || (yr && (yr === '*' ? !yearInFilter(String(r.Date).slice(0, 4)) : String(r.Date).slice(0, 4) !== yr)) || (team && (team === '*' ? !teamInFilter(r.Team) : r.Team !== team))) return;
-    (g[n] = g[n] || {})[r.Date + '|' + r.Team] = 1;
+  var g = gamesByPlayer(function(d, t) {
+    return (!yr || (yr === '*' ? yearInFilter(d.slice(0, 4)) : d.slice(0, 4) === yr)) && (!team || (team === '*' ? teamInFilter(t) : t === team));
   });
   var o = {}; Object.keys(g).forEach(function(n) { o[n] = Object.keys(g[n]).length; }); return o;
 }

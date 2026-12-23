@@ -93,21 +93,6 @@ function sqReset() {
   document.getElementById('sq-list-thead').innerHTML = '';
 }
 
-function getGamesPlayedMap(filteredBat, filteredBowl) {
-  const map = {};
-  filteredBat.forEach(r => {
-    if (!map[r.Batter]) map[r.Batter] = new Set();
-    map[r.Batter].add(r.Date + '|' + r.Team);
-  });
-  filteredBowl.forEach(r => {
-    if (!map[r.Bowler]) map[r.Bowler] = new Set();
-    map[r.Bowler].add(r.Date + '|' + r.Team);
-  });
-  const counts = {};
-  Object.keys(map).forEach(name => { counts[name] = map[name].size; });
-  return counts;
-}
-
 // Shared filter step used by both the leaderboard and the list view —
 // applies every standard query filter (team, opponent, H/A, result,
 // innings, position, year range) to a category's rows.

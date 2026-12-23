@@ -1,25 +1,6 @@
 // ════ Weather and the club network ════
 // Everything here is drawn from CRICKET_DATA (and docs/weather.json for the weather page).
 
-// ── shared: who played in which game (batting card incl. DNB, bowling, fielding, keeping)
-var _FX = { games: null };
-function fxGames() {
-  if (_FX.games) return _FX.games;
-  var g = {};
-  function add(r, name) {
-    if (!name || NOT_PLAYERS.has(name) || !r.Date || !r.Team) return;
-    var k = r.Date + '|' + r.Team;
-    (g[k] = g[k] || { date: r.Date, team: r.Team, players: new Set() }).players.add(name);
-  }
-  (CRICKET_DATA.batting || []).forEach(function(r) { add(r, r.Batter); });
-  (CRICKET_DATA.bowling || []).forEach(function(r) { add(r, r.Bowler); });
-  (CRICKET_DATA.fielding || []).forEach(function(r) { add(r, r.Fielder); });
-  (CRICKET_DATA.keeping || []).forEach(function(r) { add(r, r.Keeper); });
-  // old team sheets with no scores, and abandoned games: an appearance, with no figures
-  (CRICKET_DATA.appearances || []).forEach(function(r) { add(r, r.Player); });
-  _FX.games = g;
-  return g;
-}
 function _fxNum(v) { return typeof v === 'number' && !isNaN(v); }
 function _fxNotOut(r) { return /not out/i.test(r.Dismissal || ''); }
 function _fxXIs() { var s = new Set(); (CRICKET_DATA.matches || []).forEach(function(m) { if (m.Team) s.add(m.Team); }); return XI_ORDER.filter(function(x) { return s.has(x); }).concat(Array.from(s).filter(function(x) { return XI_ORDER.indexOf(x) < 0; })); }

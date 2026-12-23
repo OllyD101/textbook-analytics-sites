@@ -208,8 +208,12 @@ function computeWarLeaderboard(yearFilter, teamFilter) {
 
   var RPW = scopeResults[0].RPW; // same constant regardless of scope
 
-  var merged = {};
-  scopeResults.forEach(function(res) {
+  // All time is the seasons added up, each against its own season's standard, as Stat Query and the search do. Measuring every
+  // season against one 20-year standard gave a different leader here.
+  var merged = {}, perSeason = yearFilter ? scopeResults : [].concat.apply([], [...new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))].map(function(y) {
+    return scopes.map(function(t) { return computeWarForScope(y, t); });
+  }));
+  perSeason.forEach(function(res) {
     Object.keys(res.perPlayer).forEach(function(p) {
       if (!merged[p]) merged[p] = {bRAR:0, bwRAR:0, fRAR:0};
       merged[p].bRAR += res.perPlayer[p].bRAR;

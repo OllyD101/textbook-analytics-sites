@@ -3,8 +3,8 @@ var CX = { a: '', b: '' };
 function _cxPlayers() { var o = {}; CRICKET_DATA.batting.forEach(function(r) { if (r.Batter) o[r.Batter] = 1; }); CRICKET_DATA.bowling.forEach(function(r) { if (r.Bowler) o[r.Bowler] = 1; }); return Object.keys(o).filter(function(n) { return !NOT_PLAYERS.has(n); }).sort(); }
 function _cxCareer(n) {
   var f = function(cat, k, min) { var r = stLB(cat, k, '', '', min).find(function(x) { return x.name === n; }); return r || null; };
-  var g = {}, ys = {};
-  CRICKET_DATA.batting.concat(CRICKET_DATA.bowling).forEach(function(r) { if ((r.Batter || r.Bowler) === n) { g[r.Date + '|' + r.Team] = 1; ys[String(r.Date).slice(0, 4)] = 1; } });
+  var g = gamesByPlayer()[n] || {}, ys = {};
+  Object.keys(g).forEach(function(k) { ys[k.slice(0, 4)] = 1; });
   var mm = (CRICKET_DATA.motm || []).filter(function(r) { return r.MOTM === n; }).length, pos = (getPlayerOfSeasonWins()[n] || []).length;
   var yl = Object.keys(ys).sort();
   return { n: n, games: g, nGames: Object.keys(g).length, from: yl[0], to: yl[yl.length - 1],

@@ -229,14 +229,14 @@ function renderRecentRecords() {
   addCumulative('Most Fours (career)', bat, function(r) { return r['4s'] || 0; }, function(r) { return r.Batter; });
   addCumulative('Most Wickets', bowl, function(r) { return r.Wickets; }, function(r) { return r.Bowler; });
   addCumulative('Most 5-Wicket Hauls', bowl, function(r) { return r.Wickets >= 5 ? 1 : 0; }, function(r) { return r.Bowler; });
-  addCumulative('Most Catches (career)', CRICKET_DATA.fielding, function(r) { return r.Dismissal === 'Caught' ? 1 : 0; }, function(r) { return r.Fielder; });
+  addCumulative('Most Catches (career)', getSqFieldingRows(), function(r) { return r.Dismissal === 'Caught' ? 1 : 0; }, function(r) { return r.Fielder; });
   addCumulative('Most Run Outs (career)', CRICKET_DATA.fielding, function(r) { return r.Dismissal === 'Run Out' ? 1 : 0; }, function(r) { return r.Fielder; });
   addCumulative('Most Stumpings (career)', CRICKET_DATA.keeping, function(r) { return (r.Dismissal === 'Stumped' || r.Dismissal === 'Stumping') ? 1 : 0; }, function(r) { return r.Keeper; });
   addCumulative('Most Not Outs (career)', bat, function(r) { return r.Dismissal === 'Not Out' ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Maidens (career)', bowl, function(r) { return r.Maidens || 0; }, function(r) { return r.Bowler; });
   addCumulative('Most Innings Played (batting)', bat, function() { return 1; }, function(r) { return r.Batter; });
   addCumulative('Most Spells Bowled', bowl, function() { return 1; }, function(r) { return r.Bowler; });
-  addCumulative('Most Fielding Dismissals (career)', CRICKET_DATA.fielding, function(r) { return (r.Dismissal === 'Caught' || r.Dismissal === 'Run Out') ? 1 : 0; }, function(r) { return r.Fielder; });
+  addCumulative('Most Fielding Dismissals (career)', getSqFieldingRows(), function() { return 1; }, function(r) { return r.Fielder; });
   addCumulative('Most Overs Bowled (career)', bowl, function(r) { return oversToBalls(r.Overs); }, function(r) { return r.Bowler; }, false, ballsToOvers);
   addCumulative('Most Ducks', bat, function(r) { return (r.Runs === 0 && r.Dismissal !== 'Not Out') ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Times Out LBW', bat, function(r) { return r.Dismissal === 'LBW' ? 1 : 0; }, function(r) { return r.Batter; });
@@ -347,7 +347,7 @@ function renderRecentRecords() {
   (function() {
     var counts = {}; // per Date|Team|Fielder
     var meta = {};
-    CRICKET_DATA.fielding.forEach(function(r) {
+    getSqFieldingRows().forEach(function(r) {
       if (r.Dismissal !== 'Caught') return;
       var key = r.Date + '|' + r.Team + '|' + r.Fielder;
       counts[key] = (counts[key] || 0) + 1;
@@ -414,22 +414,21 @@ function renderRecords() {
   // MATCHES
   // ============================================================
 
-  // Most games played (career appearances, derived from batting + bowling presence)
+  // Most games played: the count every page uses (games-played)
   (function(){
-    const gp = getGamesPlayedMap(bat, bowl);
+    const mine = gamesByPlayer((d, t) => yearInFilter(d.slice(0, 4)) && teamInFilter(t)), gp = {};
+    Object.keys(mine).forEach(n => { gp[n] = Object.keys(mine[n]).length; });
     const sortedAgg = Object.entries(gp).sort((a,b)=>b[1]-a[1]); const top = sortedAgg[0];
     if (top) records.push({label:'Most Games Played', value:top[1], who:top[0], detail:'Career', colour:'amber', board: sortedAgg.slice(0,10).map(([p,v])=>({player:p,value:v+' games'}))});
   })();
 
   // Best win % (minimum 15 games played, to avoid small-sample distortion)
   (function(){
-    const games = {};
-    bat.forEach(r => { (games[r.Batter] = games[r.Batter] || {})[r.Date+'|'+r.Team] = r['W/L']; });
-    bowl.forEach(r => { (games[r.Bowler] = games[r.Bowler] || {})[r.Date+'|'+r.Team] = r['W/L']; });
-    const results = Object.entries(games)
+    const res = {}; getFiltered(CRICKET_DATA.matches).forEach(m => { res[m.Date+'|'+m.Team] = m.Result; });   // abandoned games have no result to win
+    const results = Object.entries(gamesByPlayer((d, t) => (d+'|'+t) in res))
       .map(([name, g]) => {
         const total = Object.keys(g).length;
-        const wins = Object.values(g).filter(v => v === 'W').length;
+        const wins = Object.keys(g).filter(k => res[k] === 'W').length;
         return {name, total, wins, pct: total ? wins/total*100 : 0};
       })
       .filter(r => r.total >= 15);
@@ -507,7 +506,7 @@ function renderRecords() {
   // Most catches taken
   (function(){
     const agg = {};
-    fld.forEach(r => { if (r.Dismissal === 'Caught') agg[r.Fielder] = (agg[r.Fielder]||0)+1; });
+    getFiltered(getSqFieldingRows()).forEach(r => { if (r.Dismissal === 'Caught') agg[r.Fielder] = (agg[r.Fielder]||0)+1; });   // in the field or as keeper
     const sortedAgg = Object.entries(agg).sort((a,b)=>b[1]-a[1]); const top = sortedAgg[0];
     if (top) records.push({label:'Most Catches Taken', value:top[1], who:top[0], detail:'Career', colour:'green', board: sortedAgg.slice(0,10).map(([p,v])=>({player:p,value:v}))});
   })();
