@@ -2058,3 +2058,9 @@ a.sdl{padding:4px 0;margin:-4px 0;}   /* the negative margin keeps flex rows the
 .tp-row input[type=checkbox]{width:20px;height:20px;}
 .fm-pills{padding-block:6px;margin-block:-6px;}   /* the strip scrolls sideways, which clips: room for the pills' 44 px tap layer */
 .nw-list{line-height:2.1;}   /* rows 28 px apart, so each name is its own 24 px+ target */
+/* filters or a link that match no games */
+.no-games{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.no-games[hidden]{display:none}
+.no-games button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#c5202f;color:#fff;font:600 .95rem Inter,sans-serif;cursor:pointer}
+.pf2g-miss{margin:0 0 12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
+.hb-nums small{white-space:nowrap}

@@ -124,6 +124,13 @@ function computeTeams() {
   TEAMS = t.length ? t : ['1st', '2nd'];
 }
 // The first season in the records, from the data: the one place the site's "since 2006" comes from
+// everyone who has played for Hessle, by name: the one list behind Home's count, the profile menu and links to a player
+function clubPlayers() {
+  var s = new Set(), D = CRICKET_DATA || {};
+  [['batting', 'Batter'], ['bowling', 'Bowler'], ['fielding', 'Fielder'], ['keeping', 'Keeper'], ['appearances', 'Player']].forEach(function(k) { (D[k[0]] || []).forEach(function(r) { if (r[k[1]]) s.add(r[k[1]]); }); });
+  NOT_PLAYERS.forEach(function(n) { s.delete(n); });
+  return Array.from(s).sort();
+}
 function firstSeason() { return (CRICKET_DATA && CRICKET_DATA.matches || []).reduce(function(a, m) { return !a || m.Date < a ? m.Date : a; }, '').slice(0, 4); }
 function xiClass(t) { return ['1st', '2nd', '3rd'].indexOf(t) !== -1 ? t : 'other'; }
 function allXisLabel() { return TEAMS.length > 2 ? 'All XIs' : 'Both XI'; }
@@ -164,7 +171,7 @@ function initDashboard() {
   var _dlw=document.getElementById('dl_bowlers');if(_dlw)_dlw.innerHTML=bowlers.map(b=>`<option value="${b}">`).join('');
   var _dle=document.getElementById('dl_batters_entry');if(_dle)_dle.innerHTML=batters.map(b=>`<option value="${b}">`).join('');
 
-  const allPlayers = [...new Set([...batters,...bowlers])].sort();
+  const allPlayers = clubPlayers();
   // the profile picker lists every player
   const _allOpts = _opts(allPlayers);
   document.getElementById('profileSelect').insertAdjacentHTML('beforeend', _allOpts);
@@ -237,6 +244,10 @@ function applyFilters() {
   var ys = [...selYears].sort(), ts = [...selTeams].sort(function(a, b) { return XI_ORDER.indexOf(a) - XI_ORDER.indexOf(b); });
   updateURL({year: ys.length ? ys.join(',') : null, to: null, team: ts.length ? ts.join(',') : null});
   renderAll();
+  // nothing to show (a link to a year we didn't play, or an XI that hadn't started): say so, with a way out
+  var ng = document.getElementById('noGames'); if (!ng) return;
+  ng.hidden = !CRICKET_DATA.matches.length || getFiltered(CRICKET_DATA.matches).length > 0;
+  if (!ng.hidden) ng.querySelector('span').textContent = 'No games for ' + [yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(', ') + '.';
 }
 
 function updateLoadingMsg(msg) {

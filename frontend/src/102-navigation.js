@@ -9,6 +9,7 @@ function showPage(name, btn) {
   document.getElementById('page-'+name).classList.add('active');
   if (_pageStale[name]) renderPage(name);
   if (typeof _pageForget === 'function') _pageForget(name);
+  if (typeof lgLiveCatchUp === 'function') lgLiveCatchUp();
   var _fb = document.querySelector('.filters');
   if (_fb) { _fb.style.display = FILTERLESS_PAGES.indexOf(name) !== -1 ? 'none' : ''; if (typeof syncHeaderHeight === 'function') syncHeaderHeight(); }
   // the menu entry for the page's section lights up; drawer items follow in syncTabbar

@@ -2097,6 +2097,12 @@ a.sdl{padding:4px 0;margin:-4px 0;}   /* the negative margin keeps flex rows the
 .tp-row input[type=checkbox]{width:20px;height:20px;}
 .fm-pills{padding-block:6px;margin-block:-6px;}   /* the strip scrolls sideways, which clips: room for the pills' 44 px tap layer */
 .nw-list{line-height:2.1;}   /* rows 28 px apart, so each name is its own 24 px+ target */
+/* filters or a link that match no games */
+.no-games{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.no-games[hidden]{display:none}
+.no-games button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#c5202f;color:#fff;font:600 .95rem Inter,sans-serif;cursor:pointer}
+.pf2g-miss{margin:0 0 12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow-wrap:anywhere}
+.hb-nums small{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2990,6 +2996,8 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 
 <main class="main" id="main" tabindex="-1">
 <button type="button" id="navBack" class="nav-back" hidden onclick="navBack()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
+
+<div id="noGames" class="no-games" role="status" hidden><span></span><button type="button" onclick="setFilters([], [])">Show all years and teams</button></div>
 
 <!-- OVERVIEW -->
 <div id="page-overview" class="page active">
@@ -4366,6 +4374,13 @@ function computeTeams() {
   TEAMS = t.length ? t : ['1st', '2nd'];
 }
 // The first season in the records, from the data: the one place the site's "since 2006" comes from
+// everyone who has played for Hessle, by name: the one list behind Home's count, the profile menu and links to a player
+function clubPlayers() {
+  var s = new Set(), D = CRICKET_DATA || {};
+  [['batting', 'Batter'], ['bowling', 'Bowler'], ['fielding', 'Fielder'], ['keeping', 'Keeper'], ['appearances', 'Player']].forEach(function(k) { (D[k[0]] || []).forEach(function(r) { if (r[k[1]]) s.add(r[k[1]]); }); });
+  NOT_PLAYERS.forEach(function(n) { s.delete(n); });
+  return Array.from(s).sort();
+}
 function firstSeason() { return (CRICKET_DATA && CRICKET_DATA.matches || []).reduce(function(a, m) { return !a || m.Date < a ? m.Date : a; }, '').slice(0, 4); }
 function xiClass(t) { return ['1st', '2nd', '3rd'].indexOf(t) !== -1 ? t : 'other'; }
 function allXisLabel() { return TEAMS.length > 2 ? 'All XIs' : 'Both XI'; }
@@ -4406,7 +4421,7 @@ function initDashboard() {
   var _dlw=document.getElementById('dl_bowlers');if(_dlw)_dlw.innerHTML=bowlers.map(b=>`<option value="${b}">`).join('');
   var _dle=document.getElementById('dl_batters_entry');if(_dle)_dle.innerHTML=batters.map(b=>`<option value="${b}">`).join('');
 
-  const allPlayers = [...new Set([...batters,...bowlers])].sort();
+  const allPlayers = clubPlayers();
   // the profile picker lists every player
   const _allOpts = _opts(allPlayers);
   document.getElementById('profileSelect').insertAdjacentHTML('beforeend', _allOpts);
@@ -4479,6 +4494,10 @@ function applyFilters() {
   var ys = [...selYears].sort(), ts = [...selTeams].sort(function(a, b) { return XI_ORDER.indexOf(a) - XI_ORDER.indexOf(b); });
   updateURL({year: ys.length ? ys.join(',') : null, to: null, team: ts.length ? ts.join(',') : null});
   renderAll();
+  // nothing to show (a link to a year we didn't play, or an XI that hadn't started): say so, with a way out
+  var ng = document.getElementById('noGames'); if (!ng) return;
+  ng.hidden = !CRICKET_DATA.matches.length || getFiltered(CRICKET_DATA.matches).length > 0;
+  if (!ng.hidden) ng.querySelector('span').textContent = 'No games for ' + [yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(', ') + '.';
 }
 
 function updateLoadingMsg(msg) {
@@ -4574,6 +4593,7 @@ function showPage(name, btn) {
   document.getElementById('page-'+name).classList.add('active');
   if (_pageStale[name]) renderPage(name);
   if (typeof _pageForget === 'function') _pageForget(name);
+  if (typeof lgLiveCatchUp === 'function') lgLiveCatchUp();
   var _fb = document.querySelector('.filters');
   if (_fb) { _fb.style.display = FILTERLESS_PAGES.indexOf(name) !== -1 ? 'none' : ''; if (typeof syncHeaderHeight === 'function') syncHeaderHeight(); }
   // the menu entry for the page's section lights up; drawer items follow in syncTabbar
@@ -7895,7 +7915,10 @@ function applyDeepLink() {
     showPage('profiles', findNavBtn('profiles'));
     setTimeout(function(){
       var sel = document.getElementById('profileSelect');
-      if(sel){ sel.value=player; renderProfile(); }
+      if(sel){
+        var low = player.toLowerCase(), hit = clubPlayers().filter(function(n) { return n === player; })[0] || clubPlayers().filter(function(n) { return n.toLowerCase() === low; })[0];
+        sel.value = hit || ''; PF2G.miss = hit ? '' : player; renderProfile();
+      }
     }, 200);
   } else if(opponent) {
     showPage('opponents', findNavBtn('opponents'));
@@ -13243,7 +13266,7 @@ function _pf2Grid(C, el, sel) {
   names.forEach(function(n) { C.games[n].forEach(function(k) { if (k.slice(0, 4) > year) year = k.slice(0, 4); }); });
   var recent = names.filter(function(n) { return Array.from(C.games[n]).some(function(k) { return k.slice(0, 4) === year; }); });
   if (PF2G.scope === null) PF2G.scope = recent.length >= 6 ? 'season' : 'all';
-  el.innerHTML = '<div class="pf2g"><div class="pf2g-bar">' +
+  el.innerHTML = '<div class="pf2g">' + (PF2G.miss ? '<p class="pf2g-miss" role="status">There’s no player called “' + _esc(PF2G.miss) + '” in our records. Search for them here, or pick from the list.</p>' : '') + '<div class="pf2g-bar">' +
     '<input type="search" class="pf2g-q" placeholder="Search ' + names.length + ' players" aria-label="Search players" value="' + _esc(PF2G.q) + '" autocomplete="off">' +
     '<div class="pf2-seg" role="group" aria-label="Which players">' +
     '<button type="button" data-sc="season"' + (PF2G.scope === 'season' ? ' class="on"' : '') + '>Played in ' + year + ' (' + recent.length + ')</button>' +
@@ -13272,6 +13295,7 @@ function pf2Render() {
   var p = sel.value, C = _pf2Cache();
   try { updateURL({ page: 'profiles', player: p || null }); } catch (e) {}
   if (!p || !C.all[p]) { _pf2Grid(C, el, sel); return; }
+  PF2G.miss = '';
   if (PF2.player !== p) { PF2.player = p; PF2.cmp = null; PF2.mSeason = 'all'; PF2.mXI = 'all'; PF2.mRes = 'all'; }
   var a = C.all[p], photo = photoFor(p), rk = _pf2Rank(p, function(x) { return x.rated >= 20 ? x.rating : null; });
   var tabs = [['profile', 'Profile'], ['matches', 'Matches'], ['stats', 'Stats'], ['career', 'Career'], ['compare', 'Compare']];
@@ -13281,7 +13305,7 @@ function pf2Render() {
   var html = '<section class="pf2-hero"><div class="pf2-hero-in">' +
     (photo ? '<img class="pf2-photo" src="' + photo + '" alt="' + _esc(p) + '">' : '<span class="pf2-photo pf2-ini">' + _esc(p.split(/\s+/).map(function(w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>') +
     '<div class="pf2-id"><div class="pf2-club"><img src="logo.png" alt="">Hessle CC · ' + _esc(_pf2MainXI(p)) + ' XI</div><h2>' + _esc(p) + '</h2><div class="pf2-chips">' + chips.map(function(c) { return '<span>' + _esc(c) + '</span>'; }).join('') + '</div></div>' +
-    '<div class="pf2-hero-r">' + periodSeg + '<div class="pf2-rt">' + _pf2Pill(a.rating, 'pf2-pill-xl') + '<small>' + (a.rating != null ? (rk ? '#' + rk.r + ' of ' + rk.of : 'avg rating') : 'no ratings') + '</small></div>' +
+    '<div class="pf2-hero-r">' + periodSeg + '<div class="pf2-rt">' + _pf2Pill(a.rating, 'pf2-pill-xl') + '<small>' + (a.rating != null ? 'avg rating out of 10' + (rk ? '</small><small>#' + rk.r + ' of ' + rk.of + ' with 20+ games' : '') : 'no ratings') + '</small></div>' +
     '<button class="pf2-share" onclick="shareProfileCard(' + _esc(JSON.stringify(p)) + ')" aria-label="Share profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg></button></div></div></section>' +
     '<nav class="pf2-tabs">' + tabs.map(function(t) { return '<button data-tab="' + t[0] + '"' + (PF2.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav><div class="pf2-body">';
   html += PF2.tab === 'matches' ? _pf2Matches(p) : PF2.tab === 'stats' ? _pf2Stats(p) : PF2.tab === 'career' ? _pf2Career(p) : PF2.tab === 'compare' ? _pf2Compare(p) : _pf2Profile(p);
@@ -13891,9 +13915,7 @@ function _hbFacts() {
   var rb = lead(D.batting, 'Batter', function(r) { return typeof r.Runs === 'number' ? r.Runs : 0; }), wb = lead(D.bowling, 'Bowler', function(r) { return r.Wickets; });
   f.bat = rb ? rb[0] + ' leads with ' + rb[1] : 'Leaderboards'; f.bowl = wb ? wb[0] + ' leads with ' + wb[1] : 'Leaderboards';
   // players, seasons, highest score
-  var ps = new Set(); D.batting.forEach(function(r) { ps.add(r.Batter); }); D.bowling.forEach(function(r) { ps.add(r.Bowler); }); (D.fielding || []).forEach(function(r) { ps.add(r.Fielder); });
-  NOT_PLAYERS.forEach(function(n) { ps.delete(n); }); ps.delete(undefined); ps.delete('');
-  f.players = ps.size; f.first = firstSeason(); f.seasons = new Set(all.map(function(m) { return m.Date.slice(0, 4); })).size; f.games = all.length;
+  f.players = clubPlayers().length; f.first = firstSeason(); f.seasons = new Set(all.map(function(m) { return m.Date.slice(0, 4); })).size; f.games = all.length;
   var hs = D.batting.filter(function(r) { return typeof r.Runs === 'number'; }).sort(function(a, b) { return b.Runs - a.Runs; })[0];
   f.hs = hs ? hs.Runs + (/not out/i.test(hs.Dismissal || '') ? '*' : '') + ' is the highest score' : 'All-time bests';
   f.clubs = new Set(all.map(function(m) { return m.Opponent; })).size;
@@ -13927,7 +13949,7 @@ function renderHub() {
       '<input id="hbQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Try “Jordan Callis v Driffield”" value="' + _esc(val) + '"></form>' +
       '<div class="hb-chips">' + HB_EX.map(function(x) { return '<button type="button" class="hb-chip" data-ex="' + _esc(x) + '">' + _esc(x) + '</button>'; }).join('') + '</div>' +
       '<div id="hbAns" class="hb-ans" aria-live="polite"></div></div>' +
-      '<div class="hb-nums">' + [['Games', f.games], ['Players', f.players], [f.season, f.rec], ['Seasons', f.seasons]].map(function(n) { return '<div><small>' + n[0] + '</small><b>' + n[1] + '</b></div>'; }).join('') + '</div></section>' +
+      '<div class="hb-nums">' + [['Games', f.games], ['Players', f.players], ['W–L–D ’' + String(f.season).slice(2), f.rec], ['Seasons', f.seasons]].map(function(n) { return '<div><small>' + n[0] + '</small><b>' + n[1] + '</b></div>'; }).join('') + '</div></section>' +
     '<div class="hb-groups">' + groups.map(function(g, gi) { return '<div class="hb-group"><h2>' + g[0] + '</h2><div class="hb-row">' + g[1].map(function(t) { return tile(t, gi === 0); }).join('') + '</div></div>'; }).join('') + '</div>' +
     // notifications and the fixtures calendar sit with the latest results, as they did before the home page was redesigned
     '<div id="hb-next"></div>' +
@@ -15983,7 +16005,7 @@ function renderCx() {
     return '<div class="cx-side ' + cls + '">' + (ph ? '<img class="cx-cut" src="' + ph + '" alt="">' : _stFace(p.n, 'xl')) + '<div class="cx-info"><small>' + (p.from === p.to ? p.from : p.from + '–' + p.to) + ' · ' + p.nGames + ' GAMES</small>' +
       '<button type="button" class="cx-name" onclick="' + _stProf(p.n) + '">' + _esc(p.n) + '</button><div class="cx-k">' + _stKpi('Man of the Match', p.mm.v, '') + _stKpi('Player of the Season', p.pos.v, '') + '</div></div></div>';
   };
-  var hero = '<section class="cx-hero">' + side(A, 'a') + '<div class="cx-mid"><b class="st-big">' + tally[1] + '<span>–</span>' + tally[2] + '</b><small>measures led</small>' +
+  var hero = '<section class="cx-hero">' + side(A, 'a') + '<div class="cx-mid"><b class="st-big">' + tally[1] + '<span>–</span>' + tally[2] + '</b><small>stats each leads</small>' +
     '<p>' + (both.length ? 'Together in ' + both.length + ' game' + (both.length > 1 ? 's' : '') + '<br><b>won ' + tw + ', lost ' + tl + '</b>' : 'Never played in the same game') + '</p><button type="button" class="cx-swap" onclick="cxSwap()">⇄ Swap</button></div>' + side(B, 'b') + '</section>';
   el.innerHTML = '<div class="cx-pickers">' + sel('a', CX.a) + '<span class="cx-v">v</span>' + sel('b', CX.b) + '</div>' + hero + '<div class="cx-groups">' + groups + '</div>';
 }
@@ -16023,13 +16045,14 @@ function renderFx() {
     var sub = (b ? 'In their last ' + N + ' games they averaged ' + a.d.toFixed(1) + ' and ' + b.d.toFixed(1) + ' above their season ratings.' : 'In his last ' + N + ' games he averaged ' + a.d.toFixed(1) + ' above his season rating.') +
       (c ? ' ' + _esc(c.n) + ' has dropped the most, ' + Math.abs(c.d).toFixed(1) + ' below his season average.' : '');
     hero = '<section class="st-hero fx-hero"><div class="st-hero-l"><div class="st-eye">FORM · ' + (over ? 'END OF ' + year : year + ' SO FAR') + ' · LAST ' + N + ' GAMES</div><h2>' + head + '</h2><p>' + sub + '</p></div><div class="st-hero-r"><div class="st-kpis">' +
-      [a, b].filter(Boolean).map(function(p) { return _stKpi(_esc(p.n), '+' + p.d.toFixed(1), p.l.toFixed(2) + ' last ' + N); }).join('') + '</div></div></section>';
+      [a, b].filter(Boolean).map(function(p) { return _stKpi(_esc(p.n), '+' + p.d.toFixed(1), 'rated ' + p.l.toFixed(2) + ' in last ' + N); }).join('') + '</div></div></section>';
   }
   var best = YR.slice().sort(function(p, q) { return q.r - p.r; }).slice(0, 8).map(function(x) {
     return '<button type="button" class="st-inn" onclick="openMatchCentre(\'' + x.m.Date + '\',\'' + x.m.Team + '\',\'' + _stQ(x.m.Opponent) + '\')"><span class="st-inn-t"><span class="st-xi x' + x.m.Team + '">' + x.m.Team + ' XI</span>' + _stCrest(x.m.Opponent) + '</span>' +
       '<span class="st-inn-m">' + _stFace(x.name) + '<span><b class="st-big" style="color:' + _fxCol(x.r) + '">' + x.r.toFixed(1) + '</b><small>out of 10</small></span></span><span class="st-inn-b"><b>' + _esc(x.name) + '</b><small>v ' + _esc(_stShort(x.m.Opponent)) + ' · ' + _shortDate(x.m.Date) + '</small></span></button>';
   }).join('');
   el.innerHTML = '<div class="st-ctrls">' + _stSeg([['5', 'Last 5'], ['3', 'Last 3']], String(N), 'fxSetN') + '</div>' + hero +
+    '<p class="fx-key fx-note">Players get a rating out of 10 for each game. The + and − figures show how far their last ' + N + ' games are above or below their season average.</p>' +
     '<div class="st-grid2 fx-lists">' + list('Heating up', 'biggest rise on season average', up, 'up') + list('Cooling off', 'biggest drop', dn, 'down') + '</div>' +
     '<div class="st-sec"><h2>Best single games of ' + year + '</h2><small class="ss-note">Ratings out of 10 from each Match Centre</small></div><div class="st-inns fx-best">' + best + '</div>' +
     '<div class="st-sec st-sec-more"><h2>Form table and Player of the Month</h2></div>';
@@ -16501,7 +16524,7 @@ function lgOpenPlayer(id, btn) {
 }
 // ════ League live scores: every game in Hessle's divisions on match days (Supabase live_scores, keys "L|<id>", saved
 // every few minutes by pipeline/league_live.py). Shown on Watch › Around the league and at the top of League › Results. ════
-var LG_LIVE = [], _lglTimer = null, LGL = { xi: '' };
+var LG_LIVE = [], _lglTimer = null, _lglAt = 0, LGL = { xi: '' };
 // UK date and time (start times and match days are the league's, whatever the viewer's own time zone)
 function _lgUK() {
   var p = {}; try { new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function(x) { p[x.type] = x.value; }); } catch (e) {}
@@ -16509,8 +16532,12 @@ function _lgUK() {
   return { date: p.year + '-' + p.month + '-' + p.day, hm: p.hour + ':' + p.minute };
 }
 function _lgToday() { return _lgUK().date; }
+// is anything on screen using them? (they're the biggest live request, so no refreshing behind other pages)
+function _lglOn() { var p = document.querySelector('.page.active'), d = document.getElementById('lgc'); return !document.hidden && ((p && (p.id === 'page-watch' || p.id === 'page-league')) || !!(d && d.open)); }
+function lgLiveCatchUp() { if (_lglOn() && Date.now() - _lglAt > 60000 && LG_LIVE.some(function(g) { return g.status !== 'result'; })) loadLeagueLive(); }   // on opening Watch or League
 async function loadLeagueLive() {
   if (!SITE_CONFIG.supabaseUrl || !SITE_CONFIG.supabaseKey) return;
+  _lglAt = Date.now();
   try {
     var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&game_key=like.' + encodeURIComponent('L|*') + '&order=game_key.asc',
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
@@ -16519,8 +16546,8 @@ async function loadLeagueLive() {
     LG_LIVE = (await r.json()).map(function(x) { return _liveClean(x.data); }).filter(function(g) { return g && g.date === today && g.teams && g.key; });
   } catch (e) { if (LG_LIVE.length) { clearTimeout(_lglTimer); _lglTimer = setTimeout(loadLeagueLive, 60000); } return; }   // a failed check: try again next minute
   renderLeagueLive();
-  clearTimeout(_lglTimer);   // every minute while a game is unfinished and the page is on screen
-  if (LG_LIVE.some(function(g) { return g.status !== 'result'; })) _lglTimer = setTimeout(function again() { if (document.hidden) { _lglTimer = setTimeout(again, 60000); return; } loadLeagueLive(); }, 60000);
+  clearTimeout(_lglTimer);   // every minute while a game is unfinished and Watch, League or a live scorecard is on screen
+  if (LG_LIVE.some(function(g) { return g.status !== 'result'; })) _lglTimer = setTimeout(function again() { if (!_lglOn()) { _lglTimer = setTimeout(again, 60000); return; } loadLeagueLive(); }, 60000);
 }
 var _LGL_ORDER = { live: 0, 'innings break': 1, 'not started': 2, result: 3 };
 function lgLiveGames(xi) {

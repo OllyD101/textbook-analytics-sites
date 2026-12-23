@@ -47,7 +47,7 @@ function renderCx() {
     return '<div class="cx-side ' + cls + '">' + (ph ? '<img class="cx-cut" src="' + ph + '" alt="">' : _stFace(p.n, 'xl')) + '<div class="cx-info"><small>' + (p.from === p.to ? p.from : p.from + '–' + p.to) + ' · ' + p.nGames + ' GAMES</small>' +
       '<button type="button" class="cx-name" onclick="' + _stProf(p.n) + '">' + _esc(p.n) + '</button><div class="cx-k">' + _stKpi('Man of the Match', p.mm.v, '') + _stKpi('Player of the Season', p.pos.v, '') + '</div></div></div>';
   };
-  var hero = '<section class="cx-hero">' + side(A, 'a') + '<div class="cx-mid"><b class="st-big">' + tally[1] + '<span>–</span>' + tally[2] + '</b><small>measures led</small>' +
+  var hero = '<section class="cx-hero">' + side(A, 'a') + '<div class="cx-mid"><b class="st-big">' + tally[1] + '<span>–</span>' + tally[2] + '</b><small>stats each leads</small>' +
     '<p>' + (both.length ? 'Together in ' + both.length + ' game' + (both.length > 1 ? 's' : '') + '<br><b>won ' + tw + ', lost ' + tl + '</b>' : 'Never played in the same game') + '</p><button type="button" class="cx-swap" onclick="cxSwap()">⇄ Swap</button></div>' + side(B, 'b') + '</section>';
   el.innerHTML = '<div class="cx-pickers">' + sel('a', CX.a) + '<span class="cx-v">v</span>' + sel('b', CX.b) + '</div>' + hero + '<div class="cx-groups">' + groups + '</div>';
 }
@@ -87,13 +87,14 @@ function renderFx() {
     var sub = (b ? 'In their last ' + N + ' games they averaged ' + a.d.toFixed(1) + ' and ' + b.d.toFixed(1) + ' above their season ratings.' : 'In his last ' + N + ' games he averaged ' + a.d.toFixed(1) + ' above his season rating.') +
       (c ? ' ' + _esc(c.n) + ' has dropped the most, ' + Math.abs(c.d).toFixed(1) + ' below his season average.' : '');
     hero = '<section class="st-hero fx-hero"><div class="st-hero-l"><div class="st-eye">FORM · ' + (over ? 'END OF ' + year : year + ' SO FAR') + ' · LAST ' + N + ' GAMES</div><h2>' + head + '</h2><p>' + sub + '</p></div><div class="st-hero-r"><div class="st-kpis">' +
-      [a, b].filter(Boolean).map(function(p) { return _stKpi(_esc(p.n), '+' + p.d.toFixed(1), p.l.toFixed(2) + ' last ' + N); }).join('') + '</div></div></section>';
+      [a, b].filter(Boolean).map(function(p) { return _stKpi(_esc(p.n), '+' + p.d.toFixed(1), 'rated ' + p.l.toFixed(2) + ' in last ' + N); }).join('') + '</div></div></section>';
   }
   var best = YR.slice().sort(function(p, q) { return q.r - p.r; }).slice(0, 8).map(function(x) {
     return '<button type="button" class="st-inn" onclick="openMatchCentre(\'' + x.m.Date + '\',\'' + x.m.Team + '\',\'' + _stQ(x.m.Opponent) + '\')"><span class="st-inn-t"><span class="st-xi x' + x.m.Team + '">' + x.m.Team + ' XI</span>' + _stCrest(x.m.Opponent) + '</span>' +
       '<span class="st-inn-m">' + _stFace(x.name) + '<span><b class="st-big" style="color:' + _fxCol(x.r) + '">' + x.r.toFixed(1) + '</b><small>out of 10</small></span></span><span class="st-inn-b"><b>' + _esc(x.name) + '</b><small>v ' + _esc(_stShort(x.m.Opponent)) + ' · ' + _shortDate(x.m.Date) + '</small></span></button>';
   }).join('');
   el.innerHTML = '<div class="st-ctrls">' + _stSeg([['5', 'Last 5'], ['3', 'Last 3']], String(N), 'fxSetN') + '</div>' + hero +
+    '<p class="fx-key fx-note">Players get a rating out of 10 for each game. The + and − figures show how far their last ' + N + ' games are above or below their season average.</p>' +
     '<div class="st-grid2 fx-lists">' + list('Heating up', 'biggest rise on season average', up, 'up') + list('Cooling off', 'biggest drop', dn, 'down') + '</div>' +
     '<div class="st-sec"><h2>Best single games of ' + year + '</h2><small class="ss-note">Ratings out of 10 from each Match Centre</small></div><div class="st-inns fx-best">' + best + '</div>' +
     '<div class="st-sec st-sec-more"><h2>Form table and Player of the Month</h2></div>';
