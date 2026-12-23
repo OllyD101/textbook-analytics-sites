@@ -41,3 +41,10 @@ def test_profile_and_awards_notes(browser, site_url):
     assert "abandoned" in page.inner_text("#page-profiles .gap-note")
     page.evaluate("() => { showPage('awards'); stAwTab('pos'); }")
     assert "2016†" in page.inner_text("#awards-pos") and "runs and how often" in page.inner_text("#awards-pos .gap-note")
+
+
+def test_the_season_table_fits_the_narrowest_phone(browser, site_url):
+    page, _ = open_site(browser, site_url, width=320, height=700, touch=True)
+    page.evaluate("() => showPage('methodology')")
+    spill = page.evaluate("() => [...document.querySelectorAll('.gap-t, .gap-t th, .gap-t td')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 20))")
+    assert spill == []
