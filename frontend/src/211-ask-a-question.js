@@ -35,6 +35,8 @@ var ASK_MEASURES = [
   [/\bruns conceded\b|\bconceded\b|\bmost expensive\b/, 'bowling', 'runsconceded'],
   [/\beconomy(?: rates?)?\b|\becon\b|\beconomical\b|\bcheapest\b|\bruns per over\b/, 'bowling', 'econ'],
   [/\bmaidens?\b/, 'bowling', 'maidens'],
+  [/\bno[- ]?balls?\b/, 'bowling', 'noballs'],
+  [/\bwides?\b/, 'bowling', 'wides'],
   [/\bovers(?: bowled)?\b/, 'bowling', 'overs'],
   [/\bspells?(?: bowled)?\b/, 'bowling', 'spells'],
   [/\bbowling (?:average|avg)s?\b/, 'bowling', 'avg'],
@@ -67,18 +69,60 @@ var ASK_STOP = new Set(('most top best highest lowest fewest least who whos who\
   'player players leaderboard record records stat stats total number many how much games matches match game team teams xi than per over ' +
   'from up there any been out list every each find give tell our we us his their score scores scorer scorers season seasons year years ' +
   'bowl bowler bowlers bowling bowled bat batter batters batting batsman batsmen field fielder fielders fielding keeper keepers ' +
-  'please or so far yet one it its this that these those').split(' '));
+  'please or so far yet one it its this that these those take takes play played plays hold holds held make makes he she they them been ' +
+  'currently now ever against happened wicketkeeper wicketkeepers wicketkeeping gloves').split(' '));
+// Things people ask that the scorecards can't answer, or that aren't a count: said plainly, never answered with something close
+var ASK_CANT = [
+  [/\b(?:expensive|costly|costliest|best|worst|biggest|longest|economical|cheapest) over\b|\b(?:in|off|from) (?:an?|one|a single) over\b/, 'I can’t tell: the scorecards don’t say what happened in each over.'],
+  [/\bhat[- ]?tricks?\b/, 'I can’t tell: the scorecards don’t say which balls the wickets came off, so hat-tricks aren’t recorded.'],
+  [/\bdropped (?:catch|catches)\b|\bcatches dropped\b|\bmost drops\b/, 'I can’t tell: dropped catches aren’t on the scorecards.'],
+  [/\bfastest (?:ball|bowlers?|delivery)\b/, 'I can’t tell: bowling speeds aren’t recorded.']
+];
+// "what is WAR?"
+var ASK_MEANS = {
+  'war': 'WAR (wins above replacement) is how many extra wins a player is worth compared with a typical fill-in. It adds up batting, bowling and fielding, season by season. Innings with no balls recorded, which is most of them before 2017, count for nothing in it.',
+  'wincast': 'WinCast is each side’s chance of winning during a live game. It’s worked out from how past games in the same division went from that position.',
+  'rating': 'Every player gets a rating out of 10 for each game, from their runs, wickets, economy and catches. The highest rated is Man of the Match.',
+  'economy': 'Economy is the runs a bowler gives away per over. Lower is better.',
+  'strike rate': 'Strike rate is runs per 100 balls for a batter. It only counts innings where the scorer recorded the balls.',
+  'average': 'A batting average is runs divided by times out. A bowling average is runs given away divided by wickets, so lower is better.',
+  'net run rate': 'Net run rate is the runs we score an over minus the runs we give away an over.',
+  'maiden': 'A maiden is an over with no runs off the bowler.',
+  'five-for': 'A five-for is five or more wickets for one bowler in an innings.',
+  'golden duck': 'A golden duck is being out first ball without scoring.',
+  'duck': 'A duck is being out without scoring.'
+};
+function askMeaning(text) {
+  var m = askNorm(text).trim().match(/^(?:what(?: is| are| does| do)?|whats|explain|define|meaning of) (?:an? |the |your )?(.+?)(?: means?| stand for)?$/); if (!m) return '';
+  var k = m[1].replace(/\bwins above replacement\b/, 'war').replace(/^(?:match |player )?ratings?$/, 'rating').replace(/^(?:batting |bowling )?averages?$/, 'average').replace(/^economy rate$/, 'economy').replace(/^nrr$/, 'net run rate')
+    .replace(/^(?:five|5)[- ]?(?:wicket )?(?:for|fer|haul)s?$/, 'five-for').replace(/^(maiden|duck|golden duck)s$/, '$1').replace(/^maiden over$/, 'maiden');
+  return ASK_MEANS[k] || '';
+}
+// About the team, not a player: "average score batting first", "lowest total defended". Home answers these.
+function askTeamQ(t) {
+  return /\baverage (?:team |first innings )?(?:score|total)s?\b/.test(t) ? 'avg'
+    : /\b(?:lowest|smallest)\b.*\bdefended\b|\bdefended\b.*\b(?:lowest|smallest)\b/.test(t) ? 'def'
+    : /\b(?:highest|biggest|best|record)\b.*\b(?:chased?|run chase)\b/.test(t) && !/\b(?:runs|score|scores|average|batter|batters) (?:when |while )?chasing\b/.test(t) ? 'chase' : '';
+}
+// A slip in a word it knows ("avrage", "wikets"): read as that word, unless it's somebody's name or a club's
+var ASK_SPELL = ['average', 'wickets', 'economy', 'catches', 'hundreds', 'fifties', 'highest', 'lowest', 'partnership', 'partnerships', 'maidens', 'innings', 'stumpings', 'dismissals', 'season', 'strike', 'sixes', 'bowling', 'batting', 'against', 'chasing'];
+function askSpell(t, names) {
+  return t.split(' ').map(function(w) {
+    if (w.length < 5 || ASK_STOP.has(w) || names.has(w) || ASK_SPELL.indexOf(w) >= 0) return w;
+    return ASK_SPELL.filter(function(k) { return k[0] === w[0] && askLev(w, k) <= (k.length >= 7 ? 2 : 1) && Math.abs(k.length - w.length) <= 1 && !ASK_MEASURES.some(function(m) { return m[0].test(' ' + w + ' '); }); })[0] || w;
+  }).join(' ');
+}
 var ASK_EXAMPLES = ['most runs for the 1st XI in 2025', 'best batting average since 2020 min 20 innings', 'Jordan Callis average chasing',
   'most wickets v Cottingham', 'best economy at home', 'most sixes in a season', 'every hundred in 2026', 'openers strike rate for the 2nd XI',
   'five-wicket hauls by season', 'most catches in wins', 'highest score batting at number 3', 'WAR last 3 seasons', 'every score of 80+ in 2025'];
 var ASK_VOCAB = [
-  ['What to count', 'runs, average, strike rate, fifties, hundreds, ducks, golden ducks, balls faced, fours, sixes, highest score, not outs, innings, matches played (or appearances), times bowled / caught / lbw / run out / stumped · wickets, bowling average, economy, maidens, overs, runs conceded, five-fors, best figures · catches, run outs, stumpings, dismissals · WAR (or batting / bowling / fielding WAR)'],
+  ['What to count', 'runs, average, strike rate, fifties, hundreds, ducks, golden ducks, balls faced, fours, sixes, highest score, not outs, innings, matches played (or appearances), times bowled / caught / lbw / run out / stumped · wickets, bowling average, economy, maidens, wides, no balls, overs, runs conceded, five-fors, best figures · catches, run outs, stumpings, dismissals · WAR (or batting / bowling / fielding WAR)'],
   ['Who', 'a player’s name or surname (Callis, J Callis), “openers”, “at number 3”'],
   ['Which team', '1st XI, 2nd XI, 3rd XI (or 1sts, 2nds, 3rds)'],
   ['When', 'in 2025 · 2019 to 2022 · since 2020 · before 2018 · last season · last 3 seasons'],
   ['Where / against', 'at home, away, v Cottingham, against Welton'],
   ['Situation', 'chasing, batting first, defending, in wins, in defeats'],
-  ['How to show it', 'in a season (best single seasons) · by opponent · every / list (individual innings or spells) · 80+ (scores of at least 80) · min 20 innings']
+  ['How to show it', 'in a season (best single seasons) · by opponent · every / list (individual innings or spells) · 80+ (scores of at least 80) · min 20 innings (or 100 overs, 50 wickets, 500 runs)']
 ];
 
 function askNorm(s) { return ' ' + String(s || '').toLowerCase().replace(/[‘’`]/g, "'").replace(/'s\b/g, '').replace(/'/g, '').replace(/[?!,;:()]/g, ' ').replace(/\s+/g, ' ').trim() + ' '; }
@@ -91,6 +135,9 @@ function askOppKey(o) { return o.toLowerCase().replace(/\b(cc|cricket club)\b/g,
 
 function askParse(text) {
   var t = askNorm(text).replace(/\bwins above replacement\b/, ' war '), q = { understood: [], notes: [], suggest: [] }, years = [...new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))].sort();
+  q.means = askMeaning(text); q.teamq = askTeamQ(t);
+  var names = new Set(sqAllPlayers().join(' ').toLowerCase().split(/[^a-z]+/).concat(CRICKET_DATA.matches.map(function(m) { return m.Opponent; }).join(' ').toLowerCase().split(/[^a-z]+/)));
+  t = askSpell(t, names);
   var take = function(re) { var m = t.match(re); if (m) t = t.replace(m[0], ' '); return m; };
   // --- opponent after v / vs / against
   var opps = [...new Set(CRICKET_DATA.matches.map(function(m) { return m.Opponent; }))].map(function(o) { return { o: o, k: askOppKey(o) }; }).sort(function(a, b) { return b.k.length - a.k.length; });
@@ -121,6 +168,14 @@ function askParse(text) {
   for (var i = 0; i < players.length && !q.player; i++) { var rx = new RegExp('\\b' + lowered[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'); if (rx.test(t)) { q.player = players[i]; t = t.replace(rx, ' '); } }
   var apps = {}; [['batting', 'Batter'], ['bowling', 'Bowler']].forEach(function(p) { (CRICKET_DATA[p[0]] || []).forEach(function(r) { apps[r[p[1]]] = (apps[r[p[1]]] || 0) + 1; }); });
   var byApps = function(a, b) { return (apps[b] || 0) - (apps[a] || 0); };
+  if (!q.player) {   // a whole name with a slip or two in it ("jorden calis"), when only one player is that close
+    var tk2 = t.trim().split(' '), near = function(a, b) { return a === b || (a.length > 2 && askLev(a, b) <= (b.length > 6 ? 2 : 1)); };
+    for (var h = 0; h < tk2.length - 1 && !q.player; h++) {
+      if (ASK_STOP.has(tk2[h]) || ASK_STOP.has(tk2[h + 1]) || tk2[h + 1].length < 4) continue;
+      var alike = players.filter(function(p) { var w = p.toLowerCase().split(' '); return w.length === 2 && near(tk2[h], w[0]) && near(tk2[h + 1], w[1]); });
+      if (alike.length === 1) { q.player = alike[0]; t = t.replace(tk2[h] + ' ' + tk2[h + 1], ' '); q.notes.push('I read that as ' + _esc(q.player) + '.'); }
+    }
+  }
   if (!q.player) {
     var bySur = {}; players.forEach(function(p) { var sn = p.toLowerCase().split(' ').pop(); (bySur[sn] = bySur[sn] || []).push(p); });
     var toks = t.trim().split(' ');
@@ -150,7 +205,7 @@ function askParse(text) {
   else ['yearfrom', 'yearto'].forEach(function(f) { if (q[f] && years.indexOf(q[f]) < 0) { q.notes.push('There’s no data for ' + q[f] + ' (records run ' + years[0] + '–' + last + '), so I’ve ' + (f === 'yearfrom' ? 'started from ' + years[0] : 'gone up to ' + last) + '.'); q[f] = f === 'yearfrom' ? (q[f] < years[0] ? years[0] : null) : (q[f] > last ? last : null); } });
   take(/\b(?:all[- ]time|ever|career)\b/);
   // --- minimum sample, and thresholds like 80+
-  if ((m = take(/\b(?:min(?:imum)?\.?|at least)\s*(\d+)\s*(?:innings|inns|wickets|wkts|spells|stands|games|matches|overs)?\b/))) q.min = +m[1];
+  if ((m = take(/\b(?:min(?:imum)?\.?|at least)\s*(\d+)\s*(?:innings|inns|wickets|wkts|spells|stands|games|matches|overs|runs)?\b/))) { q.min = +m[1]; q.minunit = (/(overs|wickets|wkts|runs)\s*$/.exec(m[0]) || [])[1] || ''; if (q.minunit === 'wkts') q.minunit = 'wickets'; }
   if ((m = take(/\b(\d{1,3})\s*(?:\+|or more|plus)(?=\s)|\b(?:over|more than) (\d{1,3})\b/))) q.threshold = +(m[1] || m[2]) + (m[2] ? 1 : 0);
   take(/\btop \d+\b/);
   // --- the wicket a stand was for: "for the 1st wicket", "third wicket", "opening stand" (before the team and position,
@@ -184,8 +239,13 @@ function askParse(text) {
   for (var j = 0; j < ASK_MEASURES.length; j++) {
     if (ASK_MEASURES[j][0].test(t)) { t = t.replace(new RegExp(ASK_MEASURES[j][0].source, 'g'), ' '); q.category = ASK_MEASURES[j][1]; q.measure = ASK_MEASURES[j][2]; break; }
   }
-  if (q.category === '?') q.category = hint === 'bowling' ? 'bowling' : 'batting';
+  if (q.category === '?') q.category = hint === 'bowling' || q.minunit === 'overs' || q.minunit === 'wickets' ? 'bowling' : 'batting';
   if (!q.measure && hint) { q.category = hint; q.measure = { batting: 'runs', bowling: 'wickets', fielding: 'catches' }[hint]; q.notes.push('I counted ' + { batting: 'runs', bowling: 'wickets', fielding: 'catches' }[hint] + ', since you didn’t say what to count.'); }
+  // "by a keeper": what they did with the gloves on, not everything a keeper has ever caught
+  if (q.category === 'fielding' && /\b(?:keepers?|keeping|wicket ?keep(?:ers?|ing))\b/.test(askNorm(text))) {
+    if (q.measure === 'catches' && /\bcatch|\bcaught\b/.test(askNorm(text))) q.measure = 'kpct'; else if (q.measure !== 'stumpings' && q.measure !== 'runouts') q.measure = 'kpdis';
+    q.notes = q.notes.filter(function(n) { return n.indexOf('I counted catches') !== 0; }); }
+  if (q.minunit && (q.minunit === 'runs' ? q.category !== 'batting' : q.category !== 'bowling')) { q.notes.push('I can’t use a minimum of ' + q.min + ' ' + q.minunit + ' for that.'); q.blocked = true; }
   if (!q.measure && q.threshold !== undefined) { q.category = 'batting'; q.measure = 'runs'; }
   if (q.wicket && q.category !== 'partnerships') { q.notes.push('A wicket only applies to partnerships, so I\u2019ve left it out.'); q.wicket = null; }
   if (q.category && q.category !== 'batting' && q.position) { q.notes.push('Batting position only applies to batting, so I’ve left it out.'); q.position = null; }
@@ -203,9 +263,9 @@ function askParse(text) {
   q.meas = meas;
   // a year before the records begin ("most runs 1990"): say so, rather than drop it and answer for every season
   if ((m = take(/\b(1[89]\d\d)\b/))) { q.notes.push('There\u2019s no data for ' + m[1] + ': the records run ' + years[0] + '\u2013' + last + '.'); q.blocked = true; q.dropped = (q.dropped || []).concat(m[1]); }
-  // catches can't be split by who kept wicket: say so, rather than count every fielder's catches
-  if (q.category === 'fielding' && q.measure === 'catches' && /\b(?:keeper|keepers|keeping|wicketkeepers?|wicket keepers?)\b/.test(askNorm(text))) {
-    q.notes.push('Catches can\u2019t be split by who kept wicket yet, so I can\u2019t answer that one.'); q.blocked = true; q.dropped = (q.dropped || []).concat('kept wicket'); }
+  ASK_CANT.forEach(function(c) { if (c[0].test(askNorm(text))) { q.notes.push(c[1]); q.blocked = true; q.cant = c[1]; } });
+  if (q.means) { q.notes.push(q.means); q.blocked = true; }
+  if (q.teamq) { q.notes.push('That’s about the team, not a player, so I can’t answer it here. Ask it in the search on Home.'); q.blocked = true; }
   // leftover words: what wasn't understood (and close spellings of player names)
   var left = t.trim().split(' ').filter(function(w) { return w && w.length > 1 && !ASK_STOP.has(w) && !/^\d+$/.test(w); });
   q.unknown = left;
@@ -232,7 +292,7 @@ function askChips(q) {
   if (q.position) add('Position', q.position === 'open' ? 'Openers (1–2)' : 'Number ' + q.position);
   if (q.groupby === 'season') add('Show', 'best single seasons'); else if (q.groupby === 'opponent') add('Show', 'by opponent');
   if (q.view === 'list') add('Show', 'every ' + (q.category === 'bowling' ? 'spell' : q.category === 'partnerships' ? 'stand' : 'innings') + (q.threshold !== undefined ? ' of ' + q.threshold + '+' : ''));
-  if (q.min) add('Minimum', q.min + (q.category === 'bowling' ? ' spells' : q.category === 'partnerships' ? ' stands' : ' innings'));
+  if (q.min) add('Minimum', q.min + (q.minunit ? ' ' + q.minunit : q.category === 'bowling' ? ' spells' : q.category === 'partnerships' ? ' stands' : ' innings'));
   return c.join('');
 }
 function askHelpHtml(q) {
@@ -240,7 +300,7 @@ function askHelpHtml(q) {
   if (q.unknown.length) h += '<p class="ask-unknown">Didn’t understand: ' + q.unknown.map(function(w) { return '<span>' + _esc(w) + '</span>'; }).join(' ') + ' <span class="ask-dim">(left out)</span></p>';
   q.suggest.forEach(function(sg, i) { h += '<p class="ask-suggest">' + _esc(sg.label) + ' ' + sg.options.map(function(o) { return '<button type="button" class="ask-pill" onclick="askPick(' + _esc(JSON.stringify(sg.replace)) + ',' + _esc(JSON.stringify(o)) + ')">' + _esc(o) + '</button>'; }).join(' ') + '</p>'; });
   q.notes.forEach(function(n) { h += '<p class="ask-note">' + n + '</p>'; });
-  if (!q.meas) h += '<p class="ask-note">Add what you’d like to count, for example ' + ['runs', 'wickets', 'average', 'catches', 'sixes', 'economy'].map(function(w) { return '<button type="button" class="ask-pill" onclick="askAdd(\'' + w + '\')">' + w + '</button>'; }).join(' ') + '</p>';
+  if (!q.meas && !q.blocked) h += '<p class="ask-note">Add what you’d like to count, for example ' + ['runs', 'wickets', 'average', 'catches', 'sixes', 'economy'].map(function(w) { return '<button type="button" class="ask-pill" onclick="askAdd(\'' + w + '\')">' + w + '</button>'; }).join(' ') + '</p>';
   return h;
 }
 function askPick(from, to) {   // replace a word the user typed with the suggestion they picked
@@ -264,6 +324,7 @@ function askApply(q) {
   set('sq-groupby', q.groupby || 'player');
   set('sq-player', q.player); set('sq-team', q.team); set('sq-opponent', q.opponent); set('sq-homeaway', q.homeaway); set('sq-result', q.result);
   set('sq-innings', q.innings); set('sq-position', q.position); set('sq-wicket', q.wicket); set('sq-yearfrom', q.yearfrom); set('sq-yearto', q.yearto);
+  var mn = document.getElementById('sq-min'); if (mn) mn.dataset.unit = q.minunit && q.view !== 'list' ? q.minunit + ' ' + q.min : '';
   set('sq-min', q.view === 'list' ? (q.threshold || '') : (q.min || (q.player ? 1 : 10)));
 }
 function askRun() {
@@ -274,9 +335,9 @@ function askRun() {
   var held = q.suggest.length || q.blocked;
   und.innerHTML = (q.meas ? '<div class="ask-chips"><span class="ask-lead">' + (held ? 'I\u2019ll search for' : 'Searched for') + '</span>' + askChips(q) + '</div>' : '') + askHelpHtml(q);
   try { updateURL({ q: v }); } catch (e) {}
-  if (!q.meas) { document.getElementById('askHelp').open = true; return; }
+  if (!q.meas) { document.getElementById('askHelp').open = !q.blocked; return; }
   if (q.suggest.length || q.blocked) {   // don't answer a different question from the one meant
-    ans.innerHTML = '<p class="ask-note">' + (q.blocked ? 'Change the season to one in the records, then search again.' : 'Pick one of the options above to see the answer.') + '</p>'; return;
+    ans.innerHTML = '<p class="ask-note">' + (q.cant || q.means || q.teamq ? '' : q.blocked ? 'Change that part of the question, then search again.' : 'Pick one of the options above to see the answer.') + '</p>'; return;
   }
   askApply(q); runStatQuery();
   var rows = function() { var sel = q.view === 'list' ? '#tblStatQueryList tbody tr' : '#tblStatQuery tbody tr'; return [...document.querySelectorAll(sel)].filter(function(r) { return r.cells.length > 2; }); };

@@ -26,7 +26,7 @@ function _hbSpot(v) {
   X.clubs.forEach(function(c) { var k = _hbNorm(c.replace(/\b(CC|Cricket Club)\b/gi, '')); if (k.trim() && t.indexOf(k) !== -1 && (!best || k.length > best.k.length)) best = { c: c, k: k }; });
   if (best) out.club = best.c;
   else t.split(' ').some(function(w) { if (w.length >= 4 && X.clubFirst[w] && X.clubFirst[w].length === 1 && !X.sur[w]) { out.club = X.clubFirst[w][0]; return true; } return false; });
-  var xm = t.match(/ (1st|first|2nd|second|3rd|third|4th|fourth) (xi|team|11|eleven)? ?/);
+  var xm = t.match(/ (1st|2nd|3rd|4th) (?!innings|wicket|wkt)/) || t.match(/ (first|second|third|fourth) (xi|team|11|eleven|string) /);   // "batting first" isn't the 1st XI
   if (xm) out.xi = { first: '1st', second: '2nd', third: '3rd', fourth: '4th' }[xm[1]] || xm[1];
   var season = _hbSeason(), ym = t.match(/ (20\d\d) /g);
   if (/ (this|current) (season|year) /.test(t)) out.years = [season];
@@ -115,13 +115,21 @@ function _hbClubCard(sp) {
 function _hbTotals(kind, sp) {
   var ms = _hbGames(sp).filter(function(m) { return typeof m['Runs Scored'] === 'number'; }), lab;
   var mg = function(m) { return m['Bat/Field First'] === 'Bat' ? m['Runs Scored'] - m['Runs Conceded'] : null; };
-  if (kind === 'hi') { ms.sort(function(a, b) { return b['Runs Scored'] - a['Runs Scored']; }); lab = 'Highest Hessle totals'; }
+  if (kind === 'avg') {   // the team's average score, first and second
+    var side = function(f, l) { var g = ms.filter(function(m) { return m['Bat/Field First'] === f; }); return [l, g.length ? Math.round(g.reduce(function(a, m) { return a + m['Runs Scored']; }, 0) / g.length) : '–', g.length]; };
+    var only = / (batting|bat|innings?) first | first innings | setting /.test(sp.t) ? 0 : / (batting|bat) second | second innings | chasing /.test(sp.t) ? 1 : -1, S = [side('Bat', 'Batting first'), side('Field', 'Batting second')];
+    if (!ms.length) return _hbCard('ANSWER', 'Average team score', '<p class="hb-note">No games ' + _esc(_hbScope(sp)) + '.</p>');
+    return _hbCard('ANSWER', 'Average team score · ' + _hbScope(sp), (only < 0 ? S : [S[only]]).map(function(x) { return '<div class="hb-top"><div><div class="hb-topv"><b>' + x[1] + '</b><span>' + x[0] + '</span></div><small class="hb-dim">' + x[2] + ' games</small></div></div>'; }).join(''), _hbBtn('Team trends', 'page', 'trends'));
+  }
+  if (kind === 'def') { ms = ms.filter(function(m) { return m.Result === 'W' && m['Bat/Field First'] === 'Bat' && m['Runs Scored'] > m['Runs Conceded']; }).sort(function(a, b) { return a['Runs Scored'] - b['Runs Scored']; }); lab = 'Lowest totals defended'; }
+  else if (kind === 'chase') { ms = ms.filter(function(m) { return m.Result === 'W' && m['Bat/Field First'] !== 'Bat' && m['Runs Scored'] > m['Runs Conceded']; }).sort(function(a, b) { return b['Runs Scored'] - a['Runs Scored']; }); lab = 'Highest successful chases'; }
+  else if (kind === 'hi') { ms.sort(function(a, b) { return b['Runs Scored'] - a['Runs Scored']; }); lab = 'Highest Hessle totals'; }
   else if (kind === 'lo') { ms = ms.filter(function(m) { return m['Wickets Lost'] >= 10; }).sort(function(a, b) { return a['Runs Scored'] - b['Runs Scored']; }); lab = 'Lowest all-out totals'; }
   else if (kind === 'oppHi') { ms = ms.filter(function(m) { return typeof m['Runs Conceded'] === 'number'; }).sort(function(a, b) { return b['Runs Conceded'] - a['Runs Conceded']; }); lab = 'Most runs conceded'; }
   else if (kind === 'win') { ms = ms.filter(function(m) { return m.Result === 'W' && mg(m) > 0; }).sort(function(a, b) { return mg(b) - mg(a); }); lab = 'Biggest wins by runs'; }
   else { ms = ms.filter(function(m) { return m.Result === 'L' && m['Bat/Field First'] !== 'Bat'; }).sort(function(a, b) { return (b['Runs Conceded'] - b['Runs Scored']) - (a['Runs Conceded'] - a['Runs Scored']); }); lab = 'Heaviest defeats by runs'; }
   if (!ms.length) return _hbCard('ANSWER', lab, '<p class="hb-note">No games ' + _esc(_hbScope(sp)) + '.</p>');
-  var val = function(m) { return kind === 'hi' || kind === 'lo' ? '<b>' + m['Runs Scored'] + '/' + m['Wickets Lost'] + '</b>' : kind === 'oppHi' ? '<b>' + m['Runs Conceded'] + '/' + m['Wickets Taken'] + '</b>' : kind === 'win' ? '<b>' + mg(m) + ' runs</b>' : '<b>' + (m['Runs Conceded'] - m['Runs Scored']) + ' runs</b>'; };
+  var val = function(m) { return kind === 'hi' || kind === 'lo' || kind === 'def' || kind === 'chase' ? '<b>' + m['Runs Scored'] + '/' + m['Wickets Lost'] + '</b>' : kind === 'oppHi' ? '<b>' + m['Runs Conceded'] + '/' + m['Wickets Taken'] + '</b>' : kind === 'win' ? '<b>' + mg(m) + ' runs</b>' : '<b>' + (m['Runs Conceded'] - m['Runs Scored']) + ' runs</b>'; };
   var m0 = ms[0];
   var body = '<div class="hb-top"><div><small>' + lab + ', ' + _esc(_hbScope(sp)) + '</small><div class="hb-topv"><b>' + val(m0).replace(/<\/?b>/g, '') + '</b><span>' + _esc(m0.Team) + ' XI v ' + _esc(String(m0.Opponent).replace(/ CC$/, '')) + '</span></div><small class="hb-dim">' + _shortDate(m0.Date) + ' · ' + _esc((m0.Result === 'W' ? 'won ' : m0.Result === 'L' ? 'lost ' : '') + (_mcMargin(m0) || '')) + '</small></div></div>' +
     ms.slice(1, 5).map(function(m) { return _hbGameRow(m, val(m)); }).join('');
@@ -185,26 +193,51 @@ function _hbNext(sp) {
   hbFixtures(paint);
   return _hbCard('NEXT UP', _hbScope(sp).replace(' · all seasons', '').replace('all seasons', ''), '<div id="hbNext"><p class="hb-note">Looking up the fixtures…</p></div>', '<button type="button" class="hb-chip" onclick="openCalendar()">Add fixtures to your calendar</button>');
 }
+// what the last weekend's awards were: "who was man of the match last week"
+function _hbMotmLast(sp) {
+  var ms = _hbGames(sp); if (!ms.length) return _hbLast(sp);
+  var end = new Date(ms[0].Date + 'T12:00:00'), g = ms.filter(function(m) { return end - new Date(m.Date + 'T12:00:00') < 3 * 864e5; });
+  var by = {}; (CRICKET_DATA.motm || []).forEach(function(r) { by[r.Date + '|' + r.Team] = r.MOTM; });
+  return _hbCard('MAN OF THE MATCH', 'the last games played, ' + _shortDate(g[g.length - 1].Date) + (g[0].Date !== g[g.length - 1].Date ? ' – ' + _shortDate(g[0].Date) : ''),
+    g.map(function(m) { return _hbGameRow(m, '<b>' + _esc(by[m.Date + '|' + m.Team] || 'Not given') + '</b>'); }).join(''), _hbBtn('Awards', 'page', 'awards'));
+}
+// "where are the 2nd XI in the league"
+function _hbLeague(sp) {
+  var y = sp.years && sp.years.length === 1 ? sp.years[0] : '', xis = (sp.xi ? [sp.xi] : _lgXIs()), rows = xis.map(function(x) {
+    var R = _lgRows(x, y || leagueCurrentYear(x)), h = R.filter(function(r) { return r.isHessle; })[0]; if (!h) return '';
+    return '<button type="button" class="hb-find" data-go="page" data-v="league"><span class="hb-ti sm">' + _hbIco(HB_I.arrow) + '</span><span><b>' + _esc(x) + ' XI: ' + _lgOrd(h.pos) + '</b> of ' + R.length + '</span><small class="hb-dim">' + h.pts + ' points</small></button>';
+  }).join('');
+  return _hbCard('LEAGUE TABLE', y || _lgCur(), rows || '<p class="hb-note">No table for that.</p>', _hbBtn('Open the tables', 'page', 'league'));
+}
 function _hbPages(t) {
   var P = [[/ fantasy /, 'Fantasy Cricket', 'href:fantasy.html'], [/ (cards?|hammers collection|packs?) /, 'The Hammers Collection (cards)', 'href:cards.html'], [/ (watch|stream|live stream|youtube|video) /, 'Watch', 'watch'],
+    [/ (league|leagues|tables?|standings|division) /, 'League tables', 'league'], [/ (alerts?|notifications?|notify|bell|reminders?) /, 'Notifications', 'alerts'],
+    [/ (privacy|remove me|my name|data protection|gdpr) /, 'Privacy, and how to be removed', 'href:privacy.html'], [/ (about|methodology|how it works|glossary|help) /, 'About the figures', 'methodology'],
+    [/ (rain|weather) /, 'Weather', 'weather'], [/ (compare|comparison) /, 'Compare two players', 'compare'], [/ (install|app|home screen) /, 'Notifications and the app', 'alerts'],
     [/ (fixtures?|calendar) /, 'Add fixtures to your calendar', 'cal'], [/ (team picker|pick a team|best xi) /, 'Team Picker', 'bestxi']];
-  return P.filter(function(p) { return p[0].test(t); }).map(function(p) { return '<button type="button" class="hb-find" data-go="' + (p[2].indexOf('href:') === 0 ? 'href' : p[2] === 'cal' ? 'cal' : 'page') + '" data-v="' + _esc(p[2].replace('href:', '')) + '"><span class="hb-ti sm">' + _hbIco(HB_I.arrow) + '</span><span>' + _esc(p[1]) + '</span>' + _hbIco(HB_I.arrow) + '</button>'; }).join('');
+  return P.filter(function(p) { return p[0].test(t); }).map(function(p) { return '<button type="button" class="hb-find" data-go="' + (p[2].indexOf('href:') === 0 ? 'href' : p[2] === 'cal' || p[2] === 'alerts' ? p[2] : 'page') + '" data-v="' + _esc(p[2].replace('href:', '')) + '"><span class="hb-ti sm">' + _hbIco(HB_I.arrow) + '</span><span>' + _esc(p[1]) + '</span>' + _hbIco(HB_I.arrow) + '</button>'; }).join('');
 }
 // the router: work out what kind of question it is
 function _hbIntent(v, q) {
   var sp = _hbSpot(v), t = sp.t, html = '';
   var stat = q && q.meas && !q.suggest.length && !q.blocked;
   if (sp.players.length >= 2 && / (v|vs|versus|or|and|compared? to|against|compare) /.test(t) && !stat) return _hbCompare(sp.players[0], sp.players[1], { xi: sp.xi, years: sp.years });
-  if (/ (man|player) of the match | motm | mom /.test(t) && / (most|who|top|leader|leaders|awards?) /.test(t) && !sp.players.length) return _hbAwards('motm', sp);
+  var recent = / (last|latest|this|at the|on) (week|weekend|saturday|sunday|game|games|match|matches) | (saturday|sunday|weekend|yesterday) /.test(t), motm = / (man|player) of the match | motm | mom /.test(t);
+  if (motm && recent && !sp.players.length) return _hbMotmLast(sp);
+  // no page counts by week or month: say so rather than answer for all time
+  if (/ (yesterday|today|tomorrow|(last|this|next) (week|month)|january|february|march|april|june|july|august|september|october) /.test(t) && !recent && !/ (next|upcoming) | of the month | potm | fixtures? /.test(t))
+    return _hbCard('NOT SURE', '', '<p class="hb-note">I can look by season, not by week or month, so I haven’t answered rather than guess.</p>', _hbBtn('All matches', 'page', 'matches'));
+  if (motm && / (most|who|top|leader|leaders|awards?) /.test(t) && !sp.players.length) return _hbAwards('motm', sp);
   if (/ player of the (season|year) | pots /.test(t)) return _hbAwards('pos', sp);
   if (/ player of the month | potm /.test(t)) return _hbAwards('potm', sp);
-  if (/ (highest|biggest|best|top|most) (team )?(total|score by the team|innings total)s? /.test(t) && !sp.players.length) return _hbTotals('hi', sp);
+  if (/ (highest|biggest|best|top|most) (team )?(total|team score|team innings|score by the team|innings total)s? /.test(t) && !sp.players.length) return _hbTotals('hi', sp);
   if (/ (lowest|smallest|worst) (team )?(total|score)s? /.test(t) && !sp.players.length) return _hbTotals('lo', sp);
   if (/ (most runs conceded|highest total against|their highest) /.test(t)) return _hbTotals('oppHi', sp);
   if (/ (biggest|largest|best|heaviest) (win|victory|wins) /.test(t)) return _hbTotals('win', sp);
   if (/ (biggest|heaviest|worst|largest) (defeat|loss|losses|beating) /.test(t)) return _hbTotals('loss', sp);
   if (/ (next|upcoming) (game|match|fixture|fixtures|games) | fixtures | when do we play /.test(t)) return _hbNext(sp);
-  if (/ (last|latest|most recent|previous) (game|match|result|results|weekend) | how did we do /.test(t) && !sp.players.length) return _hbLast(sp);
+  if (!stat && !sp.players.length && !sp.club && / (league|table|standings|division) /.test(t) && / (where|what position|position|how are|standings|table) /.test(t)) return _hbLeague(sp);
+  if ((/ (last|latest|most recent|previous) (game|match|result|results|week|weekend) | how did we do /.test(t) || (recent && / (won|win|lost|result|results|score|scores|beat|get on|did we) /.test(t))) && !sp.players.length && !stat) return _hbLast(sp);
   if (stat) return '';   // a stats question: the Stat Query answer handles it
   if (sp.players.length === 1) return _hbPlayerCard(sp.players[0], sp);
   if (sp.club || / (record|results?|wins?|won|lost|losses|win (rate|percentage)|how many games|played|head to head|h2h) /.test(t) && (sp.xi || sp.years || / (we|hessle|club|team) /.test(t) || / (record|results|win rate|win percentage) /.test(t)))

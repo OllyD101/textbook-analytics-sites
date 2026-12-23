@@ -14,6 +14,7 @@ const _tblRest = {};
 function setTableRows(tableId, rowsHtml) {
   const tbody = document.querySelector('#' + tableId + ' tbody');
   if (!tbody) return;
+  _sortClear(tableId);
   tbody.innerHTML = rowsHtml.slice(0, TABLE_DRAW_FIRST).join('');
   _tblRest[tableId] = rowsHtml.length > TABLE_DRAW_FIRST ? rowsHtml.slice(TABLE_DRAW_FIRST) : null;
 }
@@ -29,6 +30,7 @@ function tableFull(tableId) {
 function initTableLimit(tableId, size) {
   const tbody = document.querySelector('#' + tableId + ' tbody');
   if(!tbody) return;
+  _sortClear(tableId);
   if (size) tablePageSize[tableId] = size;
   tableShownRows[tableId] = tablePageSize[tableId] || TABLE_PAGE_SIZE;
   applyTableLimit(tableId);

@@ -129,7 +129,9 @@ function hbGo() {
   var v = document.getElementById('hbQ').value.trim(); if (!v) return;
   var first = document.querySelector('#hbAns [data-go]');
   var q = null; try { q = askParse(v); } catch (e) {}
-  if (q && q.meas) { showPage('statquery'); askInit(); document.getElementById('askBox').value = v; askRun(); window.scrollTo(0, 0); }
+  var here = ''; try { here = q && !q.blocked && !q.suggest.length ? _hbIntent(v, q) : ''; } catch (e) {}
+  if (q && ((q.meas && here) || q.means || q.teamq || q.cant)) hbAnswer();   // answered here: Stat Query would answer something else
+  else if (q && q.meas) { showPage('statquery'); askInit(); document.getElementById('askBox').value = v; askRun(); window.scrollTo(0, 0); }
   else if (first) first.click();
 }
 
@@ -143,14 +145,16 @@ function hbAnswer() {
   var which = q && q.suggest ? q.suggest.filter(function(x) { return /^Which /.test(x.label) && x.replace; })[0] : null;
   // a question with a part it couldn't use: say which part, and give no answer rather than a wrong one
   var missed = q && q.meas ? [].concat(q.unknown || [], q.dropped || []) : [];
-  if (which) html = _hbWhich(which, v);
+  if (q && (q.means || q.cant)) html = '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">' + (q.means ? 'WHAT IT MEANS' : 'NOT RECORDED') + '</span></div><p class="hb-note">' + _esc(q.means || q.cant) + '</p>' + (q.means ? '<div class="hb-foot">' + _hbBtn('How the figures work', 'page', 'methodology') + '</div>' : '') + '</div>';
+  else if (q && q.teamq) intent = _hbTotals(q.teamq, _hbSpot(v));
+  else if (which) html = _hbWhich(which, v);
   else if (q && q.meas && (missed.length || q.blocked)) html = _hbMissed(q, missed);
   else { try { intent = _hbIntent(v, q); } catch (e) { console.warn('hub intent', e); } }
   if (html) {}
   else if (intent) html = intent;
   else if (q && q.meas && !q.suggest.length && !q.blocked) html = _hbStatAnswer(q, v);
   else if (q && q.meas) html = '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">ALMOST THERE</span></div><p class="hb-note">I’m not sure which you mean. <button type="button" class="hb-chip" onclick="hbGo()">Open the question page</button></p>' + (askHelpHtml(q) || '') + '</div>';
-  var finds = (intent && /data-go="profile"|HEAD TO HEAD/.test(intent)) || which || missed.length ? '' : _hbFind(v);
+  var finds = (intent && /data-go="profile"|HEAD TO HEAD|LEAGUE TABLE/.test(intent)) || (q && (q.means || q.cant)) || which || missed.length ? '' : _hbFind(v);
   if (finds) html += finds;
   if (!html) html = '<div class="hb-card"><p class="hb-note">Nothing found for “' + _esc(v) + '”. Try a player’s name, a club, or a question like “most wickets in 2025”.</p></div>';
   out.innerHTML = html;
@@ -185,6 +189,7 @@ function _hbOpen(kind, v) {
   else if (kind === 'profile') sdOpenProfile(v);
   else if (kind === 'href') location.href = v;
   else if (kind === 'cal') openCalendar();
+  else if (kind === 'alerts') openAlertSettings();
   else if (kind === 'compare') { var ab = v.split('|'); sdOpenProfile(ab[0]); setTimeout(function() { PF2.tab = 'compare'; PF2.cmp = ab[1]; pf2Render(); window.scrollTo(0, 0); }, 120); }
 }
 
@@ -198,6 +203,12 @@ function _hbStatAnswer(q, v) {
   var chips = '<div class="hb-chipline">' + (typeof askChips === 'function' ? askChips(q) : '') + '</div>';
   var scope = (yearFilterLabel() || teamFilterLabel()) ? '<p class="hb-note">The Years and Team filters at the top also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + ').</p>' : '';
   var foot = '<div class="hb-foot"><button type="button" class="hb-chip strong" data-go="full">See the full answer ' + _hbIco(HB_I.arrow) + '</button></div>';
+  if (window._SQ_LOADING) {   // stands come with the scorecards, which Home doesn't load until they're asked for
+    _loadDetailData().then(function() { var b = document.getElementById('hbQ'); if (b && b.value.trim() === v) hbAnswer(); });
+    return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">ANSWER</span></div>' + chips + '<p class="hb-note">Loading the scorecards…</p></div>';
+  }
+  if (!rows.length && q.category === 'partnerships' && !(CRICKET_DATA.partnerships || []).length)
+    return '<div class="hb-card">' + chips + '<p class="hb-note">Couldn’t load the scorecards, so I can’t answer that yet. Check your signal, then <button type="button" class="hb-chip" onclick="DETAIL_READY=false;hbAnswer()">try again</button></p></div>';
   if (!rows.length) return '<div class="hb-card">' + '<div class="hb-card-h"><span class="hb-eye2">ANSWER</span></div>' + chips + '<p class="hb-note">No results for that. Try fewer conditions or a wider range of seasons.</p>' + scope + '</div>';
   var label = q.meas.label.replace(/^Total /, '');
   if (q.view === 'list') {

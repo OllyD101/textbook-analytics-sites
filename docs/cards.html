@@ -627,6 +627,15 @@ function buildCards() {
     [p, y].forEach(function(o) { o.wk += w; o.rc += rc; o.balls += oversToBalls(r.Overs); if (w && (!o.bb || w > o.bb.w || (w === o.bb.w && rc < o.bb.r))) o.bb = { w: w, r: rc }; });
     p.events.push({ d: r.Date, t: r.Team, o: r.Opponent, runs: 0, wk: w });
   });
+  // Games are counted as the stats site counts them: anywhere on the scorecard, or on the team sheet of an abandoned or old
+  // game. Only for people (and seasons) already here, so nobody gets a card for a season with no figures.
+  [['fielding', 'Fielder'], ['keeping', 'Keeper'], ['appearances', 'Player']].forEach(function(k) {
+    (D[k[0]] || []).forEach(function(r) {
+      var p = P[r[k[1]]], g = r.Date + '|' + r.Team; if (!p) return;
+      if (!p.games[g]) { p.games[g] = r; p.events.push({ d: r.Date, t: r.Team, o: r.Opponent, runs: 0, wk: 0 }); }
+      var y = p.yrs[r.Date.slice(0, 4)]; if (y && !y.games[g]) { y.games[g] = 1; y.teams[r.Team] = (y.teams[r.Team] || 0) + 1; }
+    });
+  });
   var motm = {}; (D.motm || []).forEach(function(r) { if (!NOT_PLAYERS[r.MOTM]) motm[r.MOTM] = (motm[r.MOTM] || 0) + 1; });
   var out = [];
   function avg(o) { return o.outs ? (o.runs / o.outs).toFixed(2) : (o.inns ? '–' : '–'); }
@@ -792,7 +801,7 @@ function dmy(iso) { var d = new Date(iso + 'T12:00:00'); return d.getDate() + ' 
 // Dressing Room cards are added after the main set, so they can change without rebuilding everything
 function addJokeCards(list) {
   CARDS = CARDS.filter(function(c) { return c.t !== 'J'; });
-  var games = {}; D.batting.concat(D.bowling).forEach(function(r) { var n = r.Batter || r.Bowler; (games[n] = games[n] || {})[r.Date + '|' + r.Team] = 1; });
+  var games = {}; D.batting.concat(D.bowling, D.fielding || [], D.keeping || [], D.appearances || []).forEach(function(r) { var n = r.Batter || r.Bowler || r.Fielder || r.Keeper || r.Player; (games[n] = games[n] || {})[r.Date + '|' + r.Team] = 1; });
   JOKES = (list || []).filter(function(j) { return j.active !== false && j.p1; });
   JOKES.forEach(function(j, i) {
     var a = games[j.p1] || {}, b = j.p2 ? games[j.p2] || {} : null, both = b ? Object.keys(a).filter(function(k) { return b[k]; }).length : Object.keys(a).length;

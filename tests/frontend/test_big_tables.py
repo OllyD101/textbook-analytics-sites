@@ -26,7 +26,7 @@ def test_sorting_sees_every_innings(browser, site_url):
     page.evaluate("() => showPage('batting')")
     page.wait_for_timeout(300)
     best = page.evaluate("() => Math.max(...getFiltered(CRICKET_DATA.batting).map(r => typeof r.Runs === 'number' ? r.Runs : 0))")
-    page.evaluate("() => { sortTable('tblBatInnings', 4); sortTable('tblBatInnings', 4); }")   # second click: highest first
+    page.evaluate("() => { sortTable('tblBatInnings', 4); }")   # first tap: highest first
     top = page.evaluate("() => document.querySelector('#tblBatInnings tbody tr').cells[4].textContent")
     assert int(top) == best
     assert _rows(page, "tblBatInnings") == page.evaluate("() => getFiltered(CRICKET_DATA.batting).length")

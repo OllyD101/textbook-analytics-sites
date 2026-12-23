@@ -53,7 +53,7 @@ var _mPend = [], _mRaf = 0;
 function _mFlush() {
   _mRaf = 0; var list = _mPend; _mPend = [];
   list.forEach(_fixDates);
-  _cardify(); _pgHeadMore();
+  _sortHeads(); _cardify(); _pgHeadMore();
 }
 new MutationObserver(function(ms) {
   ms.forEach(function(m) { if (m.type === 'characterData') _mPend.push(m.target); else m.addedNodes.forEach(function(n) { _mPend.push(n); }); });

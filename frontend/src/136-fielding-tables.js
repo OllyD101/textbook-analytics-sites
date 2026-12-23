@@ -7,12 +7,12 @@ function renderFielding() {
   const fp={};
   fRows.forEach(r=>{const name=r.Fielder;if(!name||NOT_PLAYERS.has(name))return;if(!fp[name])fp[name]={name,catches:0,runouts:0};if((r.Dismissal||'').toLowerCase()==='caught')fp[name].catches++;else fp[name].runouts++;});
   const fStats=Object.values(fp).map(v=>({...v,total:v.catches+v.runouts})).sort((a,b)=>b.total-a.total);
-  document.querySelector('#tblFielding tbody').innerHTML=fStats.map(s=>`<tr><td><strong>${s.name}</strong></td><td>${s.catches}</td><td>${s.runouts}</td><td class="highlight">${s.total}</td></tr>`).join('');
+  document.querySelector('#tblFielding tbody').innerHTML=fStats.map(s=>`<tr><td><strong>${sdLink(s.name)}</strong></td><td>${s.catches}</td><td>${s.runouts}</td><td class="highlight">${s.total}</td></tr>`).join('');
   if (typeof initTableLimit === 'function') initTableLimit('tblFielding');
   const kp={};
   kRows.forEach(r=>{const name=r.Keeper;if(NOT_PLAYERS.has(name))return;if(!name)return;if(!kp[name])kp[name]={name,catches:0,stumpings:0};if((r.Dismissal||'').toLowerCase()==='caught')kp[name].catches++;else kp[name].stumpings++;});
   const kStats=Object.values(kp).map(v=>({...v,total:v.catches+v.stumpings})).sort((a,b)=>b.total-a.total);
-  document.querySelector('#tblKeeping tbody').innerHTML=kStats.map(s=>`<tr><td><strong>${s.name}</strong></td><td>${s.catches}</td><td>${s.stumpings}</td><td class="highlight">${s.total}</td></tr>`).join('');
+  document.querySelector('#tblKeeping tbody').innerHTML=kStats.map(s=>`<tr><td><strong>${sdLink(s.name)}</strong></td><td>${s.catches}</td><td>${s.stumpings}</td><td class="highlight">${s.total}</td></tr>`).join('');
   makeChart('chartFielders',{type:'bar',data:{labels:chartNames(fStats.slice(0,10).map(p=>p.name)),datasets:[{label:'Catches',data:fStats.slice(0,10).map(p=>p.catches),backgroundColor:'#3fb950'},{label:'Run Outs',data:fStats.slice(0,10).map(p=>p.runouts),backgroundColor:'#f0a500'}]},options:{...hBarOpts(),plugins:{legend:{labels:{color:'#8b949e'}}},scales:{x:{stacked:true,ticks:{color:'#8b949e'},grid:{color:'#21262d'}},y:{stacked:true,ticks:{color:'#e6edf3',font:{size:11}},grid:{color:'#21262d'}}}}});
   makeChart('chartKeepers',{type:'bar',data:{labels:chartNames(kStats.map(p=>p.name)),datasets:[{label:'Catches',data:kStats.map(p=>p.catches),backgroundColor:'#58a6ff'},{label:'Stumpings',data:kStats.map(p=>p.stumpings),backgroundColor:'#c5202f'}]},options:{...hBarOpts(),plugins:{legend:{labels:{color:'#8b949e'}}},scales:{x:{stacked:true,ticks:{color:'#8b949e'},grid:{color:'#21262d'}},y:{stacked:true,ticks:{color:'#e6edf3',font:{size:11}},grid:{color:'#21262d'}}}}});
   renderBowlerFielderPartnerships();

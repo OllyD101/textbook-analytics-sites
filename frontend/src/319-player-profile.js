@@ -179,7 +179,7 @@ function _pf2Profile(p) {
   var sk = new Set(all.filter(function(k) { return k.slice(0, 4) === y; })), s = _pf2Agg(p, sk, C.games[p]);
   var won = Array.from(sk).filter(function(k) { var m = _pf2MatchOf(k); return m && m.Result === 'W'; }).length;
   var rs = _pf2MyRatings(p).filter(function(x) { return x.m.Date.slice(0, 4) === y; }), ry = rs.length ? rs.reduce(function(t, x) { return t + x.r; }, 0) / rs.length : null;
-  var tiles = [['Games', s.games], ['Won', won], ['Runs', _pf2Fmt(s.runs)], ['Bat avg', s.avg != null ? s.avg.toFixed(1) : '–'], [s.wk ? 'Wickets' : 'Catches', s.wk ? s.wk : s.ct + s.st], ['Avg rating', ry != null ? ry.toFixed(1) : '–']];
+  var tiles = [['Games', s.games], ['Won', won], ['Runs', _pf2Fmt(s.runs)], ['Bat avg', s.avg != null ? s.avg.toFixed(1) : '–'], [s.wk ? 'Wickets' : 'Catches', s.wk ? s.wk : s.ct], ['Avg rating', ry != null ? ry.toFixed(1) : '–']];
   var season = '<div class="pf2-tiles">' + tiles.map(function(t) { return '<div><small>' + t[0] + '</small><b>' + t[1] + '</b></div>'; }).join('') + '</div>';
   var recent = _pf2MyRatings(p).slice(-5).reverse().map(function(x) { var m = x.m;
     return '<div class="pf2-mrow" data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '"><span class="pf2-d">' + _shortDate(m.Date) + '</span><span class="pf2-mid"><b>' + _esc(m.Opponent) + '</b><small>' + _esc(_pf2Line(x)) + '</small></span>' + _pf2Res(m.Result) + _pf2Pill(x.r) + '</div>'; }).join('');
@@ -403,7 +403,7 @@ function _pf2Compare(p) {
   var hs = function(a) { return a.inn ? a.hs + (a.hsNo ? '*' : '') : '–'; };
   var bat = line('Games', A.games, B.games, A.games, B.games) + line('Runs', A.runs, B.runs, _pf2Fmt(A.runs), _pf2Fmt(B.runs)) + line('Average', A.avg, B.avg, f1(A.avg), f1(B.avg)) + line('Highest', A.hs, B.hs, hs(A), hs(B)) + line('Hundreds', A.h100, B.h100, A.h100, B.h100) + line('Fifties', A.h50, B.h50, A.h50, B.h50) + line('Sixes', A.s6, B.s6, A.s6, B.s6);
   var bowl = line('Wickets', A.wk, B.wk, A.wk, B.wk) + line('Average', A.bavg, B.bavg, f1(A.bavg), f1(B.bavg), true) + line('Economy', A.econ, B.econ, A.econ != null ? A.econ.toFixed(2) : '–', B.econ != null ? B.econ.toFixed(2) : '–', true) + line('Five-fors', A.w5, B.w5, A.w5, B.w5);
-  var fld = line('Catches', A.ct + A.st, B.ct + B.st, A.ct + A.st, B.ct + B.st) + line('Man of the Match', A.motm, B.motm, A.motm, B.motm) + line('Avg rating', A.rating, B.rating, f1(A.rating), f1(B.rating));
+  var fld = line('Catches', A.ct, B.ct, A.ct, B.ct) + line('Man of the Match', A.motm, B.motm, A.motm, B.motm) + line('Avg rating', A.rating, B.rating, f1(A.rating), f1(B.rating));
   var radar = _pf2Radar([{ v: _pf2Traits(q), col: '#5b93e8', fill: 'rgba(91,147,232,0.25)' }, { v: _pf2Traits(p), col: '#e5484d', fill: 'rgba(229,72,77,0.25)' }]) +
     '<div class="pf2-leg"><span><i style="background:#e5484d"></i>' + _esc(p) + '</span><span><i style="background:#5b93e8"></i>' + _esc(q) + '</span></div><p class="pf2-note">Percentile against club players with 20+ games (' + _esc(p.split(' ')[0]) + ' first)</p>';
   return head + _pf2TogetherHtml(p, q) + '<div class="pf2-cols pf2-cols-even"><div class="pf2-col">' + _pf2Card('Batting', bat) + _pf2Card('Bowling', bowl) + _pf2Card('Fielding &amp; impact', fld) + '</div><div class="pf2-col">' + _pf2Card('Traits', radar) + '</div></div>';

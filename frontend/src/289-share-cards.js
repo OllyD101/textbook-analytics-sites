@@ -51,9 +51,9 @@ async function makeProfileCard(player) {
   var wk = bowl.reduce(function(a, r) { return a + (r.Wickets || 0); }, 0), bRuns = bowl.reduce(function(a, r) { return a + (r.Runs || 0); }, 0);
   var hs = inns.reduce(function(a, r) { return r.Runs > a.r ? { r: r.Runs, no: /not out/i.test(r.Dismissal) } : a; }, { r: 0 });
   var bb = bowl.reduce(function(a, r) { return (r.Wickets || 0) > a.w || ((r.Wickets || 0) === a.w && r.Runs < a.r) ? { w: r.Wickets || 0, r: r.Runs } : a; }, { w: 0, r: 999 });
-  var ct = D.fielding.filter(function(r) { return r.Fielder === player && /caught/i.test(r.Dismissal || ''); }).length;
+  var ct = getSqFieldingRows().filter(function(r) { return r.Fielder === player && /caught/i.test(r.Dismissal || ''); }).length;
   var mm = D.motm.filter(function(r) { return r.MOTM === player; }).length;
-  var games = new Set(bat.map(function(r) { return r.Date + r.Team; }).concat(bowl.map(function(r) { return r.Date + r.Team; }))).size;
+  var games = Object.keys(gamesByPlayer()[player] || {}).length;
   var years = bat.map(function(r) { return r.Date.slice(0, 4); }).concat(bowl.map(function(r) { return r.Date.slice(0, 4); })).sort();
   _cardBase(c, ctx, logo, 'Player profile' + (years.length ? ' · ' + years[0] + (years[years.length - 1] !== years[0] ? '–' + years[years.length - 1] : '') : ''));
   var ini = player.split(/\s+/).map(function(w) { return w[0]; }).slice(0, 2).join('').toUpperCase();

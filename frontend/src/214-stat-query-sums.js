@@ -67,7 +67,7 @@ function sqToggleMinField() {
     wrap.style.display = measure.needsMin ? '' : 'none';
     const minEl = document.getElementById('sq-min');
     if (measure.needsMin && minEl && !String(minEl.value).trim()) minEl.value = 10;
-    if (label) label.textContent = (cat === 'bowling') ? 'Min spells' : (cat === 'partnerships') ? 'Min stands' : 'Min innings';
+    if (label) label.textContent = sqMinUnit() ? 'Min ' + sqMinUnit() : (cat === 'bowling') ? 'Min spells' : (cat === 'partnerships') ? 'Min stands' : 'Min innings';
   } else {
     // Innings/spell list — the same field doubles as a raw threshold filter
     // on the chosen measure's own value (e.g. "Min 50" for Runs).
@@ -76,6 +76,10 @@ function sqToggleMinField() {
     if (label) label.textContent = 'Min value';
   }
 }
+
+// "min 100 overs", "min 20 wickets", "min 500 runs": the Ask box notes the unit beside the number. It only holds while the box
+// still has that number, so changing the minimum by hand goes back to innings or spells.
+function sqMinUnit() { var e = document.getElementById('sq-min'), u = (e && e.dataset.unit || '').split(' '); return u[0] && u[1] === String(e.value) ? u[0] : ''; }
 
 function sqReset() {
   ['sq-player','sq-team','sq-opponent','sq-homeaway','sq-result','sq-innings','sq-position','sq-wicket','sq-yearfrom','sq-yearto'].forEach(id => {
@@ -91,21 +95,6 @@ function sqReset() {
   document.getElementById('sq-thead').innerHTML = '';
   document.querySelector('#tblStatQueryList tbody').innerHTML = '';
   document.getElementById('sq-list-thead').innerHTML = '';
-}
-
-function getGamesPlayedMap(filteredBat, filteredBowl) {
-  const map = {};
-  filteredBat.forEach(r => {
-    if (!map[r.Batter]) map[r.Batter] = new Set();
-    map[r.Batter].add(r.Date + '|' + r.Team);
-  });
-  filteredBowl.forEach(r => {
-    if (!map[r.Bowler]) map[r.Bowler] = new Set();
-    map[r.Bowler].add(r.Date + '|' + r.Team);
-  });
-  const counts = {};
-  Object.keys(map).forEach(name => { counts[name] = map[name].size; });
-  return counts;
 }
 
 // Shared filter step used by both the leaderboard and the list view —
@@ -259,7 +248,7 @@ function getSqFieldingRows() {
   var fromFielding = CRICKET_DATA.fielding;
   var fromKeeping = CRICKET_DATA.keeping.map(function(r) {
     var copy = Object.assign({}, r);
-    copy.Fielder = copy.Keeper;
+    copy.Fielder = copy.Keeper; copy.AsKeeper = true;
     delete copy.Keeper;
     return copy;
   });
@@ -337,7 +326,7 @@ function renderStatQueryGames(measure, groupBy) {
 function runStatQueryLeaderboard(cat) {
   const measureKey = document.getElementById('sq-measure').value;
   const groupBy = document.getElementById('sq-groupby').value || 'player';
-  const minInnings = parseInt(document.getElementById('sq-min').value, 10) || 1;
+  const minInnings = parseInt(document.getElementById('sq-min').value, 10) || 1, minUnit = sqMinUnit();
   if (!RQ_MEASURES[cat]) return;
   const measure = RQ_MEASURES[cat].find(m => m.key === measureKey) || RQ_MEASURES[cat][0];
   if (!measure) return;
@@ -383,13 +372,15 @@ function runStatQueryLeaderboard(cat) {
     : (r) => r[nameField];
 
   if (measure.realBalls) rows = rows.filter(realBalls);
+  if (measure.keeper) rows = rows.filter(r => r.AsKeeper);
   const agg = {};
   rows.forEach(r => {
     if (measure.agg === 'strikerate' && !realBalls(r)) return;   // the minimum and the count are innings with balls recorded
     const key = groupKeyFn(r);
-    if (!agg[key]) agg[key] = {value:0, best:null, count:0, runsSum:0, ballsSum:0, outsSum:0, wktsSum:0, ballsBowledSum:0, maxUn:false};
+    if (!agg[key]) agg[key] = {value:0, best:null, count:0, runsSum:0, ballsSum:0, outsSum:0, wktsSum:0, ballsBowledSum:0, maxUn:false, size:0};
     const a = agg[key];
     a.count++;
+    a.size += minUnit === 'overs' ? oversToBalls(r.Overs) / 6 : minUnit === 'wickets' ? (r.Wickets || 0) : minUnit === 'runs' ? (r.Runs || 0) : 1;
     if (measure.agg === 'sum') {
       // "Overs Bowled" needs base-6 ball arithmetic, not a raw decimal sum —
       // see oversToBalls/ballsToOvers for why (4.3 + 3.4 must be 8.1, not 7.7).
@@ -438,7 +429,7 @@ function runStatQueryLeaderboard(cat) {
     if (measure.field === 'Overs' && measure.agg === 'sum') { a.value = ballsToOvers(a.ballsBowledSum); return; }
     if (measure.agg === 'max' && a.maxUn) { a.value = a.value + '*'; return; }
     if (!['strikerate','battingavg','economy','bowlingavg','standavg'].includes(measure.agg)) return;
-    if (a.count < minInnings) { a.value = null; return; }
+    if (a.size < minInnings - 1e-9) { a.value = null; return; }
     if (measure.agg === 'strikerate') a.value = a.ballsSum > 0 ? parseFloat((a.runsSum / a.ballsSum * 100).toFixed(1)) : null;
     else if (measure.agg === 'battingavg') a.value = a.outsSum > 0 ? parseFloat((a.runsSum / a.outsSum).toFixed(1)) : null;
     else if (measure.agg === 'economy') { const trueOvers = a.ballsBowledSum/6; a.value = trueOvers > 0 ? parseFloat((a.runsSum / trueOvers).toFixed(2)) : null; }
@@ -523,6 +514,7 @@ function runStatQueryList(cat) {
 
   // Apply the measure's own criterion to select which individual rows qualify
   if (measure.realBalls) rows = rows.filter(realBalls);
+  if (measure.keeper) rows = rows.filter(r => r.AsKeeper);
   if (measure.agg === 'goldenduck') {
     rows = rows.filter(sqGoldenDuck);
   } else if (measure.agg === 'threshold') {

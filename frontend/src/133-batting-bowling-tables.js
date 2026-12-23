@@ -4,8 +4,8 @@
 function renderBatStats() {
   const minInn = parseInt(document.getElementById('batMinInnings')?.value, 10) || 0;
   const stats=computeBatStats(getFiltered(CRICKET_DATA.batting)).filter(s=>s.inn>=minInn).sort((a,b)=>b.runs-a.runs);
-  document.querySelector('#tblBatStats tbody').innerHTML=stats.map(s=>`<tr>
-    <td><strong>${s.name}</strong></td><td>${s.inn}</td>
+  document.querySelector('#tblBatStats tbody').innerHTML=stats.map(s=>`<tr data-n="${s.inn}" data-sr="${s.srInn}">
+    <td><strong>${sdLink(s.name)}</strong></td><td>${s.inn}</td>
     <td class="highlight">${s.runs}</td><td>${s.hs}</td><td>${s.avg}</td><td>${s.sr}</td>
     <td>${s.fifties}</td><td>${s.hundreds}</td><td class="text-muted">${s.notOuts}</td>
     <td class="text-muted">${s.dnbs}</td><td>${s.fours}</td><td>${s.sixes}</td>
@@ -18,10 +18,10 @@ function renderBatInnings() {
   setTableRows('tblBatInnings', [...rows].sort((a,b)=>a.Date<b.Date?1:-1).map(r=>`<tr>
     <td>${r.Date}</td>
     <td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td>
-    <td>${r.Opponent}</td><td>${r.Batter}</td>
+    <td>${r.Opponent}</td><td>${sdLink(r.Batter)}</td>
     <td class="${(r.Runs||0)>=50?'highlight':''}">${typeof r.Runs==='number'?r.Runs:'-'}</td>
-    <td>${typeof r.Balls==='number'?r.Balls:'-'}</td>
-    <td>${typeof r.SR==='number'?r.SR.toFixed(1):'-'}</td>
+    <td>${r.Balls>0||(r.Balls===0&&!r.Runs&&r.Dismissal!=='DNB')?r.Balls:'-'}</td>
+    <td>${r.Balls>0&&typeof r.SR==='number'?r.SR.toFixed(1):'-'}</td>
     <td>${typeof r['4s']==='number'?r['4s']:'–'}</td><td>${typeof r['6s']==='number'?r['6s']:'–'}</td><td>${r.Dismissal}</td>
     <td><span class="badge badge-${r['W/L']==='W'?'w':'l'}">${r['W/L']}</span></td>
   </tr>`));
@@ -50,8 +50,8 @@ function renderBatCharts() {
 function renderBowlStats() {
   const minWkts = parseInt(document.getElementById('bowlMinWickets')?.value, 10) || 0;
   const stats=computeBowlStats(getFiltered(CRICKET_DATA.bowling)).filter(s=>s.wickets>=minWkts).sort((a,b)=>b.wickets-a.wickets);
-  document.querySelector('#tblBowlStats tbody').innerHTML=stats.map(s=>`<tr>
-    <td><strong>${s.name}</strong></td><td>${s.matchCount}</td><td>${s.overs}</td>
+  document.querySelector('#tblBowlStats tbody').innerHTML=stats.map(s=>`<tr data-n="${s.matchCount}">
+    <td><strong>${sdLink(s.name)}</strong></td><td>${s.matchCount}</td><td>${s.overs}</td>
     <td class="highlight">${s.wickets}</td><td>${s.runs}</td><td>${s.avg}</td>
     <td>${s.econ}</td><td>${s.sr}</td><td>${s.maidens}</td><td>${s.best}</td><td>${s.fiveWickets}</td>
   </tr>`).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">No bowlers meet this Min Wickets threshold</td></tr>';
@@ -63,7 +63,7 @@ function renderBowlSpells() {
   setTableRows('tblBowlSpells', [...rows].sort((a,b)=>a.Date<b.Date?1:-1).map(r=>`<tr>
     <td>${r.Date}</td>
     <td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td>
-    <td>${r.Opponent}</td><td>${r.Bowler}</td><td>${r.Overs}</td>
+    <td>${r.Opponent}</td><td>${sdLink(r.Bowler)}</td><td>${r.Overs}</td>
     <td class="${(r.Wickets||0)>=4?'highlight':''}">${r.Wickets}</td>
     <td>${r.Runs}</td><td>${r.Maidens}</td>
     <td>${typeof r.Economy==='number'?r.Economy.toFixed(2):r.Economy}</td>
