@@ -40,6 +40,8 @@ function showTab(page, tab, btn) {
   if (page === 'awards') _awardsFilters();
   _tellAll(_tabShown, [page, tab]);
 }
+// A link to a tab that sits in a folded section opens the section
+onTabShown(function(page, tab) { var el = document.getElementById(page + '-' + tab), d = el && el.closest('details'); if (d) d.open = true; });
 // Season Awards and WAR have their own season pickers, so the Years/Team bar hides on those tabs
 function _awardsFilters() {
   var act = document.querySelector('#page-awards .sub-page.active'), fb = document.querySelector('.filters'); if (!act || !fb) return;

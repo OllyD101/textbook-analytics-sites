@@ -5,7 +5,9 @@ function foldChartGrids() {
   var st = null; try { st = localStorage.getItem(_CHARTS_KEY); } catch (e) {}
   var keepOpen = st === '1' || (st === null && window.matchMedia && matchMedia('(min-width:1240px)').matches);
   document.querySelectorAll('.main .charts-grid').forEach(function(g) {
-    if (g.closest('.chart-fold, .tr-more')) return;
+    // already folded away, unless the fold holds tabs (Batting and Bowling): a tab's own charts still fold above its table
+    var m = g.closest('.tr-more'), tab = g.closest('.sub-page');
+    if (g.closest('.chart-fold') || (m && !(tab && m.contains(tab)))) return;
     var box = g.closest('.sub-page') || g.closest('.page'); if (!box) return;
     var other = Array.prototype.some.call(box.querySelectorAll('.table-card, .kpi-row'), function(x) { return !g.contains(x); });
     if (!other) return;

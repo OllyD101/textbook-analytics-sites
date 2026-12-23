@@ -332,8 +332,7 @@ function renderStRecords() {
   var mm = {}; (D.motm || []).forEach(function(r) { if (r.MOTM && !NOT_PLAYERS.has(r.MOTM)) mm[r.MOTM] = (mm[r.MOTM] || 0) + 1; });
   var mt = Object.keys(mm).sort(function(p, q) { return mm[q] - mm[p]; })[0];
   if (mt) ind.push(_stRecCard('Most Man of the Match', mm[mt], mt, 'all time', mt, '', 0, _stProf(mt)));
-  el.innerHTML = band + '<div class="st-sec"><h2>Team</h2></div><div class="st-grid3">' + team + '</div><div class="st-sec"><h2>Individual</h2>' + _stLink('Ask a record question', 'stSQ(\'batting\',\'highscore\',\'\',\'\')') + '</div><div class="st-grid4">' + ind.join('') + '</div>' +
-    '<div class="st-sec st-sec-more"><h2>Every record list</h2></div>';
+  el.innerHTML = band + '<div class="st-sec"><h2>Team</h2></div><div class="st-grid3">' + team + '</div><div class="st-sec"><h2>Individual</h2>' + _stLink('Ask a record question', 'stSQ(\'batting\',\'highscore\',\'\',\'\')') + '</div><div class="st-grid4">' + ind.join('') + '</div>';
 }
 
 // ── Awards: the season's winners, every Player of the Season, and the Player of the Month calendar
@@ -366,7 +365,7 @@ function renderStAwards() {
   var mm = {}, mmA = {};
   (D.motm || []).forEach(function(r) { if (!r.MOTM || NOT_PLAYERS.has(r.MOTM)) return; mmA[r.MOTM] = (mmA[r.MOTM] || 0) + 1; if (String(r.Date).slice(0, 4) === yr) mm[r.MOTM] = (mm[r.MOTM] || 0) + 1; });
   var lb = function(o) { return Object.keys(o).map(function(n) { return { name: n, v: o[n], d: o[n], c: 0 }; }).sort(function(p, q) { return q.v - p.v; }); };
-  hub.innerHTML = '<section class="st-hero st-aw"><div class="st-aw-h"><div><div class="st-eye">PLAYERS OF THE SEASON · ' + yr + '</div><h2>One for each XI</h2></div>' + sel + '</div><div class="st-pos-row">' + pc + '</div></section>' +
+  hub.innerHTML = gapNote([yr]) + '<section class="st-hero st-aw"><div class="st-aw-h"><div><div class="st-eye">PLAYERS OF THE SEASON · ' + yr + '</div><h2>One for each XI</h2></div>' + sel + '</div><div class="st-pos-row">' + pc + '</div></section>' +
     (potm.length ? '<div class="st-sec"><h2>Player of the Month · ' + yr + '</h2>' + _stLink('Every month', 'stAwTab(\'potm\')') + '</div><div class="st-potm">' + potm.map(function(p) {
       return '<button type="button" class="st-potm-c" onclick="stAwTab(\'potm\');stPotm(' + _jsArg(p[1]) + ')"><b>' + p[1].split(' ')[0].toUpperCase() + '</b>' + _stFace(p[2], 'lg') + '<span>' + _esc(p[2]) + '</span></button>'; }).join('') + '</div>' : '') +
     '<div class="st-grid2">' + _stCard('Man of the Match · ' + yr, lb(mm), '', 'stAwTab(\'motm\')', 6, 'Every Man of the Match') + _stCard('Man of the Match · all time', lb(mmA), '', 'stAwTab(\'leaderboard\')', 6, 'Full leaderboard') + '</div>';
@@ -378,14 +377,16 @@ function renderStPOS(pos, years) {
   var el = document.getElementById('awards-pos'); if (!el) return;
   pos = pos || _stPOS(); years = years || Object.keys(pos).sort().reverse();
   var cnt = {}; Object.keys(pos).forEach(function(y) { Object.keys(pos[y]).forEach(function(x) { var n = pos[y][x]; cnt[n] = (cnt[n] || 0) + 1; }); });
+  var cov = seasonCover(), thin = function(y) { return cov[y] && cov[y].cards < cov[y].n / 2; };
   var rows = years.map(function(y) {
-    return '<div class="st-tl-r"><b class="st-tl-y">' + y + '</b>' + ['1st', '2nd', '3rd'].map(function(x) {
+    return '<div class="st-tl-r"><b class="st-tl-y">' + y + (thin(y) ? '<sup>†</sup>' : '') + '</b>' + ['1st', '2nd', '3rd'].map(function(x) {
       var n = pos[y][x]; return n ? '<button type="button" class="st-tl-c' + (cnt[n] > 1 ? ' rep' : '') + '" onclick="' + _stProf(n) + '">' + _stFace(n, 'x' + x) + '<span>' + _esc(n) + '</span></button>' : '<span class="st-tl-none">No award</span>';
     }).join('') + '</div>';
   }).join('');
   var most = Object.keys(cnt).map(function(n) { return { name: n, v: cnt[n], d: cnt[n], c: 0 }; }).sort(function(p, q) { return q.v - p.v || (p.name < q.name ? -1 : 1); });
   el.innerHTML = '<div class="st-tl-wrap"><section class="st-card st-tl"><div class="st-tl-r st-tl-h"><small>Season</small><span class="st-xi x1st">1st XI</span><span class="st-xi x2nd">2nd XI</span><span class="st-xi x3rd">3rd XI</span></div>' + rows + '</section>' +
-    _stCard('Most wins', most, '', '', 8) + '</div>';
+    _stCard('Most wins', most, '', '', 8) + '</div>' +
+    '<p class="gap-note">Highest WAR for each XI. Where balls faced weren’t recorded, batting is judged on runs and how often a player was out.' + (years.some(thin) ? ' † Fewer than half that season’s games have a scorecard.' : '') + gapLink() + '</p>';
 }
 function renderStPotmCal() {
   var el = document.getElementById('awards-potmcal'); if (!el) return;

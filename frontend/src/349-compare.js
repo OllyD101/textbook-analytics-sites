@@ -55,7 +55,7 @@ function renderCx() {
 // ════ Form: who's rising, who's falling, and the best games of the season ════
 var FX = { n: 5 };
 function fxSetN(n) { FX.n = +n; renderFx(); }
-function _fxCol(r) { return r >= 8.5 ? '#3fb06a' : r >= 7.5 ? '#7fc97f' : r >= 6.5 ? '#c9b458' : r >= 5.5 ? '#d98a4a' : '#e5484d'; }
+function _fxCol(r) { return ratingCol(r)[0]; }
 function renderFx() {
   var el = document.getElementById('fx'); if (!el) return;
   var keep = {}; getFiltered(CRICKET_DATA.matches).forEach(function(m) { keep[m.Date + '|' + m.Team + '|' + m.Opponent] = 1; });
@@ -96,7 +96,6 @@ function renderFx() {
   el.innerHTML = '<div class="st-ctrls">' + _stSeg([['5', 'Last 5'], ['3', 'Last 3']], String(N), 'fxSetN') + '</div>' + hero +
     '<p class="fx-key fx-note">Players get a rating out of 10 for each game. The + and − figures show how far their last ' + N + ' games are above or below their season average.</p>' +
     '<div class="st-grid2 fx-lists">' + list('Heating up', 'biggest rise on season average', up, 'up') + list('Cooling off', 'biggest drop', dn, 'down') + '</div>' +
-    '<div class="st-sec"><h2>Best single games of ' + year + '</h2><small class="ss-note">Ratings out of 10 from each Match Centre</small></div><div class="st-inns fx-best">' + best + '</div>' +
-    '<div class="st-sec st-sec-more"><h2>Form table and Player of the Month</h2></div>';
+    '<div class="st-sec"><h2>Best single games of ' + year + '</h2><small class="ss-note">Ratings out of 10 from each Match Centre</small></div><div class="st-inns fx-best">' + best + '</div>';
 }
 

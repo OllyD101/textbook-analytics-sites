@@ -526,7 +526,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 .st-inn-m{display:flex;align-items:center;gap:10px}.st-inn-m .st-face{width:40px;height:40px}.st-inn-m .st-big{display:block;font-size:2.1rem}.st-inn-m small{font-size:.75rem;color:#8b949e}
 .st-inn-b b{display:block;font-size:.82rem}.st-inn-b small{font-size:.75rem;color:#8b949e}
 .st-xi{font-size:.75rem;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.06);white-space:nowrap}
-.st-xi.x1st{color:#e5484d}.st-xi.x2nd{color:#5b93e8}.st-xi.x3rd{color:#e3b341}
+.st-xi.x1st{color:#e5484d}.st-xi.x2nd{color:#5b93e8}.st-xi.x3rd{color:#3fb06a}
 .st-cr .crest{width:24px;height:24px}
 .st-band{position:relative;overflow:hidden;border-radius:20px;padding:20px 22px;background:linear-gradient(115deg,#45101a 0%,#24141a 45%,#161b22 100%);border:1px solid rgba(255,255,255,.07);margin-bottom:6px}
 .st-band::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 16px);pointer-events:none}.st-band>*{position:relative}
@@ -545,7 +545,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 .st-pos{flex:1;min-width:0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:12px 0 0;border:1px solid;color:inherit;font:inherit;cursor:pointer}
 .st-pos.x1st{background:linear-gradient(180deg,rgba(229,72,77,.22),rgba(13,17,23,.6));border-color:rgba(229,72,77,.35)}
 .st-pos.x2nd{background:linear-gradient(180deg,rgba(91,147,232,.22),rgba(13,17,23,.6));border-color:rgba(91,147,232,.35)}
-.st-pos.x3rd{background:linear-gradient(180deg,rgba(227,179,65,.2),rgba(13,17,23,.6));border-color:rgba(227,179,65,.35)}
+.st-pos.x3rd{background:linear-gradient(180deg,rgba(63,176,106,.2),rgba(13,17,23,.6));border-color:rgba(63,176,106,.35)}
 .st-pos.none{justify-content:center;gap:10px;padding:30px 0;color:#8b949e;cursor:default}
 .st-pos-p{height:190px;display:flex;align-items:flex-end;justify-content:center;margin-top:6px}.st-pos-p img{height:190px;width:auto;display:block}.st-pos-p .st-face{margin-bottom:40px}
 .st-pos-n{width:100%;padding:12px 14px;background:rgba(13,17,23,.75);box-sizing:border-box;text-align:center}.st-pos-n b{display:block;font-size:1rem}.st-pos-n small{font-size:.76rem;color:#a8b3bd}
@@ -557,7 +557,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 .st-tl-h{border-top:0;padding-top:0}.st-tl-h small{font-size:.75rem;color:#8b949e}.st-tl-h .st-xi{justify-self:start}
 .st-tl-y{font-family:'Barlow Condensed',sans-serif;font-size:1.35rem;color:#a8b3bd}
 .st-tl-c{display:flex;align-items:center;gap:10px;min-width:0;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.st-tl-c .st-face{width:32px;height:32px}.st-tl-c .st-face.x1st{border-color:#e5484d}.st-tl-c .st-face.x2nd{border-color:#5b93e8}.st-tl-c .st-face.x3rd{border-color:#e3b341}
+.st-tl-c .st-face{width:32px;height:32px}.st-tl-c .st-face.x1st{border-color:#e5484d}.st-tl-c .st-face.x2nd{border-color:#5b93e8}.st-tl-c .st-face.x3rd{border-color:#3fb06a}
 .st-tl-c span:last-child{font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st-tl-c.rep span:last-child{font-weight:700}
 .st-tl-none{font-size:.78rem;color:#6e7681}
 .st-cal-scroll{overflow-x:auto}
@@ -1001,7 +1001,9 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <!-- BATTING -->
 <div id="page-batting" class="page">
   <header class="pg-head"><h1>Batting</h1><p>Every batter’s record: runs, averages, strike rates, partnerships and how we get out.</p></header>
-  <div id="st-bat" class="st"></div><div class="st-sec st-sec-more"><h2>Full batting stats</h2></div>
+  <div data-gap></div>
+  <div id="st-bat" class="st"></div>
+  <details class="tr-more"><summary>Full batting stats</summary>
   <div id="bat-tiles"></div>
   <div class="tabs">
     <button class="tab active" onclick="showTab('batting','stats',this)">Player Stats</button>
@@ -1087,13 +1089,15 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <div id="batting-partners" class="sub-page"><div id="bat-partners-content"></div></div>
   <!-- HOW WE GET OUT (full scorecards) -->
   <div id="batting-dismissals" class="sub-page"><div id="bat-dismissals-content"></div></div>
-
+  </details>
 </div>
 
 <!-- BOWLING -->
 <div id="page-bowling" class="page">
   <header class="pg-head"><h1>Bowling</h1><p>Every bowler’s record: wickets, economy, match-winning spells and who they dismiss.</p></header>
-  <div id="st-bowl" class="st"></div><div class="st-sec st-sec-more"><h2>Full bowling stats</h2></div>
+  <div data-gap></div>
+  <div id="st-bowl" class="st"></div>
+  <details class="tr-more"><summary>Full bowling stats</summary>
   <div id="bowl-tiles"></div>
   <div class="tabs">
     <button class="tab active" onclick="showTab('bowling','stats',this)">Player Stats</button>
@@ -1208,11 +1212,13 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
       </tr></thead><tbody></tbody></table></div>
     </div>
   </div>
+  </details>
 </div>
 
 <!-- FIELDING -->
 <div id="page-fielding" class="page">
   <header class="pg-head"><h1>Fielding</h1><p>Catches, run-outs and wicketkeeping, for the team and for every player.</p></header>
+  <div data-gap></div>
   <div id="st-field" class="st"></div>
   <details class="tr-more"><summary>Charts and full tables</summary>
   <div class="charts-grid">
@@ -1282,7 +1288,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <div id="page-form" class="page">
   <header class="pg-head"><h1>Form</h1><p>Who’s playing best right now, from the match ratings out of 10 that each Match Centre gives every player.</p></header>
   <div id="fx" class="st"></div>
-  <div id="form-root"></div>
+  <details class="tr-more"><summary>Form table and Player of the Month</summary><div id="form-root"></div></details>
 </div>
 
 <!-- MATCHES (detail) -->
@@ -1480,100 +1486,18 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 
 
 <div id="page-methodology" class="page">
-  <header class="pg-head"><h1>About &amp; Methodology</h1><p>Where the data comes from, and how every figure, award and rating is worked out.</p></header>
-  <div id="meth-updated" style="font-size:0.82rem;color:var(--muted);margin-bottom:8px"></div>
+  <header class="pg-head"><h1>About</h1><p>Where the numbers come from, what’s missing, and how the awards are decided.</p></header>
+  <p id="meth-updated" class="ab-up"></p>
   <p class="meth-privacy"><a href="privacy.html">Privacy</a>: what the site publishes, what it keeps about visitors, and how to be removed.</p>
-
-  <div class="table-card" style="margin-bottom:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Where the data comes from</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">
-      Every figure on this site is built from two spreadsheets the club maintains: a match-by-match record of batting, bowling, fielding and wicketkeeping,
-      and, for older seasons, a sheet of Man of the Match and Player of the Month awards (these are now decided by the match ratings instead). Nothing is estimated or guessed at the point of entry &mdash; it's transcribed from real scorecards.
-    </p>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0">
-      Every time the data is updated, new records are checked against what's already here rather than just appended &mdash; catching duplicate rows, inconsistent opponent
-      names (e.g. "Welton" vs "Welton CC"), and the odd typo'd date, before anything is merged in.
-    </p>
-  </div></div>
-
-  <div class="table-card" style="margin-bottom:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Strike rates on older innings</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">
-      Ball-by-ball data wasn't recorded for a meaningful share of older innings &mdash; particularly before 2022. Rather than showing those as a misleading Strike Rate of 0
-      (which would drag down every average that includes them), the balls faced are estimated from that player's own genuine career pace, but never allowed to exceed
-      the real number of balls actually bowled in that innings &mdash; so the estimate always stays consistent with the true match record. Innings built this way are
-      flagged internally, and a genuine duck always keeps its real Strike Rate of 0 regardless.
-    </p>
-  </div></div>
-
-  <div class="table-card" style="margin-bottom:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Overs and cricket arithmetic</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0">
-      Cricket records overs in base-6 notation &mdash; 4.3 means 4 overs and 3 balls, not a true decimal. Every total on this site (career overs bowled, economy rates,
-      strike rates) is built by converting to a real ball count first and only turning it back into the 4.3-style notation for display, so combining figures across
-      matches never produces an impossible value like 7.7 overs.
-    </p>
-  </div></div>
-
-  <div class="table-card" style="margin-bottom:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">League standings</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0">
-      The 2026 season is complete, so the League Table page now shows final standings only &mdash; final points, final position, and whether the club was promoted
-      or relegated. Earlier in the season this page ran a live promotion/relegation simulation that updated automatically as results came in; that's been
-      retired now there's no more season left to project.
-    </p>
-  </div></div>
-
-  <div class="table-card"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">How Team of the Season is picked</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">
-      Both 1st and 2nd XI are combined into one club season. Every player is classified by role from their own numbers that year &mdash; genuine wicketkeepers need to
-      have kept in at least 3 separate matches, not just filled in once; everyone else is split into Batter, Bowler or All-rounder by how much of each they actually did.
-    </p>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">
-      To make the team at all, you need to have played a meaningful share of that season's matches (scaled to how much cricket was actually played that year, so
-      shorter seasons aren't unfairly emptied out), and to have cleared a genuine output bar for your role &mdash; batters need both a real run total and a real average,
-      not just a padded total built from a lot of failures; bowlers need a real wicket haul; all-rounders need a genuine amount of both.
-    </p>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0">
-      The XI is then filled to a normal cricket template &mdash; 5 batters, 1 keeper, 2 all-rounders, 3 bowlers &mdash; and shown in batting order, not ranked by score.
-    </p>
-  </div></div>
-
-  <div class="table-card" style="margin-top:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Man of the Match and Player of the Month</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">Every Man of the Match and Player of the Month, in every season, comes from the <strong>match ratings</strong> out of 10 that each Match Centre shows. The rating starts from 5.5 and adds points for:</p><ul style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px;padding-left:20px"><li><strong>Batting:</strong> a point for every run, 10 more for a fifty, and a bonus or penalty for scoring faster or slower than a strike rate of 75.</li><li><strong>Bowling:</strong> 22 for each wicket, 15 more for five or more, less a penalty for going above 4.5 an over.</li><li><strong>Fielding:</strong> 8 for each catch, stumping or run-out, including the wicketkeeper&rsquo;s.</li></ul><p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">Each point is worth 0.04 of a rating. Above 9 the scale eases off, so only exceptional games get close to 10. <strong>Man of the Match</strong> is the top-rated Hessle player in the game (ties go to most wickets, then most runs). <strong>Player of the Month</strong> is the best average rating across all XIs in a month, from two games or more, decided three days after the month ends.</p><p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">Awards are worked out again each time the data updates, so they always match the ratings on the site. Older games with no scorecard to rate keep the award they already had.</p><p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0">Captains can still overrule either award if a performance the scorecard can&rsquo;t show deserves it.</p>
-  </div></div>
-
-  <div id="meth-war" style="font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;color:var(--text);letter-spacing:1px;margin:32px 0 0">WAR (Wins Above Replacement)</div>
-  <div class="table-card" style="margin-top:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">The idea</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">WAR is borrowed from baseball. It asks one question about each player: how many extra wins did they give the team compared with a <em>replacement-level</em> player &mdash; the kind of player the club could always find to fill a spot at short notice?</p><p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0">Every contribution &mdash; batting, bowling, fielding and wicketkeeping &mdash; is first measured in <strong>runs above replacement</strong>, added together, then converted into wins. A positive WAR means a player added value over a stand-in; a negative WAR means a stand-in would likely have done better over the same amount of cricket.</p>
-  </div></div>
-  <div class="table-card" style="margin-top:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Replacement level</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">Replacement level is set relative to the club&rsquo;s own players, not an outside benchmark. A replacement batter scores at 70% of the average strike rate and gets out 30% more often per ball. A replacement bowler concedes 30% more runs per over and takes wickets 30% less often. Fielders and keepers are expected to take dismissals at 70% of the average rate.</p><p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0"><strong>1st and 2nd XI are measured separately.</strong> The two teams play at different levels &mdash; the 1st XI scores noticeably faster, for example &mdash; so each player is compared with replacement level for the team they were actually playing for that season. A player who appears for both XIs gets credit from each, judged against the right peer group.</p>
-  </div></div>
-  <div class="table-card" style="margin-top:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Batting</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px"><strong>Scoring:</strong> runs actually scored, minus the runs a replacement batter would have made from the same number of balls.</p><p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0"><strong>Wicket preservation:</strong> in cricket, getting out costs the team one of only ten wickets, however quickly you were scoring. So batters are also credited (or charged) for being dismissed less (or more) often than a replacement batter would be over the same balls faced. Without this, a batter averaging 60 and one averaging 30 at the same strike rate would be valued identically.</p>
-  </div></div>
-  <div class="table-card" style="margin-top:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Bowling</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px"><strong>Containment:</strong> runs saved compared with a replacement bowler&rsquo;s economy rate across the same overs.</p><p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0"><strong>Wicket-taking:</strong> wickets taken above what a replacement bowler would manage in the same overs, each valued at the season&rsquo;s average runs per wicket. Baseball has no real equivalent here &mdash; a cricket innings can end early if wickets fall &mdash; so this is counted separately rather than left to show up only indirectly through economy. It is what lets a big wicket-taker with an ordinary economy rate still score highly.</p>
-  </div></div>
-  <div class="table-card" style="margin-top:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Fielding and wicketkeeping</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px"><strong>Fielding:</strong> catches and run-outs, compared with what a replacement fielder would take in the same number of <em>overs fielded</em> (not matches &mdash; a 45-over innings offers far more chances than a 17-over one). Run-outs count 1.5&times; a catch, as they rely less on the bowler creating the chance.</p><p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0"><strong>Wicketkeeping:</strong> keepers are compared with a keeper-specific baseline (around 1.5 dismissals per match kept), not the general fielding rate, because the keeper is involved in every ball. Only dismissals above that expected rate count as genuine extra value.</p>
-  </div></div>
-  <div class="table-card" style="margin-top:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Turning runs into wins</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">Runs above replacement are converted into wins using a <strong>runs-per-win</strong> figure of <span id="meth-rpw">&hellip;</span>, derived from the club&rsquo;s own results: it measures how much one extra run shifts the chance of winning a typical match, using every decided match on record. It is deliberately fixed across all seasons and both XIs &mdash; recalculating it for a single season gives a wildly unstable number whenever that season over- or under-performs its run difference.</p><p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0">Player of the Season (one per XI) goes to the highest WAR that season. Most Improved goes to the biggest rise in total WAR from one season to the next.</p>
-  </div></div>
-  <div class="table-card" style="margin-top:16px"><div style="padding:16px 20px">
-    <div style="font-weight:700;color:var(--link);font-size:0.95rem;margin-bottom:8px">Limitations</div>
-    <p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0 0 10px">WAR here is a from-scratch adaptation, not an official statistic. The replacement thresholds, the 1.5&times; run-out weighting and the per-wicket value are reasonable choices rather than the only correct ones, so small differences between players in the middle of the table shouldn&rsquo;t be over-read.</p><p style="color:var(--muted);font-size:0.88rem;line-height:1.6;margin:0">It also only sees what the scorebook records &mdash; it can&rsquo;t credit a match-winning partnership in a tight chase more than the same runs in a dead game, or a dropped catch that cost a match.</p>
-  </div></div>
+  <section class="ab-card"><h2>Where the numbers come from</h2><p>Everything comes from the scorecards our scorers put on Play-Cricket. The site collects them by itself and works everything out again after each weekend.</p><p>It covers league games for all three XIs since <span data-first-season>the start of the records</span>. Cup games, T20s and friendlies are left out, so your figures here can be lower than on Play-Cricket.</p></section>
+  <section class="ab-card" id="meth-gaps"><h2>What’s missing</h2><p>Older seasons have holes in them, and career totals and all-time records are lower because of it.</p><ul><li><strong>No scorecard:</strong> some games, most of them before 2009 or in 2016, only have a result. They count in team results but add no runs, wickets or catches.</li><li><strong>Abandoned games:</strong> they count as games played, but the runs and wickets made in them don’t count. The League pages do include them.</li><li><strong>Balls faced:</strong> hardly recorded before 2017. Strike rates only use innings where they were.</li><li><strong>Partnerships:</strong> only from scorecards that show when each wicket fell, mostly 2017 onwards.</li><li><strong>Dropped catches and fielding positions:</strong> never recorded.</li></ul><div id="meth-gap-table"></div></section>
+  <section class="ab-card"><h2>Man of the Match and Player of the Month</h2><p>Every Man of the Match and Player of the Month, in every season, comes from the <strong>match ratings</strong> out of 10 that each Match Centre shows. The rating starts from 5.5 and adds points for:</p><ul><li><strong>Batting:</strong> a point for every run, 10 more for a fifty, and a bonus or penalty for scoring faster or slower than a strike rate of 75.</li><li><strong>Bowling:</strong> 22 for each wicket, 15 more for five or more, less a penalty for going above 4.5 an over.</li><li><strong>Fielding:</strong> 8 for each catch, stumping or run-out, including the wicketkeeper&rsquo;s.</li></ul><p>Each point is worth 0.04 of a rating. Above 9 the scale eases off, so only exceptional games get close to 10. <strong>Man of the Match</strong> is the top-rated Hessle player in the game (ties go to most wickets, then most runs). <strong>Player of the Month</strong> is the best average rating across all XIs in a month, from two games or more, decided three days after the month ends.</p><p>Awards are worked out again each time the data updates, so they always match the ratings on the site. Older games with no scorecard to rate keep the award they already had.</p><p>Captains can still overrule either award if a performance the scorecard can&rsquo;t show deserves it.</p>
+  </section>
+  <section class="ab-card"><h2>Player of the Season</h2><p>Each XI’s Player of the Season has the highest <strong>WAR</strong>: an estimate of how many extra wins a player gave the team, from their batting, bowling and fielding together, compared with a stand-in the club could always find.</p><p>In years when balls faced weren’t written down, batting is judged on runs and how often the player was out. In seasons that do have them, both ways pick the same winners.</p></section>
+  <section class="ab-card"><h2>Team of the Season</h2><p>One side for the whole club, every XI combined: five batters, a keeper, two all-rounders and three bowlers. You need to have played about a quarter of the club’s games that season, and at least four, with enough runs or wickets for your role.</p></section>
+  <section class="ab-card"><h2>Live scores and WinCast</h2><p>Live scores come from Play-Cricket while a game is being scored there, a few minutes behind. <strong>WinCast</strong> is each side’s chance of winning at that moment, worked out from the target, the runs and wickets so far, the overs left, and past scores in our league. Recent seasons count most.</p></section>
+  <section class="ab-card"><h2>Scouting and the season preview</h2><p>An opponent’s report uses the league’s own scorecards, including their games against other clubs, so it shows more than our games with them. The season preview shows where each team finished last year and who their main players were. Neither is a prediction.</p></section>
+  <details class="tr-more ab-fold" id="meth-war"><summary>How WAR is worked out</summary><div class="ab-card"><h3>The idea</h3><p>WAR is borrowed from baseball. It asks one question about each player: how many extra wins did they give the team compared with a <em>replacement-level</em> player &mdash; the kind of player the club could always find to fill a spot at short notice?</p><p>Every contribution &mdash; batting, bowling, fielding and wicketkeeping &mdash; is first measured in <strong>runs above replacement</strong>, added together, then converted into wins. A positive WAR means a player added value over a stand-in; a negative WAR means a stand-in would likely have done better over the same amount of cricket.</p><h3>Replacement level</h3><p>Replacement level is set relative to the club&rsquo;s own players, not an outside benchmark. A replacement batter scores at 70% of the average strike rate and gets out 30% more often per ball. A replacement bowler concedes 30% more runs per over and takes wickets 30% less often. Fielders and keepers are expected to take dismissals at 70% of the average rate.</p><p><strong>Each XI is measured separately.</strong> The teams play at different levels &mdash; the 1st XI scores noticeably faster, for example &mdash; so each player is compared with replacement level for the team they were actually playing for that season. A player who appears for more than one XI gets credit from each, judged against the right peer group.</p><h3>Batting</h3><p><strong>Scoring:</strong> runs actually scored, minus the runs a replacement batter would have made from the same number of balls.</p><p><strong>Wicket preservation:</strong> in cricket, getting out costs the team one of only ten wickets, however quickly you were scoring. So batters are also credited (or charged) for being dismissed less (or more) often than a replacement batter would be over the same balls faced. Without this, a batter averaging 60 and one averaging 30 at the same strike rate would be valued identically.</p><p><strong>No balls recorded:</strong> the innings is taken as scored at the team’s average pace. The pace then cancels out, leaving 30% of the runs, plus or minus the wickets saved or lost against a stand-in who made the same runs.</p><h3>Bowling</h3><p><strong>Containment:</strong> runs saved compared with a replacement bowler&rsquo;s economy rate across the same overs.</p><p><strong>Wicket-taking:</strong> wickets taken above what a replacement bowler would manage in the same overs, each valued at the season&rsquo;s average runs per wicket. Baseball has no real equivalent here &mdash; a cricket innings can end early if wickets fall &mdash; so this is counted separately rather than left to show up only indirectly through economy. It is what lets a big wicket-taker with an ordinary economy rate still score highly.</p><h3>Fielding and wicketkeeping</h3><p><strong>Fielding:</strong> catches and run-outs, compared with what a replacement fielder would take in the same number of <em>overs fielded</em> (not matches &mdash; a 45-over innings offers far more chances than a 17-over one). Run-outs count 1.5&times; a catch, as they rely less on the bowler creating the chance.</p><p><strong>Wicketkeeping:</strong> keepers are compared with a keeper-specific baseline (around 1.5 dismissals per match kept), not the general fielding rate, because the keeper is involved in every ball. Only dismissals above that expected rate count as genuine extra value.</p><h3>Turning runs into wins</h3><p>Runs above replacement are converted into wins using a <strong>runs-per-win</strong> figure of <span id="meth-rpw">&hellip;</span>, derived from the club&rsquo;s own results: it measures how much one extra run shifts the chance of winning a typical match, using every decided match on record. It is deliberately fixed across all seasons and XIs &mdash; recalculating it for a single season gives a wildly unstable number whenever that season over- or under-performs its run difference.</p><p>Player of the Season (one per XI) goes to the highest WAR that season. Most Improved goes to the biggest rise in total WAR from one season to the next.</p><h3>Limitations</h3><p>WAR here is a from-scratch adaptation, not an official statistic. The replacement thresholds, the 1.5&times; run-out weighting and the per-wicket value are reasonable choices rather than the only correct ones, so small differences between players in the middle of the table shouldn&rsquo;t be over-read.</p><p>It also only sees what the scorebook records &mdash; it can&rsquo;t credit a match-winning partnership in a tight chase more than the same runs in a dead game, or a dropped catch that cost a match.</p><h3>Overs</h3><p>4.3 overs means 4 overs and 3 balls. Totals are added up in balls and only then written as overs.</p></div></details>
 </div>
 
 
@@ -1780,7 +1704,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   <div style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;line-height:1.5">
     A cricket adaptation of baseball's Wins Above Replacement &mdash; combining batting runs above a replacement-level baseline, bowling runs saved,
     and fielding value (including wicketkeeping), converted into an estimate of wins added using a runs-per-win constant derived from this
-    club's own results. See <a href="#" onclick="showPage('methodology',null);setTimeout(function(){var t=document.getElementById('meth-war');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},60);return false;" style="color:var(--link)">About &amp; Methodology</a> for the full breakdown.
+    club's own results. See <a href="#" onclick="showPage('methodology',null);setTimeout(function(){var t=document.getElementById('meth-war');if(t){t.open=true;}if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},60);return false;" style="color:var(--link)">About &amp; Methodology</a> for the full breakdown.
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
     <div class="filter-group" style="flex:0 0 auto;min-width:140px">
@@ -1813,7 +1737,9 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 
 <div id="page-records" class="page">
   <header class="pg-head"><h1>Club Records</h1><p>The Hessle record book: team and individual records, record partnerships and every fifty, hundred and five-wicket haul.</p></header>
+  <div data-gap></div>
   <div id="st-rec" class="st"></div>
+  <details class="tr-more"><summary>Every record list</summary>
   <div class="section-header">All-time records</div>
   <div class="lb-hint">Select any record to see the top 10.</div>
   <div class="kpi-row" id="records-grid"></div>
@@ -1844,6 +1770,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
     </div>
     <div id="milestone-timeline" style="max-height:520px;overflow-y:auto;padding:4px 16px 16px"></div>
   </div>
+  </details>
 </div>
 
 <div id="page-statquery" class="page">

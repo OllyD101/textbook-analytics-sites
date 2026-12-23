@@ -70,14 +70,11 @@ function renderForm() {
         '<td class="fm-hide"><div class="fm-pills">' + list.map(function(x) { return _ratingPill(x); }).join('') + '</div></td><td>' + _avgChip(a) + '</td><td>' + trend(p) + '</td><td class="fm-hide mc2-mut">' + p.s.toFixed(2) + ' <small>(' + p.sg + ')</small></td></tr>';
     }).join('') + '</tbody></table></div>' + (form.length > 15 ? '<button type="button" class="fm-all" onclick="this.closest(\'.fm-card\').classList.add(\'open\')">Show all ' + form.length + ' players</button>' : '') + '</section>';
 
-  // Season leaderboard (8+ games) and best single games
+  // Season leaderboard (8+ games)
   var lead = Object.keys(by).map(function(n) { var s = by[n].filter(inYear); return { name: n, g: s, a: s.length ? avg(s) : 0 }; }).filter(function(p) { return p.g.length >= 8; }).sort(function(a, b) { return b.a - a.a; }).slice(0, 10);
-  var best = R.filter(inYear).slice().sort(function(a, b) { return b.r - a.r; }).slice(0, 10);
   var side = '<div class="fm-side">' +
     (lead.length ? '<section class="table-card fm-card"><div class="table-header"><span class="table-title">' + year + ' ratings leaderboard</span></div><p class="fm-note">Season average, 8 games or more.</p><ol class="fm-list">' +
-      lead.map(function(p) { return '<li><span class="fm-ln">' + sdLink(p.name) + ' <small>' + p.g.length + ' games</small></span>' + _avgChip(p.a) + '</li>'; }).join('') + '</ol></section>' : '') +
-    (best.length ? '<section class="table-card fm-card"><div class="table-header"><span class="table-title">Best single games of ' + year + '</span></div><ol class="fm-list">' +
-      best.map(function(x) { return '<li><span class="fm-ln">' + sdLink(x.name) + ' <small>' + x.line + ' v ' + _esc(x.m.Opponent) + '</small></span>' + _ratingPill(x) + '</li>'; }).join('') + '</ol></section>' : '') + '</div>';
+      lead.map(function(p) { return '<li><span class="fm-ln">' + sdLink(p.name) + ' <small>' + p.g.length + ' games</small></span>' + _avgChip(p.a) + '</li>'; }).join('') + '</ol></section>' : '') + '</div>';
 
   // Team form: last 10 results, each opening its Match Centre
   var team = getFiltered(CRICKET_DATA.matches).slice().sort(function(a, b) { return a.Date < b.Date ? 1 : -1; }).slice(0, 10).reverse();

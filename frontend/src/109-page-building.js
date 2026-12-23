@@ -31,7 +31,7 @@ var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], tr
 var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpells',
    'tblOpponents','tblBatStats','tblPosBat','tblWinSpells','tblBowlPairs',
    'tblExtras','tblBestChases','tblFailedChases','tblBestDef','tblDefLost',
-   'tblFormBat','tblFormBowl'];
+   'tblFormBat','tblFormBowl','tblMotmLeaderboard','tblPotmLeaderboard','tblSeasonLeaderboard','tblMotmLog','tblWar'];
 var _pageStale = {};
 // deferred renders still to run: the front-end tests wait for 0 before reading a page
 var _pageDeferredPending = 0;
@@ -50,7 +50,9 @@ function _pageForget(name) {
     // what you'd chosen on it stays: menus with their options, boxes, charts open or shut (table searches start again)
     var kept = [].map.call(el.querySelectorAll('select[id],input[id]:not(.search-box)'), function(c) { return [c.id, c.value, c.tagName === 'SELECT' ? c.innerHTML : null]; });
     var folds = [].map.call(el.querySelectorAll('details.chart-fold'), function(d) { return d.open; });
+    var more = [].map.call(el.querySelectorAll('details.tr-more'), function(d) { return d.open; });
     el.innerHTML = _pageBlank[old]; _pageStale[old] = true;
+    el.querySelectorAll('details.tr-more').forEach(function(d, i) { d.open = !!more[i]; });
     kept.forEach(function(k) { var c = document.getElementById(k[0]); if (!c) return; if (k[2] !== null) c.innerHTML = k[2]; c.value = k[1]; });
     el.querySelectorAll('details.chart-fold').forEach(function(d, i) { if (folds[i] !== undefined) d.open = folds[i]; });
   }
@@ -60,6 +62,7 @@ function renderPage(name) {
   if (PAGE_FORGETTABLE.indexOf(name) !== -1 && !(name in _pageBlank)) { var pel = document.getElementById('page-' + name); if (pel) _pageBlank[name] = pel.innerHTML; }
   _pageStale[name] = false;
   list.forEach(function(fnName) { if (typeof window[fnName] === 'function') _safeRun(window[fnName], fnName); });
+  _safeRun(function() { fillGapNotes(name); }, 'gapNotes');
   if (name === 'overview') _pageLater(function() { _safeRun(renderOverviewSparklines, 'sparklines'); }, 50);
   (PAGE_DEFERRED[name] || []).forEach(function(fnName, i) {
     _pageLater(function() { if (typeof window[fnName] === 'function') _safeRun(window[fnName], fnName); }, 80 + i * 40);

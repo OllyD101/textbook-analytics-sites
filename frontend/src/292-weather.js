@@ -6,7 +6,6 @@ function _fxNotOut(r) { return /not out/i.test(r.Dismissal || ''); }
 function _fxXIs() { var s = new Set(); (CRICKET_DATA.matches || []).forEach(function(m) { if (m.Team) s.add(m.Team); }); return XI_ORDER.filter(function(x) { return s.has(x); }).concat(Array.from(s).filter(function(x) { return XI_ORDER.indexOf(x) < 0; })); }
 function _fxSeasons() { var s = new Set(); (CRICKET_DATA.matches || []).forEach(function(m) { if (m.Date) s.add(m.Date.slice(0, 4)); }); return Array.from(s).sort().reverse(); }
 function _fxOpts(list, sel, all) { return (all ? '<option value="all">' + all + '</option>' : '') + list.map(function(v) { var x = typeof v === 'object' ? v : { v: v, l: v }; return '<option value="' + _esc(x.v) + '"' + (String(x.v) === String(sel) ? ' selected' : '') + '>' + _esc(x.l) + '</option>'; }).join(''); }
-var _FX_XI_COL = { '1st': 'var(--club-blue)', '2nd': 'var(--club-red)', '3rd': 'var(--club-green)' };
 
 // ═══════════════ WEATHER ═══════════════
 var WX = { data: null, loading: false, venue: 'all', xi: 'all', from: 'all', err: '' };

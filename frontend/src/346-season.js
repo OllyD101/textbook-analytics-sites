@@ -129,7 +129,7 @@ function renderSs() {
   }).join('');
   var lbs = '<div class="st-grid3">' + _stCard('Most runs', stLB('batting', 'runs', y, xi), 'inns', 'stSQ(\'batting\',\'runs\',\'' + y + '\',\'' + xi + '\')') + _stCard('Most wickets', stLB('bowling', 'wickets', y, xi), 'games', 'stSQ(\'bowling\',\'wickets\',\'' + y + '\',\'' + xi + '\')') +
     _stCard('Best batting average', stLB('batting', 'avg', y, xi, 5), 'inns', 'stSQ(\'batting\',\'avg\',\'' + y + '\',\'' + xi + '\',\'5\')') + '</div>';
-  el.innerHTML = ctl + hero + castH + '<div class="st-sec"><h2>The season in ' + _stWord(chs.length).toLowerCase() + ' stretch' + (chs.length > 1 ? 'es' : '') + '</h2><small class="ss-note">Tap a result to open the match</small></div>' + bar +
+  el.innerHTML = ctl + gapNote([y], [xi]) + hero + castH + '<div class="st-sec"><h2>The season in ' + _stWord(chs.length).toLowerCase() + ' stretch' + (chs.length > 1 ? 'es' : '') + '</h2><small class="ss-note">Tap a result to open the match</small></div>' + bar +
     '<div class="ss-chs" style="grid-template-columns:repeat(' + Math.min(chs.length, 5) + ',minmax(0,1fr))">' + cards + '</div><div class="st-sec"><h2>Leaderboards</h2></div>' + lbs;
 }
 

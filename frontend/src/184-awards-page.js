@@ -135,6 +135,7 @@ function renderAwards() {
   // ── PotM tab — cards with clickable month buttons (using data attributes) ──
   var cardsContainer = document.getElementById('potm-cards');
   cardsContainer.innerHTML = '';
+  cardsContainer.classList.remove('open');
   potm.forEach(function(r) {
     var card = document.createElement('div');
     card.className = 'table-card';
@@ -174,6 +175,13 @@ function renderAwards() {
     card.appendChild(monthsWrap);
     cardsContainer.appendChild(card);
   });
+  // the first six; the rest behind a button (43 cards was 11 screens on a phone, and the calendar above has them all)
+  if (potm.length > 6) {
+    var more = document.createElement('button');
+    more.type = 'button'; more.className = 'show-more-btn potm-more'; more.textContent = 'Show all ' + potm.length + ' players';
+    more.addEventListener('click', function() { cardsContainer.classList.add('open'); });
+    cardsContainer.appendChild(more);
+  }
 
   // Player of the Season leaderboard — career tally of WAR-based season wins,
   // consistent with how MoTM/PotM count career totals above.

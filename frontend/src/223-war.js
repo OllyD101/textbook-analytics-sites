@@ -45,14 +45,15 @@ function computeWarForScope(yearFilter, team) {
     return true;
   }
   var bat = CRICKET_DATA.batting.filter(function(r) {
-    return inScope(r) && r.Dismissal !== 'DNB' && typeof r.Runs === 'number' && typeof r.Balls === 'number' && r.Balls > 0;
+    return inScope(r) && r.Dismissal !== 'DNB' && typeof r.Runs === 'number';
   });
+  var timed = bat.filter(realBalls), untimed = bat.filter(function(r) { return !realBalls(r); });
   var bowl = CRICKET_DATA.bowling.filter(inScope);
   var fld = CRICKET_DATA.fielding.filter(inScope);
   var kp = CRICKET_DATA.keeping.filter(inScope);
 
-  var totalRunsBat = bat.reduce(function(s,r){return s+r.Runs;}, 0);
-  var totalBallsBat = bat.reduce(function(s,r){return s+r.Balls;}, 0);
+  var totalRunsBat = timed.reduce(function(s,r){return s+r.Runs;}, 0);
+  var totalBallsBat = timed.reduce(function(s,r){return s+r.Balls;}, 0);
   var replacementSR = totalBallsBat > 0 ? (totalRunsBat / totalBallsBat) * 0.70 : 0;
   // Mirrors the bowling wicket fix: a batter's own dismissal uses up one of
   // the team's limited wickets, independent of how fast they scored getting
@@ -62,8 +63,13 @@ function computeWarForScope(yearFilter, team) {
   // pure strike-rate lens can't see. Replacement-level batters are dismissed
   // MORE often per ball than average (mirroring replacement economy being
   // worse than average), not less.
-  var totalDismissalsBat = bat.reduce(function(s,r){return s+(r.Dismissal!=='Not Out'?1:0);}, 0);
+  var totalDismissalsBat = timed.reduce(function(s,r){return s+(r.Dismissal!=='Not Out'?1:0);}, 0);
   var replacementDismissalRate = totalBallsBat > 0 ? (totalDismissalsBat / totalBallsBat) * 1.30 : 0;
+
+  // Innings with no balls written down are taken as scored at the team's average pace, which cancels the pace out and leaves runs and
+  // how often a batter was out. An average batter comes out the same either way.
+  var allRuns = bat.reduce(function(s,r){return s+r.Runs;}, 0);
+  var replacementOutsPerRun = allRuns > 0 ? bat.filter(function(r){return r.Dismissal!=='Not Out';}).length / allRuns * 1.30 : 0;
 
   var totalRunsBowl = bowl.reduce(function(s,r){return s+(r.Runs||0);}, 0);
   var totalBallsBowl = bowl.reduce(function(s,r){return s+oversToBalls(r.Overs);}, 0);
@@ -117,7 +123,7 @@ function computeWarForScope(yearFilter, team) {
   var RPW = getWarRPW();
 
   var batStats = {};
-  bat.forEach(function(r) {
+  timed.forEach(function(r) {
     if (!batStats[r.Batter]) batStats[r.Batter] = {runs:0, balls:0, outs:0};
     batStats[r.Batter].runs += r.Runs;
     batStats[r.Batter].balls += r.Balls;
@@ -129,6 +135,10 @@ function computeWarForScope(yearFilter, team) {
     var expectedOuts = replacementDismissalRate * batStats[p].balls;
     var wicketPreservation = (expectedOuts - batStats[p].outs) * runsPerWicket;
     bRAR[p] = srRAR + wicketPreservation;
+  });
+  untimed.forEach(function(r) {
+    var outs = r.Dismissal === 'Not Out' ? 0 : 1;
+    bRAR[r.Batter] = (bRAR[r.Batter] || 0) + r.Runs * 0.30 + (replacementOutsPerRun * r.Runs - outs) * runsPerWicket;
   });
 
   var bowlStats = {};

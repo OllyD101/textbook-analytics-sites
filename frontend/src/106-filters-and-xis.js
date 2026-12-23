@@ -75,6 +75,10 @@ function computeTeams() {
   var t = Object.keys(seen).sort(function(a, b) { return ((XI_ORDER.indexOf(a) + 1) || 99) - ((XI_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b); });
   TEAMS = t.length ? t : ['1st', '2nd'];
 }
+// Each XI's colour, everywhere: red, blue and green, as on the stripe across the top of the site
+var XI_COL = { '1st': '#e5484d', '2nd': '#5b93e8', '3rd': '#3fb06a' };
+// Match ratings out of 10: [colour, text on it]. 8 and over, 7, 6, and below. The CSS for .fm-pill and .mc2-ca to .mc2-cd matches.
+function ratingCol(r) { return r >= 8 ? ['#1b8748', '#fff'] : r >= 7 ? ['#7cc24b', '#0d1117'] : r >= 6 ? ['#f0a63a', '#0d1117'] : ['#c8373d', '#fff']; }
 // The first season in the records, from the data: the one place the site's "since 2006" comes from
 // everyone who has played for Hessle, by name: the one list behind Home's count, the profile menu and links to a player
 function clubPlayers() {

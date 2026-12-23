@@ -37,13 +37,19 @@ function _lgResults(body, req) {
     var gs = lgSortGames(f.games, f.teams).filter(function(g) {
       return !LG.club || [g.h, g.a].some(function(id) { return _crestKey(lgClubOf(f.teams[id])) === LG.club; });
     });
-    var html = '', day = '';
-    gs.forEach(function(g) {
-      if (g.d !== day) { day = g.d; html += '<h3 class="lgr-day">' + _esc(_lgDay(g.d)) + '</h3>'; }
-      html += _lgGameCard(g, f);
-    });
+    // 20 games at a time: a division's season is about 130, which was 23 screens on a phone. LG.of says whose count it is.
+    var of = [LG.y, LG.m, LG.club].join('|'); if (LG.of !== of) { LG.of = of; LG.shown = 20; }
+    var list20 = function() {
+      var html = '', day = '', left = gs.length - LG.shown;
+      gs.slice(0, LG.shown).forEach(function(g) {
+        if (g.d !== day) { day = g.d; html += '<h3 class="lgr-day">' + _esc(_lgDay(g.d)) + '</h3>'; }
+        html += _lgGameCard(g, f);
+      });
+      return html + (left > 0 ? '<button type="button" class="show-more-btn lgr-more">Show ' + Math.min(20, left) + ' more of ' + left + '</button>' : '');
+    };
     var h2h = LG.club && LG.club !== 'hessle' && ids.some(function(id) { return lgIsHessle(f.teams[id]); }) ? '<div class="lgr-h2h" id="lgr-h2h"></div>' : '';
-    body.innerHTML = chips + h2h + (html || '<div class="lgx-empty"><p>No games for this club yet.</p></div>');
+    body.innerHTML = chips + h2h + '<div class="lgr-list">' + (list20() || '<div class="lgx-empty"><p>No games for this club yet.</p></div>') + '</div>';
+    body.querySelector('.lgr-list').addEventListener('click', function(e) { if (e.target.closest('.lgr-more')) { LG.shown += 20; this.innerHTML = list20(); } });
     if (h2h) _lgH2HStrip(req, LG.y, LG.m, LG.club, clubs[LG.club]);
     var cr = body.querySelector('.lgr-clubs'), con = cr && cr.querySelector('.on');   // the chosen club's chip in view
     if (con) cr.scrollLeft = Math.max(0, con.offsetLeft - cr.offsetLeft - 8);
