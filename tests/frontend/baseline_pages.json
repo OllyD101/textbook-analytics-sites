@@ -43,9 +43,9 @@
   "active": true,
   "buttons": 8,
   "canvases": 0,
-  "chars": 7596,
+  "chars": 7600,
   "elements": 700,
-  "sha1": "c3f6f08f7473"
+  "sha1": "361032e7991f"
  },
  "fielding": {
   "active": true,
@@ -67,9 +67,9 @@
   "active": true,
   "buttons": 527,
   "canvases": 0,
-  "chars": 4013,
-  "elements": 1651,
-  "sha1": "52cf33ca8c16"
+  "chars": 4170,
+  "elements": 1652,
+  "sha1": "a0d45e650368"
  },
  "league": {
   "active": true,
@@ -115,17 +115,17 @@
   "active": true,
   "buttons": 23,
   "canvases": 0,
-  "chars": 1052,
+  "chars": 1057,
   "elements": 223,
-  "sha1": "2e7473607856"
+  "sha1": "f83521c1c9fb"
  },
  "profiles": {
   "active": true,
   "buttons": 59,
   "canvases": 0,
-  "chars": 5189,
-  "elements": 747,
-  "sha1": "403e02eed4f4"
+  "chars": 5218,
+  "elements": 750,
+  "sha1": "beb7ff881099"
  },
  "records": {
   "active": true,

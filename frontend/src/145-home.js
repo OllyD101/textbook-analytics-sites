@@ -40,9 +40,7 @@ function _hbFacts() {
   var rb = lead(D.batting, 'Batter', function(r) { return typeof r.Runs === 'number' ? r.Runs : 0; }), wb = lead(D.bowling, 'Bowler', function(r) { return r.Wickets; });
   f.bat = rb ? rb[0] + ' leads with ' + rb[1] : 'Leaderboards'; f.bowl = wb ? wb[0] + ' leads with ' + wb[1] : 'Leaderboards';
   // players, seasons, highest score
-  var ps = new Set(); D.batting.forEach(function(r) { ps.add(r.Batter); }); D.bowling.forEach(function(r) { ps.add(r.Bowler); }); (D.fielding || []).forEach(function(r) { ps.add(r.Fielder); });
-  NOT_PLAYERS.forEach(function(n) { ps.delete(n); }); ps.delete(undefined); ps.delete('');
-  f.players = ps.size; f.first = firstSeason(); f.seasons = new Set(all.map(function(m) { return m.Date.slice(0, 4); })).size; f.games = all.length;
+  f.players = clubPlayers().length; f.first = firstSeason(); f.seasons = new Set(all.map(function(m) { return m.Date.slice(0, 4); })).size; f.games = all.length;
   var hs = D.batting.filter(function(r) { return typeof r.Runs === 'number'; }).sort(function(a, b) { return b.Runs - a.Runs; })[0];
   f.hs = hs ? hs.Runs + (/not out/i.test(hs.Dismissal || '') ? '*' : '') + ' is the highest score' : 'All-time bests';
   f.clubs = new Set(all.map(function(m) { return m.Opponent; })).size;
@@ -76,7 +74,7 @@ function renderHub() {
       '<input id="hbQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Try “Jordan Callis v Driffield”" value="' + _esc(val) + '"></form>' +
       '<div class="hb-chips">' + HB_EX.map(function(x) { return '<button type="button" class="hb-chip" data-ex="' + _esc(x) + '">' + _esc(x) + '</button>'; }).join('') + '</div>' +
       '<div id="hbAns" class="hb-ans" aria-live="polite"></div></div>' +
-      '<div class="hb-nums">' + [['Games', f.games], ['Players', f.players], [f.season, f.rec], ['Seasons', f.seasons]].map(function(n) { return '<div><small>' + n[0] + '</small><b>' + n[1] + '</b></div>'; }).join('') + '</div></section>' +
+      '<div class="hb-nums">' + [['Games', f.games], ['Players', f.players], ['W–L–D ’' + String(f.season).slice(2), f.rec], ['Seasons', f.seasons]].map(function(n) { return '<div><small>' + n[0] + '</small><b>' + n[1] + '</b></div>'; }).join('') + '</div></section>' +
     '<div class="hb-groups">' + groups.map(function(g, gi) { return '<div class="hb-group"><h2>' + g[0] + '</h2><div class="hb-row">' + g[1].map(function(t) { return tile(t, gi === 0); }).join('') + '</div></div>'; }).join('') + '</div>' +
     // notifications and the fixtures calendar sit with the latest results, as they did before the home page was redesigned
     '<div id="hb-next"></div>' +

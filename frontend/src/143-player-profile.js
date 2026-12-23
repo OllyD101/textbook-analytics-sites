@@ -112,7 +112,7 @@ function _pf2Grid(C, el, sel) {
   names.forEach(function(n) { C.games[n].forEach(function(k) { if (k.slice(0, 4) > year) year = k.slice(0, 4); }); });
   var recent = names.filter(function(n) { return Array.from(C.games[n]).some(function(k) { return k.slice(0, 4) === year; }); });
   if (PF2G.scope === null) PF2G.scope = recent.length >= 6 ? 'season' : 'all';
-  el.innerHTML = '<div class="pf2g"><div class="pf2g-bar">' +
+  el.innerHTML = '<div class="pf2g">' + (PF2G.miss ? '<p class="pf2g-miss" role="status">There’s no player called “' + _esc(PF2G.miss) + '” in our records. Search for them here, or pick from the list.</p>' : '') + '<div class="pf2g-bar">' +
     '<input type="search" class="pf2g-q" placeholder="Search ' + names.length + ' players" aria-label="Search players" value="' + _esc(PF2G.q) + '" autocomplete="off">' +
     '<div class="pf2-seg" role="group" aria-label="Which players">' +
     '<button type="button" data-sc="season"' + (PF2G.scope === 'season' ? ' class="on"' : '') + '>Played in ' + year + ' (' + recent.length + ')</button>' +
@@ -141,6 +141,7 @@ function pf2Render() {
   var p = sel.value, C = _pf2Cache();
   try { updateURL({ page: 'profiles', player: p || null }); } catch (e) {}
   if (!p || !C.all[p]) { _pf2Grid(C, el, sel); return; }
+  PF2G.miss = '';
   if (PF2.player !== p) { PF2.player = p; PF2.cmp = null; PF2.mSeason = 'all'; PF2.mXI = 'all'; PF2.mRes = 'all'; }
   var a = C.all[p], photo = photoFor(p), rk = _pf2Rank(p, function(x) { return x.rated >= 20 ? x.rating : null; });
   var tabs = [['profile', 'Profile'], ['matches', 'Matches'], ['stats', 'Stats'], ['career', 'Career'], ['compare', 'Compare']];
@@ -150,7 +151,7 @@ function pf2Render() {
   var html = '<section class="pf2-hero"><div class="pf2-hero-in">' +
     (photo ? '<img class="pf2-photo" src="' + photo + '" alt="' + _esc(p) + '">' : '<span class="pf2-photo pf2-ini">' + _esc(p.split(/\s+/).map(function(w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>') +
     '<div class="pf2-id"><div class="pf2-club"><img src="logo.png" alt="">Hessle CC · ' + _esc(_pf2MainXI(p)) + ' XI</div><h2>' + _esc(p) + '</h2><div class="pf2-chips">' + chips.map(function(c) { return '<span>' + _esc(c) + '</span>'; }).join('') + '</div></div>' +
-    '<div class="pf2-hero-r">' + periodSeg + '<div class="pf2-rt">' + _pf2Pill(a.rating, 'pf2-pill-xl') + '<small>' + (a.rating != null ? (rk ? '#' + rk.r + ' of ' + rk.of : 'avg rating') : 'no ratings') + '</small></div>' +
+    '<div class="pf2-hero-r">' + periodSeg + '<div class="pf2-rt">' + _pf2Pill(a.rating, 'pf2-pill-xl') + '<small>' + (a.rating != null ? 'avg rating out of 10' + (rk ? '</small><small>#' + rk.r + ' of ' + rk.of + ' with 20+ games' : '') : 'no ratings') + '</small></div>' +
     '<button class="pf2-share" onclick="shareProfileCard(' + _esc(JSON.stringify(p)) + ')" aria-label="Share profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg></button></div></div></section>' +
     '<nav class="pf2-tabs">' + tabs.map(function(t) { return '<button data-tab="' + t[0] + '"' + (PF2.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav><div class="pf2-body">';
   html += PF2.tab === 'matches' ? _pf2Matches(p) : PF2.tab === 'stats' ? _pf2Stats(p) : PF2.tab === 'career' ? _pf2Career(p) : PF2.tab === 'compare' ? _pf2Compare(p) : _pf2Profile(p);

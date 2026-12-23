@@ -99,7 +99,10 @@ function applyDeepLink() {
     showPage('profiles', findNavBtn('profiles'));
     setTimeout(function(){
       var sel = document.getElementById('profileSelect');
-      if(sel){ sel.value=player; renderProfile(); }
+      if(sel){
+        var low = player.toLowerCase(), hit = clubPlayers().filter(function(n) { return n === player; })[0] || clubPlayers().filter(function(n) { return n.toLowerCase() === low; })[0];
+        sel.value = hit || ''; PF2G.miss = hit ? '' : player; renderProfile();
+      }
     }, 200);
   } else if(opponent) {
     showPage('opponents', findNavBtn('opponents'));
