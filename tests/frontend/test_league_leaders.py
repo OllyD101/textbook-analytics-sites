@@ -3,7 +3,7 @@ import json
 from league_fixtures import FIX
 from test_league_section import open_league
 
-FOOT = "Averages need 5 innings or 10 overs. Strike rate counts only innings with balls recorded."
+FOOT = "Averages need 5 innings or 10 overs. Strike rate counts only innings with balls recorded. Every game with a scorecard counts, abandoned ones too."
 
 
 def _games(*files):
@@ -12,9 +12,7 @@ def _games(*files):
         for g in f["games"]:
             if g.get("nosc"):
                 continue
-            ok = all(not i["bat"] or i["r"] is None or sum(b[2] or 0 for b in i["bat"]) + (i["x"] or 0) == i["r"] for i in g["inn"])
-            if ok:
-                yield f, g
+            yield f, g
 
 
 def _runs(*files):
@@ -63,9 +61,10 @@ def test_minimums_apply(browser, site_url):
     assert sr["P1001"] == "81.9"
 
 
-def test_mismatched_game_left_out(browser, site_url):
+def test_a_card_that_does_not_add_up_still_counts_and_is_mentioned(browser, site_url):
     page, _ = _open(browser, site_url)
-    assert next(int(r["v"]) for r in _top(page) if r["name"] == "P6000") == 120
+    assert next(int(r["v"]) for r in _top(page) if r["name"] == "P6000") == _runs("2026-1st.json")["6000"] > 120
+    assert "In 1 of them the batting and extras don’t quite add up" in page.inner_text("#lg-body .lgl-foot")
 
 
 def test_hessle_highlight_and_count(browser, site_url):

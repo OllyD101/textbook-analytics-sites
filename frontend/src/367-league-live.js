@@ -1,6 +1,6 @@
 // ════ League live scores: every game in Hessle's divisions on match days (Supabase live_scores, keys "L|<id>", saved
 // every few minutes by pipeline/league_live.py). Shown on Watch › Around the league and at the top of League › Results. ════
-var LG_LIVE = [], _lglTimer = null, _lglAt = 0, LGL = { xi: '' };
+var LG_LIVE = [], _lglTimer = null, _lglAt = 0, _lglWait = 0, LGL = { xi: '' };
 // UK date and time (start times and match days are the league's, whatever the viewer's own time zone)
 function _lgUK() {
   var p = {}; try { new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function(x) { p[x.type] = x.value; }); } catch (e) {}
@@ -10,20 +10,22 @@ function _lgUK() {
 function _lgToday() { return _lgUK().date; }
 // is anything on screen using them? (they're the biggest live request, so no refreshing behind other pages)
 function _lglOn() { var p = document.querySelector('.page.active'), d = document.getElementById('lgc'); return !document.hidden && ((p && (p.id === 'page-watch' || p.id === 'page-league')) || !!(d && d.open)); }
-function lgLiveCatchUp() { if (_lglOn() && Date.now() - _lglAt > 60000 && LG_LIVE.some(function(g) { return g.status !== 'result'; })) loadLeagueLive(); }   // on opening Watch or League
+function lgLiveCatchUp() { if (_lglOn() && _lglWait && Date.now() - _lglAt >= _lglWait) loadLeagueLive(); }   // on opening Watch or League
 async function loadLeagueLive() {
   if (!SITE_CONFIG.supabaseUrl || !SITE_CONFIG.supabaseKey) return;
-  _lglAt = Date.now();
+  _lglAt = Date.now(); clearTimeout(_lglTimer);
+  var ok = false;
   try {
     var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&game_key=like.' + encodeURIComponent('L|*') + '&order=game_key.asc',
       { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     var today = _lgToday();
     LG_LIVE = (await r.json()).map(function(x) { return _liveClean(x.data); }).filter(function(g) { return g && g.date === today && g.teams && g.key; });
-  } catch (e) { if (LG_LIVE.length) { clearTimeout(_lglTimer); _lglTimer = setTimeout(loadLeagueLive, 60000); } return; }   // a failed check: try again next minute
-  renderLeagueLive();
-  clearTimeout(_lglTimer);   // every minute while a game is unfinished and Watch, League or a live scorecard is on screen
-  if (LG_LIVE.some(function(g) { return g.status !== 'result'; })) _lglTimer = setTimeout(function again() { if (!_lglOn()) { _lglTimer = setTimeout(again, 60000); return; } loadLeagueLive(); }, 60000);
+    ok = true;
+  } catch (e) {}
+  if (ok) renderLeagueLive();
+  _lglWait = _liveWait(LG_LIVE, !ok); clearTimeout(_lglTimer);   // when to look again, if Watch, League or a live scorecard is on screen
+  if (_lglWait) _lglTimer = setTimeout(function again() { if (!_lglOn()) { _lglTimer = setTimeout(again, 60000); return; } loadLeagueLive(); }, _lglWait);
 }
 var _LGL_ORDER = { live: 0, 'innings break': 1, 'not started': 2, result: 3 };
 function lgLiveGames(xi) {

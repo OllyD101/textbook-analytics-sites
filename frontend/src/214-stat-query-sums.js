@@ -385,6 +385,7 @@ function runStatQueryLeaderboard(cat) {
   if (measure.realBalls) rows = rows.filter(realBalls);
   const agg = {};
   rows.forEach(r => {
+    if (measure.agg === 'strikerate' && !realBalls(r)) return;   // the minimum and the count are innings with balls recorded
     const key = groupKeyFn(r);
     if (!agg[key]) agg[key] = {value:0, best:null, count:0, runsSum:0, ballsSum:0, outsSum:0, wktsSum:0, ballsBowledSum:0, maxUn:false};
     const a = agg[key];

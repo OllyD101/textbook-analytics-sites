@@ -402,6 +402,8 @@ function sdOppCardClose() { var ov = document.getElementById('sd-oc'); if (ov) o
 document.addEventListener('keydown', function(e) { if (e.key === 'Escape') sdOppCardClose(); });
 
 // ---------- Player profile: partners and rivals
-
-
-
+// Stands are worked out from the fall of wickets, which fewer than half the scorecards have
+function _standsCover() {
+  var g = {}; (CRICKET_DATA.partnerships || []).forEach(function(r) { g[r.Date + '|' + r.Team] = 1; });
+  return 'From the ' + Object.keys(g).length + ' of ' + CRICKET_DATA.matches.length + ' games whose scorecards show when each wicket fell';
+}

@@ -12,6 +12,9 @@ on:
 permissions:
   contents: read
 
+env:
+  HIDDEN_PEOPLE: ${{ secrets.HIDDEN_PEOPLE }}   # people taken off the site (pipeline/manual/PRIVACY.md)
+
 jobs:
   gameday:
     runs-on: ubuntu-latest

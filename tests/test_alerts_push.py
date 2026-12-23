@@ -48,7 +48,8 @@ class H(BaseHTTPRequestHandler):
 
 def run(env_extra, *args):
     env = dict(os.environ); env.update(env_extra)
-    return subprocess.run([sys.executable, "pipeline/notify.py", *args], cwd=REPO, env=env, capture_output=True, text=True)
+    return subprocess.run([sys.executable, "-c", "import re, sys; sys.path.insert(0, 'pipeline'); import notify; "
+                           "notify.PUSH_SERVICES = re.compile('http://127'); sys.argv = ['notify.py'] + sys.argv[1:]; notify.main()", *args], cwd=REPO, env=env, capture_output=True, text=True)
 
 
 def main():
@@ -82,6 +83,11 @@ def main():
     except OSError:
         pass
     print(f"{ok}/3 passed")
+    return ok
+
+
+def test_alerts_against_a_stand_in_service():
+    assert main() == 3
 
 
 if __name__ == "__main__":

@@ -20,6 +20,9 @@ concurrency:
   group: watch-live
   cancel-in-progress: false
 
+env:
+  HIDDEN_PEOPLE: ${{ secrets.HIDDEN_PEOPLE }}   # people taken off the site (pipeline/manual/PRIVACY.md)
+
 jobs:
   live:
     runs-on: ubuntu-latest

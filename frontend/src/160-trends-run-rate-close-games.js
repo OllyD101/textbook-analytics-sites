@@ -7,11 +7,12 @@ function _ovDec(o) {
   const s=String(o); const parts=s.split('.');
   return parseInt(parts[0]||0)+(parseInt(parts[1]||0)/10)*10/6;
 }
+// Run rates need both innings' overs: 85 older games have runs but no overs, and counting those runs gave 11 an over for 2007
+function _nrrGames(L) { return L.filter(function(r) { return _ovDec(r['Overs Batted']) > 0 && _ovDec(r['Overs Bowled']) > 0; }); }
 function renderNRR() {
-  const m = getFiltered(CRICKET_DATA.matches);
+  const all = getFiltered(CRICKET_DATA.matches), m = _nrrGames(all);
 
-
-  trNrrFront(m);
+  trNrrFront(m, all.length);
 
   const years=[...new Set(m.map(r=>r.Date.slice(0,4)))].sort();
   const nrrData=years.map(y=>{

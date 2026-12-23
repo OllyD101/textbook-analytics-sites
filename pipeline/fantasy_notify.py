@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from notify import _supabase, push_all  # noqa: E402
+from notify import _supabase, delivered, push_all  # noqa: E402
 
 WINDOW = timedelta(hours=3, minutes=10)   # the schedule runs hourly; this catches the run that falls 2-3 hours before
 FREE_TRANSFERS = 2
@@ -85,8 +85,9 @@ def deadline(now=None, test=False):
             return None
         u = p.get("fantasy_user")
         return deadline_message(no, when, (u in saved) if u else None)
-    print("Deadline reminder:", push_all("", "", _url(), tag="hessle-fantasy", build=build))
-    if not test:
+    msg = push_all("", "", _url(), tag="hessle-fantasy", build=build)
+    print("Deadline reminder:", msg)
+    if not test and delivered(msg):   # reached nobody: the next run tries again
         _record(nxt["gw"], "deadline")
 
 
@@ -144,8 +145,9 @@ def roundup(today=None, test=False):
     scores = _supabase("GET", f"fantasy_gw_scores?select=user_id,gw,points&season=eq.{g['season']}") or []
     top = _supabase("GET", f"fantasy_points?select=player,points&gw=eq.{g['gw']}&order=points.desc&limit=1") or []
     build, _ = roundup_messages(scores, g["gw"], _gw_number(gws, g["gw"]), (top[0]["player"], top[0]["points"]) if top else None)
-    print("Round-up:", push_all("", "", _url("?view=points"), tag="hessle-fantasy", build=build))
-    if not test:
+    msg = push_all("", "", _url("?view=points"), tag="hessle-fantasy", build=build)
+    print("Round-up:", msg)
+    if not test and delivered(msg):   # reached nobody: the next run tries again
         _record(g["gw"], "roundup")
 
 

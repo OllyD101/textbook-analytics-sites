@@ -1,6 +1,7 @@
 // ════ League › Leaders: the best batters and bowlers in the division, this season or the last five ════
-// Players are counted by their Play-Cricket id; the name and club shown are from their newest game. Games whose
-// batting + extras don't make the total, and games with no scorecard, aren't counted.
+// Players are counted by their Play-Cricket id; the name and club shown are from their newest game. Every
+// game with a scorecard counts. Some don't quite add up (usually the extras are a run or two out): leaving those games out
+// cost bowlers whole hauls and put the wrong names on top, so they count and the footnote says how many there are.
 var LG_MEAS = [
   ['runs', 'Runs'], ['wkts', 'Wickets'], ['bavg', 'Batting avg'], ['bowlavg', 'Bowling avg'],
   ['sr', 'Strike rate'], ['econ', 'Economy'], ['hs', 'Highest score'], ['best', 'Best bowling']
@@ -16,7 +17,7 @@ function lgLeaderStats(files) {
   };
   files.forEach(function(f) {
     f.games.forEach(function(g) {
-      if (g.nosc || !lgTotalsOk(g)) return;
+      if (g.nosc) return;
       (g.inn || []).forEach(function(i) {
         var bt = f.teams[i.t] || '', ft = f.teams[i.t === g.h ? g.a : g.h] || '';
         (i.bat || []).forEach(function(b) {
@@ -145,10 +146,12 @@ function _lgLeaders(body, req) {
       var title = { runs: 'Most runs', wkts: 'Most wickets', bavg: 'Batting averages', bowlavg: 'Bowling averages', sr: 'Strike rates', econ: 'Economy rates', hs: 'Highest scores', best: 'Best bowling' }[key];
       var mainOpts = { n: 10, title: title, lim: LG.lim, q: LG.q, search: true, sortable: true, showAll: true };
       _LGP.last = { ps: ps, kind: kind, sort: sort, opts: mainOpts };
+      var off = fs.reduce(function(n, f) { return n + f.games.filter(function(g) { return !g.nosc && !lgTotalsOk(g); }).length; }, 0);
       var foc = document.activeElement, fk = foc && foc.closest && foc.closest('#lg-body th') ? foc.getAttribute('onclick') : '';
       body.innerHTML = seg + meas + divs + _lgTable(ps, kind, sort, mainOpts) +
         (key === 'runs' ? _lgTable(ps, 'bowl', { k: 'wkts', dir: 0 }, { n: 5, title: 'Most wickets', more: "lgSetMeas('wkts')" }) : '') +
-        '<p class="lgl-foot">Averages need 5 innings or 10 overs. Strike rate counts only innings with balls recorded.</p>';
+        '<p class="lgl-foot">Averages need 5 innings or 10 overs. Strike rate counts only innings with balls recorded. Every game with a scorecard counts, abandoned ones too.' +
+          (off ? ' In ' + off + ' of them the batting and extras don’t quite add up to the total.' : '') + '</p>';
       if (fk) { var nb = body.querySelector('th button[onclick="' + fk + '"]'); if (nb) nb.focus(); }   // a heading tapped from the keyboard keeps focus
     });
   });

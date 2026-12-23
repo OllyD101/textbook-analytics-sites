@@ -141,6 +141,7 @@ def write_new_results(data, report, days=7):
         out.append({
             "result": res or "",
             "team": team,
+            "date": d,
             "icon": {"W": "\u2705", "L": "\u274c"}.get(res, "\u2796"),
             "headline": f"{team} XI {word} {opp}",
             "margin": _margin(m),
@@ -151,35 +152,45 @@ def write_new_results(data, report, days=7):
 
 
 def _hidden_rules(people):
-    """(pattern, replacement) for each person in pipeline/manual/hidden_people.json: their full name, as whole words."""
+    """(pattern, replacement, name) for each person who asked to be removed: their full name, as whole words, however the
+    apostrophe is written. The replacement is kept to letters, numbers, spaces, dots and hyphens: it goes into page code."""
     out = []
     for i, p in enumerate(people or [], 1):
-        name = (p.get("name") or "").strip()
+        name = " ".join((p.get("name") or "").split())
         if name:
-            out.append((re.compile(r"(?<![\w])" + re.escape(name) + r"(?![\w])", re.I), (p.get("show_as") or f"Name withheld {i}").strip()))
+            body = re.escape(name).replace(r"\ ", r"\s+").replace("'", r"(?:\\?'|\u2019|&#39;)")
+            show = " ".join(re.sub(r"[^\w .-]", "", p.get("show_as") or "").split()) or f"Name withheld {i}"
+            out.append((re.compile(r"(?<![\w])" + body + r"(?![\w])", re.I), show, name))
     return out
+
+
+def _hidden_from_secret(text):
+    """The HIDDEN_PEOPLE secret: one person a line, "Full Name = Player A" (without the "=" they become Name withheld 1, 2...)."""
+    lines = [x.split("=", 1) for x in (text or "").splitlines() if x.strip()]
+    return [{"name": x[0].strip(), "show_as": x[1].strip() if len(x) > 1 else ""} for x in lines]
 
 
 def _load_hidden():
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "manual", "hidden_people.json"), encoding="utf-8") as f:
-            return _hidden_rules(json.load(f).get("people"))
+            people = json.load(f).get("people") or []
     except (OSError, ValueError):
-        return []
+        people = []
+    return _hidden_rules(_hidden_from_secret(os.environ.get("HIDDEN_PEOPLE")) + people)
 
 
 HIDDEN = _load_hidden()   # people who asked to be removed (pipeline/manual/PRIVACY.md)
 
 
 def no_markup(obj):
-    """A copy of obj with < and > taken out of every text, and anyone in hidden_people.json replaced. Names come
+    """A copy of obj with < and > taken out of every text, and anyone who asked to be removed replaced. Names come
     from Play-Cricket, where any club's scorer can type them, and some older parts of the site show a name as it
     is: without these two characters it can't become markup there. Real names and results never contain them.
     Every file the pipeline publishes goes through here, so a hidden name is gone from all of them."""
     if isinstance(obj, str):
         s = obj.replace("<", "").replace(">", "") if ("<" in obj or ">" in obj) else obj
-        for pat, rep in HIDDEN:
-            if pat.pattern and pat.search(s):
+        for pat, rep, _ in HIDDEN:
+            if pat.search(s):
                 s = pat.sub(lambda _: rep, s)
         return s
     if isinstance(obj, dict):
@@ -673,6 +684,46 @@ def prune_partnerships(data, report):
     return len(bad)
 
 
+def add_unbroken_stands(data):
+    """When no wicket fell there's no fall of wickets to read, but the whole total is the opening pair's stand (200 unbroken
+    v Brandesburton in 2020 was missing). Both batters have to be not out. Returns how many were added."""
+    have, n = {(p["Date"], p["Team"]) for p in data.get("partnerships", [])}, 0
+    for m in data["matches"]:
+        k, total = (m["Date"], m["Team"]), m.get("Runs Scored")
+        if k in have or m.get("Wickets Lost") != 0 or not isinstance(total, (int, float)) or total <= 0:
+            continue
+        bat = sorted((r for r in data["batting"] if (r["Date"], r["Team"]) == k and r.get("Dismissal") != "DNB"), key=lambda r: r.get("Pos") or 99)
+        if len(bat) != 2 or any(r.get("Dismissal") != "Not Out" for r in bat):
+            continue
+        row = {"Date": m["Date"], "Team": m["Team"], "Opponent": m["Opponent"], "Wicket": 1, "Runs": total,
+               "Batter1": bat[0]["Batter"], "Batter2": bat[1]["Batter"], "Unbroken": True}
+        if not partnership_problems([row], 0, {r["Batter"]: r.get("Runs") or 0 for r in bat}, {r["Batter"] for r in bat}, total):
+            data.setdefault("partnerships", []).append(row); n += 1
+    return n
+
+
+def fix_overs_in_the_maidens_column(data, report):
+    """2nd XI v Roos, 10 July 2010: the scorer typed every bowler's overs as maidens, so the card read "307/5 in 0 overs" with
+    44 maidens. Only when a whole attack has no overs and everyone has "maidens". Returns how many games were put right."""
+    games, n = {}, 0
+    for r in data["bowling"]:
+        games.setdefault((r["Date"], r["Team"]), []).append(r)
+    for k, rows in games.items():
+        if len(rows) < 3 or any(r.get("Overs") for r in rows) or not all((r.get("Maidens") or 0) > 0 for r in rows):
+            continue
+        balls = sum(6 * r["Maidens"] for r in rows)
+        for r in rows:
+            o = r["Maidens"]
+            r.update({"Overs": o, "Maidens": 0, "Balls": 6 * o, "Economy": round((r.get("Runs") or 0) / o, 2),
+                      "Strike Rate": round(6 * o / r["Wickets"], 2) if r.get("Wickets") else 0, "Opp Overs": r.get("Opp Overs") or balls // 6})
+        for m in data["matches"]:
+            if (m["Date"], m["Team"]) == k and not m.get("Overs Bowled"):
+                m["Overs Bowled"] = balls // 6
+        report["warnings"].append(f"{k[0]} {k[1]} XI: overs had been typed in the maidens column - moved across")
+        n += 1
+    return n
+
+
 def apply_manual(data, report):
     """MoTM and PotM aren't on Play-Cricket scorecards, so they come from two small CSVs."""
     motm_path = os.path.join(HERE, "manual", "motm.csv")
@@ -777,6 +828,7 @@ def main():
         data.setdefault(ds, [])   # the full-scorecard sets are new: older data files don't have them yet
     state = load_json(state_path, {"last_run": None, "matches": {}, "players": {}})
     aliases = load_json(os.path.join(HERE, "aliases.json"), {"opponents": {}, "players": {}})
+    aliases["players"] = {**{k: no_markup(v) for k, v in aliases.get("players", {}).items()}, **{name: show for _, show, name in HIDDEN}}   # removed people, by the name shown instead
 
     names = site_names(data, aliases, state.setdefault("players", {}))
     report = {"mode": mode, "added": [], "amended": [], "unchanged": [], "identical": [], "compared_ok": [], "compared_diff": {},
@@ -925,7 +977,9 @@ def main():
         # automatic awards first (match ratings, or Match Value frozen once given), then any captain overrides
         acfg = cfg["awards"]
         today = date.fromisoformat(os.environ["PIPELINE_TODAY"]) if os.environ.get("PIPELINE_TODAY") else None  # tests only
+        fixed = fix_overs_in_the_maidens_column(data, report)   # before the awards, which rate the bowling
         report["pruned"] = prune_partnerships(data, report)
+        fixed += add_unbroken_stands(data)
         n_awards = drop_placeholder_awards(data, report)
         if acfg.get("method") == "ratings":   # every award from the match ratings, as shown on the site
             n_awards += award_by_ratings(data, acfg, report, today=today)
@@ -938,7 +992,7 @@ def main():
             report["errors"] += problems
             write_report(report, names)
             sys.exit("Blocking data problems - nothing was published. See the report.")
-        if report["added"] or report["amended"] or report["removed"] or report["enriched"] or report.get("pruned") or n_awards or os.environ.get("FORCE_WRITE"):
+        if report["added"] or report["amended"] or report["removed"] or report["enriched"] or report.get("pruned") or fixed or n_awards or os.environ.get("FORCE_WRITE"):
             save_site_data(data_path, data, fwd)
             write_new_results(data, report)
             write_meta(os.path.join(os.path.dirname(data_path), "data-meta.json"), data)

@@ -50,8 +50,8 @@ def test_card_closes_and_returns_focus(browser, site_url):
     assert errors == []
 
 
-def test_games_left_out_of_figures_are_marked(browser, site_url):
-    """Review: a game whose totals don't add up is listed but marked as not counted."""
+def test_games_whose_card_does_not_add_up_are_marked(browser, site_url):
+    """Review: a game whose totals don't add up counts, and is marked."""
     page, _ = _open_player(browser, site_url, name="P6000")
     rows = page.evaluate("() => [...document.querySelectorAll('#lgc .lgp-g')].map(g => [g.dataset.d, !!g.querySelector('.lgp-nc')])")
     assert ["2026-07-11", True] in rows and all(not nc for d, nc in rows if d != "2026-07-11")

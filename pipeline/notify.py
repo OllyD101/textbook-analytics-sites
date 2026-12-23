@@ -12,6 +12,7 @@ Nothing is sent when those aren't set or there are no new games, and a failure n
 """
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -266,17 +267,62 @@ def main():
     if test:
         lines = latest_result_line()
     else:
-        path = os.path.join(HERE, "new_results.json")
-        lines = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
+        lines = waiting(_read_list(UNSENT)) + _read_list(os.path.join(HERE, "new_results.json"))   # any that didn't go out last time, first
     if not lines:
+        if os.path.exists(UNSENT):   # too old to be news
+            os.remove(UNSENT)
         print("Result alerts: no new games - nothing sent.")
         return
     def build(p):   # each person: only the XIs they follow, if they want result round-ups
         mine = [g for g in lines if not g.get("team") or g["team"] in p["xis"]]
         return compose(mine, test) if (p["results"] or test) and mine else None
-    print("Result alerts: " + push_all(None, None, (os.environ.get("SITE_URL") or "./").strip(), build=build))
+    msg = push_all(None, None, (os.environ.get("SITE_URL") or "./").strip(), build=build)
+    print("Result alerts: " + msg)
+    if test:
+        return
+    if delivered(msg) and "isn't installed" not in msg:
+        if os.path.exists(UNSENT):
+            os.remove(UNSENT)
+    else:   # reached nobody: the workflow saves this file, the next update tries again, and the health check mentions it
+        with open(UNSENT, "w", encoding="utf-8") as f:
+            json.dump(lines, f, indent=2, ensure_ascii=False)
+        print("::warning::Result alerts reached nobody. They're kept, and the next update tries again.")
 
 
+UNSENT = os.path.join(HERE, "unsent_results.json")   # results only, never who they're for: this project is public
+
+
+def _read_list(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f) or []
+    except (OSError, ValueError):
+        return []
+
+
+def waiting(lines, today=None):
+    """Unsent results still worth sending: a score from more than three days ago isn't news."""
+    from datetime import date, timedelta
+    since = ((today or date.today()) - timedelta(days=3)).isoformat()
+    return [g for g in lines if (g.get("date") or "") >= since]
+
+
+def delivered(msg):
+    """Was that send worth moving on from? False only when it genuinely failed (sign-up list unreadable, or nobody was reached
+    because sends failed or time ran out), so it's tried again. Push not being set up at all counts as done: nothing could ever
+    send, and holding would flood later."""
+    msg = str(msg or "")
+    if msg.startswith("couldn't read the sign-up list"):
+        return False
+    m = re.match(r"sent to (\d+) of \d+ subscriber", msg)
+    return not (m and m.group(1) == "0" and re.search(r", [1-9]\d* failed \(|, ran out of time with [1-9]", msg))
+
+
+# The only places a real phone's notifications go: Google (Android, Chrome), Apple, Mozilla, Microsoft. Anyone can call the
+# sign-up function, so an address anywhere else is never contacted. alerts/push_setup.sql has the same list.
+PUSH_SERVICES = re.compile(r"https://(fcm\.googleapis\.com|android\.googleapis\.com|jmt17\.google\.com|([a-z0-9-]+\.)*push\.apple\.com"
+                           r"|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)/")
+MAX_FAILS = 5        # sends failed in a row before an address comes off the list
 PAGE = 1000          # Supabase hands out at most 1,000 rows per request: read the list a page at a time
 WORKERS = 24         # sends at once
 SEND_TIMEOUT_S = 8   # one phone's push service
@@ -305,7 +351,12 @@ def push_all(title, body, url, tag="hessle-results", build=None):
     except ImportError:
         return "pywebpush isn't installed - nothing sent."
     try:
-        subs = all_subscriptions("endpoint,p256dh,auth,prefs")
+        try:
+            subs = all_subscriptions("endpoint,p256dh,auth,prefs,fails")
+        except Exception as e:   # no fails column yet (an old alerts/push_setup.sql)
+            if getattr(e, "code", None) != 400:
+                raise
+            subs = all_subscriptions("endpoint,p256dh,auth,prefs")
     except Exception as e:
         if getattr(e, "code", None) != 400:   # a passing fault: don't guess, or people get alerts they turned off
             return f"couldn't read the sign-up list ({e})."
@@ -320,7 +371,11 @@ def push_all(title, body, url, tag="hessle-results", build=None):
     contact = (os.environ.get("ALERTS_CONTACT") or origin or "mailto:alerts@hesslecc.co.uk").strip()
     key = os.environ["VAPID_PRIVATE_KEY"].strip()
     jobs, skipped, last = [], 0, (title, body)
-    for s in subs:
+    strangers = sorted({urlparse(s["endpoint"]).hostname or "?" for s in subs if not PUSH_SERVICES.match(s["endpoint"])})
+    subs = [s for s in subs if PUSH_SERVICES.match(s["endpoint"])]
+    if strangers:   # said out loud, in case a real service is missing from the list
+        print(f"Skipped addresses that aren't a known notification service: {', '.join(strangers[:5])}" + (f" and {len(strangers) - 5} more" if len(strangers) > 5 else ""))
+    for s in sorted(subs, key=lambda s: s.get("fails") or 0):   # addresses that keep failing go last, so they can't hold the others up
         msg = build(prefs_of(s))
         if not msg:
             skipped += 1
@@ -347,22 +402,39 @@ def push_all(title, body, url, tag="hessle-results", build=None):
         except Exception as e:
             return "failed", str(e)[:160]
 
+    def remember(s, what):
+        """Count failures in a row, and drop an address after MAX_FAILS of them."""
+        n = (s.get("fails") or 0) + 1 if what == "failed" else 0
+        at = "push_subscriptions?endpoint=eq." + urllib.request.quote(s["endpoint"], safe="")
+        try:
+            _supabase("DELETE", at) if n >= MAX_FAILS else _supabase("PATCH", at, {"fails": n})
+        except Exception:
+            pass
+
     import concurrent.futures as cf
     import time as _time
-    counts, why, t0 = {"sent": 0, "gone": 0, "failed": 0}, [], _time.monotonic()
+    counts, t0 = {"sent": 0, "gone": 0, "failed": 0}, _time.monotonic()
     pool = cf.ThreadPoolExecutor(max_workers=WORKERS)
-    futs = [pool.submit(one, j) for j in jobs]
-    left = 0
+    done, left, todo = {}, 0, list(range(len(jobs)))
     try:
-        for f in cf.as_completed(futs, timeout=SEND_BUDGET_S):
-            what, err = f.result()
-            counts[what] += 1
-            if err:
-                why.append(err)
+        for turn in (1, 2):   # a send that failed gets one more go once everyone has had theirs
+            futs = {pool.submit(one, jobs[i]): i for i in todo}
+            for f in cf.as_completed(futs, timeout=max(0.01, SEND_BUDGET_S - (_time.monotonic() - t0))):
+                done[futs[f]] = f.result()
+            todo = [i for i, (what, _) in done.items() if what == "failed"]
+            if not todo:
+                break
     except cf.TimeoutError:
-        left = sum(1 for f in futs if not f.done())
+        left = len(jobs) - len(done)
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
+    why = [err for _, err in done.values() if err]
+    for what, _ in done.values():
+        counts[what] += 1
+    if counts["sent"] > counts["failed"]:   # when most sends fail it's the service or our key, not the phones
+        changed = [(jobs[i][0], what) for i, (what, _) in done.items() if "fails" in jobs[i][0] and (what == "failed" or (what == "sent" and jobs[i][0]["fails"]))]
+        with cf.ThreadPoolExecutor(max_workers=8) as tidy:
+            list(tidy.map(lambda x: remember(*x), changed))
     sent, gone, failed = counts["sent"], counts["gone"], counts["failed"]
     return (f"sent to {sent} of {len(subs)} subscriber(s)" + (f" ({skipped} chose not to get this)" if skipped else "")
             + (f", removed {gone} no longer in use" if gone else "")

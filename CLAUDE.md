@@ -7,6 +7,7 @@
 - Nothing on a page is smaller than 12px (.75rem) and no control smaller than 24px on a phone; `tests/frontend/test_readable.py` checks.
 - Every page has a Content-Security-Policy tag. A new outside service (image, script, video, API) must be added to it or browsers block it.
 - Scheduled jobs never start on the hour or half hour. A workflow step that compares `github.event.schedule` must match its cron text; a test checks.
+- Never put the name of someone who asked to be removed in any file, commit or log: this project is public. Names go in the `HIDDEN_PEOPLE` secret (`pipeline/manual/PRIVACY.md`).
 - Do not edit data files (`docs/data*.json`, `league.json`, `live.json` etc.): the pipeline in `pipeline/` writes them.
 - Tests: `python3 -m pytest tests -q` (needs `npm ci` and Playwright Chromium). Front-end baseline is `tests/frontend/baseline_pages.json`; refresh with `UPDATE_BASELINE=1` only for intended changes, and say so in the PR.
 - The rating formula exists in `pipeline/ratings.py` and in `_mcRating` (frontend/src/286-match-centre-page.js); a test checks they agree.

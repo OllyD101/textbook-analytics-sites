@@ -215,14 +215,7 @@ def notify(game, evs):
     return delivered(msg), msg
 
 
-def delivered(msg):
-    """Was that send worth moving on from? False only when it genuinely failed (sign-up list unreadable, or every send failed),
-    so the next check retries. Push not being set up at all counts as done: nothing could ever send, and holding would flood later."""
-    msg = str(msg or "")
-    if msg.startswith("couldn't read the sign-up list"):
-        return False
-    m = re.match(r"sent to (\d+) of \d+ subscriber", msg)
-    return not (m and m.group(1) == "0" and re.search(r", [1-9]\d* failed \(", msg))
+from notify import delivered  # noqa: E402,F401  (did that send reach anyone?)
 
 
 def alert_baseline(row):

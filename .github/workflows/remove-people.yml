@@ -1,0 +1,41 @@
+name: Remove people from the site
+
+# Someone asked to be taken off (pipeline/manual/PRIVACY.md): add them to the HIDDEN_PEOPLE secret, one a line,
+# "Full Name = Player A", then run this. It replaces the name in every published file, deletes their photo, checks nothing
+# is left, and turns red if anything is. It also runs once a day, so a forgotten run is caught by the next morning.
+# This log is public: it says "Person 1", never a name.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-dashboard-data      # never at the same time as a results update
+  cancel-in-progress: false
+
+env:
+  HIDDEN_PEOPLE: ${{ secrets.HIDDEN_PEOPLE }}   # people taken off the site (pipeline/manual/PRIVACY.md)
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Replace the names and check
+        run: python pipeline/hide_people.py
+      - name: Save the change to the site
+        run: |
+          git config user.name "dashboard-bot"
+          git config user.email "dashboard-bot@users.noreply.github.com"
+          git add -A docs frontend/src pipeline fantasy
+          if git diff --cached --quiet; then echo "No change."; else
+            git commit -q -m "Take people who asked off the site"
+            bash pipeline/push_retry.sh
+          fi

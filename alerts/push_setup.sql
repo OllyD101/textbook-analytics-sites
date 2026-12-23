@@ -19,6 +19,7 @@ create table if not exists public.push_subscriptions (
   last_seen  timestamptz not null default now()
 );
 alter table public.push_subscriptions add column if not exists prefs jsonb;
+alter table public.push_subscriptions add column if not exists fails int not null default 0;   -- sends that failed in a row
 alter table public.push_subscriptions add column if not exists created_at timestamptz not null default now();
 alter table public.push_subscriptions add column if not exists last_seen timestamptz not null default now();
 create unique index if not exists push_subscriptions_endpoint_key on public.push_subscriptions (endpoint);
@@ -34,8 +35,20 @@ begin
      or coalesce(length(p_p256dh), 0) not between 1 and 200 or coalesce(length(p_auth), 0) not between 1 and 100 then
     raise exception 'not a push address';
   end if;
+  -- only the services that really deliver notifications (Google, Apple, Mozilla, Microsoft): pipeline/notify.py has the same list
+  if p_endpoint !~ '^https://(fcm\.googleapis\.com|android\.googleapis\.com|jmt17\.google\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)/' then
+    raise exception 'not a push address';
+  end if;
+  -- a flood of made-up sign-ups can't crowd out the club's: 300 new phones an hour, 5,000 in all
+  if not exists (select 1 from push_subscriptions where endpoint = p_endpoint) then
+    perform pg_advisory_xact_lock(hashtext('push_subscribe'));
+    if (select count(*) from push_subscriptions where created_at > now() - interval '1 hour') >= 300
+       or (select count(*) from push_subscriptions) >= 5000 then
+      raise exception 'too many sign-ups just now, try again later';
+    end if;
+  end if;
   insert into push_subscriptions (endpoint, p256dh, auth, last_seen) values (p_endpoint, p_p256dh, p_auth, now())
-  on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth, last_seen = now();
+  on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth, last_seen = now(), fails = 0;
 end $$;
 
 drop function if exists public.push_set_prefs(text, jsonb);
@@ -54,6 +67,8 @@ returns void language plpgsql security definer set search_path = public as $$
 begin
   delete from push_subscriptions where endpoint = p_endpoint;
 end $$;
+
+delete from public.push_subscriptions where endpoint !~ '^https://(fcm\.googleapis\.com|android\.googleapis\.com|jmt17\.google\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)/';
 
 revoke all on function public.push_subscribe(text, text, text), public.push_set_prefs(text, jsonb), public.push_unsubscribe(text) from public;
 grant execute on function public.push_subscribe(text, text, text), public.push_set_prefs(text, jsonb), public.push_unsubscribe(text) to anon, authenticated;
