@@ -28,19 +28,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bc{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900}
 /* top bar */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(12,16,22,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-.top::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#d63a46 0 33.3%,#3d7fe0 33.3% 66.6%,#2fa35a 66.6%)}
 .top img{height:38px;display:block}
 .top .home{display:flex;align-items:center;gap:4px;color:var(--muted);text-decoration:none;flex:none}
 .top h1{font-size:24px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-@media(max-width:560px){.top h1{font-size:16px}.top{gap:8px;padding:10px 12px}.top img{height:32px}.top .beta{font-size:9px;padding:2px 5px}.chip{padding:5px 9px;font-size:12px}}
-.top .beta{font-size:11px;font-weight:800;letter-spacing:2px;color:#2a0a10;background:var(--gold);border-radius:4px;padding:3px 7px}
-.top .sp{flex:1}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
 .chip i{width:11px;height:11px;border-radius:50%;background:var(--gold);display:inline-block}
 .tabs{display:flex;gap:4px;padding:10px 16px 0;max-width:1200px;margin:0 auto;overflow-x:auto}
 .tab{border:0;background:none;color:var(--muted);font-weight:700;font-size:14px;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap}
 .tab.on{color:var(--text);box-shadow:inset 0 -3px 0 var(--red)}
-.tab b{display:inline-block;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;margin-left:4px}
 main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px}
 .muted{color:var(--muted)}
@@ -139,7 +134,6 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 .card.back img{height:96px}
 .card.back span{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:900;font-size:18px;letter-spacing:2px}
 /* ===== pack screen ===== */
-.packwrap{display:flex;flex-direction:column;align-items:center;gap:18px;padding:10px 0 20px}
 .packstage{position:relative;width:260px;height:430px;perspective:900px;margin-top:6px}
 .pack{position:relative;width:260px;height:420px;transform-style:preserve-3d;transform:rotateY(24deg) rotateX(7deg) rotateZ(-3deg);transition:transform .25s ease;cursor:pointer}
 .pack .side{position:absolute;left:-24px;top:9px;width:24px;height:402px;transform-origin:right center;transform:rotateY(-90deg);background:linear-gradient(180deg,#c49a35 0 22px,#4a0a13 22px,#2a050a 50%,#4a0a13 380px,#c49a35 380px);box-shadow:inset -6px 0 10px rgba(0,0,0,.5)}
@@ -210,14 +204,6 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 .minfo{max-width:320px;display:flex;flex-direction:column;gap:10px}
 .minfo h2{font-size:28px;line-height:1}
 .minfo p{color:#c4ccd6;line-height:1.5;font-size:14px}
-/* beta tools */
-.beta-tools{position:relative}
-.beta-tools>button{border:1px dashed var(--gold);background:var(--surface);color:var(--gold);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:1px;white-space:nowrap}
-.beta-tools .bt{position:absolute;right:0;top:40px;width:280px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;display:none;flex-direction:column;gap:8px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
-.beta-tools.open .bt{display:flex}
-.bt button{border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:9px 10px;font-size:13px;font-weight:700;text-align:left}
-.bt table{font-size:12px;color:var(--muted);border-collapse:collapse;width:100%}
-.bt td{padding:2px 0}.bt td+td{text-align:right;color:var(--text)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:#1f2835;border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
 .spk{display:flex;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}
@@ -234,9 +220,6 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 .welcome select{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px;font:inherit}
 .loading{padding:80px 16px;text-align:center;color:var(--muted)}
 .empty{padding:40px 10px;text-align:center;color:var(--muted)}
-/* ===== sound button ===== */
-.sndb{border:1px solid var(--border);color:var(--muted);padding:6px 9px;cursor:pointer}
-.sndb[aria-pressed="true"]{color:var(--gold);border-color:var(--gold)}
 /* ===== tilt and shine ===== */
 .tiltwrap{display:inline-block;vertical-align:top;perspective:900px;--mx:50%;--my:50%;--ga:0;touch-action:pan-y}
 .tilt{position:relative;transform-style:preserve-3d;transition:transform .12s ease-out;border-radius:14px}
@@ -358,7 +341,6 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 @media(prefers-reduced-motion:reduce){.spark,.flash,.reveal.quake,.flip.rise,.t-L .ph,.card .snow,.tearhint .finger{animation:none!important}}
 .rv-badge{z-index:3;margin-bottom:16px}
 .set .row{gap:10px}.set .row b{white-space:nowrap}
-@media(max-width:440px){.top h1{display:none}.top .sp{flex:1}}
 /* ===== legendary and 1 of 1 reveal ===== */
 .reveal.hush::after{opacity:.6}
 .reveal.blackout::after{opacity:1;background:rgba(0,0,0,.92);transition:opacity 1.2s}
@@ -411,7 +393,6 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 .lnk{border:0;background:none;color:var(--text);font-weight:700;padding:0;text-align:left;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}
 .onerow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1c2430;font-size:14px}
 .onerow span{text-align:right;color:#ffb3e6}.onerow em{color:var(--muted);font-style:normal}
-.otherbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 [hidden]{display:none!important}
 @media(max-width:440px){.top .beta{display:none}}
 /* ===== admin ===== */
@@ -483,6 +464,49 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 .t-J .bubble::before{content:'';position:absolute;left:30px;top:-9px;border:8px solid transparent;border-bottom-color:#1a1033;border-top:0}
 .t-J .ft{color:#1a1033;opacity:1}
 .t-J .gem{background:rgba(255,255,255,.7)}
+/* ════ The site's newer look (Dec 2026): red banner, dark cards, floating glass bar. The cards themselves are unchanged. ════ */
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1c232c;--border:#30363d;--text:#e6edf3;--muted:#a8b3bd;}
+html{background:var(--bg)} body{position:relative;background:none}
+body::before{content:'';position:absolute;left:0;top:0;width:min(620px,100%);height:560px;background:radial-gradient(closest-side at 0% 30%,rgba(200,32,47,.17),transparent);pointer-events:none;z-index:-1}
+.top{gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));background:rgba(13,17,23,.9);border-bottom:0}
+.top img{height:40px} .top h1{flex:1;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.chip[hidden]{display:none} .chip{min-height:44px;padding:0 15px;font-size:13.5px;font-weight:600}
+.menuwrap .menu{top:50px;width:264px;gap:2px;padding:8px;border-radius:16px;background:#1c232c;max-height:calc(100dvh - 90px);overflow-y:auto} #acct:not(:empty){display:grid;gap:2px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--border)}
+.menu button,.menu a{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;font-size:14px;font-weight:600;color:var(--text);text-align:left;text-decoration:none} .menu button:hover,.menu a:hover{background:#28313c}
+.tools{margin-top:6px;padding-top:8px;border-top:1px solid var(--border)} .tools>b{display:block;padding:4px 12px;font-size:12.5px;color:var(--muted)} .tools table{width:100%;margin:6px 0 0;padding:0 12px;font-size:12.5px;color:var(--muted)} .tools td+td{text-align:right;color:var(--text)}
+.tabs{padding:6px 16px 0} main{padding-top:14px}
+.panel,.set,.spk{background:rgba(22,27,34,.9);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font-size:15.5px;font-weight:700} .ch small{font-size:12.5px;font-weight:500;color:var(--muted)}
+h2.sec{margin:22px 2px 10px;font-size:1.2rem;font-weight:800;letter-spacing:-.02em}
+.btn{border-radius:12px;font-size:14.5px;font-weight:600} .btn.gold,.btn.red{background:#e6edf3;color:#14181e;font-weight:700;box-shadow:none} .btn.ghost{background:#0d1117} .btn.sm{min-height:44px}
+.wfull{width:100%;margin-top:12px}
+.fh{position:relative;margin-bottom:14px;padding:18px 16px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.07);background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 16px),linear-gradient(115deg,#45101a 0%,#24141a 45%,#161b22 100%)}
+.fh-k{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#ffc9cd} .fh h2{margin:8px 0 6px;font-size:1.7rem;line-height:1.08;font-weight:800;letter-spacing:-.02em} .fh p{font-size:14px;line-height:1.45;color:#e6c9cc}
+.fh .packstage{margin:58px auto 26px} .fh .prog{height:8px;margin-top:12px;background:rgba(13,17,23,.7)}
+.fh select{width:100%;min-height:48px;margin-top:8px;padding:0 12px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:#0d1117;color:var(--text);font:inherit;font-size:16px} .fh label{display:block;margin-top:14px;font-size:13px;line-height:1.4;color:#e6c9cc}
+.fh-b{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px} .fh-b.one{grid-template-columns:minmax(0,1fr)} .fh-b .btn{padding:0 8px} .fh-b .ghost{background:rgba(13,17,23,.55);border-color:rgba(255,255,255,.22)}
+.prog i{background:#d9a441}
+.under{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.lps{display:flex;gap:10px;margin:0 -16px;padding:2px 16px 4px;overflow-x:auto;scrollbar-width:none} .lps::-webkit-scrollbar{display:none} .lpi{flex:none;padding:0;border:0;background:none;text-align:left} .lpi small{display:block;margin-top:7px;font-size:12px;font-weight:600;color:var(--muted)} .lpi small.new{color:#7fdca0}
+.near{padding:10px 0;border-top:1px solid rgba(255,255,255,.07)} .ch+.near{border-top:0;padding-top:0} .near div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px;font-size:13.5px;font-weight:600} .near b,.set .row b{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto)} .bar input,.bar select,.welcome select,.authf input,.inp{min-width:0;min-height:46px;border-radius:12px;font-size:16px} .bar select{font-size:14px}
+.viewsw{background:#11161d;border-color:rgba(255,255,255,.06);border-radius:12px} .viewsw button{min-height:44px;padding:0 20px;border-radius:9px} .viewsw button.on{background:#30363d;color:var(--text)}
+.set.done{border-color:#d9a441;box-shadow:none} .set.ltd{border-color:rgba(127,182,232,.5)}
+.spi .bar{display:block} .spi .bar select{width:100%} .spi .btn{min-height:46px}
+.welcome h2,.panel h2{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;line-height:1.15} .panel h2{font-size:1.1rem}
+.tabbar{display:none}
+@media(min-width:701px){
+  .fh.pk{display:grid;grid-template-columns:minmax(0,1fr) 380px;align-items:center;padding:10px 26px} .fh.pk h2{font-size:2.3rem} .fh.pk .packstage{grid-column:2;grid-row:1/3;margin:44px auto 30px} .fh.pk .fh-t{align-self:end} .fh.pk .fh-b{align-self:start;max-width:420px;margin-top:18px}
+}
+@media(max-width:700px){
+  .tabs{display:none} main{padding:4px 14px calc(110px + env(safe-area-inset-bottom,0px))} .under{grid-template-columns:minmax(0,1fr)} .foot{margin-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+  .bar{grid-template-columns:repeat(3,minmax(0,1fr))} .bar input{grid-column:1/-1} .viewsw{display:flex} .viewsw button{flex:1}
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:30;left:max(14px,calc(env(safe-area-inset-left,0px) + 8px));right:max(14px,calc(env(safe-area-inset-right,0px) + 8px));bottom:calc(12px + env(safe-area-inset-bottom,0px));height:66px;padding:5px;border-radius:33px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 45%),rgba(20,25,32,.6);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 34px rgba(0,0,0,.5)}
+  .tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border:0;background:none;color:#c9d1d9;font-size:.66rem;font-weight:600;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.3,1.6,.5,1),color .2s} .tabbar button:active{transform:scale(.9)} .tabbar button.active{color:#fff} .tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tb-lens{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 5);border-radius:999px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),rgba(200,32,47,.34);border:1px solid rgba(255,120,128,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(200,32,47,.35);transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s} .tb-lens.off{opacity:0}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 28px)}
+}
+@media(prefers-reduced-motion:reduce){.tb-lens,.tabbar button{transition:none}}
 </style>
 <script>
 // Visitor counts (GoatCounter, free, no cookies), the same account as the stats site. Only the real address counts:
@@ -496,28 +520,28 @@ main{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 </script>
 </head>
 <body>
-<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">The Hammers Collection: Hessle CC player cards</h1>
 <header class="top">
   <a href="index.html" class="home" aria-label="Back to the Hessle CC site"><img src="logo.png" alt="Hessle CC"></a>
-  <h1 class="bc">THE HAMMERS COLLECTION</h1><span class="beta">BETA</span>
-  <span class="sp"></span>
-  <button type="button" class="chip sndb" id="sndBtn" onclick="toggleSound(this)" aria-label="Sound" aria-pressed="false"></button>
-  <span class="chip" id="ptsChip"><i></i><span id="pts">0</span> pts</span>
-  <span id="acct"></span>
-<div class="beta-tools" id="betaTools">
-  <button type="button" onclick="document.getElementById('betaTools').classList.toggle('open')" aria-label="Beta tools">TOOLS</button>
-  <div class="bt">
-    <a href="index.html" style="display:block;border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:9px 10px;font-size:13px;font-weight:700;color:var(--text);text-decoration:none">← Back to the Hessle CC site</a>
-    <button type="button" onclick="betaAddPoints()">+500 points</button>
-    <button type="button" onclick="ST.betaSpecials=!ST.betaSpecials;save();render();toast(ST.betaSpecials?'All special editions unlocked':'Special editions back to their dates')">Unlock every special edition</button>
-    <button type="button" onclick="betaReset(this)">Reset my collection</button>
-    <table id="oddsTable"></table>
-  </div>
-</div>
+  <h1 id="ttl">Cards</h1>
+  <span class="chip" id="ptsChip" hidden><i></i><span id="pts">0</span> points</span>
+  <div class="menuwrap" id="more"><button type="button" class="chip" onclick="toggleMore()" aria-haspopup="true" aria-expanded="false">More</button><div class="menu">
+    <div id="acct"></div>
+    <button type="button" onclick="closeMenus();setView('how')">How it works</button>
+    <button type="button" id="sndBtn" onclick="toggleSound()">Sound</button>
+    <a href="fantasy.html">Fantasy Cricket</a>
+    <a href="index.html">Stats dashboard</a>
+    <div class="tools" id="betaTools"><b>Beta tools</b>
+      <button type="button" onclick="betaAddPoints()">Add 500 points</button>
+      <button type="button" onclick="ST.betaSpecials=!ST.betaSpecials;save();render();toast(ST.betaSpecials?'All special editions unlocked':'Special editions back to their dates')">Unlock every special edition</button>
+      <button type="button" onclick="betaReset(this)">Reset my collection</button>
+      <table id="oddsTable"></table>
+    </div>
+  </div></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 <main id="app"><div class="loading">Loading the scorecards…</div></main>
-<p style="text-align:center;margin:24px 0 96px;font-size:.85rem"><a href="privacy.html" style="color:#9aa7b4">Privacy</a></p>
+<nav class="tabbar" id="tabbar" aria-label="Cards sections"></nav>
+<p class="foot" style="text-align:center;margin:24px 0 96px;font-size:.85rem"><a href="privacy.html" style="color:#9aa7b4">Privacy</a></p>
 <script>
 // ════════════════════════════════════════════════════════════════════════════
 // The Hammers Collection (beta). Every card is built from the scorecards in data.json; the collection is kept in
@@ -933,12 +957,17 @@ function addToCollection(cards) {
 
 // ════ 5. Views ════
 function setView(v, keepOther) { if (!keepOther) OTHER = null; if (!OTHER && /^#u=/.test(location.hash)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } VIEW = v; LIM = 60; render(); window.scrollTo(0, 0); }
-function renderTabs() {
-  var n = ST ? Object.keys(ST.have).length : 0;
-  document.getElementById('tabs').innerHTML = [['pack', 'Open packs', ST && !ST.starter ? 1 : 0], ['col', ST ? 'Collection (' + n + ')' : 'Collection'], ['sets', 'Sets'], ['shop', 'Shop'], ['club', 'Club'], ['how', 'How it works']].concat(NET.admin ? [['admin', 'Admin']] : []).map(function(t) {
-    return '<button type="button" class="tab' + (VIEW === t[0] && !(t[0] === 'col' && OTHER) ? ' on' : '') + '" onclick="setView(\'' + t[0] + '\')">' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>';
-  }).join('');
-  document.getElementById('ptsChip').hidden = !ST;
+var TAB_ICON = { pack: 'M6 3h12v18H6zM6 7h12M10 13l2-2 2 2-2 2z', col: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', sets: 'M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4', shop: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2', club: 'M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7' };
+function renderTabs() {   // a row of tabs on a laptop; on a phone the same floating glass bar as the stats site
+  var list = [['pack', 'Packs'], ['col', 'Collection'], ['sets', 'Sets'], ['shop', 'Shop'], ['club', 'Club']], more = [['how', 'How it works']].concat(NET.admin ? [['admin', 'Admin']] : []);
+  var now = VIEW === 'col' && OTHER ? 'club' : VIEW, at = list.findIndex(function(x) { return x[0] === now; });
+  document.getElementById('tabs').innerHTML = list.concat(more).map(function(x) { return '<button type="button" class="tab' + (now === x[0] ? ' on' : '') + '" onclick="setView(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('');
+  var bar = document.getElementById('tabbar');
+  if (!bar.firstChild) bar.innerHTML = '<span class="tb-lens off" aria-hidden="true"></span>' + list.map(function(x) { return '<button type="button" onclick="setView(\'' + x[0] + '\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + TAB_ICON[x[0]] + '"/></svg>' + x[1] + '</button>'; }).join('');
+  bar.querySelectorAll('button').forEach(function(b, i) { b.classList.toggle('active', i === at); if (i === at) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  var lens = bar.querySelector('.tb-lens'); lens.classList.toggle('off', at < 0); if (at >= 0) lens.style.transform = 'translateX(' + at * 100 + '%)';
+  document.getElementById('ttl').textContent = VIEW === 'pack' ? 'Cards' : VIEW === 'col' && OTHER ? OTHER.name : (list.concat(more).find(function(x) { return x[0] === VIEW; }) || ['', 'Cards'])[1];
+  document.getElementById('ptsChip').hidden = !ST || VIEW === 'how';
   if (ST) document.getElementById('pts').textContent = fmt(ST.pts);
   renderAccount();
 }
@@ -969,15 +998,37 @@ function packHTML(starter) {
 function viewPack() {
   if (!ST.starter) {
     var names = CARDS.filter(function(c) { return c.t === 'P'; }).map(function(c) { return c.name; }).sort();
-    return '<div class="welcome"><b class="bc" style="font-size:40px;line-height:.95">WELCOME TO THE COLLECTION</b>' +
-      '<p class="muted">Every card is made from real Hessle scorecards: players, seasons, hundreds, five-fors, milestones and club records. Your free pack never runs out: open it as many times as you like, and every new card earns points to buy special packs.</p>' +
-      (NET.ok ? '' : '<label class="muted" for="me" style="font-size:13px;font-weight:700">Play for Hessle? Pick yourself and your own card goes in your starter pack.</label>' +
-      '<select id="me"><option value="">I don’t play / skip</option>' + names.map(function(n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>') +
-      '<div class="packwrap">' + packHTML(true) + '<button type="button" class="btn ghost" onclick="openPack()">Or tap here to open it</button></div></div>';
+    return '<section class="fh pk"><div class="fh-t"><div class="fh-k">Your first 10 cards</div><h2>Open your starter pack</h2>' +
+      '<p>Every card comes from a real Hessle scorecard. After this one, free packs never run out, and each new card earns points for special packs.</p>' +
+      (NET.ok ? '' : '<label for="me">Play for Hessle? Pick yourself and your own card goes in this pack.</label>' +
+      '<select id="me"><option value="">I don’t play, or skip this</option>' + names.map(function(n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>') +
+      '</div>' + packHTML(true) + '<div class="fh-b one"><button type="button" class="btn red" onclick="openPack()">Swipe the pack, or tap here</button></div></section>';
   }
-  return '<div class="packwrap"><div style="text-align:center"><div class="muted" style="font-size:12px;font-weight:800;letter-spacing:3px">' + 'YOUR PACK IS READY' + '</div></div>' + packHTML(false) +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn ghost" onclick="openPack()">Tap to open</button><button type="button" class="btn ghost" onclick="openPack(\'weekly\',null,true)">Quick open (skip the flips)</button></div>' +
-    '<div class="muted" style="font-size:13px;text-align:center">Open it as often as you like · ' + Object.keys(ST.have).length + ' / ' + fmt(CARDS.length) + ' collected<br>Got points? <a href="#" style="color:#f6d77a" onclick="setView(\'shop\');return false">Buy other packs</a></div></div>';
+  return '<section class="fh pk"><div class="fh-t"><div class="fh-k">Free pack · open as many as you like</div><h2>Your pack is ready</h2><p>5 cards, with at least one Rare or better.</p></div>' + packHTML(false) +
+    '<div class="fh-b"><button type="button" class="btn red" onclick="openPack()">Swipe or tap to open</button><button type="button" class="btn ghost" onclick="openPack(\'weekly\',null,true)">Quick open</button></div></section>' +
+    '<div class="under">' + lastPackHTML() + nearSetsHTML() + '</div>';
+}
+// the last pack you opened on this device (with an account, only the cards themselves are saved online)
+function lastPack() {
+  var l = ST.log && ST.log[0]; if (l && l.isNew) return l;
+  try { l = JSON.parse(localStorage.getItem('hammers-cards-last') || 'null'); } catch (e) { l = null; }
+  return l && l.ids && l.isNew && l.who === (NET.user ? NET.user.id : null) ? l : null;
+}
+function lastPackHTML() {
+  var l = lastPack(), items = l ? l.ids.map(function(id, i) { return { c: BYID[id], isNew: l.isNew[i] }; }).filter(function(x) { return x.c && owned(x.c.id); }) : [];
+  if (!items.length) return '';
+  var n = items.filter(function(x) { return x.isNew; }).length;
+  return '<section class="panel" id="lastPack"><div class="ch">Your last pack<small>' + n + ' new' + (n < items.length ? ', ' + (items.length - n) + ' you had' : '') + '</small></div><div class="lps">' + items.map(function(x) {
+    var t = x.isNew ? 'New, +' + DUPE_PTS[x.c.r] : 'You had it';
+    return '<button type="button" class="lpi" onclick="showCard(' + jsArg(x.c.id) + ')" aria-label="' + esc(x.c.name + ', ' + TYPE_NAME[x.c.t] + '. ' + t + (x.isNew ? ' points' : '')) + '">' + cardHTML(x.c, 0.37) + '<small class="' + (x.isNew ? 'new' : '') + '">' + t + '</small></button>'; }).join('') + '</div></section>';
+}
+// the special edition that's out now, then the sets you're closest to finishing
+function nearSetsHTML() {
+  var sets = setsList().map(function(s) { var got = s.cards.filter(function(c) { return owned(c.id); }).length; return { s: s, got: got, of: s.cards.length, live: s.ltd && /^Out now/.test(s.sub) }; })
+    .filter(function(x) { return x.of && x.got < x.of && (x.live || (x.got && !x.s.ltd)); }).sort(function(a, b) { return (b.live ? 1 : 0) - (a.live ? 1 : 0) || b.got / b.of - a.got / a.of; }).slice(0, 3);
+  return '<section class="panel" id="nearSets"><div class="ch">Your collection<small>' + Object.keys(ST.have).length + ' of ' + fmt(CARDS.length) + '</small></div>' + sets.map(function(x) {
+    return '<div class="near"><div><span>' + esc(x.s.name) + (x.live ? ' <span class="ltdpill">OUT NOW</span>' : '') + '</span><b>' + x.got + ' / ' + x.of + '</b></div><div class="prog"><i style="width:' + Math.max(2, x.got / x.of * 100).toFixed(1) + '%"></i></div></div>'; }).join('') +
+    '<button type="button" class="btn ghost wfull" onclick="setView(\'sets\')">All sets</button></section>';
 }
 // opening: shake, burst, then flip the cards one at a time
 var RV = null;
@@ -996,7 +1047,8 @@ async function openPack(kind, opt, quick) {
   var res = addToCollection(cards);
   if (starter) ST.starter = true;   // the free pack is never used up: it can be opened again straight away
   ST.opened = (ST.opened || 0) + 1;
-  ST.log.unshift({ at: Date.now(), ids: cards.map(function(c) { return c.id; }) }); ST.log = ST.log.slice(0, 30);
+  ST.log.unshift({ at: Date.now(), ids: cards.map(function(c) { return c.id; }), isNew: res.map(function(r) { return r.isNew; }) }); ST.log = ST.log.slice(0, 30);
+  try { localStorage.setItem('hammers-cards-last', JSON.stringify({ who: NET.user ? NET.user.id : null, ids: ST.log[0].ids, isNew: ST.log[0].isNew })); } catch (e) {}
   save(); saveNow();
   RV = { res: res, i: -1, starter: starter, kind: kind };
   if (quick) { showReveal(); summary(); return; }
@@ -1083,7 +1135,8 @@ function filtered() {
 function viewCol() {
   var have = Object.keys(OTHER ? OTHER.have : ST.have).length, list = filtered();
   var opt = function(v, l, cur) { return '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + l + '</option>'; };
-  return '<div class="panel" style="margin-bottom:14px;display:flex;flex-direction:column;gap:8px">' + (OTHER ? '<div class="otherbar"><button type="button" class="btn ghost sm" onclick="setView(\'club\')">‹ Club</button><b class="bc" style="font-size:24px">' + esc(OTHER.name.toUpperCase()) + '’S COLLECTION</b></div>' : '') + '<div style="display:flex;justify-content:space-between;font-weight:700"><span>' + (OTHER ? esc(OTHER.name) + ' has' : 'Your collection') + '</span><span>' + have + ' <span class="muted">/ ' + fmt(CARDS.length) + '</span></span></div><div class="prog"><i style="width:' + (have / CARDS.length * 100).toFixed(2) + '%"></i></div></div>' +
+  var best = CARDS.filter(function(c) { return owned(c.id); }).sort(function(a, b) { return RAR.indexOf(b.r) - RAR.indexOf(a.r); })[0];
+  return '<section class="fh"><div class="fh-k">' + (OTHER ? esc(OTHER.name) + ' has' : 'Collected') + '</div><h2>' + have + ' of ' + fmt(CARDS.length) + ' cards</h2>' + (best ? '<p>Rarest: ' + esc(best.name) + ', ' + TYPE_NAME[best.t] + ' (' + (best.r === 'one' ? '1 of 1' : RLABEL[best.r].charAt(0) + RLABEL[best.r].slice(1).toLowerCase()) + ')</p>' : '') + '<div class="prog"><i style="width:' + (have / CARDS.length * 100).toFixed(2) + '%"></i></div>' + (OTHER ? '<button type="button" class="btn ghost wfull" onclick="setView(\'club\')">Back to the club</button>' : '') + '</section>' +
     '<div class="bar"><input type="search" placeholder="Search a player or year" value="' + esc(FILT.q) + '" oninput="FILT.q=this.value;LIM=60;BINDER.page=0;document.getElementById(\'cg\').innerHTML=BINDER.on?binderHTML():gridHTML();if(BINDER.on)bindBinder()" aria-label="Search">' +
     '<select onchange="FILT.own=this.value;LIM=60;render()" aria-label="Owned">' + opt('', 'All cards', FILT.own) + opt('have', 'Got', FILT.own) + opt('miss', 'Missing', FILT.own) + opt('dupe', 'Duplicates', FILT.own) + '</select>' +
     '<select onchange="FILT.type=this.value;LIM=60;render()" aria-label="Type">' + opt('', 'Every type', FILT.type) + Object.keys(TYPE_NAME).map(function(t) { return opt(t, TYPE_NAME[t], FILT.type); }).join('') + '</select>' +
@@ -1134,7 +1187,8 @@ function setsList() {
   return S;
 }
 function viewSets() {
-  return '<div class="sets">' + setsList().map(function(s) {
+  var rank = function(s) { return !s.ltd ? 1 : /^Out now/.test(s.sub) ? 0 : 2; };   // the edition that's out now first; ones to come, or gone, last
+  return '<div class="sets">' + setsList().sort(function(a, b) { return rank(a) - rank(b); }).map(function(s) {
     var got = s.cards.filter(function(c) { return owned(c.id); }).length, done = got === s.cards.length && got > 0;
     return '<div class="set' + (done ? ' done' : '') + (s.ltd ? ' ltd' : '') + '"><div style="display:flex;justify-content:space-between;gap:8px"><h3>' + esc(s.name) + '</h3>' + (done ? '<span style="color:#f6d77a;font-size:12px;font-weight:800">COMPLETE</span>' : '') + '</div>' +
       '<div class="row"><span>' + esc(s.sub) + '</span><b style="color:#e8edf3">' + got + ' / ' + s.cards.length + '</b></div><div class="prog"><i style="width:' + (s.cards.length ? got / s.cards.length * 100 : 0).toFixed(1) + '%"></i></div></div>';
@@ -1155,9 +1209,9 @@ function viewShop() {
   }).join('');
   var miss = CARDS.filter(function(c) { return !owned(c.id) && BUY_PTS[c.r] && c.t !== 'X'; });
   var cheap = miss.filter(function(c) { return BUY_PTS[c.r] <= ST.pts; });
-  return '<div class="panel" style="margin-bottom:14px"><b>You have ' + fmt(ST.pts) + ' points.</b> <span class="muted">Every duplicate earns points: Common 5, Rare 20, Epic 60, Legendary 200, 1 of 1 500.</span></div>' +
-    '<h2 class="bc" style="font-size:28px;margin:4px 0 10px">BUY A PACK</h2><div class="shop">' + packs + '</div>' +
-    '<h2 class="bc" style="font-size:28px;margin:22px 0 6px">OR BUY ONE CARD</h2>' +
+  return '<section class="fh"><div class="fh-k">To spend</div><h2>' + fmt(ST.pts) + ' points</h2><p>Every new card earns points: Common 5, Rare 20, Epic 60, Legendary 200, 1 of 1 500.</p></section>' +
+    '<h2 class="sec">Buy a pack</h2><div class="shop">' + packs + '</div>' +
+    '<h2 class="sec">Or buy one card</h2>' +
     '<p class="muted" style="margin:0 0 10px">Any card you’re missing: Common 50, Rare 200, Epic 600, Legendary 2,000 (1 of 1s only come from packs). ' + (cheap.length ? 'You can afford ' + cheap.length + '. Tap one to buy it.' : 'Not enough points for one yet.') + '</p>' +
     '<div class="grid">' + (cheap.length ? cheap : miss).sort(function(a, b) { return RAR.indexOf(b.r) - RAR.indexOf(a.r); }).slice(0, 24).map(function(c) {
       return '<button type="button" class="gi" onclick="showCard(\'' + esc(c.id).replace(/'/g, '&#39;') + '\')">' + cardHTML(c, window.innerWidth < 560 ? 0.42 : 0.56, { missing: true }) + '<span style="font-size:12px;font-weight:800;color:#f6d77a">' + fmt(BUY_PTS[c.r]) + ' pts</span></button>';
@@ -1166,7 +1220,7 @@ function viewShop() {
 function viewHow() {
   var cnt = {}; CARDS.forEach(function(c) { cnt[c.r] = (cnt[c.r] || 0) + 1; });
   return '<div class="panel" style="max-width:720px;display:flex;flex-direction:column;gap:12px;line-height:1.55">' +
-    '<b class="bc" style="font-size:30px">HOW IT WORKS</b>' +
+    '<h2>Collecting Hessle cards</h2>' +
     '<p>Every card is built from Hessle’s own scorecards since ' + firstYear() + ', so the set grows every weekend.</p>' +
     '<p><b>Your free pack.</b> It never runs out: open it as many times as you like. Each opening gives 5 cards: 3 Common, 1 Rare or better, and 1 wildcard that could be anything. In season, one card in each pack is from last weekend’s games.</p>' +
     '<p><b>Shop packs.</b> ' + SHOP_PACKS.map(function(s) { return s.name + ' (' + fmt(s.cost) + ' pts)'; }).join(', ') + '. The XI and Season packs let you choose which XI or year.</p>' +
@@ -1241,7 +1295,7 @@ var sfx = {
   }
 };
 function toggleSound() { SND.on = !SND.on; try { localStorage.setItem('hammers-cards-sound', SND.on ? '1' : '0'); } catch (e) {} soundIcon(); if (SND.on) tone(660, 0, 0.4, 0.2); }
-function soundIcon() { var b = document.getElementById('sndBtn'); if (!b) return; b.setAttribute('aria-pressed', SND.on ? 'true' : 'false'); b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>' + (SND.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9 5 6M22 9l-5 6"/>') + '</svg>'; b.title = SND.on ? 'Sound on' : 'Sound off'; }
+function soundIcon() { var b = document.getElementById('sndBtn'); b.textContent = 'Sound: ' + (SND.on ? 'on' : 'off'); b.setAttribute('aria-pressed', SND.on ? 'true' : 'false'); }
 
 // ════ Tilt and shine: the card leans towards your finger and the foil catches the light ════
 function tiltHTML(front, back) { return '<div class="tiltwrap"><div class="tilt">' + (back ? '<div class="tf"><div class="tfa">' + front + '</div><div class="tfb">' + back + '</div></div>' : front) + '<div class="glare"></div><div class="holo"></div></div></div>'; }
@@ -1467,7 +1521,7 @@ async function doAuth(mode) {
 }
 async function signOut() { try { await NET.sb.auth.signOut(); } catch (e) {} NET.user = null; NET.name = null; NET.admin = false; ST = null; OTHER = null; closeMenus(); setView('pack'); }
 function viewAuth(why) {
-  return '<div class="welcome"><b class="bc" style="font-size:38px;line-height:.95">THE HAMMERS COLLECTION</b>' +
+  return '<div class="welcome"><h2>The Hammers Collection</h2>' +
     '<p class="muted">' + (why || 'Collect every Hessle player, season, hundred and five-for, all made from the club’s own scorecards. One free pack you can open as often as you like.') + '</p>' +
     '<form class="authf" onsubmit="event.preventDefault();doAuth(\'in\')"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required>' +
     '<label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" required>' +
@@ -1480,7 +1534,7 @@ function viewSetup() {
   var names = CARDS.filter(function(c) { return c.t === 'P'; }).map(function(c) { return c.name; }).sort(), old = null;
   try { old = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
   var n = old && old.have ? Object.keys(old.have).length : 0;
-  return '<div class="welcome"><b class="bc" style="font-size:38px;line-height:.95">START YOUR COLLECTION</b>' +
+  return '<div class="welcome"><h2>Start your collection</h2>' +
     '<label for="sName" class="muted" style="font-size:13px;font-weight:700">Your name, as other people will see it</label><input id="sName" class="inp" maxlength="40" value="' + esc(NET.fantasyName || '') + '" autocomplete="name">' +
     '<label class="muted" for="me" style="font-size:13px;font-weight:700">Play for Hessle? Pick yourself and your own card goes in your starter pack.</label>' +
     '<select id="me"><option value="">I don’t play / skip</option>' + names.map(function(x) { return '<option' + (old && old.me === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' +
@@ -1519,11 +1573,11 @@ function viewClub() {
   if (BOARD.error) return '<div class="empty">Couldn’t load the club’s collections. <button type="button" class="btn ghost" onclick="BOARD=null;render()">Try again</button></div>';
   var rows = BOARD.rows, me = NET.user && NET.user.id;
   var ones = CARDS.filter(function(c) { return c.r === 'one'; });
-  return '<div class="clubgrid"><section class="panel"><div class="clubh"><h2 class="bc">THE CLUB TABLE</h2><button type="button" class="btn ghost sm" onclick="BOARD=null;render()">Refresh</button></div>' +
+  return '<div class="clubgrid"><section class="panel"><div class="clubh"><h2>Club table</h2><button type="button" class="btn ghost sm" onclick="BOARD=null;render()">Refresh</button></div>' +
     (rows.length ? '<div class="scroll"><table class="board"><thead><tr><th>#</th><th>Collector</th><th>Cards</th><th>Legends</th><th>1 of 1s</th><th>Sets</th></tr></thead><tbody>' +
       rows.map(function(r, i) { return '<tr' + (r.user_id === me ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td><button type="button" class="lnk" onclick="viewOther(\'' + r.user_id + '\')">' + esc(r.display_name) + '</button></td><td>' + r.n_cards + '</td><td>' + r.n_legend + '</td><td>' + r.n_one + '</td><td>' + r.n_sets + '</td></tr>'; }).join('') +
       '</tbody></table></div>' : '<p class="muted">Nobody’s collecting yet. Be the first.</p>') + '<p class="muted" style="font-size:13px;margin-top:10px">Tap a name to look through their collection.</p></section>' +
-    '<section class="panel"><h2 class="bc">THE 1 OF 1s</h2><p class="muted" style="font-size:13px;margin:4px 0 10px">One copy each, ever. Whoever pulls it first keeps it.</p>' +
+    '<section class="panel"><h2>The 1 of 1s</h2><p class="muted" style="font-size:13px;margin:4px 0 10px">One copy each, ever. Whoever pulls it first keeps it.</p>' +
     ones.map(function(c) { var o = NET.ones[c.id]; return '<div class="onerow"><button type="button" class="lnk" onclick="showCard(' + jsArg(c.id) + ')">' + esc(c.lab.charAt(0) + c.lab.slice(1).toLowerCase()) + ' · ' + esc(c.name) + ' ' + esc(c.val) + '</button><span>' + (o ? '<b>' + esc(o.display_name || 'Someone') + '</b>' : '<em>Still in a pack somewhere</em>') + '</span></div>'; }).join('') + '</section></div>';
 }
 async function viewOther(id) {
@@ -1548,13 +1602,16 @@ async function whoHas(id) {
     el.innerHTML = n ? (n === 1 ? '1 person has this card: ' : n + ' people have this card: ') + names.join(', ') + (n > names.length ? ' and ' + (n - names.length) + ' more' : '') + '.' : 'Nobody has this card yet.';
   } catch (e) { el.textContent = ''; }
 }
-function closeMenus() { document.querySelectorAll('.menuwrap.open').forEach(function(m) { m.classList.remove('open'); }); }
+function toggleMore() { var m = document.getElementById('more'), on = m.classList.toggle('open'); m.querySelector('button').setAttribute('aria-expanded', on); }
+function closeMenus() { var m = document.getElementById('more'); m.classList.remove('open'); m.querySelector('button').setAttribute('aria-expanded', 'false'); }
+document.addEventListener('click', function(e) { if (!e.target.closest('#more')) closeMenus(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeMenus(); });
 function renderAccount() {
   var a = document.getElementById('acct'); if (!a) return;
   var tools = document.getElementById('betaTools'); if (tools) tools.hidden = NET.ok && !NET.admin;
   if (!NET.ok) { a.innerHTML = ''; return; }
-  a.innerHTML = NET.user && NET.name ? '<div class="menuwrap" id="acctMenu"><button type="button" class="chip" onclick="this.parentNode.classList.toggle(\'open\')" aria-haspopup="true">' + esc(NET.name) + ' ▾</button><div class="menu"><div class="mwho">Signed in as ' + esc(NET.user.email || '') + (NET.admin ? ' · admin' : '') + (NET.persistent === false ? '<br><span style="color:#f4a3a8">This browser won’t let the page remember you, so you’ll need to sign in each visit.</span>' : '') + '</div><button type="button" onclick="OTHER=null;closeMenus();setView(\'col\')">My collection</button>' + (NET.admin ? '<button type="button" onclick="closeMenus();setView(\'admin\')">Admin</button>' : '') + '<button type="button" onclick="shareLink()">Copy link to my collection</button><button type="button" onclick="signOut()">Sign out</button></div></div>'
-    : NET.user ? '' : '<button type="button" class="chip" onclick="OTHER=null;setView(\'pack\')">Sign in</button>';
+  a.innerHTML = NET.user && NET.name ? '<div class="mwho">' + esc(NET.name) + '<br>' + esc(NET.user.email || '') + (NET.admin ? ' · admin' : '') + (NET.persistent === false ? '<br><span style="color:#f4a3a8">This browser won’t let the page remember you, so you’ll need to sign in each visit.</span>' : '') + '</div>' + (NET.admin ? '<button type="button" onclick="closeMenus();setView(\'admin\')">Admin</button>' : '') + '<button type="button" onclick="shareLink()">Copy link to my collection</button><button type="button" onclick="closeMenus();signOut()">Sign out</button>'
+    : NET.user ? '' : '<button type="button" onclick="OTHER=null;closeMenus();setView(\'pack\')">Sign in</button>';
 }
 function route() { var m = /#u=([0-9a-f-]{36})/i.exec(location.hash); if (m && NET.ok) viewOther(m[1]); }
 window.addEventListener('hashchange', route);
