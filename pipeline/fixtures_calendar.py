@@ -186,7 +186,7 @@ def main():
     ap.add_argument("--fixtures", help="folder of saved Play-Cricket responses (tests)")
     ap.add_argument("--out", default=OUT)
     a = ap.parse_args()
-    from run import load_json, load_site_data
+    from run import excluded_reason, load_json, load_site_data, no_markup
     from pc_api import PlayCricketClient, FixtureClient, PlayCricketError
     import bank_holidays
     cfg = load_json(os.path.join(HERE, "config.json"))
@@ -196,7 +196,7 @@ def main():
     except PlayCricketError as e:
         print(f"Calendar: {e} - not updated."); return
     year = bank_holidays.uk_today().year
-    games, seen = [], set()
+    games, seen, league = [], set(), []
     for season in (year, year + 1):
         try:
             listing = client.matches(site_id, season)
@@ -206,6 +206,12 @@ def main():
             g = game_from_listing(m, cfg)
             if g:
                 games.append(g); seen.add((g["date"], g["team"]))
+                if (m.get("published") or "Yes") == "Yes" and not excluded_reason(m, cfg):   # the games that go on the site
+                    league.append({"date": g["date"], "xi": g["team"], "opponent": no_markup(g["opp_club"]), "home": g["home"], "time": g["time"]})
+    if a.out == OUT:
+        import fixtures
+        if fixtures.fill(league, bank_holidays.uk_today()):
+            print("Fixtures: docs/fixtures.csv brought up to date from Play-Cricket.")
     games += [g for g in games_from_csv() if (g["date"], g["team"]) not in seen and g["date"].year >= year]
     fwd = load_json(os.path.join(HERE, "key_map.json"))
     data = load_site_data(os.path.join(ROOT, cfg["data_path"]), {v: k for k, v in fwd.items()})

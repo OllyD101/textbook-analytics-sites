@@ -48,7 +48,11 @@ jobs:
           PLAY_CRICKET_SITE_ID: ${{ vars.PLAY_CRICKET_SITE_ID }}
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python pipeline/livescore.py
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}   # wickets, fifties, innings breaks and results go out from here
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          pip install --quiet pywebpush==2.0.3 || true
+          python pipeline/livescore.py
       - name: Is the channel live?
         if: steps.gate.outputs.go == 'yes'
         continue-on-error: true

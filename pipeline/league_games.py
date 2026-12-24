@@ -8,7 +8,7 @@ several runs. League data never goes into data.json or Hessle's stats.
 """
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pc_api import PlayCricketError  # noqa: E402
@@ -91,6 +91,13 @@ def check_game(g):
     return f"Game {g['id']} ({g['d']}): " + "; ".join(off) if off else None
 
 
+def settled(lu, saved, today=None):
+    """Play-Cricket's last_updated has no time, so a card put right later the same day looks the same. A game changed in the
+    last two days is fetched again until the file has been saved on a later day than that."""
+    lu, today = _date(lu), today or datetime.now(timezone.utc).date()
+    return lu < (today - timedelta(days=1)).isoformat() or (saved or "")[:10] > lu
+
+
 class EmptyDivision(PlayCricketError):
     """Play-Cricket listed no games (or far fewer than are saved): the saved file is kept as it is."""
 
@@ -116,7 +123,7 @@ def update_division(client, existing, season, xi, league_id, division_id, budget
             if tid:
                 teams[tid] = no_markup(f"{r.get(f'{side}_club_name') or ''} – {r.get(f'{side}_team_name') or ''}".strip(" –"))
         prev = old.get(mid)
-        if prev and prev.get("lu") == (r.get("last_updated") or "") and (prev.get("inn") or prev.get("nosc")):
+        if prev and prev.get("lu") == (r.get("last_updated") or "") and (prev.get("inn") or prev.get("nosc")) and settled(prev.get("lu"), (existing or {}).get("updated")):
             games.append(prev); continue
         md = None
         out_of_time = budget.get("until") is not None and time.monotonic() >= budget["until"]
@@ -219,7 +226,7 @@ def run(client, cfg, seasons, mode, out_dir, max_details, site_id, time_limit=No
             try:
                 f, ch = update_division(client, _load(path), season, xi, d["league_id"], d["division_id"], budget)
             except EmptyDivision as e:
-                rep["failed"] += 1
+                rep["failed"] += os.path.exists(path)   # nothing saved and nothing listed: the season just hasn't started
                 rep["lines"].append(f"{label}: no games from Play-Cricket ({e})"); continue
             except PlayCricketError as e:
                 rep["failed"] += 1

@@ -1,5 +1,9 @@
 """The club's fixtures, from docs/fixtures.csv (one row per game).
 
+The file fills itself in: once Play-Cricket lists a season's league games, the results job writes them here and keeps
+them up to date (rearranged games move by themselves). To keep your own list instead, delete the line that starts
+"# From Play-Cricket": the job then leaves the file alone.
+
 When a season's fixtures are in the file, they decide:
   - when each fantasy gameweek's weekend is over (the day after its last game, and never before the Monday),
     so prices and "still to come" notes cover Sunday games, bank holiday Mondays, Good Friday, anything,
@@ -77,6 +81,34 @@ def load(path=None):
     games.sort(key=lambda g: (g['date'], g['xi']))
     _cache[path] = (mtime, (games, problems))
     return games, problems
+
+
+MARK = "# From Play-Cricket: updates by itself. Delete this line to keep your own list."
+
+
+def fill(games, today, path=None):
+    """Write Play-Cricket's league games (dicts: date, xi, opponent, home, time) to the file. A list someone typed in is
+    left alone, and so is the file when Play-Cricket lists nothing still to play or far less than it did. True if it changed."""
+    path = path or PATH
+    years = {g["date"].year for g in games if g["date"] >= today}
+    games = sorted((g for g in games if g["date"].year in years), key=lambda g: (g["date"], g["xi"]))
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            old = f.read()
+    except OSError:
+        old = ""
+    have, _ = load(path)
+    if not games or (have and MARK not in old) or len(games) < len([g for g in have if g["date"].year in years]) / 2:
+        return False
+    clean = lambda s: " ".join(str(s or "").replace(",", " ").replace('"', "").split())
+    rows = [f"{g['date']:%d/%m/%Y},{g['xi']},{clean(g['opponent'])},{'H' if g['home'] else 'A'},{g['time'].strftime('%H:%M') if g.get('time') else ''}" for g in games]
+    new = "\n".join(["Date,XI,Opponent,Home/Away,Time", MARK, *rows]) + "\n"
+    if new == old:
+        return False
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(new)
+    _cache.pop(path, None)
+    return True
 
 
 def seasons(path=None):

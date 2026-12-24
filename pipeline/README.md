@@ -117,19 +117,20 @@ To add older seasons: Actions → Update data → Run workflow, seasons e.g. `20
 
 ## Fixtures
 
-When the fixtures come out (usually around January), put them in `docs/fixtures.csv` and upload it to GitHub. It opens in Excel; keep it saved as CSV. One row per game:
+`docs/fixtures.csv` fills itself in. Once Play-Cricket lists the season's league games, the results job writes them there and keeps them up to date, so a rearranged game moves by itself. Cups, friendlies and 20-over games aren't included. To keep your own list instead, delete the line that starts `# From Play-Cricket` and the job leaves the file alone. It opens in Excel; keep it saved as CSV. One row per game:
 
 ```
-Date,XI,Opponent,Home/Away
-03/04/2027,1st,Walkington CC,H
-04/04/2027,3rd,Cottingham CC,A
+Date,XI,Opponent,Home/Away,Time
+# From Play-Cricket: updates by itself. Delete this line to keep your own list.
+24/04/2027,1st,Walkington CC,H,13:00
+25/04/2027,3rd,Cottingham CC,A,13:00
 ```
 
 Only Date and XI are needed. With a season's fixtures in the file:
 - the automation checks Play-Cricket every 30 minutes on any day with a game, not just weekends,
 - each fantasy weekend runs to the day after its last game (Monday at the earliest), so prices and the "still to come" notes cover Sundays, bank holiday Mondays, Good Friday or anything else.
 
-Without the file, Sundays and bank holiday Mondays are still handled, using the usual bank holiday dates. If a game is rearranged, change its date in the file; the report also lists any game played on a date the file doesn't have. Check the file any time with `python pipeline/fixtures.py`.
+Without the file, Sundays and bank holiday Mondays are still handled, using the usual bank holiday dates. If you keep your own list, change a rearranged game's date yourself; the report also lists any game played on a date the file doesn't have. Check the file any time with `python pipeline/fixtures.py`.
 
 ## Testing without Play-Cricket
 

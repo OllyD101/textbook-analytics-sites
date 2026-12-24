@@ -399,7 +399,7 @@ def main():
     site_id = os.environ.get("PLAY_CRICKET_SITE_ID") or cfg.get("site_id")
     day = datetime.strptime(a.date, "%Y-%m-%d").date() if a.date else bank_holidays.uk_today()
     try:
-        client = FixtureClient(a.fixtures) if a.fixtures else PlayCricketClient(os.environ.get("PLAY_CRICKET_API_TOKEN"), 0.5)
+        client = FixtureClient(a.fixtures) if a.fixtures else PlayCricketClient(os.environ.get("PLAY_CRICKET_API_TOKEN"), 1.0)
         listing = [m for m in client.matches(site_id, day.year) if (m.get("match_date") or "") == day.strftime("%d/%m/%Y")]
     except PlayCricketError as e:
         print(f"Live scores: couldn't reach Play-Cricket ({e})."); return 1   # shows as a failed step; the other live steps carry on
