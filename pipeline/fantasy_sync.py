@@ -102,6 +102,34 @@ def build_payload(data, season, gameweek_dates, overrides_path=OVERRIDES, site_e
     return player_rows, point_rows, skipped, new_players, price_rows
 
 
+def start_at_first_game(client, gws, season, games=None):
+    """The season is set up from the first Saturday in April, but Gameweek 1 is the first weekend with a game (gameweeks are
+    numbered in order). Once all three XIs' fixtures are known, and before any points: each team saved for an earlier week
+    moves to the first real one, then the empty weeks go. Returns the weeks taken out."""
+    import fixtures
+    games = [g for g in (fixtures.load()[0] if games is None else games) if g['date'].year == season]
+    early = lambda first: [g['gw'] for g in gws if g['season'] == season and g['gw'] < first]
+    if {g['xi'] for g in games} != fixtures.XIS:
+        return []
+    first = min(fixtures.saturday_of(g['date']) for g in games).isoformat()
+    out = early(first)
+    mine = {g['gw'] for g in gws if g['season'] == season}
+    if not out or first not in mine or client.get(f'fantasy_points?select=gw&gw=gte.{min(mine)}&gw=lte.{max(mine)}&limit=1'):
+        return []
+    span = f'gw=gte.{out[0]}&gw=lte.{first}&order=gw'
+    teams = client.get(f'fantasy_entries?select=*&{span}')
+    done = {t['user_id'] for t in teams if t['gw'] == first}
+    latest = {t['user_id']: t for t in teams if t['user_id'] not in done}
+    keep = ('user_id', 'players', 'bench', 'captain', 'vice', 'chip')
+    if latest:
+        client.upsert('fantasy_entries', [{**{k: t[k] for k in keep}, 'gw': first} for t in latest.values()], 'user_id,gw')
+    moved = {t['user_id'] for t in client.get(f'fantasy_entries?select=user_id&gw=eq.{first}')}
+    if not {t['user_id'] for t in teams} <= moved:   # taking a week out takes its teams with it: only once every one is safe
+        raise RuntimeError("a team didn't move to the first gameweek, so the empty ones were left in")
+    client._req('DELETE', f'fantasy_gameweeks?gw=gte.{out[0]}&gw=lt.{first}', prefer='return=minimal')
+    return out
+
+
 def sync(data, mode='dry_run', today=None, client=None, review_path=None):
     """Returns a short summary for the report. Raises nothing: problems come back as 'warning'."""
     url, key = os.environ.get('SUPABASE_URL'), os.environ.get('SUPABASE_SERVICE_KEY')
@@ -115,6 +143,13 @@ def sync(data, mode='dry_run', today=None, client=None, review_path=None):
         season = fantasy_season(gws, today)
         if season is None:
             return {'status': 'no gameweeks', 'note': 'No gameweeks set up in Supabase yet (run supabase_setup.sql).'}
+        dropped = []
+        if mode == 'publish':
+            try:
+                dropped = start_at_first_game(client, gws, season)
+                gws = [g for g in gws if g['gw'] not in dropped]
+            except Exception as e:   # the numbering is a nicety: players and points still go
+                print(f"Fantasy: gameweeks not renumbered ({e})")
         try:
             edits = client.get('fantasy_player_overrides?select=*')
         except Exception:
@@ -145,6 +180,7 @@ def sync(data, mode='dry_run', today=None, client=None, review_path=None):
         if prices:
             client.upsert('fantasy_price_history', prices, 'player,gw')
         summary['made_unavailable'] = gone
+        summary['weeks_taken_out'] = dropped
         return summary
     except Exception as e:
         return {'status': 'warning', 'note': f'Fantasy sync problem (dashboard update not affected): {e}'}

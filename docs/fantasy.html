@@ -523,6 +523,12 @@ section.card,.tf .card{padding:16px;}
 .start{padding-bottom:4px!important;margin-bottom:14px}.start button.stp{display:flex;gap:14px;align-items:flex-start;width:100%;padding:14px 0;border:0;border-top:1px solid var(--border);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.start .stp:disabled{cursor:default}
 .stp i{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #4a5563;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:var(--muted)}.stp.now i{background:#e8edf5;border-color:#e8edf5;color:#12161c}.stp.done i{background:#2f8f5b;border-color:#2f8f5b;color:#fff}.stp b,.stp small{display:block}.stp b{font-size:1rem}.stp.done b{color:var(--muted)}.stp small{margin-top:3px;font-size:.88rem;line-height:1.45;color:var(--muted)}
 .start-f{display:flex;gap:8px;padding:12px 0;border-top:1px solid var(--border)}.start-f .btn{flex:1}.fh-b.one{grid-template-columns:minmax(0,1fr)}.filled{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px 14px}.filled p{flex:1;margin:0;font-size:.9rem;line-height:1.45}
+.ld{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;padding:calc(44px + env(safe-area-inset-top,0px)) 24px calc(48px + env(safe-area-inset-bottom,0px));background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 26px),linear-gradient(140deg,#7d1420,#3a0f18 60%,#1a1418);color:#fff;font-family:Inter,system-ui,sans-serif}
+.ld img{width:64px;height:64px;object-fit:contain}.ld-f{margin:auto 0;min-height:300px}.ld-f>*{display:block}
+.ld-n{font:800 min(56vw,230px)/.8 'Barlow Condensed',Impact,'Arial Narrow',sans-serif;letter-spacing:-.03em;margin-left:-.03em;white-space:nowrap}.ld-n.n4{font-size:min(46vw,200px)}.ld-n.n5{font-size:min(40vw,175px)}.ld-n.n6{font-size:min(33vw,150px)}
+.ld-t{margin-top:28px;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}.ld-l{margin-top:8px;max-width:34em;font-size:1.05rem;line-height:1.45;color:#f4d5d8}
+.ld-p{height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.ld-p i{display:block;height:4px;border-radius:2px;background:#fff;transform:scaleX(.3);transform-origin:0 50%;transition:transform .5s ease-out;animation:ldgo 1.2s ease-out}.ld small{margin-top:12px;font-size:.88rem;color:#f4d5d8}
+@keyframes ldgo{from{transform:scaleX(.04)}to{transform:scaleX(.3)}}@media(min-width:900px){.ld{padding-left:9vw;padding-right:9vw}}@media(prefers-reduced-motion:reduce){.ld-p i{animation:none;transition:none}}
 </style>
 <script>
 // Visitor counts (GoatCounter, free, no cookies), the same account as the stats site. Only the real address counts:
@@ -536,6 +542,20 @@ section.card,.tf .card{padding:16px;}
 </script>
 </head>
 <body>
+<div id="ld" class="ld" role="status">
+  <img src="logo.png" alt="Hessle CC crest">
+  <div class="ld-f"><b class="ld-n n4" id="ldN">2006</b><strong class="ld-t" id="ldT">Where our records start</strong><span class="ld-l" id="ldL">Every league result since then is in here.</span></div>
+  <div class="ld-p"><i id="ldP"></i></div><small id="ldG">Loading every game</small>
+</div>
+<script>
+// A club record, a different one each time: worked out from the scorecards on the last visit (frontend/src/254-loading-screen.js)
+(function() { try {
+  var L = JSON.parse(localStorage.getItem('hessle.records')), f = L.list[L.next % L.list.length], $ = function(i) { return document.getElementById(i); };
+  L.next = (L.next + 1) % L.list.length; localStorage.setItem('hessle.records', JSON.stringify(L));
+  $('ldN').textContent = f[0]; $('ldN').className = 'ld-n n' + Math.min(6, f[0].length); $('ldT').textContent = f[1]; $('ldL').textContent = f[2]; $('ldG').textContent = 'Loading ' + L.games + ' games';
+} catch (e) {} })();
+function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.animation = 'none'; p.style.transform = 'scaleX(' + x + ')'; } }
+</script>
 <header class="top">
   <div class="wrap">
     <a class="brandlink" href="index.html" title="Hessle CC stats dashboard"><img src="logo.png" alt="Hessle CC crest"></a>
@@ -903,7 +923,7 @@ async function boot() {
   try {
     await API.init();
     const [pl, gws, pts] = await Promise.all([API.players(), API.gameweeks(), API.points()]);
-    S.players = pl; S.byName = Object.fromEntries(pl.map(p => [p.name, p])); S.gws = gws; S.points = pts;
+    S.players = pl; S.byName = Object.fromEntries(pl.map(p => [p.name, p])); S.gws = gws; S.points = pts; ldStep(.6);
     S.fixtures = await loadFixtures();
     try { const fr = await fetch('fantasy-form.json', { cache: 'no-cache' }); S.form = fr.ok ? (await fr.json()).players || {} : {}; } catch (e) { S.form = {}; }
     try { const pr = await fetch('players/index.json', { cache: 'no-cache' }); S.photos = pr.ok ? (await pr.json()).players || {} : {}; } catch (e) { S.photos = {}; }
@@ -914,7 +934,7 @@ async function boot() {
     const sg = scoredGws(API.now()), last = sg[sg.length - 1];
     for (const gw of sg) for (const [p, v] of Object.entries(S.points[gw] || {})) S.totals[p] = (S.totals[p] || 0) + v.points;
     if (last) for (const [p, v] of Object.entries(S.points[last] || {})) S.lastPts[p] = v.points;
-    S.session = await API.session();
+    S.session = await API.session(); ldStep(.85);
     if (S.session) { S.manager = await API.manager(); if (S.manager) S.entries = await API.myEntries(); try { S.isAdmin = await API.isAdmin(); } catch (e) { S.isAdmin = false; } }
     S.pick = null; resetDraft(); renderDemoBar();
     const qv = new URLSearchParams(location.search).get('view');   // links from notifications, e.g. ?view=points
@@ -924,6 +944,7 @@ async function boot() {
     if (navigator.onLine === false) { document.getElementById('app').innerHTML = '<div class="auth card"><h1>You\u2019re offline</h1><p class="muted">Your team, points and the league need a connection. Connect to Wi-Fi or mobile data, then try again.</p><button class="btn btn-red" onclick="location.reload()">Try again</button></div>'; return; }
     document.getElementById('app').innerHTML = '<div class="auth card"><h1>Can\u2019t open the game</h1><p class="muted">' + esc(e.message || e) + '</p>' +
       (LIVE ? '<div class="switch">Not sure what\u2019s wrong? <button onclick="runCheck()">Run a check</button></div><div id="diag"></div>' : '') + '</div>'; }
+  finally { const l = document.getElementById('ld'); if (l) l.remove(); }
 }
 function nextGw() { if (S.adminFor) return S.adminFor.gwObj; const now = API.now(); return S.gws.find(g => new Date(g.deadline) > now) || null; }
 function gwNumber(gw) { const season = (S.gws.find(g => g.gw === gw) || {}).season; return S.gws.filter(g => g.season === season && g.gw <= gw).length; }
