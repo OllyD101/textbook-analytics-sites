@@ -26,7 +26,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:pc-7379726@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Cottingham CC Sunday XI (A)
 DTSTART;TZID=Europe/London:20260503T130000
 DTEND;TZID=Europe/London:20260503T180000
@@ -39,7 +39,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379746@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Drax CC 3rd XI (H)
 DTSTART;TZID=Europe/London:20260510T130000
 DTEND;TZID=Europe/London:20260510T180000
@@ -52,7 +52,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379766@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Hensall CC 3rd XI (A)
 DTSTART;TZID=Europe/London:20260517T130000
 DTEND;TZID=Europe/London:20260517T180000
@@ -64,20 +64,20 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379783@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Walkington CC Sunday 1st XI (H)
 DTSTART;TZID=Europe/London:20260531T130000
 DTEND;TZID=Europe/London:20260531T180000
 LOCATION:Hessle Cricket Club
 GEO:53.718740;-0.428772
-DESCRIPTION:Drawn: Hessle 218/7\, Walkington 218/7\nSunday Humber Division 
- 2\nHome game\nHessle CC stats\, live scores and streams: https://textbooka
- nalytics.co.uk/
+DESCRIPTION:Tied: Hessle 218/7\, Walkington 218/7\nSunday Humber Division 2
+ \nHome game\nHessle CC stats\, live scores and streams: https://textbookan
+ alytics.co.uk/
 URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379805@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Gilberdyke CC 2nd XI (H)
 DTSTART;TZID=Europe/London:20260607T130000
 DTEND;TZID=Europe/London:20260607T180000
@@ -90,7 +90,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379821@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Kirkella CC Sunday XI (A)
 DTSTART;TZID=Europe/London:20260614T130000
 DTEND;TZID=Europe/London:20260614T180000
@@ -102,7 +102,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379843@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Welton CC (H)
 DTSTART;TZID=Europe/London:20260621T130000
 DTEND;TZID=Europe/London:20260621T180000
@@ -115,7 +115,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379860@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v North Ferriby CC 2nd XI (A)
 DTSTART;TZID=Europe/London:20260628T130000
 DTEND;TZID=Europe/London:20260628T180000
@@ -128,7 +128,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379880@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Brandesburton CC (H)
 DTSTART;TZID=Europe/London:20260705T130000
 DTEND;TZID=Europe/London:20260705T180000
@@ -141,7 +141,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379898@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Cottingham CC Sunday XI (H)
 DTSTART;TZID=Europe/London:20260712T130000
 DTEND;TZID=Europe/London:20260712T180000
@@ -154,7 +154,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379917@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Drax CC 3rd XI (A)
 DTSTART;TZID=Europe/London:20260719T130000
 DTEND;TZID=Europe/London:20260719T180000
@@ -167,20 +167,20 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379935@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Hensall CC 3rd XI (H)
 DTSTART;TZID=Europe/London:20260726T130000
 DTEND;TZID=Europe/London:20260726T180000
 LOCATION:Hessle Cricket Club
 GEO:53.718740;-0.428772
-DESCRIPTION:Drawn: Hessle 184\, Hensall CC 184/6\nSunday Humber Division 2\
- nHome game\nHessle CC stats\, live scores and streams: https://textbookana
- lytics.co.uk/
+DESCRIPTION:Tied: Hessle 184\, Hensall CC 184/6\nSunday Humber Division 2\n
+ Home game\nHessle CC stats\, live scores and streams: https://textbookanal
+ ytics.co.uk/
 URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379957@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Walkington CC Sunday 1st XI (A)
 DTSTART;TZID=Europe/London:20260802T130000
 DTEND;TZID=Europe/London:20260802T180000
@@ -193,7 +193,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379972@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Gilberdyke CC 2nd XI (A)
 DTSTART;TZID=Europe/London:20260809T130000
 DTEND;TZID=Europe/London:20260809T180000
@@ -206,7 +206,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7379995@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Kirkella CC Sunday XI (H)
 DTSTART;TZID=Europe/London:20260816T130000
 DTEND;TZID=Europe/London:20260816T180000
@@ -219,7 +219,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7380014@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Welton CC (A)
 DTSTART;TZID=Europe/London:20260823T130000
 DTEND;TZID=Europe/London:20260823T180000
@@ -232,7 +232,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7380032@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v North Ferriby CC 2nd XI (H)
 DTSTART;TZID=Europe/London:20260906T130000
 DTEND;TZID=Europe/London:20260906T180000
@@ -245,7 +245,7 @@ URL:https://textbookanalytics.co.uk/
 END:VEVENT
 BEGIN:VEVENT
 UID:pc-7380048@hesslecc-stats
-DTSTAMP:20261202T010907Z
+DTSTAMP:20261224T130050Z
 SUMMARY:Hessle 3rd XI v Brandesburton CC (A)
 DTSTART;TZID=Europe/London:20260913T123000
 DTEND;TZID=Europe/London:20260913T173000
