@@ -172,7 +172,7 @@ function renderStatQueryWar(cat, measure) {
     (results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.playerOnly)})">${r.name}</td>
+      <td style="cursor:pointer;color:var(--red-text)" onclick="goToPlayer(${_jsArg(r.playerOnly)})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -316,7 +316,7 @@ function renderStatQueryGames(measure, groupBy) {
   document.querySelector('#tblStatQuery tbody').innerHTML = results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.name.split(' \u2014')[0])})">${r.name}</td>
+      <td style="cursor:pointer;color:var(--red-text)" onclick="goToPlayer(${_jsArg(r.name.split(' \u2014')[0])})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -479,7 +479,7 @@ function runStatQueryLeaderboard(cat) {
   document.querySelector('#tblStatQuery tbody').innerHTML = results.map((r, i) => `
     <tr>
       <td>${i+1}</td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.name.split(' \u2014')[0])})">${r.name}</td>
+      <td style="cursor:pointer;color:var(--red-text)" onclick="goToPlayer(${_jsArg(r.name.split(' \u2014')[0])})">${r.name}</td>
       <td><strong>${r.value}</strong></td>
       <td>${r.count}</td>
     </tr>
@@ -544,7 +544,7 @@ function runStatQueryList(cat) {
       '<th>Date</th><th>Team</th><th>Player</th><th>Opponent</th><th>Pos</th><th>Runs</th><th>Balls</th><th>SR</th><th>Dismissal</th><th>Result</th>';
     tbody.innerHTML = rows.map(r => `<tr>
       <td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team}</span></td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.Batter)})">${r.Batter}</td>
+      <td style="cursor:pointer;color:var(--red-text)" onclick="goToPlayer(${_jsArg(r.Batter)})">${r.Batter}</td>
       <td>${r.Opponent}</td><td>${r.Pos||'-'}</td>
       <td class="highlight">${r.Runs}${wasNotOut(r)?'*':''}</td>
       <td>${r.Balls||'-'}</td><td>${typeof r.SR==='number'?r.SR.toFixed(1):'-'}</td>
@@ -555,7 +555,7 @@ function runStatQueryList(cat) {
       '<th>Date</th><th>Team</th><th>Player</th><th>Opponent</th><th>Overs</th><th>Runs</th><th>Wickets</th><th>Econ</th><th>Result</th>';
     tbody.innerHTML = rows.map(r => `<tr>
       <td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team}</span></td>
-      <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.Bowler)})">${r.Bowler}</td>
+      <td style="cursor:pointer;color:var(--red-text)" onclick="goToPlayer(${_jsArg(r.Bowler)})">${r.Bowler}</td>
       <td>${r.Opponent}</td><td>${r.Overs}</td><td>${r.Runs||0}</td>
       <td class="highlight">${r.Wickets||0}</td><td>${typeof r.Economy==='number'?r.Economy.toFixed(2):'-'}</td>
       <td><span class="badge badge-${r['W/L']==='W'?'w':'l'}">${r['W/L']}</span></td>
@@ -569,7 +569,7 @@ function runStatQueryList(cat) {
       const resBadge = res ? '<span class="badge badge-' + (res==='W'?'w':'l') + '">' + res + '</span>' : '-';
       return '<tr>' +
         '<td>' + r.Date + '</td><td><span class="badge badge-' + xiClass(r.Team) + '">' + r.Team + '</span></td>' +
-        '<td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(' + _jsArg(r.Fielder) + ')">' + _esc(r.Fielder) + '</td>' +
+        '<td style="cursor:pointer;color:var(--red-text)" onclick="goToPlayer(' + _jsArg(r.Fielder) + ')">' + _esc(r.Fielder) + '</td>' +
         '<td>' + r.Opponent + '</td><td>' + r.Dismissal + '</td><td>' + (r.Bowler||'-') + '</td>' +
         '<td>' + resBadge + '</td>' +
       '</tr>';

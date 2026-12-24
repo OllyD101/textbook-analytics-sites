@@ -11,6 +11,7 @@ function updateURL(params) {
     var u = url.toString();
     if (_navKey(u) !== _navKey(location.href) && !_navRestoring && Date.now() - _navLastPush > 500) _navPush(u);
     else window.history.replaceState(history.state, '', u);
+    clearTimeout(pageTitle.t); pageTitle.t = setTimeout(pageTitle, 0);   // once the page has its heading
   } catch(e) {}
 }
 
@@ -30,6 +31,11 @@ function _navLabel() {
   var h = a.querySelector('.pg-head h1, h1, h2'); var t = h ? h.textContent.trim() : '';
   return t.length > 30 ? t.slice(0, 28) + '…' : t;
 }
+// The browser tab says which page, player, club or game it is
+function pageTitle() {
+  var a = document.querySelector('.page.active'), l = a && a.id !== 'page-overview' ? _navLabel() : '';
+  document.title = (l ? l + ' · ' : '') + 'Hessle CC Stats';
+}
 function _navPush(u) {
   var cur = history.state || {};
   if (typeof _mnavStep !== 'undefined' && _mnavStep) {   // leaving from the phone menu: its history step becomes the new page
@@ -46,7 +52,7 @@ function _navPush(u) {
 var _navTapY = 0, _navTapT = 0;
 document.addEventListener('click', function() { _navTapY = window.scrollY; _navTapT = Date.now(); }, true);
 function _navY() { return Date.now() - _navTapT < 1500 ? _navTapY : window.scrollY; }
-function _navSettle() { clearTimeout(_navSettle.t); _navSettle.t = setTimeout(function() { _navHere = _navLabel(); }, 600); }
+function _navSettle() { clearTimeout(_navSettle.t); _navSettle.t = setTimeout(function() { _navHere = _navLabel(); pageTitle(); }, 600); }
 function _navSyncBack() {
   var b = document.getElementById('navBack'); if (!b) return;
   var st = history.state || {};

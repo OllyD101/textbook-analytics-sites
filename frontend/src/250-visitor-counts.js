@@ -6,7 +6,7 @@
   window.goatcounter = { no_onload: true };
   var sc = document.createElement('script'); sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
   sc.setAttribute('data-goatcounter', 'https://' + code + '.goatcounter.com/count');
-  var count = function(path) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: document.title }); } catch (e) {} };
+  var count = function(path) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: 'Hessle CC Stats' }); } catch (e) {} };
   sc.onload = function() { var a = document.querySelector('.page.active'); count('/' + (a ? a.id.replace('page-', '') : 'overview')); };
   document.head.appendChild(sc);
   onPageShown(function(name) { count('/' + name); });
