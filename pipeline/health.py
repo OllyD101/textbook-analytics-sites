@@ -72,7 +72,8 @@ def missing_fixtures(fixtures, today):
     if not 4 <= today.month <= 9 or any(g["date"].year == today.year for g in fixtures):
         return []
     return [f"No {today.year} fixtures in docs/fixtures.csv, so nothing can warn you when live scores stop, and match-day "
-            "notifications won't go out. Add the season's fixtures to that file."]
+            "notifications won't go out. They normally arrive from Play-Cricket by themselves: if the club's games are on there, "
+            "look at the latest results update, or add them to that file."]
 
 
 def waiting_alerts(path=os.path.join(HERE, "unsent_results.json")):

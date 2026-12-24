@@ -164,7 +164,8 @@ def events(prev, cur):
     if not prev:
         return []
     out = []
-    for n, ci in enumerate(cur.get("innings") or []):
+    late = cur.get("status") == "result" and not prev.get("innings")   # scored on paper, typed in afterwards: just the result
+    for n, ci in enumerate([] if late else cur.get("innings") or []):
         pi = (prev.get("innings") or [])[n] if n < len(prev.get("innings") or []) else {"card": [], "bowling": [], "overs": "0", "runs": 0}
         before = {b["n"]: b for b in pi.get("card") or []}
         for b in ci.get("card") or []:
@@ -172,7 +173,7 @@ def events(prev, cur):
             if b["out"] and not p.get("out"):
                 who = "Hessle" if ci["us"] else ci["side"]
                 out.append(("wickets", f"Wicket: {b['n']} {b['how']} {b['r']}" + (f" ({b['b']})" if b.get("b") is not None else "")
-                            + f". {who} {ci['runs']}/{ci['wkts']}"))
+                            + f". {who} " + (f"{ci['runs']} all out" if ci["wkts"] >= 10 else f"{ci['runs']}/{ci['wkts']}")))
             for mark in (50, 100, 150):
                 if p.get("r", 0) < mark <= b["r"]:
                     out.append(("milestones", f"{mark} for {b['n']}" + (f" off {b['b']} balls" if b.get("b") else "")
@@ -183,7 +184,7 @@ def events(prev, cur):
                 out.append(("milestones", f"Five wickets for {b['n']} ({b['w']}/{b['r']})" + (" \U0001f44f" if not ci["us"] else "")))
         if cur.get("status") == "live" and n == len(cur["innings"]) - 1:
             if _balls(ci["overs"]) // 60 > _balls(pi.get("overs", "0")) // 60:
-                out.append(("overs", f"After {_balls(ci['overs']) // 60 * 10} overs: {ci['side']} {ci['runs']}/{ci['wkts']}"))
+                out.append(("overs", f"After {ci['overs']} overs: {ci['side']} {ci['runs']}/{ci['wkts']}"))
     if cur.get("status") == "innings break" and prev.get("status") != "innings break" and cur.get("innings"):
         i = cur["innings"][0]
         out.append(("breaks", f"Innings break: {'Hessle' if not i['us'] else cur['opponent']} need {i['runs'] + 1} to win"))
@@ -194,8 +195,16 @@ def events(prev, cur):
     if cur.get("status") == "result" and prev.get("status") != "result":
         scores = ", ".join(f"{i['side']} " + (str(i["runs"]) if i["wkts"] >= 10 else f"{i['runs']}/{i['wkts']} ({i['overs']})")
                            for i in cur.get("innings") or [])
-        out.append(("breaks", (cur.get("result") or "Match over") + (f". {scores}" if scores else "")))
+        out.append(("breaks", result_words(cur) + (f". {scores}" if scores else "")))
     return out
+
+
+def result_words(g):
+    """Play-Cricket's "Hessle CC - 1st XI - Won" as "Hessle won"; anything else (abandoned, "won by 5 wickets") as it is."""
+    res = g.get("result") or "Match over"
+    m = re.fullmatch(r"(.+?) - .+ - (Won|Conceded)", res)
+    who = "Hessle" if m and "hessle" in m[1].lower() else m and m[1]
+    return f"{who} {m[2].lower()}" if m else res
 
 
 def notify(game, evs):
@@ -211,7 +220,7 @@ def notify(game, evs):
         lines = [t for k, t in evs if p.get(k)]
         return (title, "\n".join(lines)) if lines else None
     site = (os.environ.get("SITE_URL") or "./").strip()
-    msg = push_all(title, "", site, tag=f"hessle-live-{game['team']}-{game['key'].split('|')[0].replace('/', '')}", build=build)
+    msg = push_all(title, "", site.rstrip("/") + "/?page=watch" if site.startswith("http") else "./?page=watch", tag=f"hessle-live-{game['team']}-{game['key'].split('|')[0].replace('/', '')}", build=build)
     return delivered(msg), msg
 
 
@@ -399,7 +408,7 @@ def main():
     site_id = os.environ.get("PLAY_CRICKET_SITE_ID") or cfg.get("site_id")
     day = datetime.strptime(a.date, "%Y-%m-%d").date() if a.date else bank_holidays.uk_today()
     try:
-        client = FixtureClient(a.fixtures) if a.fixtures else PlayCricketClient(os.environ.get("PLAY_CRICKET_API_TOKEN"), 0.5)
+        client = FixtureClient(a.fixtures) if a.fixtures else PlayCricketClient(os.environ.get("PLAY_CRICKET_API_TOKEN"), 1.0)
         listing = [m for m in client.matches(site_id, day.year) if (m.get("match_date") or "") == day.strftime("%d/%m/%Y")]
     except PlayCricketError as e:
         print(f"Live scores: couldn't reach Play-Cricket ({e})."); return 1   # shows as a failed step; the other live steps carry on

@@ -111,3 +111,17 @@ def test_game_card_badge_is_the_batting_sides(browser, site_url):
     setup(page, CHASE)
     assert page.locator(".hl-chips .hl-game").nth(1).locator("img.hl-crest[src='logo.png']").count() == 1   # Hessle batting at Welton
     assert errors == []
+
+
+def test_a_game_still_going_opens_before_a_finished_one(browser, site_url):
+    """Seen in the match-day rehearsal: the 2nd XI's finished game (it had the stream) opened over the 1st XI's last-wicket chase."""
+    page, errors = open_site(browser, site_url, width=390)
+    done = CHASE.replace("g('2nd', {status: 'live',", "g('2nd', {status: 'result', result: 'Welton CC - 2nd XI - Won',")
+    setup(page, done, {"live": True, "id": "abc123", "team": "2nd", "opponent": "Welton"})
+    assert page.evaluate("() => HL.team") == "1st"
+    page.evaluate("() => hlTeam('2nd')")
+    assert "Welton CC won" in page.inner_text("#hl") and "from the Hessle ground" not in page.inner_text("#hl")
+    cards = page.evaluate("() => LIVE_SCORES.map(_lsCard)")
+    assert "Welton CC won" in cards[1] and "ls-done" not in cards[1]     # green is for a win
+    assert page.evaluate("() => [resultWords('Hessle CC - 1st XI - Won'), resultWords('Abandoned'), resultWords('')]") == ["Hessle won", "Abandoned", ""]
+    assert errors == []

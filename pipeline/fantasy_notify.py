@@ -46,6 +46,13 @@ def _gw_number(gws, gw):
     return sum(1 for g in gws if g["season"] == season and g["gw"] <= gw)
 
 
+def _games_that_weekend(gw):
+    """False only when the season's fixtures are known and none falls in this gameweek."""
+    import fixtures
+    sat = date.fromisoformat(gw)
+    return sat.year not in fixtures.seasons() or any(fixtures.saturday_of(d) == sat for d in fixtures.game_days())
+
+
 def _deadline_text(deadline):
     d = datetime.fromisoformat(deadline.replace("Z", "+00:00"))
     try:
@@ -57,10 +64,12 @@ def _deadline_text(deadline):
 
 
 def deadline_message(gw_no, when, saved):
-    """(title, body) for one subscriber. saved: True / False / None (not linked to a team)."""
+    """(title, body) for one subscriber. saved: True / False / None (not linked to a team) / "none" (never picked one)."""
     title = f"Fantasy: Gameweek {gw_no} locks at {when}"
     if saved is True:
         body = "Your team's saved. Last chance to make transfers or change your captain."
+    elif saved == "none":
+        body = "You haven't picked a team yet. Pick one before then to score this weekend."
     elif saved is False:
         body = f"No changes yet this week, so last week's team plays. You've {FREE_TRANSFERS} free transfers and can still change your captain."
     else:
@@ -77,14 +86,17 @@ def deadline(now=None, test=False):
     left = datetime.fromisoformat(nxt["deadline"].replace("Z", "+00:00")) - now
     if not test and (left > WINDOW or _sent(nxt["gw"], "deadline")):
         return print(f"Next deadline {nxt['deadline']} is {left} away" + (" (already reminded)" if left <= WINDOW else "") + ": nothing to send.")
-    saved = {r["user_id"] for r in (_supabase("GET", f"fantasy_entries?select=user_id&gw=eq.{nxt['gw']}") or [])}
+    if not test and not _games_that_weekend(nxt["gw"]):
+        return print(f"No Hessle games in the week of {nxt['gw']}: nothing to send.")
+    teams = _supabase("GET", f"fantasy_entries?select=user_id,gw&gw=lte.{nxt['gw']}&gw=gte.{nxt['season']}-01-01&order=gw.desc") or []
+    saved, ever = {r["user_id"] for r in teams if r["gw"] == nxt["gw"]}, {r["user_id"] for r in teams}
     no, when = _gw_number(gws, nxt["gw"]), _deadline_text(nxt["deadline"])
 
     def build(p):
         if not p.get("fantasy"):
             return None
         u = p.get("fantasy_user")
-        return deadline_message(no, when, (u in saved) if u else None)
+        return deadline_message(no, when, (u in saved if u in ever else "none") if u else None)
     msg = push_all("", "", _url(), tag="hessle-fantasy", build=build)
     print("Deadline reminder:", msg)
     if not test and delivered(msg):   # reached nobody: the next run tries again
@@ -123,7 +135,7 @@ def roundup_messages(scores, gw, gw_no, top_player):
         u = p.get("fantasy_user")
         if not u or u not in this:
             return general
-        move = (was_r.get(u, now_r[u]) - now_r[u]) if gw_no > 1 else 0
+        move = (was_r.get(u, now_r[u]) - now_r[u]) if before else 0
         where = f"You're {_ord(now_r[u])}" + (f", up {move}" if move > 0 else f", down {-move}" if move < 0 else "") + "."
         return (f"Fantasy: you scored {this[u]} in Gameweek {gw_no}", f"{where} Average {avg}.{cap}")
     return build, general

@@ -416,6 +416,24 @@ def _preseason(t):
     return bool((t or {}).get("rows")) and all(not r.get("P") for r in t["rows"])
 
 
+def settled(last_updated, seen):
+    """Play-Cricket's last_updated is a date with no time, so a scorecard put right later the same day looks unchanged.
+    It's only settled once we've fetched it on a later day than that. No "seen" (saved before this was kept): settled."""
+    try:
+        return not seen or date.fromisoformat(seen) > datetime.strptime(last_updated or "", "%d/%m/%Y").date()
+    except ValueError:
+        return True
+
+
+TABLE_DAYS = 10   # after an XI's latest league game, its table is fetched on every run: other games' results come in later
+
+
+def due_tables(divisions, known, today):
+    """{xi: (date, division)}: this run's league games, plus each XI whose latest league game was in the last TABLE_DAYS days."""
+    since = (today - timedelta(days=TABLE_DAYS)).isoformat()
+    return {**{xi: tuple(v) for xi, v in known.items() if v[0] >= since}, **divisions}
+
+
 def upcoming_tables(client, cfg, league, report, data, today, league_dir, mem):
     """The coming season's tables, before any game is played: for this year and next, when newer than the season of
     Hessle's latest game. Hessle's divisions come from the league's division list (competitions) and each division's
@@ -902,7 +920,7 @@ def main():
             # replaced by an older copy, the memory says "published" but the match is gone: fetch it again)
             on_site = prev and tuple(prev.get("key", [])[:2]) in site_keys
             if (mode == "publish" and prev and prev.get("last_updated") == m.get("last_updated") and prev.get("published") and on_site
-                    and prev.get("dv") == DETAIL_VERSION):
+                    and prev.get("dv") == DETAIL_VERSION and settled(m.get("last_updated"), prev.get("seen"))):
                 report["unchanged"].append(mid)
                 continue
             try:
@@ -935,7 +953,7 @@ def main():
                      report["compared_ok"].append(label) if status is None else report["compared_diff"].__setitem__(label, ["team sheet changed"]))
                 else:
                     report[status or "identical"].append(label)
-                    state["matches"][mid] = {"key": list(k), "last_updated": m.get("last_updated"), "published": True, "dv": DETAIL_VERSION}
+                    state["matches"][mid] = {"key": list(k), "last_updated": m.get("last_updated"), "published": True, "dv": DETAIL_VERSION, "seen": today.isoformat()}
                 continue
             k = mkey(rows["match"])
             label = f"{k[0]} {k[1]} XI v {k[2]}"
@@ -962,15 +980,17 @@ def main():
                     report["enriched"].append(label)
                 else:
                     report["identical"].append(label)
-                state["matches"][mid] = {"key": list(k), "last_updated": m.get("last_updated"), "published": True, "dv": DETAIL_VERSION}
+                state["matches"][mid] = {"key": list(k), "last_updated": m.get("last_updated"), "published": True, "dv": DETAIL_VERSION, "seen": today.isoformat()}
             else:
                 keep_site_detail(rows, data)        # balls/fours/sixes Play-Cricket doesn't have stay as they are
                 report[merge_match(rows, data)].append(label)
-                state["matches"][mid] = {"key": list(k), "last_updated": m.get("last_updated"), "published": True, "dv": DETAIL_VERSION}
+                state["matches"][mid] = {"key": list(k), "last_updated": m.get("last_updated"), "published": True, "dv": DETAIL_VERSION, "seen": today.isoformat()}
 
     # league tables for each XI's current division
     league = load_json(league_path, {"tables": {}})
-    for team, (when, div) in sorted(divisions.items()):
+    known_tables = state.setdefault("table_divisions", {})
+    for team, (when, div) in sorted((due_tables(divisions, known_tables, date.fromisoformat(os.environ["PIPELINE_TODAY"]) if os.environ.get("PIPELINE_TODAY") else date.today())
+                                     if mode == "publish" else divisions).items()):
         newest = max((m["Date"] for m in data["matches"] if m["Team"] == team), default=when)
         if when[:4] < newest[:4]:   # an older-season backfill: keep the current table
             report["warnings"].append(f"{team} XI league table left as it is: this run's latest {team} XI league game is from {when[:4]}, older than {newest[:4]}")
@@ -986,6 +1006,13 @@ def main():
             if parsed["columns_missing"]:
                 report["warnings"].append(f"{team} XI league table: couldn't find columns {parsed['columns_missing']} - left unchanged")
             else:
+                old = league["tables"].get(team) or {}
+                if not parsed.get("division_name") and (known_tables.get(team) or [0, 0])[1] == div:
+                    parsed["division_name"] = old.get("division_name")   # filled in from the league files last time
+                known_tables[team] = [when, div]
+                if league["tables"].get(team) == parsed and league.get("history", {}).get(when[:4], {}).get(team) == parsed:
+                    continue
+                league_changed = True
                 league["tables"][team] = parsed
                 league.setdefault("history", {}).setdefault(when[:4], {})[team] = parsed
     if mode == "publish":
@@ -993,7 +1020,7 @@ def main():
         league_history(client, league, seasons, hist_candidates, hist_divs, report, this_year)
         try:   # next season's tables: optional, never stops the update
             league_changed = upcoming_tables(client, cfg, league, report, data, os.environ.get("PIPELINE_TODAY") or date.today().isoformat(),
-                                             os.path.join(ROOT, "docs", "league"), state.setdefault("upcoming_league", {}))
+                                             os.path.join(ROOT, "docs", "league"), state.setdefault("upcoming_league", {})) or league_changed
         except Exception as e:
             report["warnings"].append(f"Next season's league tables not checked ({e})")
         try:   # division names the tables came without (the league's own names, from the league files)
@@ -1035,7 +1062,7 @@ def main():
             write_json(os.path.join(os.path.dirname(data_path), "fantasy-form.json"), fantasy_form(data))
         except Exception as e:   # never stops the update
             report["warnings"].append(f"fantasy-form.json not written ({e})")
-        if report["league"] or league_changed or any(": saved" in x for x in report["league_history"]):
+        if league_changed or any(": saved" in x for x in report["league_history"]):
             league["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
             write_json(league_path, league, compact=False)
         state["last_run"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
