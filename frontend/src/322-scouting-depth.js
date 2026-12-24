@@ -101,7 +101,7 @@ function _sdHTML(name, theirXi, y, files, others) {
     var m = M[bw], v = Object.keys(m.v).sort(function(a, b) { return m.v[b] - m.v[a]; }).slice(0, 3);
     return '<div class="sc-p"><b>' + _esc(bw) + '</b><span>' + m.w + ' wicket' + (m.w === 1 ? '' : 's') + '</span></div><p class="sd-how">' + v.map(function(n) { return _esc(n) + (m.v[n] > 1 ? ' ×' + m.v[n] : ''); }).join(' · ') + '</p>';
   }).join('');
-  var matchHTML = '<h4>Who gets them out <small>' + (since ? 'our wickets, league games since ' + since : '') + '</small></h4>' +
+  var matchHTML = '<h4>Who gets them out <small>' + (since ? 'our wickets since ' + since + ', abandoned games too' : '') + '</small></h4>' +
     (match ? '<div class="sd-match">' + match + '</div>' : '<p class="fx-empty">No league scorecards of us bowling at them yet.</p>');
 
   // ── how they play

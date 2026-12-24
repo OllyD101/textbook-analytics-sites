@@ -94,9 +94,9 @@ def _hit(page, sel, limit=40, reach=20):
 def test_small_controls_are_easy_to_tap(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     count = lambda s: page.evaluate("s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length", s)
-    page.evaluate("() => showPage('records')"); page.wait_for_timeout(800)
+    page.evaluate("() => { showPage('records'); document.querySelectorAll('.page.active details.tr-more').forEach(d => { d.open = true; }); }"); page.wait_for_timeout(800)
     assert count(".rb-share") > 0 and _hit(page, ".rb-share", reach=16) == 0   # 36 px buttons already
-    page.evaluate("() => showPage('form')"); page.wait_for_timeout(800)
+    page.evaluate("() => { showPage('form'); document.querySelectorAll('.page.active details.tr-more').forEach(d => { d.open = true; }); }"); page.wait_for_timeout(800)
     assert count(".fm-pill") > 0 and _hit(page, ".fm-pill") == 0
     for pg in ("form", "streaks", "network"):   # player names in dense lists: a box at least 24 px tall
         page.evaluate("p => showPage(p)", pg); page.wait_for_timeout(700)

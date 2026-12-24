@@ -1,6 +1,13 @@
 // ════ Stat Query: filter sidebar + leaderboard with podium; tap a player for their charts by season and by opponent ════
 // The old builder's controls stay in the page (hidden) and still do the sums: this view sets them, runs the query, and draws the answer.
 var SQX = { stack: [], asked: '', copied: 0, sort: null, keep: null, runs: 0, held: false };
+// what the seasons and XI in the question leave out
+function _sqxGaps() {
+  if (_sqxPshp()) return '';   // stands say their own
+  var f = _sqv('sq-yearfrom'), t = _sqv('sq-yearto'), team = _sqv('sq-team');
+  var ys = Object.keys(seasonCover()).filter(function(y) { return (!f || y >= f) && (!t || y <= t) && (!selYears.size || selYears.has(y)); });
+  return ys.length ? gapNote(ys, team ? [team] : [...selTeams]) : '';
+}
 function _sqv(id) { var e = document.getElementById(id); return e ? e.value : ''; }
 function _sqs(id, v) { var e = document.getElementById(id); if (e) e.value = v == null ? '' : v; }
 function _sqxState() { return ['sq-category', 'sq-view', 'sq-measure', 'sq-groupby', 'sq-player', 'sq-team', 'sq-opponent', 'sq-homeaway', 'sq-result', 'sq-innings', 'sq-position', 'sq-wicket', 'sq-yearfrom', 'sq-yearto', 'sq-min'].reduce(function(o, k) { o[k] = _sqv(k); return o; }, {}); }
@@ -120,7 +127,7 @@ function _sqxSide() {
 var SQX_TRY = ['most sixes since 2020', 'most wickets last season', 'highest partnership for the 1st wicket'];
 function _sqxHero() {
   var first = firstSeason();
-  return '<section class="sqx-hero"><div class="sqx-hero-l"><p class="sqx-eye">Stat Query' + (first ? ' · every game since ' + first : '') + '</p><p class="sqx-hero-t">Ask the numbers</p></div>' +
+  return '<section class="sqx-hero"><div class="sqx-hero-l"><p class="sqx-eye">Stat Query' + (first ? ' · league games since ' + first : '') + '</p><p class="sqx-hero-t">Ask the numbers</p></div>' +
     '<div class="sqx-hero-r"><form class="sqx-ask" onsubmit="sqxAsk(event)" role="search"><label for="sqxQ" class="sr-only">Ask a question</label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
     '<input id="sqxQ" type="search" autocomplete="off" placeholder="Try &quot;most sixes since 2020&quot;" value="' + _esc(SQX.asked) + '"><button type="submit">Ask</button></form>' +
     (SQX.asked ? '' : '<div class="sqx-tries">' + SQX_TRY.map(function(q) { return '<button type="button" class="sqx-try" data-try="' + _esc(q) + '">' + _esc(q.charAt(0).toUpperCase() + q.slice(1)) + '</button>'; }).join('') + '</div>') +
@@ -264,6 +271,7 @@ function sqxPaint() {
   }
   if (_sqxPshp() && !SQX.held) body += '<p class="sqx-note">' + _standsCover() + ' (mostly 2017 onwards).</p>';
   if (m && m.realBalls && !SQX.held) body += '<p class="sqx-note">Balls are only fully recorded from 2025 (most innings from 2021, few before 2017).</p>';
+  if (!SQX.held) body += _sqxGaps();
   var scope = (yearFilterLabel() || teamFilterLabel()) ? '<p class="sqx-note">The Years and Team filters at the top of the site also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + ').</p>' : '';
   var side = host.querySelector('.sqx-side'), keepOpen = side && side.querySelector('details[open]');
   host.innerHTML = _sqxHero() + '<aside class="sqx-side" aria-label="Filters">' + _sqxSide() + '</aside><div class="sqx-main">' + head + asked + body + scope + '</div>';

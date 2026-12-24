@@ -6,8 +6,8 @@ function renderMethodologyMeta() {
   var latest = matches.reduce(function(a, b) { return a.Date > b.Date ? a : b; });
   var d = new Date(latest.Date + 'T12:00:00');
   var formatted = _shortDate(latest.Date);
-  el.textContent = 'Data current through ' + formatted + ' \u2014 ' + matches.length + ' matches, ' +
-    CRICKET_DATA.batting.length + ' batting innings on record.';
+  el.textContent = 'Up to date to ' + formatted + ': ' + matches.length + ' results and ' + clubPlayers().length + ' players.';
+  var gt = document.getElementById('meth-gap-table'); if (gt) gt.innerHTML = gapTable();
   var rpwEl = document.getElementById('meth-rpw');
   if (rpwEl && typeof getWarRPW === 'function') rpwEl.textContent = Math.round(getWarRPW());
 }

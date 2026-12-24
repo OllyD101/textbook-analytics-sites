@@ -4,7 +4,7 @@
 const TABLE_PAGE_SIZE = 25;
 const tableShownRows = {};
 
-const tablePageSize = {};
+const tablePageSize = { tblMotmLeaderboard: 10, tblPotmLeaderboard: 10, tblSeasonLeaderboard: 10 };
 
 // The biggest tables (every innings and every spell since 2006: about 8,000 and 4,000 rows) draw their first rows
 // now and keep the rest as text until someone sorts, searches or shows more than were drawn. Drawing all of them

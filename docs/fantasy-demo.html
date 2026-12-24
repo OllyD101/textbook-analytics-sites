@@ -179,7 +179,7 @@ table.league tbody tr{cursor:pointer;} table.league tbody tr:hover td{background
 .pname:hover{text-decoration:underline;}
 
 .fchip,.rchip{display:inline-block;color:#fff;font-weight:800;font-size:.75rem;border-radius:5px;padding:1px 5px;font-variant-numeric:tabular-nums;vertical-align:1px;}
-.fchip.a,.rchip.a{background:#1e7d43;} .fchip.b,.rchip.b{background:#1f6aa0;} .fchip.c,.rchip.c{background:#9a5b1c;} .fchip.d,.rchip.d{background:#7a3434;}
+.fchip.a,.rchip.a{background:#1b8748;} .fchip.b,.rchip.b{background:#7cc24b;color:#0d1117;} .fchip.c,.rchip.c{background:#f0a63a;color:#0d1117;} .fchip.d,.rchip.d{background:#c8373d;}
 .rchip.big{font-size:1.15rem;padding:4px 9px;border-radius:7px;}
 .fsum{display:flex;align-items:center;gap:10px;font-size:.88rem;} .fsum small{color:var(--muted);}
 .fwk{background:var(--surface2);border:1px solid var(--border);border-left:3px solid #8db8f2;border-radius:8px;padding:8px 10px;margin:10px 0;font-size:.85rem;line-height:1.5;} .fwk b{display:block;}
@@ -509,6 +509,7 @@ section.card,.tf .card{padding:16px;}
 @media (min-width:701px){ .fh{padding:24px 26px;} .fh h2{font-size:2.3rem;} .fh.cut h2,.fh.cut p{max-width:60%;} .fh-t+.kps,.fh-b{max-width:560px;} .fh.cut .fh-t{min-height:130px;} .fh .fh-p{right:30px;top:24px;height:330px;} .pitch{gap:20px;padding:24px 8px 26px;} .ptk{flex-basis:120px;} .ptk .pf{width:76px;height:76px;line-height:72px;} .pn b{font-size:.84rem;} .pbdg{left:calc(50% + 18px);} }
 @media (max-width:700px){
   .wrap{padding-left:14px;padding-right:14px;} .pitch{gap:10px;padding-bottom:14px;} .home-grid{grid-template-columns:minmax(0,1fr);} .wide{display:none;}
+  .kps.bank{grid-template-columns:1.35fr 1fr 1fr;} .kps.bank .kp{padding:10px 9px;} .kps.bank .kp b{font-size:clamp(1.2rem,6.6vw,1.85rem);white-space:nowrap;}
   .kps.k4{gap:6px;} .kps.k4 .kp{padding:9px 8px;} .kps.k4 b{font-size:1.7rem;}
   body.has-tabbar{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));}
   .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));left:max(14px,calc(env(safe-area-inset-left,0px) + 8px));right:max(14px,calc(env(safe-area-inset-right,0px) + 8px));bottom:calc(12px + env(safe-area-inset-bottom,0px));height:66px;padding:5px;border-radius:33px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 45%),rgba(20,25,32,.6);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 34px rgba(0,0,0,.5);}
@@ -1210,7 +1211,7 @@ function transfersHTML(st) {
       <button class="btn wfull" onclick="go('team')">Pick captain and subs</button></aside>`;
   const seg = { ALL: 'All', WK: 'Keep', BAT: 'Bat', AR: 'All-round', BOWL: 'Bowl' };
   const free = Math.max(0, RULES.freeTransfers - st.ti.changes);
-  return `<div class="tf"><section class="fh slim"><div class="kps">${kpi('In the bank', money(left))}${st.ti.first || S.draft.wildcard ? kpi('Transfers', 'Free') : st.ti.hit ? kpi('Extra transfers', `−${st.ti.hit}`) : kpi('Free transfers', free)}${kpi('Locks in', countdown(ng.deadline).split(' ')[0])}</div></section>
+  return `<div class="tf"><section class="fh slim"><div class="kps bank">${kpi('In the bank', money(left))}${st.ti.first || S.draft.wildcard ? kpi('Transfers', 'Free') : st.ti.hit ? kpi('Extra transfers', `−${st.ti.hit}`) : kpi('Free transfers', free)}${kpi('Locks in', countdown(ng.deadline).split(' ')[0])}</div></section>
     ${filters}
     <div class="tf-main"><input type="search" placeholder="Search ${S.players.length} players" value="${esc(S.search)}" oninput="S.search=this.value;refreshMarket()" aria-label="Search players">
       <div class="fseg" role="group" aria-label="Position">${Object.keys(seg).map(k => `<button aria-pressed="${S.filter === k}" class="${S.filter === k ? 'on' : ''}" onclick="setFilter('${k}')">${seg[k]}${k === 'ALL' ? '' : `<small>${count[k]}/${RULES.squad[k]}</small>`}</button>`).join('')}</div>

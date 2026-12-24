@@ -70,7 +70,7 @@ function renderLiveCard() {
   el.innerHTML = '<section class="table-card ov-block live-card" aria-label="Live stream"><div class="table-header"><span class="table-title"><span class="live-dot" aria-hidden="true"></span>LIVE <span class="live-what">' + _esc(label) + '</span></span>' +
     '<a href="#" class="ov-more" onclick="showPage(\'watch\');return false">Watch page &rarr;</a></div>' + _ytFrame(lv.id, label, false) + '</section>';
 }
-var _watchXI = 'all', _watchShown = 24;
+var _watchXI = 'all', _watchShown = 9;
 function renderWatch() {
   var lv = STREAMS.live, live = document.getElementById('watch-live'), grid = document.getElementById('watch-grid');
   if (!grid) return;
@@ -89,12 +89,12 @@ function renderWatch() {
   var vids = STREAMS.videos.slice();
   var xis = XI_ORDER.filter(function(x) { return vids.some(function(v) { return v.team === x; }); });
   document.querySelector('.wt-xis').innerHTML = ['all'].concat(xis).map(function(x) {
-    return '<button type="button" class="tab' + (x === _watchXI ? ' active' : '') + '" onclick="_watchXI=\'' + x + '\';_watchShown=24;renderWatch()">' + (x === 'all' ? 'All' : x + ' XI') + '</button>';
+    return '<button type="button" class="tab' + (x === _watchXI ? ' active' : '') + '" onclick="_watchXI=\'' + x + '\';_watchShown=9;renderWatch()">' + (x === 'all' ? 'All' : x + ' XI') + '</button>';
   }).join('');
   if (_watchXI !== 'all') vids = vids.filter(function(v) { return v.team === _watchXI; });
   if (!vids.length) { grid.innerHTML = '<p class="ov-empty">No streams yet. They’ll appear here after the first streamed game.</p>'; document.getElementById('watch-more').innerHTML = ''; return; }
   grid.innerHTML = vids.slice(0, _watchShown).map(function(v) { return _wtCard(v); }).join('');
-  document.getElementById('watch-more').innerHTML = vids.length > _watchShown ? '<button type="button" class="wt-morebtn" onclick="_watchShown+=24;renderWatch()">Show more (' + (vids.length - _watchShown) + ')</button>' : '';
+  document.getElementById('watch-more').innerHTML = vids.length > _watchShown ? '<button type="button" class="wt-morebtn" onclick="_watchShown+=9;renderWatch()">Show more (' + (vids.length - _watchShown) + ')</button>' : '';
 }
 function _wtCard(v, why) {
     var m = v.date && v.team ? CRICKET_DATA.matches.find(function(x) { return x.Date === v.date && x.Team === v.team && x.Opponent === v.opponent; }) : null;

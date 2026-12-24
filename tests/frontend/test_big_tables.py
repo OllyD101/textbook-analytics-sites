@@ -12,7 +12,7 @@ def _rows(page, tid):
 def test_only_the_first_rows_are_drawn_until_needed(browser, site_url):
     page, errors = open_site(browser, site_url)
     for pg, tid, key, _ in TABLES:
-        page.evaluate("(n) => showPage(n)", pg)
+        page.evaluate("(n) => { showPage(n); document.querySelectorAll('.page.active details.tr-more').forEach(d => { d.open = true; }); }", pg)
         page.wait_for_timeout(300)
         total = page.evaluate("(k) => getFiltered(CRICKET_DATA[k]).length", key)
         assert total > 1000 and _rows(page, tid) == 200

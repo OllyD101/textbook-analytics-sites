@@ -72,7 +72,7 @@ function nwDraw() {
   if (sel >= 0) G.edges.forEach(function(e) { if (e.a === sel) nb.add(e.b); if (e.b === sel) nb.add(e.a); });
   var lab = new Set(); if (sel >= 0) G.edges.filter(function(e) { return e.a === sel || e.b === sel; }).sort(function(a, b) { return b.n - a.n; }).slice(0, 10).forEach(function(e) { lab.add(e.a === sel ? e.b : e.a); });
   var maxG = G.nodes.reduce(function(m, x) { return Math.max(m, x.g); }, 1);
-  var col = function(x) { return _FX_XI_COL[x.xi] || 'var(--muted)'; };
+  var col = function(x) { return XI_COL[x.xi] || 'var(--muted)'; };
   var lines = G.edges.slice().sort(function(a, b) { return a.n - b.n; }).map(function(e) {
     var hot = sel >= 0 && (e.a === sel || e.b === sel);
     return '<line x1="' + L.X[e.a].toFixed(1) + '" y1="' + L.Y[e.a].toFixed(1) + '" x2="' + L.X[e.b].toFixed(1) + '" y2="' + L.Y[e.b].toFixed(1) + '" stroke-width="' + (0.4 + 3.6 * e.n / L.maxE).toFixed(2) + '" class="' + (hot ? 'hot' : sel >= 0 ? 'dim' : '') + '"/>';
@@ -99,8 +99,8 @@ function nwDraw() {
   };
   el.querySelector('svg').onclick = function(ev) { var g = ev.target.closest('.nw-n'); NW.sel = g ? G.nodes[+g.dataset.i].p : null; nwDraw(); };
   // side panel: the selected player's teammates, or the club's most-played pairs
-  var xis = _fxXIs().filter(function(t) { return _FX_XI_COL[t]; });
-  var key = '<p class="fx-note nw-key">' + xis.map(function(t) { return '<span class="wx-k" style="background:' + _FX_XI_COL[t] + '"></span>Mostly ' + t + ' XI'; }).join(' ') + '. Dot size = games. Line thickness = games together. Tap a player.</p>';
+  var xis = _fxXIs().filter(function(t) { return XI_COL[t]; });
+  var key = '<p class="fx-note nw-key">' + xis.map(function(t) { return '<span class="wx-k" style="background:' + XI_COL[t] + '"></span>Mostly ' + t + ' XI'; }).join(' ') + '. Dot size = games. Line thickness = games together. Tap a player.</p>';
   if (sel >= 0) {
     var me = G.nodes[sel], mates = [];
     Object.keys(G.pairs).forEach(function(k) { var ab = k.split('\u0001'); if (ab[0] === me.p) mates.push({ p: ab[1], n: G.pairs[k] }); else if (ab[1] === me.p) mates.push({ p: ab[0], n: G.pairs[k] }); });
