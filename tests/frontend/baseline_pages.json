@@ -3,9 +3,9 @@
   "active": true,
   "buttons": 469,
   "canvases": 2,
-  "chars": 1061,
-  "elements": 11958,
-  "sha1": "4de9a4e687ec"
+  "chars": 1062,
+  "elements": 11398,
+  "sha1": "988a07839450"
  },
  "batting": {
   "active": true,
@@ -45,7 +45,7 @@
   "canvases": 0,
   "chars": 7579,
   "elements": 698,
-  "sha1": "9b40a97f04bd"
+  "sha1": "d84497d97bf0"
  },
  "fielding": {
   "active": true,
@@ -83,9 +83,9 @@
   "active": true,
   "buttons": 0,
   "canvases": 0,
-  "chars": 4245,
-  "elements": 234,
-  "sha1": "bb1afaa3c9f9"
+  "chars": 4202,
+  "elements": 219,
+  "sha1": "96c6ac1a2026"
  },
  "network": {
   "active": true,
@@ -131,9 +131,9 @@
   "active": true,
   "buttons": 76,
   "canvases": 0,
-  "chars": 2223,
+  "chars": 2215,
   "elements": 429,
-  "sha1": "7b8da13cf115"
+  "sha1": "a211a38098cc"
  },
  "statquery": {
   "active": true,
