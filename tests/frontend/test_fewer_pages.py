@@ -110,11 +110,9 @@ def test_one_search(browser, site_url):
     assert not errors
 
 
-def test_a_misspelt_name_in_a_question_is_offered(browser, site_url):
+def test_a_misspelt_name_in_a_question_is_read_and_said(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     page.fill("#hbQ", "most runs v drifield"); page.wait_for_timeout(600)
-    chip = page.locator("#hbAns [data-which*='Driffield']")
-    assert chip.count() >= 1
-    chip.first.click(); page.wait_for_timeout(500)
-    assert "ANSWER" in page.inner_text("#hbAns")
+    text = page.inner_text("#hbAns")                             # read as Driffield, and it says so
+    assert "I read drifield as Driffield" in text and "v Driffield Town" in text
     assert not errors

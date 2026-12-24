@@ -124,43 +124,27 @@ function _hbNear(text, types) {   // every word typed has to be close to a word 
   }).filter(function(o) { return o.d >= 0; }).sort(function(a, b) { return a.d - b.d || (HB.apps && ((HB.apps[b.x.label] || 0) - (HB.apps[a.x.label] || 0))) || a.x.label.length - b.x.label.length; }).slice(0, 4).map(function(o) { return o.x; });
 }
 
-// Enter: open the full answer (Stat Query) or the top search match
+// Enter: the answer is already on screen, so put the keyboard away; a name or a page opens
 function hbGo() {
-  var v = document.getElementById('hbQ').value.trim(); if (!v) return;
-  var first = document.querySelector('#hbAns [data-go]');
-  var q = null; try { q = askParse(v); } catch (e) {}
-  var here = ''; try { here = q && !q.blocked && !q.suggest.length ? _hbIntent(v, q) : ''; } catch (e) {}
-  if (q && ((q.meas && here) || q.means || q.teamq || q.cant)) hbAnswer();   // answered here: Stat Query would answer something else
-  else if (q && q.meas) { showPage('statquery'); askInit(); document.getElementById('askBox').value = v; askRun(); window.scrollTo(0, 0); }
-  else if (first) first.click();
+  var b = document.getElementById('hbQ'); if (!b || !b.value.trim()) return;
+  clearTimeout(HB.t); hbAnswer(); var first = document.querySelector('#hbAns [data-go]');
+  if (document.querySelector('#hbAns > .hb-card:not(.hb-finds)')) { b.blur(); return; }
+  if (first) first.click();
 }
-
 function hbAnswer() {
   var box = document.getElementById('hbQ'), out = document.getElementById('hbAns'); if (!box || !out) return;
   var v = box.value.trim(); HB.last = v;
   if (!v) { out.innerHTML = ''; out.classList.remove('on'); return; }
   out.classList.add('on');
-  var q = null; try { q = askParse(v); } catch (e) {}
-  var html = '', intent = '';
-  var which = q && q.suggest ? q.suggest.filter(function(x) { return /^Which /.test(x.label) && x.replace; })[0] : null;
-  // a question with a part it couldn't use: say which part, and give no answer rather than a wrong one
-  var missed = q && q.meas ? [].concat(q.unknown || [], q.dropped || []) : [];
-  if (q && (q.means || q.cant)) html = '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">' + (q.means ? 'WHAT IT MEANS' : 'NOT RECORDED') + '</span></div><p class="hb-note">' + _esc(q.means || q.cant) + '</p>' + (q.means ? '<div class="hb-foot">' + _hbBtn('How the figures work', 'page', 'methodology') + '</div>' : '') + '</div>';
-  else if (q && q.teamq) intent = _hbTotals(q.teamq, _hbSpot(v));
-  else if (which) html = _hbWhich(which, v);
-  else if (q && q.meas && (missed.length || q.blocked)) html = _hbMissed(q, missed);
-  else { try { intent = _hbIntent(v, q); } catch (e) { console.warn('hub intent', e); } }
-  if (html) {}
-  else if (intent) html = intent;
-  else if (q && q.meas && !q.suggest.length && !q.blocked) html = _hbStatAnswer(q, v);
-  else if (q && q.meas) html = '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">ALMOST THERE</span></div><p class="hb-note">I’m not sure which you mean. <button type="button" class="hb-chip" onclick="hbGo()">Open the question page</button></p>' + (askHelpHtml(q) || '') + '</div>';
-  var finds = (intent && /data-go="profile"|HEAD TO HEAD|LEAGUE TABLE/.test(intent)) || (q && (q.means || q.cant)) || which || missed.length ? '' : _hbFind(v);
-  if (finds) html += finds;
-  if (!html) html = '<div class="hb-card"><p class="hb-note">Nothing found for “' + _esc(v) + '”. Try a player’s name, a club, or a question like “most wickets in 2025”.</p></div>';
-  out.innerHTML = html;
-  out.querySelectorAll('[data-go]').forEach(function(b) { b.onclick = function() { _hbOpen(b.dataset.go, b.dataset.v); }; });
-  out.querySelectorAll('[data-which]').forEach(function(b) { b.onclick = function() { box.value = b.dataset.which; hbAnswer(); box.focus(); }; });
-  out.querySelectorAll('[data-mc]').forEach(function(b) { b.onclick = function() { var a = b.dataset.mc.split('|'); openMatchCentre(a[0], a[1], a.slice(2).join('|')); }; });
+  var r = qxReply(v); out.innerHTML = r.html; qxWire(out, box, hbAnswer);
+  if (r.wait) { var again = function() { var b = document.getElementById('hbQ'); if (b && b.value.trim() === v) hbAnswer(); }; r.wait().then(again, again); }
+}
+// the buttons in an answer, here or on the Stat Query page
+function qxWire(out, box, again) {
+  out.querySelectorAll('[data-go]').forEach(function(b) { b.onclick = function(e) { e.stopPropagation(); _hbOpen(b.dataset.go, b.dataset.v); }; });
+  out.querySelectorAll('[data-which]').forEach(function(b) { b.onclick = function() { box.value = b.dataset.which; again(); box.focus(); }; });
+  out.querySelectorAll('[data-alone]').forEach(function(b) { b.onclick = function() { QX.asked = null; again(); }; });
+  out.querySelectorAll('[data-mc]').forEach(function(b) { b.onclick = function() { var a = b.dataset.mc.split('|'); if (a.length > 2) openMatchCentre(a[0], a[1], a.slice(2).join('|')); }; });
 }
 // "Callis v Driffield" with two Callises: ask which, and fill the whole name in
 function _hbWhich(s, v) {
@@ -168,66 +152,20 @@ function _hbWhich(s, v) {
   return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">' + _esc(s.label) + '</span></div><div class="hb-chipline">' +
     s.options.map(function(o) { return '<button type="button" class="hb-chip" data-which="' + _esc(v.replace(re, o)) + '">' + _esc(o) + '</button>'; }).join('') + '</div></div>';
 }
-// a stats question with a part we couldn't use ("in May", "for the 4th XI", "v Atlantis", "1990")
-function _hbMissed(q, missed) {
-  var notes = (q.notes || []).filter(function(n) { return /no data|don\u2019t know|can\u2019t/.test(n); });
-  var v = document.getElementById('hbQ').value, near = [];
-  missed.forEach(function(w) { _hbNear(w, ['Player', 'Opponent', 'Club']).forEach(function(x) { near.push({ l: x.label, to: v.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), function() { return x.label; }) }); }); });
-  return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">NOT SURE</span></div>' +
-    (near.length ? '<p class="hb-note">Did you mean:</p><div class="hb-chipline">' + near.slice(0, 4).map(function(n) { return '<button type="button" class="hb-chip" data-which="' + _esc(n.to) + '">' + _esc(n.l) + '</button>'; }).join('') + '</div>' : '') +
-    (missed.length ? '<p class="hb-note">I didn\u2019t understand: ' + missed.map(function(w) { return '<b>' + _esc(w) + '</b>'; }).join(', ') + '. So I haven\u2019t answered, rather than guess.</p>' : '') +
-    notes.map(function(n) { return '<p class="hb-note">' + _esc(n) + '</p>'; }).join('') +
-    '<p class="hb-note">Try it without that part, or open it in Stat Query to change it.</p><div class="hb-foot"><button type="button" class="hb-chip strong" data-go="full">Open in Stat Query ' + _hbIco(HB_I.arrow) + '</button></div></div>';
-}
 function _hbOpen(kind, v) {
   if (kind === 'player') sdOpenProfile(v);
   else if (kind === 'club') openOppDetail(v);
   else if (kind === 'lgplayer') gsOpenLeaguePlayer(v);
   else if (kind === 'season') { showPage('season'); ssSetY(v); window.scrollTo(0, 0); }
   else if (kind === 'page') { showPage(v); window.scrollTo(0, 0); }
-  else if (kind === 'full') hbGo();
+  else if (kind === 'full') { var fv = (document.getElementById(document.getElementById('page-statquery').classList.contains('active') ? 'askBox' : 'hbQ') || {}).value; showPage('statquery'); askInit(); document.getElementById('askBox').value = fv; askRun(); window.scrollTo(0, 0); }
+  else if (kind === 'tab') { var tb = v.split('|'); showPage(tb[0]); showTab(tb[0], tb[1], document.querySelector('#page-' + tb[0] + ' .tab[onclick*="\'' + tb[1] + '\'"]')); window.scrollTo(0, 0); }
+  else if (kind === 'war') { showPage('methodology'); var w = document.getElementById('meth-war'); if (w) { w.open = true; w.scrollIntoView(); } }
   else if (kind === 'profile') sdOpenProfile(v);
   else if (kind === 'href') location.href = v;
   else if (kind === 'cal') openCalendar();
   else if (kind === 'alerts') openAlertSettings();
   else if (kind === 'compare') { var ab = v.split('|'); sdOpenProfile(ab[0]); setTimeout(function() { PF2.tab = 'compare'; PF2.cmp = ab[1]; pf2Render(); window.scrollTo(0, 0); }, 120); }
-}
-
-// a stats question: run it through Stat Query out of sight, then show the top of the table here
-function _hbStatAnswer(q, v) {
-  try { askApply(q); runStatQuery(); } catch (e) { return ''; }
-  var sel = q.view === 'list' ? '#tblStatQueryList tbody tr' : '#tblStatQuery tbody tr';
-  var rows = Array.prototype.filter.call(document.querySelectorAll(sel), function(r) { return r.cells.length > 2; });
-  if (!rows.length && q.view !== 'list' && q.meas.needsMin && !q.min) { [5, 3, 1].some(function(n) { document.getElementById('sq-min').value = n; runStatQuery(); rows = Array.prototype.filter.call(document.querySelectorAll(sel), function(r) { return r.cells.length > 2; }); return rows.length; }); }
-  var cell = function(r, i) { return r.cells[i] ? r.cells[i].textContent.trim() : ''; };
-  var chips = '<div class="hb-chipline">' + (typeof askChips === 'function' ? askChips(q) : '') + '</div>';
-  var scope = (yearFilterLabel() || teamFilterLabel()) ? '<p class="hb-note">The Years and Team filters at the top also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + ').</p>' : '';
-  var foot = '<div class="hb-foot"><button type="button" class="hb-chip strong" data-go="full">See the full answer ' + _hbIco(HB_I.arrow) + '</button></div>';
-  if (window._SQ_LOADING) {   // stands come with the scorecards, which Home doesn't load until they're asked for
-    _loadDetailData().then(function() { var b = document.getElementById('hbQ'); if (b && b.value.trim() === v) hbAnswer(); });
-    return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">ANSWER</span></div>' + chips + '<p class="hb-note">Loading the scorecards…</p></div>';
-  }
-  if (!rows.length && q.category === 'partnerships' && !(CRICKET_DATA.partnerships || []).length)
-    return '<div class="hb-card">' + chips + '<p class="hb-note">Couldn’t load the scorecards, so I can’t answer that yet. Check your signal, then <button type="button" class="hb-chip" onclick="DETAIL_READY=false;hbAnswer()">try again</button></p></div>';
-  if (!rows.length) return '<div class="hb-card">' + '<div class="hb-card-h"><span class="hb-eye2">ANSWER</span></div>' + chips + '<p class="hb-note">No results for that. Try fewer conditions or a wider range of seasons.</p>' + scope + '</div>';
-  var label = q.meas.label.replace(/^Total /, '');
-  if (q.view === 'list') {
-    return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">ANSWER</span><small>' + _esc(label) + '</small></div>' + chips +
-      '<p class="hb-big"><b>' + rows.length + (rows.length === 100 ? '+' : '') + '</b> ' + (q.category === 'bowling' ? 'spells' : q.category === 'fielding' ? 'records' : 'innings') + ' found</p>' + scope + foot + '</div>';
-  }
-  var head = (document.querySelector('#sq-thead th:nth-child(4)') || {}).textContent || '';
-  if (q.player && q.groupby !== 'season' && q.groupby !== 'opponent') {
-    return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">ANSWER</span></div>' + chips +
-      '<div class="hb-top">' + _hbFace(q.player, 'lg') + '<div><small>' + _esc(label) + '</small><div class="hb-topv"><b>' + _esc(cell(rows[0], 2)) + '</b><span>' + _esc(q.player) + '</span></div>' +
-      (cell(rows[0], 3) ? '<small class="hb-dim">' + _esc(cell(rows[0], 3)) + ' ' + _esc(head.toLowerCase()) + '</small>' : '') + '</div></div>' + scope + foot + '</div>';
-  }
-  var isName = q.groupby !== 'season' && q.groupby !== 'opponent';
-  var r0 = rows[0], name0 = cell(r0, 1);
-  return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">ANSWER</span><small>' + _esc(label) + '</small></div>' + chips +
-    '<div class="hb-top">' + (isName ? _hbFace(name0, 'lg gold') : '') + '<div><div class="hb-topv"><b>' + _esc(cell(r0, 2)) + '</b><span>' + _esc(name0) + '</span></div>' +
-    (cell(r0, 3) ? '<small class="hb-dim">' + _esc(cell(r0, 3)) + ' ' + _esc(head.toLowerCase()) + '</small>' : '') + '</div></div>' +
-    rows.slice(1, 5).map(function(r, i) { var n = cell(r, 1); return '<div class="hb-li"><span class="hb-rk">' + (i + 2) + '</span>' + (isName ? _hbFace(n) : '') + '<span class="hb-ln">' + _esc(n) + '</span><b>' + _esc(cell(r, 2)) + '</b></div>'; }).join('') +
-    scope + foot + '</div>';
 }
 
 // names: players, clubs and pages that match what was typed

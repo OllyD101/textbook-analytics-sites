@@ -80,7 +80,7 @@ var ASK_CANT = [
 ];
 // "what is WAR?"
 var ASK_MEANS = {
-  'war': 'WAR (wins above replacement) is how many extra wins a player is worth compared with a typical fill-in. It adds up batting, bowling and fielding, season by season. Innings with no balls recorded, which is most of them before 2017, count for nothing in it.',
+  'war': 'WAR (wins above replacement) is how many extra wins a player is worth compared with a typical fill-in. It adds up batting, bowling and fielding, season by season. Where balls faced weren’t recorded, batting is judged on runs and how often a player was out.',
   'wincast': 'WinCast is each side’s chance of winning during a live game. It’s worked out from how past games in the same division went from that position.',
   'rating': 'Every player gets a rating out of 10 for each game, from their runs, wickets, economy and catches. The highest rated is Man of the Match.',
   'economy': 'Economy is the runs a bowler gives away per over. Lower is better.',
@@ -332,6 +332,10 @@ function askRun() {
   clearTimeout(_askTimer); ans.innerHTML = '';
   if (!v) { und.innerHTML = ''; document.getElementById('askHelp').open = true; return; }
   var q = askParse(v);
+  // Stat Query's boxes can't hold every question: when they can't, answer it as Home does
+  var full = qxReply(v), asked = full.q; if (full.wait || (full.ok && (!asked || (qxFull(asked), !asked.sq)))) {
+    und.innerHTML = ''; ans.innerHTML = full.html; qxWire(ans, box, askRun); document.getElementById('askHelp').open = false; try { updateURL({ q: v }); } catch (e) {}
+    if (full.wait) { var more = function() { if (box.value.trim() === v) askRun(); }; full.wait().then(more, more); } return; }
   var held = q.suggest.length || q.blocked;
   und.innerHTML = (q.meas ? '<div class="ask-chips"><span class="ask-lead">' + (held ? 'I\u2019ll search for' : 'Searched for') + '</span>' + askChips(q) + '</div>' : '') + askHelpHtml(q);
   try { updateURL({ q: v }); } catch (e) {}
