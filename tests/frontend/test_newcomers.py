@@ -33,7 +33,7 @@ def test_each_visit_shows_another_record_and_it_fits(browser, site_url, pagefile
     p, errors = _open(browser, site_url, "privacy.html", width)
     recs = {"games": "816", "next": 0, "list": [["201", "A Batter v Somebody Else Second", "Line"], ["8-22", "B", "Line"], ["3,808", "C", "Line"], ["10,808", "<b>D</b>", "Line"]]}
     p.evaluate("r => localStorage.setItem('hessle.records', r)", json.dumps(recs))
-    p.route("**/data.json*", lambda r: None)
+    p.route("**/data.json*", lambda r: None); p.route("**/*supabase.co/**", lambda r: None)   # never answers: the screen stays up
     seen = []
     for _ in range(4):
         p.goto(site_url.rsplit("/index.html", 1)[0].rstrip("/") + "/" + pagefile, wait_until="commit"); p.wait_for_function("() => document.getElementById('ldP')")
