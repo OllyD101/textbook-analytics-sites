@@ -56,9 +56,9 @@ def test_chasing_and_defending(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     _show(page, "chasing")
     under, over = page.evaluate("""() => { const c = %s.filter(m => m['Bat/Field First'] === 'Field' && /^[WL]$/.test(m.Result));
-        return [c.filter(m => m['Runs Conceded'] < 160), c.filter(m => m['Runs Conceded'] >= 160)].map(a => [a.filter(m => m.Result === 'W').length, a.length]); }""" % M)
+        return [c.filter(m => m['Runs Conceded'] + 1 < 160), c.filter(m => m['Runs Conceded'] + 1 >= 160)].map(a => [a.filter(m => m.Result === 'W').length, a.length]); }""" % M)
     t = page.inner_text("#tr-chase .tr-hero")
-    assert "Keep them under 160 and we win" in t
+    assert "Chasing under 160, we usually win" in t
     assert f"won {under[0]} of {under[1]}" in t and f"won {over[0]} of {over[1]}" in t
     sizes = page.evaluate("() => [...document.querySelectorAll('#tr-chase .st-kpi b')].map(b => parseFloat(getComputedStyle(b.querySelector('span') || b).fontSize))")
     assert page.evaluate("() => getComputedStyle(document.querySelector('#tr-chase .st-kpi .tr-good')).color") == "rgb(143, 227, 174)"

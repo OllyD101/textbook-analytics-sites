@@ -48,8 +48,9 @@ function computeImpact(player, batRows, bowlRows, fldRows, kpRows, motmList, mat
 // TEAM PICKER — tick who's available, get a balanced XI to send round
 // ============================================================
 // Ratings come from the last two seasons on record (the most recent counts double), with stats from a lower XI
-// counting for a little less when picking a higher one. A side is a keeper, the five best bowling options and the
-// five best batters left; the batting order follows where each player usually bats.
+// counting for a little less when picking a higher one. A side is a keeper, five bowling options (all-rounders count) and the
+// best batters left. The seven best batters go in first: the two who usually bat highest open, and the rest follow by how good
+// they are and where they usually bat. The keeper is whoever has kept most, lately and for this XI, and doesn't count as a bowler.
 var TP = { xi: '1st', avail: new Set(), availByXI: {}, dropped: new Set(), squad: [], byName: {}, team: [], reserves: [], years: [] };
 var TP_LEVEL = { '1st': 1, '2nd': 0.82, '3rd': 0.68 };
 
@@ -60,7 +61,7 @@ function tpBuildSquad() {
   var weight = function(r) { return r.Date.slice(0, 4) === ly ? 1 : r.Date.slice(0, 4) === py ? 0.5 : 0; };
   var lvl = function(r) { return Math.min(1.15, (TP_LEVEL[r.Team] || 0.6) / (TP_LEVEL[TP.xi] || 1)); };
   var P = {};
-  var get = function(n) { return P[n] || (P[n] = { name: n, dates: {}, xiGames: {}, inns: 0, runs: 0, outs: 0, balls: 0, wkts: 0, conc: 0, ct: 0, kpDates: {}, pos: [], ly: { runs: 0, inns: 0, outs: 0, wkts: 0, conc: 0, balls: 0 } }); };
+  var get = function(n) { return P[n] || (P[n] = { name: n, dates: {}, xiGames: {}, inns: 0, runs: 0, outs: 0, balls: 0, wkts: 0, conc: 0, ct: 0, kpDates: {}, kept: 0, pos: [], ly: { runs: 0, inns: 0, outs: 0, wkts: 0, conc: 0, balls: 0 } }); };
   var notPlayer = function(n) { return !n || NOT_PLAYERS.has(n); };
   CRICKET_DATA.batting.forEach(function(r) {
     var w = weight(r); if (!w || notPlayer(r.Batter)) return;
@@ -79,14 +80,16 @@ function tpBuildSquad() {
     if (r.Date.slice(0, 4) === ly) { v.ly.wkts += r.Wickets || 0; v.ly.conc += r.Runs || 0; v.ly.balls += b; }
   });
   CRICKET_DATA.fielding.forEach(function(r) { var w = weight(r); if (w && !notPlayer(r.Fielder)) { var v = get(r.Fielder); v.dates[r.Date] = w; v.ct += w; } });
-  CRICKET_DATA.keeping.forEach(function(r) { var w = weight(r); if (w && !notPlayer(r.Keeper)) { var v = get(r.Keeper); v.dates[r.Date] = w; v.kpDates[r.Date] = 1; v.ct += w; } });
+  CRICKET_DATA.keeping.forEach(function(r) { var w = weight(r); if (w && !notPlayer(r.Keeper)) { var v = get(r.Keeper); v.dates[r.Date] = w; if (!v.kpDates[r.Date]) v.kept += w * (r.Team === TP.xi ? 1 : 0.5); v.kpDates[r.Date] = 1; v.ct += w; } });
   TP.squad = Object.values(P).map(function(v) {
     var g = Object.values(v.dates).reduce(function(a, b) { return a + b; }, 0);
     var shrink = g / (g + 3);                                  // one good game doesn't make a regular
     var perInn = v.inns ? v.runs / v.inns : 0;
     var oversPG = g ? v.balls / 6 / g : 0, econ = v.balls ? v.conc / (v.balls / 6) : 9;
     v.bowls = oversPG >= 2.5 && v.balls >= 60;                 // a genuine bowling option, not an occasional over
-    v.keeper = Object.keys(v.kpDates).length >= 2;
+    var kd = Object.keys(v.kpDates);
+    v.canKeep = kd.length >= 2;                                // has kept in the last two seasons
+    v.keeper = kd.filter(function(d) { return d.slice(0, 4) === ly; }).length >= 2;   // and still does
     v.bat = perInn * shrink;
     v.bowl = v.bowls ? ((v.wkts / g) * 16 + Math.max(0, 6.5 - econ) * 3) * shrink : 0;
     v.field = (v.ct / Math.max(g, 1)) * 5 * shrink;
@@ -111,16 +114,26 @@ function tpLine(v) {   // a short summary of the most recent season
 }
 var TP_ROLE = { wk: 'WK', bowl: 'BOWL', ar: 'AR', bat: 'BAT' };
 
+function tpOrder(team) {
+  var best = team.slice().sort(function(a, b) { return b.bat - a.bat; }), top = best.slice(0, 7), rank = function(v) { return v.usualPos + 1.5 * best.indexOf(v); };
+  var open = top.slice().sort(function(a, b) { return a.usualPos - b.usualPos; }).slice(0, 2);
+  return open.concat(top.filter(function(v) { return open.indexOf(v) < 0; }).sort(function(a, b) { return rank(a) - rank(b); }), best.slice(7));
+}
+
 function tpPick() {
   var pool = TP.squad.filter(function(v) { return TP.avail.has(v.name) && !TP.dropped.has(v.name); });
   var team = [], take = function(v) { if (v && team.indexOf(v) < 0 && team.length < 11) team.push(v); };
-  var keeper = pool.filter(function(v) { return v.keeper; }).sort(function(a, b) { return (b.bat + b.field) - (a.bat + a.field); })[0];
-  take(keeper); TP.keeper = keeper ? keeper.name : '';
-  pool.filter(function(v) { return v.bowls; }).sort(function(a, b) { return b.bowl - a.bowl; }).slice(0, 5).forEach(take);   // five bowling options
-  pool.slice().sort(function(a, b) { return b.bat - a.bat; }).forEach(take);                                                  // then the best batters
-  pool.slice().sort(function(a, b) { return b.score - a.score; }).forEach(take);                                              // short on batters: anyone
-  team.sort(function(a, b) { return a.usualPos - b.usualPos || b.bat - a.bat; });
-  TP.team = team;
+  var keeper = pool.filter(function(v) { return v.canKeep; }).sort(function(a, b) { return b.keeper - a.keeper || b.kept - a.kept || b.bat - a.bat; })[0];
+  TP.keeper = keeper ? keeper.name : '';
+  var by = function(k) { return pool.slice().sort(function(a, b) { return b[k] - a[k]; }); };
+  var build = function(n) {   // the keeper, the n best bowlers, then the best batters (and anyone, if short of batters)
+    team = []; take(keeper);
+    by('bowl').filter(function(v) { return v.bowls && v !== keeper; }).slice(0, n).forEach(take);
+    by('bat').forEach(take); by('score').forEach(take);
+    return team.filter(function(v) { return v.bowls && v !== keeper; }).length;
+  };
+  if (build(4) < 5) build(5);   // five bowling options: four bowlers will do if an all-rounder makes the side for his batting
+  TP.team = team = tpOrder(team);
   TP.reserves = pool.filter(function(v) { return team.indexOf(v) < 0; }).sort(function(a, b) { return b.score - a.score; }).slice(0, 3);
   team.forEach(function(v) { v.shown = v.name === TP.keeper ? 'wk' : v.play; });
 }
@@ -188,7 +201,7 @@ function tpRenderSquad() {
 
 function tpRenderTeam() {
   tpPick();
-  var t = TP.team, bowlOpts = t.filter(function(v) { return v.bowls; }).length, keeper = !!TP.keeper;
+  var t = TP.team, bowlOpts = t.filter(function(v) { return v.bowls && v.name !== TP.keeper; }).length, keeper = !!TP.keeper;
   var warn = [];
   if (t.length && t.length < 11) warn.push('Only ' + t.length + ' available, so you need ' + (11 - t.length) + ' more to make a full side.');
   if (t.length && !keeper) warn.push('No regular wicketkeeper is available.');

@@ -27,7 +27,7 @@ function _mtDayLabel(iso) { var d = new Date(iso + 'T12:00:00'); return ['Sun', 
 function _mtRes(r, cls) { return '<span class="mt-res mt-res-' + r + (cls ? ' ' + cls : '') + '">' + r + '</span>'; }
 function _mtXI(t) { return '<span class="mt-xi" style="color:' + _mtCol(t) + '">' + _esc(t) + ' XI</span>'; }
 function _mtMargin(m) {
-  if (m.Result === 'D') return m['Runs Scored'] === m['Runs Conceded'] ? 'Tied' : 'Drawn';
+  if (m.Result === 'D') return isTie(m) ? 'Tied' : 'Drawn';
   return (m.Result === 'W' ? 'Won ' : 'Lost ') + (_mcMargin(m) || '');
 }
 function _mtRec(ms) { var r = { W: 0, L: 0, D: 0 }; ms.forEach(function(m) { r[m.Result] = (r[m.Result] || 0) + 1; }); return r; }
@@ -71,7 +71,7 @@ function _mtRow(m) {
   return '<div class="mt-row" role="button" tabindex="0" data-mc="' + _mtKey(m) + '">' +
     '<div class="mt-row-xi">' + _mtXI(m.Team) + '<small>' + _esc(m['Home/Away']) + '</small></div>' +
     '<div class="mt-row-t">' + _mtTeams(m) + '</div>' +
-    '<div class="mt-row-r">' + _mtRes(m.Result) + '<span>' + _esc(_mtMargin(m).replace(/^(Won|Lost) /, '')) + '</span></div>' +
+    '<div class="mt-row-r">' + _mtRes(resKey(m)) + '<span>' + _esc(_mtMargin(m).replace(/^(Won|Lost) /, '')) + '</span></div>' +
     '<div class="mt-row-p">' + perf + '</div>' +
     '<svg class="mt-chev" width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M2 2l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>';
 }
@@ -84,7 +84,7 @@ function _mtAbRow(m) {
     '<div class="mt-row-r"><span class="mt-res mt-res-A">A</span><span>Abandoned</span></div><div class="mt-row-p"></div></div>';
 }
 function _mtWeekHead(ms) {
-  var r = _mtRec(ms), bits = ['W', 'L', 'D'].filter(function(k) { return r[k]; }).map(function(k) { return r[k] + ' ' + k; })
+  var bits = ['W', 'L', 'T', 'D'].map(function(k) { var n = ms.filter(function(m) { return resKey(m) === k; }).length; return n ? n + ' ' + k : ''; }).filter(Boolean)
     .concat(ms.filter(function(m) { return m._ab; }).length ? [ms.filter(function(m) { return m._ab; }).length + ' abandoned'] : []).join(' · ');
   return '<div class="mt-wk-h"><b>' + _mtWeekLabel(ms) + '</b><span>' + bits + '</span></div>';
 }
@@ -98,15 +98,15 @@ function _mtSide(all) {
     var ms = all.filter(function(m) { return m.Team === t; }), r = _mtRec(ms), n = ms.length;
     return '<div class="mt-srec"><span class="mt-xi" style="color:' + _mtCol(t) + '">' + t + ' XI</span><div><div class="mt-srec-t"><span><b>' + r.W + '</b> W · <b>' + r.L + '</b> L' + (r.D ? ' · <b>' + r.D + '</b> D' : '') + '</span><em>' + Math.round(100 * r.W / n) + '%</em></div>' +
       '<div class="mt-wlbar"><i style="width:' + (100 * r.W / n).toFixed(1) + '%;background:#3fb06a"></i><i style="width:' + (100 * r.D / n).toFixed(1) + '%;background:#6e7681"></i><i style="width:' + (100 * r.L / n).toFixed(1) + '%;background:#e5484d"></i></div></div>' +
-      '<div class="mt-dots">' + ms.slice(-5).map(function(m) { return _mtRes(m.Result, 'sm'); }).join('') + '</div></div>';
+      '<div class="mt-dots">' + ms.slice(-5).map(function(m) { return _mtRes(resKey(m), 'sm'); }).join('') + '</div></div>';
   }).join('');
   var season = '<section class="mt-card"><div class="mt-card-h"><h3>' + label + '</h3><small>last 5 →</small></div><div class="mt-big"><b>' + R.W + '–' + R.L + '–' + R.D + '</b><span>won ' + Math.round(100 * R.W / all.length) + '% of ' + all.length + ' games</span></div>' + rows + '</section>';
 
   var streaks = teams.map(function(t) {
-    var ms = all.filter(function(m) { return m.Team === t; }), last = ms[ms.length - 1].Result, n = 0, best = 0, c = 0;
-    for (var i = ms.length - 1; i >= 0 && ms[i].Result === last; i--) n++;
+    var ms = all.filter(function(m) { return m.Team === t; }), last = resKey(ms[ms.length - 1]), n = 0, best = 0, c = 0;
+    for (var i = ms.length - 1; i >= 0 && resKey(ms[i]) === last; i--) n++;
     ms.forEach(function(m) { c = m.Result === 'W' ? c + 1 : 0; best = Math.max(best, c); });
-    var word = last === 'W' ? (n === 1 ? 'win' : 'wins') : last === 'L' ? (n === 1 ? 'loss' : 'losses') : (n === 1 ? 'draw' : 'draws');
+    var word = last === 'W' ? (n === 1 ? 'win' : 'wins') : last === 'L' ? (n === 1 ? 'loss' : 'losses') : last === 'T' ? (n === 1 ? 'tie' : 'ties') : (n === 1 ? 'draw' : 'draws');
     return '<div class="mt-kv"><span class="mt-xi" style="color:' + _mtCol(t) + '">' + t + ' XI</span><span><b class="mt-st-' + last + '">' + n + ' ' + word + '</b> <em>· best run ' + best + '</em></span></div>';
   }).join('');
   var streakCard = '<section class="mt-card"><div class="mt-card-h"><h3>' + (yrs.indexOf(String(new Date().getFullYear())) !== -1 ? 'Current streaks' : 'Streaks at season end') + '</h3><a href="#" class="mt-a" data-go="streaks">All streaks</a></div>' + streaks + '</section>';

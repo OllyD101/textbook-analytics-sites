@@ -113,7 +113,7 @@ function trCloseFront(close, other) {
 function _trGame(m, big, sub) {
   var won = m.Result === 'W', mg = _mcMargin(m); if (/-/.test(mg)) mg = '';   // the score and result don't add up (a revised target, or a slip in an old book)
   return '<button type="button" class="tr-game" onclick="' + _stMC(m) + '"><b class="tr-big">' + big + '</b><span class="tr-gm"><b>' + _esc(_stShort(m.Opponent)) + ', ' + _esc(m.Team) + ' XI</b><small>' + (sub ? _esc(sub) + ' · ' : '') + _shortDate(m.Date) + '</small></span>' +
-    '<span class="' + (won ? 'tr-good' : m.Result === 'L' ? 'tr-bad' : '') + '">' + (won ? 'Won' : m.Result === 'L' ? 'Lost' : 'Drawn') + (mg ? '<small>' + mg.replace(/wicket/, 'wkt') + '</small>' : '') + '</span></button>';
+    '<span class="' + (won ? 'tr-good' : m.Result === 'L' ? 'tr-bad' : '') + '">' + (won ? 'Won' : m.Result === 'L' ? 'Lost' : isTie(m) ? 'Tied' : 'Drawn') + (mg ? '<small>' + mg.replace(/wicket/, 'wkt') + '</small>' : '') + '</span></button>';
 }
 function _trTop(m) {   // our top scorer that day
   var t = CRICKET_DATA.batting.filter(function(b) { return b.Date === m.Date && b.Team === m.Team && b.Opponent === m.Opponent && b.Dismissal !== 'DNB' && typeof b.Runs === 'number'; }).sort(function(a, b) { return b.Runs - a.Runs; })[0];
@@ -142,10 +142,10 @@ function trRunsFront(kind, B, won, lost) {
 }
 function _trRunsDraw(kind) {
   var el = document.getElementById('tr-' + kind), D = TR[kind]; if (!el || !D) return;
-  var B = D[0], won = D[1], lost = D[2], def = kind === 'def', key = def ? 'Runs Scored' : 'Runs Conceded', all = _trRec(won.concat(lost)), t = _trTurn(B, def);
+  var B = D[0], won = D[1], lost = D[2], def = kind === 'def', key = def ? 'Runs Scored' : 'Target', all = _trRec(won.concat(lost)), t = _trTurn(B, def);
   if (!all.n) { el.innerHTML = '<div class="st-none big">No games like that with these filters.</div>'; return; }
   var few = all.n < 10, h, p, k;
-  if (t && !def) { h = 'Keep them under ' + t.at + ' and we win'; p = 'Below that we chase it down ' + _trOften(t.lo.p) + '. From ' + t.at + ' up, it’s ' + _trOften(t.hi.p) + '.'; k = [['Chasing under ' + t.at, t.lo.p + '%', _trWon(t.lo), 'good'], ['Chasing ' + t.at + ' or more', t.hi.p + '%', _trWon(t.hi), 'bad']]; }
+  if (t && !def) { h = 'Chasing under ' + t.at + ', we usually win'; p = 'Below that we chase it down ' + _trOften(t.lo.p) + '. From ' + t.at + ' up, it’s ' + _trOften(t.hi.p) + '.'; k = [['Chasing under ' + t.at, t.lo.p + '%', _trWon(t.lo), 'good'], ['Chasing ' + t.at + ' or more', t.hi.p + '%', _trWon(t.hi), 'bad']]; }
   else if (t) { h = 'Get to ' + t.at + ' and we usually win'; p = 'With ' + t.at + ' or more on the board we win ' + _trOften(t.hi.p) + '. With less, it’s ' + _trOften(t.lo.p) + '.'; k = [['Defending ' + t.at + ' or more', t.hi.p + '%', _trWon(t.hi), 'good'], ['Defending under ' + t.at, t.lo.p + '%', _trWon(t.lo), 'bad']]; }
   else { h = few ? 'Not enough games to call it' : def ? 'We defend our total ' + _trOften(all.p) : 'We chase it down ' + _trOften(all.p); p = few ? 'There need to be at least 10 games. Try more seasons, or all XIs.' : 'There’s no one total where it clearly turns.';
     k = [[def ? 'Defending' : 'Chasing', all.p + '%', _trWon(all)], [def ? 'We post' : 'Target', _trAvg(won.concat(lost), key), 'on average']]; }

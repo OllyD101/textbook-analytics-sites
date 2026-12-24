@@ -116,7 +116,7 @@ def results_by_game(data):
         rs, rc = m.get("Runs Scored"), m.get("Runs Conceded")
         if not isinstance(rs, (int, float)) or not isinstance(rc, (int, float)):
             continue
-        word = {"W": "Won", "L": "Lost", "D": "Drawn", "T": "Tied"}.get(m.get("Result"), m.get("Result") or "")
+        word = {"W": "Won", "L": "Lost", "D": "Drawn", "T": "Tied"}.get("T" if m.get("Result") == "D" and rs == rc else m.get("Result"), m.get("Result") or "")
         sc = lambda r, w: f"{r}" + ("" if w == 10 else f"/{w}")
         out[(m["Date"], m["Team"])] = f"{word}: Hessle {sc(rs, m.get('Wickets Lost'))}, {m['Opponent']} {sc(rc, m.get('Wickets Taken'))}"
     return out

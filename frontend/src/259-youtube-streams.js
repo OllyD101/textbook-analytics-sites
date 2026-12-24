@@ -98,7 +98,7 @@ function renderWatch() {
 }
 function _wtCard(v, why) {
     var m = v.date && v.team ? CRICKET_DATA.matches.find(function(x) { return x.Date === v.date && x.Team === v.team && x.Opponent === v.opponent; }) : null;
-    var res = m ? (m.Result === 'W' ? '<span class="wt-res w">Won</span>' : m.Result === 'L' ? '<span class="wt-res l">Lost</span>' : '<span class="wt-res">' + ({ D: 'Drawn', T: 'Tied', A: 'Abandoned', C: 'Cancelled' }[m.Result] || _esc(m.Result || '')) + '</span>') : '';
+    var res = m ? (m.Result === 'W' ? '<span class="wt-res w">Won</span>' : m.Result === 'L' ? '<span class="wt-res l">Lost</span>' : '<span class="wt-res">' + ({ D: 'Drawn', T: 'Tied', A: 'Abandoned', C: 'Cancelled' }[resKey(m)] || _esc(m.Result || '')) + '</span>') : '';
     var when = v.date ? _shortDate(v.date) : (v.start || v.published || '').slice(0, 10) ? _shortDate((v.start || v.published).slice(0, 10)) : '';
     return '<button type="button" class="wt-card" onclick="openStream(' + _esc(JSON.stringify(v.id)) + ',' + _esc(JSON.stringify(_streamLabel(v))) + ')">' +
       '<span class="wt-thumb"><img src="https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="wt-play" aria-hidden="true">&#9654;</span></span>' +

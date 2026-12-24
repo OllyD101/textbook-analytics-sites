@@ -65,7 +65,7 @@ function renderHub() {
     var two = m['Bat/Field First'] === 'Bat' ? [us, th] : [th, us];
     return '<button type="button" class="hb-score" data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '"><span class="hb-sh"><b style="color:' + (MT_XIC[m.Team] || '#a8b3bd') + '">' + _esc(m.Team.toUpperCase()) + ' XI</b><small>' + _shortDate(m.Date) + '</small></span>' +
       two.map(function(t) { return '<span class="hb-sl' + (t.w ? ' win' : '') + '">' + t.c + '<span>' + _esc(t.n) + '</span><b>' + t.s + '</b></span>'; }).join('') +
-      '<span class="hb-sr hb-sr-' + m.Result + '">' + (m.Result === 'W' ? 'Won ' : m.Result === 'L' ? 'Lost ' : '') + _esc(_mcMargin(m) || (m.Result === 'D' ? 'Drawn' : '')) + '</span></button>';
+      '<span class="hb-sr hb-sr-' + m.Result + '">' + (m.Result === 'W' ? 'Won ' : m.Result === 'L' ? 'Lost ' : '') + _esc(_mcMargin(m) || (isTie(m) ? 'Tied' : m.Result === 'D' ? 'Drawn' : '')) + '</span></button>';
   };
   var keep = document.activeElement && document.activeElement.id === 'hbQ', val = (document.getElementById('hbQ') || {}).value || '';
   el.innerHTML =

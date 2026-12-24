@@ -39,8 +39,8 @@ function _mcHeadline(m, d, perf) {
     return feat ? feat.charAt(0).toUpperCase() + feat.slice(1) + ' sets up ' + tail : 'Hessle beat ' + opp + ' ' + _mcMargin(m);
   }
   if (m.Result === 'L') return opp + ' win ' + _mcMargin(m) + (feat ? ' despite ' + feat : '');
-  if (m.Result === 'D') return 'Hessle draw with ' + opp + (feat ? ' as ' + feat + ' goes unrewarded' : '');
-  if (m.Result === 'T') return 'Nothing to split Hessle and ' + opp + ' in a tie';
+  if (m.Result === 'D' && !isTie(m)) return 'Hessle draw with ' + opp + (feat ? ' as ' + feat + ' goes unrewarded' : '');
+  if (isTie(m)) return 'Nothing to split Hessle and ' + opp + ' in a tie';
   var r = { A: 'abandoned', C: 'cancelled' }[m.Result];
   return 'Hessle v ' + opp + (r ? ' ' + r : '');
 }
@@ -219,8 +219,8 @@ function _mcHead2Head(m) {
   var blurb = (w === l ? 'The all-time record is level' : (w > l ? 'Hessle lead' : opp + ' lead') + ' the all-time record') + (last.length >= 3 ? (l > w && lw * 2 > last.length ? ', but' : ', and') + ' Hessle have won ' + lw + ' of the last ' + last.length + ' meetings' + (thisSeason.length >= 2 && thisSeason.every(function(x) { return x.Result === 'W'; }) ? ', including ' + (thisSeason.length === 2 ? 'both' : 'all ' + thisSeason.length) + ' this season' : '') : '') + '.';
   var ds = function(x) { return x.Date === m.Date; };
   var cards = last.slice().reverse().map(function(x) {
-    var r = x.Result === 'W' ? 'W' : x.Result === 'L' ? 'L' : (x.Result || '–');
-    var mg = x.Result === 'W' ? 'Won ' + _mcMargin(x) : x.Result === 'L' ? 'Lost ' + _mcMargin(x) : ({ D: 'Drawn', T: 'Tied', A: 'Abandoned', C: 'Cancelled' }[x.Result] || '');
+    var r = x.Result === 'W' ? 'W' : x.Result === 'L' ? 'L' : (resKey(x) || '–');
+    var mg = x.Result === 'W' ? 'Won ' + _mcMargin(x) : x.Result === 'L' ? 'Lost ' + _mcMargin(x) : ({ D: 'Drawn', T: 'Tied', A: 'Abandoned', C: 'Cancelled' }[resKey(x)] || '');
     return '<button type="button" class="mc2-g' + (ds(x) ? ' now' : '') + '" onclick="openMatchCentre(' + _esc(JSON.stringify(x.Date)) + ',' + _esc(JSON.stringify(x.Team)) + ',' + _esc(JSON.stringify(x.Opponent)) + ')">' +
       '<span class="mc2-gt"><span class="mc2-wl ' + (r === 'W' ? 'w' : r === 'L' ? 'l' : 'd') + '">' + r + '</span><span class="mc2-mut">' + _shortDate(x.Date) + ' · ' + (x['Home/Away'] === 'Home' ? 'Home' : 'Away') + '</span></span>' +
       '<span class="mc2-gs">' + _mcScore(x['Runs Scored'], x['Wickets Lost']) + ' <small>v ' + _mcScore(x['Runs Conceded'], x['Wickets Taken']) + '</small></span><span class="mc2-gm">' + mg + '</span></button>';

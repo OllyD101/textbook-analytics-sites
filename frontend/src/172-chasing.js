@@ -4,7 +4,8 @@
 function renderChasing() {
   // Only matches where Hessle fielded first (chased a target)
   const allM = getFiltered(CRICKET_DATA.matches);
-  const chasing = allM.filter(r=>r['Bat/Field First']==='Field' && (r.Result==='W'||r.Result==='L'));
+  // the target is one more than they made
+  const chasing = allM.filter(r=>r['Bat/Field First']==='Field' && (r.Result==='W'||r.Result==='L')).map(r=>Object.assign({}, r, {Target: (r['Runs Conceded']||0)+1}));
 
   const won   = chasing.filter(r=>r.Result==='W');
   const lost  = chasing.filter(r=>r.Result==='L');
@@ -22,11 +23,11 @@ function renderChasing() {
   ];
 
   const bandData = bands.map(b=>{
-    const games = chasing.filter(r=>{const t=r['Runs Conceded']||0; return t>=b.min&&t<=b.max;}).sort((a,c)=>a.Date<c.Date?1:-1);
+    const games = chasing.filter(r=>{const t=r.Target; return t>=b.min&&t<=b.max;}).sort((a,c)=>a.Date<c.Date?1:-1);
     const w = games.filter(r=>r.Result==='W');
     const l = games.filter(r=>r.Result==='L');
     const wp = games.length ? Math.round(w.length/games.length*100) : 0;
-    const avgT  = games.length ? Math.round(games.reduce((s,r)=>s+(r['Runs Conceded']||0),0)/games.length) : 0;
+    const avgT  = games.length ? Math.round(games.reduce((s,r)=>s+r.Target,0)/games.length) : 0;
     const avgC  = games.length ? Math.round(games.reduce((s,r)=>s+(r['Runs Scored']||0),0)/games.length)   : 0;
     const avgDef= games.length ? Math.round((games.reduce((s,r)=>s+(r['Runs Conceded']||0),0) - games.reduce((s,r)=>s+(r['Runs Scored']||0),0))/games.length) : 0;
     return {...b, played:games.length, won:w.length, lost:l.length, wp, avgT, avgC, avgDef, games};
@@ -88,7 +89,7 @@ function renderChasing() {
       <td>${r.Date}</td>
       <td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td>
       <td><strong>${r.Opponent}</strong></td>
-      <td class="highlight">${r['Runs Conceded']}</td>
+      <td class="highlight">${r.Target}</td>
       <td>${r['Runs Scored']}/${r['Wickets Lost']}</td>
       <td class="text-green">Won by ${wktsLeft} wkt${wktsLeft!==1?'s':''}</td>
       <td>${topScorer(r)}</td>
@@ -105,7 +106,7 @@ function renderChasing() {
       <td>${r.Date}</td>
       <td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td>
       <td><strong>${r.Opponent}</strong></td>
-      <td>${r['Runs Conceded']}</td>
+      <td>${r.Target}</td>
       <td>${r['Runs Scored']}/${r['Wickets Lost']}</td>
       <td class="text-red" style="font-weight:700">${r.shortBy} run${r.shortBy!==1?'s':''}</td>
       <td>${topScorer(r)}</td>

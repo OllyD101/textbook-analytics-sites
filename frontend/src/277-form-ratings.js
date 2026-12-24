@@ -79,8 +79,8 @@ function renderForm() {
   // Team form: last 10 results, each opening its Match Centre
   var team = getFiltered(CRICKET_DATA.matches).slice().sort(function(a, b) { return a.Date < b.Date ? 1 : -1; }).slice(0, 10).reverse();
   var teamHTML = '<div class="fm-team"><span class="mc2-mut">Last ' + team.length + ' results</span>' + team.map(function(m) {
-    var r = m.Result === 'W' ? 'W' : m.Result === 'L' ? 'L' : 'D';
-    return '<button type="button" class="form-dot ' + (r === 'D' ? '' : r) + '" title="' + _esc(m.Team + ' XI v ' + m.Opponent + ', ' + _shortDate(m.Date)) + '" onclick="openMatchCentre(' + _esc(JSON.stringify(m.Date)) + ',' + _esc(JSON.stringify(m.Team)) + ',' + _esc(JSON.stringify(m.Opponent)) + ')">' + r + '</button>';
+    var r = m.Result === 'W' ? 'W' : m.Result === 'L' ? 'L' : resKey(m);
+    return '<button type="button" class="form-dot ' + (r === 'W' || r === 'L' ? r : '') + '" title="' + _esc(m.Team + ' XI v ' + m.Opponent + ', ' + _shortDate(m.Date)) + '" onclick="openMatchCentre(' + _esc(JSON.stringify(m.Date)) + ',' + _esc(JSON.stringify(m.Team)) + ',' + _esc(JSON.stringify(m.Opponent)) + ')">' + r + '</button>';
   }).join('') + '</div>';
 
   host.innerHTML = teamHTML + potmHTML + '<div class="fm-grid"><div>' + formHTML + '</div>' + side + '</div>' +

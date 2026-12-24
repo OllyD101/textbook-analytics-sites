@@ -7,11 +7,11 @@ function _hbGames(sp) {
   }).sort(function(a, b) { return a.Date < b.Date ? 1 : a.Date > b.Date ? -1 : XI_ORDER.indexOf(a.Team) - XI_ORDER.indexOf(b.Team); });
 }
 function _hbScope(sp) { return [sp.xi ? sp.xi + ' XI' : '', sp.club ? 'v ' + sp.club : '', sp.years ? (sp.years.length > 1 ? sp.years[0] + '–' + sp.years[sp.years.length - 1] : sp.years[0]) : 'all seasons'].filter(Boolean).join(' · '); }
-function _hbRes(r) { return '<span class="mt-res mt-res-' + (r === 'W' || r === 'L' ? r : 'D') + ' sm">' + (r === 'W' || r === 'L' ? r : 'D') + '</span>'; }
+function _hbRes(r) { return '<span class="mt-res mt-res-' + (r === 'W' || r === 'L' ? r : 'D') + ' sm">' + (r === 'W' || r === 'L' || r === 'T' ? r : 'D') + '</span>'; }
 function _hbGameRow(m, extra) {
   return '<button type="button" class="hb-gr" data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '"><span class="hb-gd">' + _shortDate(m.Date) + '<small style="color:' + (MT_XIC[m.Team] || '#a8b3bd') + '">' + _esc(m.Team) + ' XI</small></span>' +
     '<span class="hb-go2">' + (crestHTML(m.Opponent, 'crest-xs') || '<span class="mt-nocrest"></span>') + '<span>' + _esc(String(m.Opponent).replace(/ CC$/, '')) + '</span></span>' +
-    '<span class="hb-gs">' + (extra || (m['Runs Scored'] + '/' + m['Wickets Lost'] + ' <i>v</i> ' + m['Runs Conceded'] + '/' + m['Wickets Taken'])) + '</span>' + _hbRes(m.Result) + '</button>';
+    '<span class="hb-gs">' + (extra || (m['Runs Scored'] + '/' + m['Wickets Lost'] + ' <i>v</i> ' + m['Runs Conceded'] + '/' + m['Wickets Taken'])) + '</span>' + _hbRes(resKey(m)) + '</button>';
 }
 function _hbCard(eye, sub, body, foot) {
   return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">' + eye + '</span>' + (sub ? '<small>' + _esc(sub) + '</small>' : '') + '</div>' + body + (foot ? '<div class="hb-foot">' + foot + '</div>' : '') + '</div>';

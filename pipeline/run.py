@@ -135,7 +135,7 @@ def write_new_results(data, report, days=7):
                 return "?"
             return f"{r}{'' if w == 10 else '/' + str(w)}" + (f" ({o})" if o not in (None, "") else "")
         res = m.get("Result")
-        word = {"W": "beat", "L": "lost to", "D": "drew with", "T": "tied with"}.get(res, "v")
+        word = {"W": "beat", "L": "lost to", "D": "drew with", "T": "tied with"}.get("T" if res == "D" and m.get("Runs Scored") == m.get("Runs Conceded") else res, "v")
         opp = m["Opponent"]
         ours = "Hessle " + sc(m.get("Runs Scored"), m.get("Wickets Lost"), m.get("Overs Batted"))
         theirs = opp + " " + sc(m.get("Runs Conceded"), m.get("Wickets Taken"), m.get("Overs Bowled"))

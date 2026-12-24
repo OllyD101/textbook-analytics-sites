@@ -454,7 +454,7 @@ function hlOppName(opponent) {
   return best;
 }
 function hlWLD(ms) {
-  var r = { W: 0, L: 0, D: 0, n: ms.length };
+  var r = { W: 0, L: 0, D: 0, n: ms.length, d: drawnText(ms) };
   ms.forEach(function(m) { if (m.Result === 'W' || m.Result === 'L' || m.Result === 'D') r[m.Result]++; });
   return r;
 }
@@ -493,7 +493,7 @@ function hlH2HData(opponent, team, iso) {
   return out;
 }
 function hlRecLine(label, r) {
-  return '<li><div class="hl-pl"><span class="hl-nm">' + _esc(label) + '</span><span class="hl-today"><b>' + r.W + '</b> won &middot; <b>' + r.L + '</b> lost' + (r.D ? ' &middot; <b>' + r.D + '</b> drawn' : '') + '</span></div></li>';
+  return '<li><div class="hl-pl"><span class="hl-nm">' + _esc(label) + '</span><span class="hl-today"><b>' + r.W + '</b> won &middot; <b>' + r.L + '</b> lost' + (r.D ? ' &middot; ' + r.d.replace(/\d+/g, '<b>$&</b>') : '') + '</span></div></li>';
 }
 function hlPlayerList(title, rows, fmt) {
   return rows.length ? '<section class="hl-blk"><h3>' + _esc(title) + '</h3><ul class="hl-rows">' + rows.map(function(x) {
@@ -505,7 +505,7 @@ function hlH2H(g) {
   if (!d.allXIs.n) return '<section class="hl-blk"><h3>Head-to-head</h3><p class="hl-note">First meeting: Hessle haven’t played ' + _esc(opp) + ' before, as far as the site’s records go.</p></section>';
   var last = d.last, out = '<section class="hl-blk"><h3>Head-to-head v ' + _esc(opp) + '</h3><ul class="hl-rows">' +
     (team && d.thisXI.n ? hlRecLine(team + ' XI (' + d.thisXI.n + ')', d.thisXI) : '') + hlRecLine('All XIs (' + d.allXIs.n + ')', d.allXIs) + '</ul>';
-  if (last) out += '<p class="hl-note">Last met ' + _esc(_shortDate(last.Date)) + ' (' + _esc(last.Team) + ' XI): ' + ({ W: 'Hessle won', L: 'Hessle lost', D: 'drawn' }[last.Result] || 'no result') +
+  if (last) out += '<p class="hl-note">Last met ' + _esc(_shortDate(last.Date)) + ' (' + _esc(last.Team) + ' XI): ' + ({ W: 'Hessle won', L: 'Hessle lost', D: 'drawn', T: 'tied' }[resKey(last)] || 'no result') +
     (hlNum(last['Runs Scored']) != null && hlNum(last['Runs Conceded']) != null ? ', ' + last['Runs Scored'] + ' v ' + last['Runs Conceded'] : '') + '.</p>';
   out += '</section>' + hlPlayerList('Hessle run-scorers', d.topRuns, function(x) { return '<b>' + hlNum(x.runs) + '</b> runs'; }) +
     hlPlayerList('Hessle wicket-takers', d.topWk, function(x) { return '<b>' + hlNum(x.wk) + '</b> wkts'; });

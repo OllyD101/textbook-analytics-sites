@@ -55,7 +55,7 @@ function renderSeasonAwards() {
     var impact = computeImpact(p, pBat, pBowl, pFld, pKp, motmF, matchCount);
 
     var batInns = pBat.filter(function(r) { return r.Dismissal !== 'DNB' && typeof r.Runs === 'number'; }).length;
-    var battingOuts = pBat.filter(function(r) { return r.Dismissal !== 'DNB' && r.Dismissal !== 'Not Out' && typeof r.Runs === 'number'; }).length;
+    var battingOuts = pBat.filter(function(r) { return r.Dismissal !== 'DNB' && !wasNotOut(r) && typeof r.Runs === 'number'; }).length;
     // A true average (runs per dismissal, not runs per innings) — a total can
     // look respectable while hiding a string of failures padded by one good
     // day. If they were never out, fall back to their raw total rather than
@@ -213,7 +213,7 @@ function renderSeasonAwards() {
   var avgTotals = {}, avgOuts = {}, avgCounts = {};
   battingInns.forEach(function(r) {
     avgTotals[r.Batter] = (avgTotals[r.Batter] || 0) + r.Runs;
-    if (r.Dismissal !== 'Not Out') avgOuts[r.Batter] = (avgOuts[r.Batter] || 0) + 1;
+    if (!wasNotOut(r)) avgOuts[r.Batter] = (avgOuts[r.Batter] || 0) + 1;
     avgCounts[r.Batter] = (avgCounts[r.Batter] || 0) + 1;
   });
   var avgEntries = Object.keys(avgTotals).filter(function(p) { return avgCounts[p] >= 5 && avgOuts[p] > 0; })

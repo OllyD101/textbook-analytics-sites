@@ -333,7 +333,7 @@ function renderOppPlayers() {
   var opps = Object.keys(last).sort(function(a, b) { return last[b].localeCompare(last[a]); });
   var sel = document.getElementById('opWho'), opp = sel && sel.value && opps.indexOf(sel.value) >= 0 ? sel.value : opps[0];
   if (window._opForce) { if (opps.indexOf(window._opForce) < 0) { el.innerHTML = '<p class="fx-empty">No scorecard detail for their players yet.</p>'; return; } opp = window._opForce; }
-  var batAgg = function(rows) { var runs = 0, outs = 0; rows.forEach(function(r) { runs += r.Runs || 0; if (!/not out|retired/i.test(r.Dismissal || '')) outs++; }); return { runs: runs, outs: outs, avg: sdAvg(runs, outs), inns: rows.length }; };
+  var batAgg = function(rows) { var runs = 0, outs = 0; rows.forEach(function(r) { runs += r.Runs || 0; if (!wasNotOut(r)) outs++; }); return { runs: runs, outs: outs, avg: sdAvg(runs, outs), inns: rows.length }; };
   var bowlAgg = function(rows) { var b = 0, r = 0, w = 0; rows.forEach(function(x) { b += oversToBalls(x.Overs || 0); r += x.Runs || 0; w += x.Wickets || 0; }); return { w: w, avg: w ? r / w : null, econ: b ? r / (b / 6) : null }; };
   var oppBat = ob.filter(function(r) { return r.Opponent === opp; }), oppBowl = ow.filter(function(r) { return r.Opponent === opp; });
   var allB = batAgg(ob), clubB = batAgg(oppBat), recB = batAgg(oppBat.filter(sdIsRecent));
@@ -376,7 +376,7 @@ function sdOppCard(k) {
   var tot = { inns: 0, runs: 0, outs: 0, hs: null, w: 0, b: 0, r: 0 };
   var rows = seasons.map(function(y) {
     var bt = batRows.filter(function(r) { return r.Date.slice(0, 4) === y; }), bw = bowlRows.filter(function(r) { return r.Date.slice(0, 4) === y; });
-    var runs = 0, outs = 0, hs = null; bt.forEach(function(r) { runs += r.Runs || 0; if (!/not out|retired/i.test(r.Dismissal || '')) outs++; if (!hs || (r.Runs || 0) > (hs.Runs || 0)) hs = r; });
+    var runs = 0, outs = 0, hs = null; bt.forEach(function(r) { runs += r.Runs || 0; if (!wasNotOut(r)) outs++; if (!hs || (r.Runs || 0) > (hs.Runs || 0)) hs = r; });
     var w = 0, b = 0, rc = 0; bw.forEach(function(r) { w += r.Wickets || 0; b += oversToBalls(r.Overs || 0); rc += r.Runs || 0; });
     tot.inns += bt.length; tot.runs += runs; tot.outs += outs; tot.w += w; tot.b += b; tot.r += rc; if (hs && (!tot.hs || (hs.Runs || 0) > (tot.hs.Runs || 0))) tot.hs = hs;
     var nNo = function(r) { return r ? (r.Runs || 0) + (/not out/i.test(r.Dismissal || '') ? '*' : '') : '\u2013'; };

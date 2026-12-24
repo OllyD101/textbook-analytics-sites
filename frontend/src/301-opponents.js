@@ -12,7 +12,7 @@ function renderOpponents() {
   if (OP.sel) { list.hidden = true; det.hidden = false; renderOppTeam(); return; }
   list.hidden = false; det.hidden = true;
   var by = {}; _opGames().forEach(function(m) { (by[m.Opponent] = by[m.Opponent] || []).push(m); });
-  var rows = Object.keys(by).map(function(n) { var ms = by[n], r = _opRec(ms); r.name = n; r.last = ms[ms.length - 1].Date; r.form = ms.slice(-5).map(function(m) { return m.Result; }); return r; });
+  var rows = Object.keys(by).map(function(n) { var ms = by[n], r = _opRec(ms); r.name = n; r.last = ms[ms.length - 1].Date; r.form = ms.slice(-5).map(resKey); return r; });
   var q = OP.q.trim().toLowerCase(), shown = rows.filter(function(r) { return !q || r.name.toLowerCase().indexOf(q) >= 0; });
   var S = { played: function(a, b) { return b.n - a.n || a.name.localeCompare(b.name); }, best: function(a, b) { return (b.n >= 5) - (a.n >= 5) || b.pct - a.pct || b.n - a.n; }, toughest: function(a, b) { return (b.n >= 5) - (a.n >= 5) || a.pct - b.pct || b.n - a.n; }, recent: function(a, b) { return a.last < b.last ? 1 : a.last > b.last ? -1 : b.n - a.n; }, az: function(a, b) { return a.name.localeCompare(b.name); } };
   shown.sort(S[OP.sort]);
@@ -42,7 +42,7 @@ function renderOppTeam() {
   if (!ms.length) { el.innerHTML = back + '<p class="fx-empty">No games against ' + _esc(name) + ' with these filters.</p><div id="op-league"></div>'; scoutLeague(name, document.getElementById('op-league')); el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); OP.sel = null; renderOpponents(); }; return; }
   var r = _opRec(ms), first = ms[0].Date, last = ms[ms.length - 1], keys = {}; ms.forEach(function(m) { keys[m.Date + '|' + m.Team] = 1; });
   var avg = function(f) { var v = ms.map(function(m) { return m[f]; }).filter(_fxNum); return v.length ? Math.round(v.reduce(function(a, b) { return a + b; }, 0) / v.length) : null; };
-  var lastTxt = (last.Result === 'W' ? 'won' : last.Result === 'L' ? 'lost' : 'drawn') + (_mcMargin(last) ? ' ' + _mcMargin(last) : '');
+  var lastTxt = (last.Result === 'W' ? 'won' : last.Result === 'L' ? 'lost' : isTie(last) ? 'tied' : 'drawn') + (_mcMargin(last) ? ' ' + _mcMargin(last) : '');
   // ── head to head: their side comes from the opposition scorecards, when those are loaded
   var detail = typeof sdHasDetail === 'function' && sdHasDetail(), ob = detail ? sdRows('opp_batting').filter(function(x) { return x.Opponent === name && keys[x.Date + '|' + x.Team]; }) : [], ow = detail ? sdRows('opp_bowling').filter(function(x) { return x.Opponent === name && keys[x.Date + '|' + x.Team]; }) : [];
   var ub = CRICKET_DATA.batting.filter(function(x) { return keys[x.Date + '|' + x.Team] && _fxNum(x.Runs); }), uw = CRICKET_DATA.bowling.filter(function(x) { return keys[x.Date + '|' + x.Team] && _fxNum(x.Wickets); });
@@ -57,7 +57,7 @@ function renderOppTeam() {
   if (detail && ob.length) h2h.push(['Fifties', ub.filter(function(x) { return x.Runs >= 50; }).length, ob.filter(function(x) { return x.Runs >= 50; }).length, ub.filter(function(x) { return x.Runs >= 50; }).length, ob.filter(function(x) { return x.Runs >= 50; }).length]);
   var bar = function(v, t) { return Math.round(100 * (v || 0) / ((t || 0) || 1)); };
   var sb = '<section class="op-sb"><div class="op-sb-head"><div class="op-sb-side op-sb-us"><div><b>Hessle</b><small>' + _esc((typeof teamFilterLabel === 'function' && teamFilterLabel()) || 'all XIs') + '</small></div><img src="logo.png" alt="Hessle CC"></div>' +
-    '<div class="op-sb-mid"><small>HEAD TO HEAD</small><b>' + r.n + ' games</b><span>since ' + _shortDate(first) + (r.D ? ' · ' + r.D + ' drawn' : '') + '</span></div>' +
+    '<div class="op-sb-mid"><small>HEAD TO HEAD</small><b>' + r.n + ' games</b><span>since ' + _shortDate(first) + (r.D ? ' · ' + drawnText(ms) : '') + '</span></div>' +
     '<div class="op-sb-side op-sb-them">' + _opCrest(name) + '<div><b>' + _esc(name) + '</b><small>opponent</small></div></div></div><div class="op-sb-rows">' +
     h2h.map(function(x) { var tot = (+x[3] || 0) + (+x[4] || 0);
       return '<div class="op-sb-row"><div class="op-sb-l"><span class="op-sb-v"><b>' + (x[1] == null ? '–' : x[1]) + '</b>' + (x[5] ? '<small>' + _esc(x[5]) + '</small>' : '') + '</span><span class="op-sb-bar"><i style="width:' + bar(x[3], tot) + '%"></i></span></div>' +
@@ -67,9 +67,9 @@ function renderOppTeam() {
   var years = {}; ms.forEach(function(m) { (years[m.Date.slice(0, 4)] = years[m.Date.slice(0, 4)] || []).push(m); });
   var Y = Object.keys(years).sort(), lastY = Y[Y.length - 1], lastW = years[lastY].filter(function(m) { return m.Result === 'W'; }).length;
   var chart = '<div class="op-card op-season"><div class="op-card-h"><h3>Season by season</h3><small>one square a game</small></div>' +
-    '<p class="op-sq-key" aria-hidden="true"><span><i class="W"></i>won</span><span><i class="L"></i>lost</span><span><i class="D"></i>drawn</span></p><ol class="op-sq">' +
+    '<p class="op-sq-key" aria-hidden="true"><span><i class="W"></i>won</span><span><i class="L"></i>lost</span><span><i class="D"></i>drawn or tied</span></p><ol class="op-sq">' +
     Y.map(function(y) { var g = years[y], w = g.filter(function(m) { return m.Result === 'W'; }).length, l = g.filter(function(m) { return m.Result === 'L'; }).length;
-      return '<li class="op-sq-row"><span class="op-sq-y">' + y + '</span><span class="op-sq-g" role="img" aria-label="' + y + ': won ' + w + ', lost ' + l + (g.length - w - l ? ', drawn ' + (g.length - w - l) : '') + '">' +
+      return '<li class="op-sq-row"><span class="op-sq-y">' + y + '</span><span class="op-sq-g" role="img" aria-label="' + y + ': won ' + w + ', lost ' + l + (g.length - w - l ? ', ' + drawnText(g) : '') + '">' +
         g.map(function(m) { return '<i class="' + (m.Result === 'W' || m.Result === 'L' ? m.Result : 'D') + '"></i>'; }).join('') + '</span><small>' + w + ' of ' + g.length + '</small></li>'; }).join('') + '</ol></div>';
   // ── key facts, all worked out from the games
   var facts = [], h = _opRec(ms.filter(function(m) { return m['Home/Away'] === 'Home'; })), a = _opRec(ms.filter(function(m) { return m['Home/Away'] === 'Away'; }));

@@ -33,7 +33,7 @@ function qxGames(q, but) {
   if (bf !== undefined && !no('bf')) add(function(m) { return !m.off && m.bf === bf; }, q.tgt || q.own && q.bf ? '' : { chase: 'chasing', set: 'batting first', defend: 'defending', bowlfirst: 'bowling first' }[q.situ] || (bf ? 'batting first' : 'chasing'));
   if (q.toss) add(function(m) { return m.toss === q.toss && !m.off; }, q.toss === 'W' ? 'toss won' : 'toss lost');
   if (q.res && q.res !== 'WL' && !no('res')) add(function(m) { return m.res === q.res; }, { W: 'in wins', L: 'in defeats', D: 'in draws', T: 'in ties', A: 'abandoned games' }[q.res]);
-  if (q.tgt) add(function(m) { return !m.off && !m.bf && qxHas(q.tgt.op, m.rc, q.tgt.n); }, 'chasing ' + qxOpWords(q.tgt));
+  if (q.tgt) add(function(m) { return !m.off && !m.bf && qxHas(q.tgt.op, m.rc + 1, q.tgt.n); }, 'chasing ' + qxOpWords(q.tgt));
   if (q.own) add(function(m) { return !m.off && qxHas(q.own.op, m.rs, q.own.n) && (!q.allout || m.wl >= 10); }, (q.allout ? 'all out for ' : q.bf ? 'defending ' : 'when we score ') + qxOpWords(q.own));
   if (q.wx) { var W = QX.wx || {}; add(function(m) { var g = W[m.k]; return !!g && QX_WXT[q.wx][1](g); }, QX_WXT[q.wx][0]); }
   if (q.withP) add(function(m) { return q.withSet.has(m.k) === !q.withNot; }, (q.withNot ? 'without ' : 'when ') + q.withP + (q.withNot ? '' : q.withWords || ' plays'));
