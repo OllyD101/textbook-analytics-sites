@@ -215,6 +215,7 @@ def notify(game, evs):
     return delivered(msg), msg
 
 
+from supabase_key import key_headers  # noqa: E402
 from notify import delivered  # noqa: E402,F401  (did that send reach anyone?)
 
 
@@ -225,7 +226,8 @@ def alert_baseline(row):
 
 def _rest(path, key):
     req = urllib.request.Request(path)
-    req.add_header("apikey", key); req.add_header("Authorization", "Bearer " + key)
+    for h, v in key_headers(key).items():
+        req.add_header(h, v)
     return req
 
 
@@ -365,7 +367,7 @@ def save(rows):
     from run import no_markup    # names typed by any club's scorer: no markup reaches the site (see run.no_markup)
     body = [{"game_key": r["key"], "data": no_markup(r), "updated_at": r["updated"]} for r in rows]
     req = urllib.request.Request(url + "/rest/v1/live_scores?on_conflict=game_key", data=json.dumps(body).encode(), method="POST")
-    for h, v in (("apikey", key), ("Authorization", "Bearer " + key), ("Content-Type", "application/json"),
+    for h, v in (*key_headers(key).items(), ("Content-Type", "application/json"),
                  ("Prefer", "resolution=merge-duplicates,return=minimal")):
         req.add_header(h, v)
     try:

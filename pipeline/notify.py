@@ -18,14 +18,16 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from supabase_key import key_headers  # noqa: E402
 
 
 def _supabase(method, path, body=None):
     url, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_KEY"]
     req = urllib.request.Request(url + "/rest/v1/" + path, method=method,
                                  data=json.dumps(body).encode() if body is not None else None)
-    req.add_header("apikey", key)
-    req.add_header("Authorization", "Bearer " + key)
+    for h, v in key_headers(key).items():
+        req.add_header(h, v)
     req.add_header("Content-Type", "application/json")
     with urllib.request.urlopen(req, timeout=20) as r:
         raw = r.read()

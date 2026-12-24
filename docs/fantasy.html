@@ -28,11 +28,11 @@
 <meta name="apple-mobile-web-app-title" content="Hessle Fantasy">
 <link rel="stylesheet" href="fonts/fonts.css">
 <script>
-// ── Connect to Supabase: paste the Project URL and the anon/public key here.
+// ── Connect to Supabase: paste the Project URL and the publishable key (sb_publishable_...) here.
 // Leave both empty to run the demo (the 2026 season replayed, nothing saved online).
 window.FANTASY_CONFIG = {
   supabaseUrl: 'https://jsnjgqhkicsyjvwvazah.supabase.co',
-  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzbmpncWhraWNzeWp2d3ZhemFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyNzI2MTcsImV4cCI6MjEwNzg0ODYxN30.R4BNMVn4yseMHcdL40FvaKTtAGvjo3f9pymjNUU5sMU'
+  supabaseAnonKey: 'sb_publishable_USgXnIdIfYaxxczewEUPNw_j8eGWavx'
 };
 </script>
 <style>
@@ -1047,7 +1047,7 @@ async function runCheck() {
   const line = (ok, text, fix) => out.push(`<div style="margin-top:8px"><strong style="color:${ok === true ? '#7fd6a0' : ok === false ? '#f08a92' : '#8db8f2'}">${ok === true ? '✓' : ok === false ? '✗' : '!'}</strong> ${text}${fix ? `<div class="hint" style="margin-left:18px">${fix}</div>` : ''}</div>`);
   const show = () => box.innerHTML = '<div class="card" style="padding:10px 12px;margin-top:10px;font-size:.88rem">' + out.join('') + '</div>';
   out.push('<em class="muted">Checking…</em>'); show(); out.length = 0;
-  const get = async (path) => { const r = await withTimeout(fetch(cfg.supabaseUrl + path, { headers: { apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey } }), 15, 'Supabase'); let body = null; try { body = await r.json(); } catch (e) {} return { status: r.status, body }; };
+  const get = async (path) => { const r = await withTimeout(fetch(cfg.supabaseUrl + path, { headers: { apikey: cfg.supabaseAnonKey } }), 15, 'Supabase'); let body = null; try { body = await r.json(); } catch (e) {} return { status: r.status, body }; };
   line(!!window.supabase, window.supabase ? 'Sign-in library loaded' : 'Sign-in library didn\u2019t load', 'Something stopped the site\u2019s sign-in file loading (an ad blocker or work network?). Try another browser or network.');
   try {
     const st = await get('/auth/v1/settings');
@@ -1701,7 +1701,7 @@ const FANTASY_ONLY = { xis: [], results: false, stream: false, breaks: false, mi
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 function faRpc(fn, body) {
   const c = window.FANTASY_CONFIG;
-  return fetch(c.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: c.supabaseAnonKey, Authorization: 'Bearer ' + c.supabaseAnonKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  return fetch(c.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: c.supabaseAnonKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); });
 }
 const faTimeout = (p, ms, step) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(step + ' took too long')), ms))]);

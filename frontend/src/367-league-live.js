@@ -17,7 +17,7 @@ async function loadLeagueLive() {
   var ok = false;
   try {
     var r = await fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/live_scores?select=data,updated_at&updated_at=gte.' + encodeURIComponent(_todayStartIso()) + '&game_key=like.' + encodeURIComponent('L|*') + '&order=game_key.asc',
-      { headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey }, cache: 'no-store' });
+      { headers: { apikey: SITE_CONFIG.supabaseKey }, cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     var today = _lgToday();
     LG_LIVE = (await r.json()).map(function(x) { return _liveClean(x.data); }).filter(function(g) { return g && g.date === today && g.teams && g.key; });

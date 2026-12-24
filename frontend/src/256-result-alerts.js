@@ -14,7 +14,7 @@ function _b64ToBytes(b64) {
 }
 function _alertsRpc(fn, body) {
   return fetch(SITE_CONFIG.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST',
-    headers: { apikey: SITE_CONFIG.supabaseKey, Authorization: 'Bearer ' + SITE_CONFIG.supabaseKey, 'Content-Type': 'application/json' },
+    headers: { apikey: SITE_CONFIG.supabaseKey, 'Content-Type': 'application/json' },
     body: JSON.stringify(body) }).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); });
 }
 // Once a month, a phone with notifications on tells the list it's still in use: sign-ups unused for 12 months are
