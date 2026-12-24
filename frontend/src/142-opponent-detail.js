@@ -27,7 +27,7 @@ function openOppDetail(opponent) {
   document.getElementById('opp-detail-kpis').innerHTML=`
     <div class="kpi"><div class="kpi-val">${m.length}</div><div class="kpi-label">Played</div></div>
     <div class="kpi green"><div class="kpi-val">${wins}</div><div class="kpi-label">Won</div></div>
-    <div class="kpi red"><div class="kpi-val" style="color:var(--red)">${losses}</div><div class="kpi-label">Lost</div></div>
+    <div class="kpi red"><div class="kpi-val" style="color:var(--red-text)">${losses}</div><div class="kpi-label">Lost</div></div>
     <div class="kpi ${wp>=50?'amber':''}"><div class="kpi-val">${wp}%</div><div class="kpi-label">Win Rate</div></div>
     <div class="kpi blue"><div class="kpi-val">${avgS}</div><div class="kpi-label">Avg Scored</div></div>
     <div class="kpi"><div class="kpi-val">${avgC}</div><div class="kpi-label">Avg Conceded</div></div>

@@ -1000,6 +1000,7 @@ function renderTabs() {   // a row of tabs on a laptop; on a phone the same floa
   bar.querySelectorAll('button').forEach(function(b, i) { b.classList.toggle('active', i === at); if (i === at) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   var lens = bar.querySelector('.tb-lens'); lens.classList.toggle('off', at < 0); if (at >= 0) lens.style.transform = 'translateX(' + at * 100 + '%)';
   document.getElementById('ttl').textContent = VIEW === 'pack' ? 'Cards' : VIEW === 'col' && OTHER ? OTHER.name : (list.concat(more).find(function(x) { return x[0] === VIEW; }) || ['', 'Cards'])[1];
+  document.title = (VIEW === 'pack' ? 'The Hammers Collection' : document.getElementById('ttl').textContent + ' · The Hammers Collection') + ' · Hessle CC';
   document.getElementById('ptsChip').hidden = !ST || VIEW === 'how';
   if (ST) document.getElementById('pts').textContent = fmt(ST.pts);
   renderAccount();

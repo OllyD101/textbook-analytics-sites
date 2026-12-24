@@ -952,7 +952,7 @@ document.getElementById('acct');
 function render() {
   document.getElementById('acct').style.display = S.session && LIVE ? 'inline-block' : 'none';
   document.getElementById('more-btn').style.display = S.session && S.manager ? '' : 'none';
-  const app = document.getElementById('app'), title = document.getElementById('brand'); title.textContent = 'Fantasy Cricket'; document.body.classList.remove('has-save');
+  const app = document.getElementById('app'), title = document.getElementById('brand'); title.textContent = 'Fantasy Cricket'; document.title = 'Hessle CC Fantasy Cricket'; document.body.classList.remove('has-save');
   if (S.session) ls.set('hessle.fantasySeen', '1'); else if (S.authMode === 'signin' && !S.authTold && !ls.get('hessle.fantasySeen')) S.authMode = 'signup';   // someone new is shown Create account first
   if (!S.session || S.authMode === 'newpass') { app.innerHTML = authView(); renderTabbar([]); return; }
   if (!S.manager) { app.innerHTML = createTeamView(); renderTabbar([]); return; }
@@ -961,6 +961,7 @@ function render() {
   app.innerHTML = `<nav class="tabs" role="tablist">${tabs.map(([k, l]) => `<button class="tab ${S.view === k ? 'active' : ''}" role="tab" aria-selected="${S.view === k}" onclick="go('${k}')">${l}</button>`).join('')}</nav><section id="view"></section>`;
   renderTabbar(tabs);
   title.textContent = ['home', 'team'].includes(S.view) ? (S.adminFor || S.manager).team_name || 'My team' : { rules: 'How to play' }[S.view] || (tabs.find(x => x[0] === S.view) || [])[1];
+  if (S.view !== 'home') document.title = `${(tabs.find(x => x[0] === S.view) || ['', ''])[1]} · Hessle Fantasy`;   // the browser tab says where you are
   if (S.adminFor && !['team', 'transfers'].includes(S.view)) endAdminEdit(false);
   ({ home: homeView, team: teamView, transfers: teamView, points: pointsView, league: leagueView, awards: awardsView, rules: rulesView, admin: adminView })[S.view]();
 }

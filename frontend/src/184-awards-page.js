@@ -63,7 +63,7 @@ function renderAwards() {
     return '<tr>' +
       '<td><strong>' + medal + (i+1) + '</strong></td>' +
       '<td><strong><a class="player-link" data-player="' + r[0] + '" href="#" style="color:inherit;text-decoration:none">' + r[0] + '</a></strong></td>' +
-      '<td class="highlight" style="color:var(--accent)">' + r[1] + '</td>' +
+      '<td class="highlight" style="color:var(--red-text)">' + r[1] + '</td>' +
       '<td style="color:var(--muted)">' + rate + '%</td>' +
     '</tr>';
   }).join('');
@@ -118,7 +118,7 @@ function renderAwards() {
   var sortedMotmData = [...motm].sort(function(a,b){return a.Date<b.Date?1:-1;});
   motmLogBody.innerHTML = sortedMotmData.map(function(r, i){
     return '<tr class=\"clickable-row\" data-idx=\"'+i+'\">' +
-      '<td>'+r.Date+' <span style=\"font-size:.75rem;color:var(--accent)\">→</span></td>' +
+      '<td>'+r.Date+' <span style=\"font-size:.75rem;color:var(--red-text)\">→</span></td>' +
       '<td><span class=\"badge badge-'+xiClass(r.Team)+'\">'+r.Team+' XI</span></td>' +
       '<td>'+r.Opponent+'</td>' +
       '<td><strong>'+r.MOTM+'</strong></td>' +
