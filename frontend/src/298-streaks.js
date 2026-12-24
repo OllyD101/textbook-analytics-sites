@@ -17,7 +17,7 @@ function skOpen(i) {
   var s = SK_REG[i]; if (!s) return;
   var items = s.run.list.slice(s.run.a, s.run.b + 1), mo = {}, D = CRICKET_DATA;
   var matchOf = function(d, t) { return D.matches.find(function(m) { return m.Date === d && m.Team === t; }); };
-  var row = function(m, extra) { if (!m) return ''; return '<button class="sk-g" data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '"><span class="sk-g-d">' + _shortDate(m.Date) + '<small>' + _esc(m.Team) + ' XI · ' + (m['Home/Away'] === 'Home' ? 'home' : 'away') + '</small></span><span class="sk-g-o">' + _esc(m.Opponent) + '<small>' + (extra || _esc(_mcMargin(m) || '')) + '</small></span><b class="r-' + m.Result + '">' + (m.Result || '') + '</b></button>'; };
+  var row = function(m, extra) { if (!m) return ''; return '<button class="sk-g" data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '"><span class="sk-g-d">' + _shortDate(m.Date) + '<small>' + _esc(m.Team) + ' XI · ' + (m['Home/Away'] === 'Home' ? 'home' : 'away') + '</small></span><span class="sk-g-o">' + _esc(m.Opponent) + '<small>' + (extra || _esc(_mcMargin(m) || '')) + '</small></span><b class="r-' + m.Result + '">' + (resKey(m) || '') + '</b></button>'; };
   var body = '';
   if (s.kind === 'club') body = items.map(function(m) { return row(m); }).join('');
   else if (s.kind === 'weeks') {

@@ -19,9 +19,9 @@
   "active": true,
   "buttons": 16,
   "canvases": 0,
-  "chars": 7749,
+  "chars": 7753,
   "elements": 924,
-  "sha1": "30d2df042409"
+  "sha1": "7b6cfec685a9"
  },
  "bowling": {
   "active": true,
@@ -35,9 +35,9 @@
   "active": true,
   "buttons": 98,
   "canvases": 4,
-  "chars": 1326,
+  "chars": 1329,
   "elements": 9472,
-  "sha1": "a58788cd3a1b"
+  "sha1": "e0cfe7930dcc"
  },
  "compare": {
   "active": true,
@@ -163,9 +163,9 @@
   "active": true,
   "buttons": 18,
   "canvases": 0,
-  "chars": 1065,
+  "chars": 1064,
   "elements": 118,
-  "sha1": "fd24cdea9cda"
+  "sha1": "8a7d3546be4a"
  },
  "weather": {
   "active": true,

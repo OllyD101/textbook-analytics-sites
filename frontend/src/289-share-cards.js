@@ -47,7 +47,7 @@ async function makeProfileCard(player) {
   try { await document.fonts.load('600 100px "Barlow Condensed"'); await document.fonts.load('700 40px Inter'); } catch (e) {}
   var D = CRICKET_DATA, c = document.createElement('canvas'); c.width = 1080; c.height = 1350; var ctx = c.getContext('2d'), logo = await _logoImg();
   var bat = D.batting.filter(function(r) { return r.Batter === player; }), inns = bat.filter(_did), bowl = D.bowling.filter(function(r) { return r.Bowler === player; });
-  var runs = inns.reduce(function(a, r) { return a + r.Runs; }, 0), outs = inns.filter(function(r) { return !/not out|retired/i.test(r.Dismissal); }).length;
+  var runs = inns.reduce(function(a, r) { return a + r.Runs; }, 0), outs = inns.filter(function(r) { return !wasNotOut(r); }).length;
   var wk = bowl.reduce(function(a, r) { return a + (r.Wickets || 0); }, 0), bRuns = bowl.reduce(function(a, r) { return a + (r.Runs || 0); }, 0);
   var hs = inns.reduce(function(a, r) { return r.Runs > a.r ? { r: r.Runs, no: /not out/i.test(r.Dismissal) } : a; }, { r: 0 });
   var bb = bowl.reduce(function(a, r) { return (r.Wickets || 0) > a.w || ((r.Wickets || 0) === a.w && r.Runs < a.r) ? { w: r.Wickets || 0, r: r.Runs } : a; }, { w: 0, r: 999 });

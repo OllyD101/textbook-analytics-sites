@@ -395,7 +395,7 @@ function runStatQueryLeaderboard(cat) {
     } else if (measure.agg === 'goldenduck') {
       if (sqGoldenDuck(r)) a.value++;
     } else if (measure.agg === 'dismissal') {
-      if (r.Dismissal === measure.match) a.value++;
+      if (r.Dismissal === measure.match || (measure.key === 'notout' && wasNotOut(r))) a.value++;
     } else if (measure.agg === 'max') {
       if ((r[measure.field]||0) > a.value || (cat === 'partnerships' && (r[measure.field]||0) === a.value && r.Unbroken)) { a.value = r[measure.field]; a.maxUn = !!r.Unbroken; }
     } else if (measure.agg === 'bestbowl') {
@@ -522,7 +522,7 @@ function runStatQueryList(cat) {
   } else if (measure.agg === 'duck') {
     rows = rows.filter(r => r.Runs === 0 && !['not out','retired not out'].includes((r.Dismissal||'').toLowerCase()));
   } else if (measure.agg === 'dismissal') {
-    rows = rows.filter(r => r.Dismissal === measure.match);
+    rows = rows.filter(r => r.Dismissal === measure.match || (measure.key === 'notout' && wasNotOut(r)));
   } else if ((measure.agg === 'sum' || measure.agg === 'max') && !isNaN(minVal) && minVal > 0) {
     rows = rows.filter(r => (r[measure.field]||0) >= minVal);
   }
@@ -546,7 +546,7 @@ function runStatQueryList(cat) {
       <td>${r.Date}</td><td><span class="badge badge-${xiClass(r.Team)}">${r.Team}</span></td>
       <td style="cursor:pointer;color:var(--accent)" onclick="goToPlayer(${_jsArg(r.Batter)})">${r.Batter}</td>
       <td>${r.Opponent}</td><td>${r.Pos||'-'}</td>
-      <td class="highlight">${r.Runs}${r.Dismissal==='Not Out'?'*':''}</td>
+      <td class="highlight">${r.Runs}${wasNotOut(r)?'*':''}</td>
       <td>${r.Balls||'-'}</td><td>${typeof r.SR==='number'?r.SR.toFixed(1):'-'}</td>
       <td>${r.Dismissal}</td><td><span class="badge badge-${r['W/L']==='W'?'w':'l'}">${r['W/L']}</span></td>
     </tr>`).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">No results for this combination</td></tr>';

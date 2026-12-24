@@ -32,7 +32,7 @@ function _pf2Agg(p, keys, myGames) {
   CRICKET_DATA.batting.forEach(function(r) {
     if (r.Batter !== p || !inK(r)) return; a.keys.add(r.Date + '|' + r.Team);
     if (!_pf2N(r.Runs) || r.Dismissal === 'DNB') return;
-    var no = /not out|retired/i.test(r.Dismissal || '');
+    var no = wasNotOut(r);
     a.inn++; a.runs += r.Runs; if (!no) a.out++;
     if (r.Runs > a.hs || (r.Runs === a.hs && no)) { a.hs = r.Runs; a.hsNo = no; }
     if (r.Runs >= 100) a.h100++; else if (r.Runs >= 50) a.h50++;
@@ -400,7 +400,7 @@ function _pf2Compare(p) {
   var face = function(n, col) { var ph = photoFor(n); return '<span class="pf2-face" style="border-color:' + col + '">' + (ph ? '<img src="' + ph + '" alt="">' : '<b>' + _esc(n.split(/\s+/).map(function(w) { return w[0]; }).join('').slice(0, 2)) + '</b>') + '</span>'; };
   var pick = '<select data-pf2="cmp" aria-label="Compare with">' + mates.sort(function(a, b) { return a.n.localeCompare(b.n); }).map(function(m) { return '<option value="' + _esc(m.n) + '"' + (m.n === q ? ' selected' : '') + '>' + _esc(m.n) + '</option>'; }).join('') + '</select>';
   var head = '<section class="pf2-card pf2-cmp-head"><div class="pf2-cmp-p">' + face(p, '#e5484d') + '<div><b>' + _esc(p) + '</b><small>' + _pf2Role(A) + ' · ' + A.games + ' games</small></div></div>' +
-    '<div class="pf2-cmp-mid"><small>played together</small><b>' + tog.length + '</b><small>' + tw + ' won · ' + tl + ' lost' + (td ? ' · ' + td + ' drawn' : '') + '</small></div>' +
+    '<div class="pf2-cmp-mid"><small>played together</small><b>' + tog.length + '</b><small>' + tw + ' won · ' + tl + ' lost' + (td ? ' · ' + drawnText(tog.map(_pf2MatchOf).filter(Boolean)) : '') + '</small></div>' +
     '<div class="pf2-cmp-p pf2-cmp-r">' + face(q, '#5b93e8') + '<div><b>' + _esc(q) + '</b><small>' + _pf2Role(B) + ' · ' + B.games + ' games</small>' + pick + '</div></div></section>';
   var f1 = function(v) { return v == null ? '–' : v.toFixed(1); };
   var line = function(l, x, y, xs, ys, low) {

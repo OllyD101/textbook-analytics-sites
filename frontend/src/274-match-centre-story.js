@@ -16,6 +16,15 @@ function openMatchCentre(date, team, opp, tab) {
 }
 function _ini(n) { var p = String(n || '').split(' '); return p.length > 1 ? p[0][0] + ' ' + p.slice(1).join(' ') : n; }
 function _mcScore(r, w) { return typeof r === 'number' ? r + (w === 10 ? '' : '/' + (w == null ? '?' : w)) : '–'; }
+// A tie is stored as a draw with the scores level (the league gives them the same points), so say which it was
+function isTie(m) { return m.Result === 'T' || (m.Result === 'D' && typeof m['Runs Scored'] === 'number' && m['Runs Scored'] === m['Runs Conceded']); }
+function resKey(m) { return isTie(m) ? 'T' : m.Result; }
+function drawnText(ms) {   // "2 drawn", "1 tied", "1 tied, 2 drawn"
+  var t = ms.filter(isTie).length, d = ms.filter(function(m) { return m.Result === 'D'; }).length - ms.filter(function(m) { return m.Result === 'D' && isTie(m); }).length;
+  return [t ? t + ' tied' : '', d ? d + ' drawn' : ''].filter(Boolean).join(', ');
+}
+// Not out: "Not Out" and "Retired Not Out" (hurt, or chose to go off). Plain "Retired" is out: the scorecard counts it as a wicket.
+function wasNotOut(r) { return /^(retired )?not out$/i.test(r.Dismissal || ''); }
 function _mcMargin(m) {
   var us = m['Runs Scored'], th = m['Runs Conceded'], wl = m['Wickets Lost'], wt = m['Wickets Taken'], f = m['Bat/Field First'];
   var pl = function(n, w) { return 'by ' + n + ' ' + w + (n === 1 ? '' : 's'); };
@@ -136,7 +145,7 @@ function _mcStory(m, d) {
   var marg = _mcMargin(m);
   if (m.Result === 'W') S.push('<b>Hessle won ' + marg + '</b>' + (d.motm ? ', with ' + sdLink(d.motm) + ' named Man of the Match' : '') + '.');
   else if (m.Result === 'L') S.push('<b>' + them + ' won ' + marg + '</b>' + (d.motm ? '. Hessle’s Man of the Match was ' + sdLink(d.motm) : '') + '.');
-  else if (m.Result) S.push('<b>The game was ' + ({ D: 'drawn', T: 'tied', A: 'abandoned', C: 'cancelled' }[m.Result] || m.Result) + '.</b>');
+  else if (m.Result) S.push('<b>The game was ' + ({ D: 'drawn', T: 'tied', A: 'abandoned', C: 'cancelled' }[resKey(m)] || m.Result) + '.</b>');
   return S;
 }
 function _mcMoments(m, d) {

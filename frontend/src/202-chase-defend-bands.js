@@ -16,7 +16,7 @@ function openChaseBand(idx) {
       '<td>' + r.Date + '</td>' +
       '<td><span class="badge badge-' + xiClass(r.Team) + '">' + r.Team + ' XI</span></td>' +
       '<td>' + r.Opponent + '</td>' +
-      '<td><strong>' + (r['Runs Conceded']||0) + '</strong></td>' +
+      '<td><strong>' + r.Target + '</strong></td>' +
       '<td>' + (r['Runs Scored']||0) + '/' + (r['Wickets Lost']||0) + '</td>' +
       '<td><span class="badge badge-' + (r.Result==='W'?'w':'l') + '">' + (r.Result==='W'?'WIN':'LOSS') + '</span></td>' +
       '<td style="font-size:0.8rem;color:var(--muted)">' + margin + '</td>' +

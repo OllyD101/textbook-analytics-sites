@@ -19,7 +19,7 @@ function renderMilestoneTimeline() {
       date: r.Date, team: r.Team, opponent: r.Opponent, player: r.Batter,
       type: r.Runs >= 100 ? 'century' : 'fifty',
       label: r.Runs >= 100 ? 'Century' : 'Half-Century',
-      detail: r.Runs + (r.Dismissal === 'Not Out' ? '*' : '') + ' runs off ' + (r.Balls || '—') + ' balls',
+      detail: r.Runs + (wasNotOut(r) ? '*' : '') + ' runs off ' + (r.Balls || '—') + ' balls',
       sortVal: r.Runs
     });
   });
@@ -232,13 +232,13 @@ function renderRecentRecords() {
   addCumulative('Most Catches (career)', getSqFieldingRows(), function(r) { return r.Dismissal === 'Caught' ? 1 : 0; }, function(r) { return r.Fielder; });
   addCumulative('Most Run Outs (career)', CRICKET_DATA.fielding, function(r) { return r.Dismissal === 'Run Out' ? 1 : 0; }, function(r) { return r.Fielder; });
   addCumulative('Most Stumpings (career)', CRICKET_DATA.keeping, function(r) { return (r.Dismissal === 'Stumped' || r.Dismissal === 'Stumping') ? 1 : 0; }, function(r) { return r.Keeper; });
-  addCumulative('Most Not Outs (career)', bat, function(r) { return r.Dismissal === 'Not Out' ? 1 : 0; }, function(r) { return r.Batter; });
+  addCumulative('Most Not Outs (career)', bat, function(r) { return wasNotOut(r) ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Maidens (career)', bowl, function(r) { return r.Maidens || 0; }, function(r) { return r.Bowler; });
   addCumulative('Most Innings Played (batting)', bat, function() { return 1; }, function(r) { return r.Batter; });
   addCumulative('Most Spells Bowled', bowl, function() { return 1; }, function(r) { return r.Bowler; });
   addCumulative('Most Fielding Dismissals (career)', getSqFieldingRows(), function() { return 1; }, function(r) { return r.Fielder; });
   addCumulative('Most Overs Bowled (career)', bowl, function(r) { return oversToBalls(r.Overs); }, function(r) { return r.Bowler; }, false, ballsToOvers);
-  addCumulative('Most Ducks', bat, function(r) { return (r.Runs === 0 && r.Dismissal !== 'Not Out') ? 1 : 0; }, function(r) { return r.Batter; });
+  addCumulative('Most Ducks', bat, function(r) { return (r.Runs === 0 && !wasNotOut(r)) ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Times Out LBW', bat, function(r) { return r.Dismissal === 'LBW' ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Times Bowled (dismissal)', bat, function(r) { return r.Dismissal === 'Bowled' ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Times Out Caught (batting)', bat, function(r) { return r.Dismissal === 'Caught' ? 1 : 0; }, function(r) { return r.Batter; });
@@ -303,7 +303,7 @@ function renderRecentRecords() {
   }
 
 
-  addRate('Best Batting Average', bat, function(r) { return r.Runs; }, function(r) { return r.Dismissal === 'Not Out' ? 0 : 1; },
+  addRate('Best Batting Average', bat, function(r) { return r.Runs; }, function(r) { return wasNotOut(r) ? 0 : 1; },
     function(r) { return r.Batter; }, 10, true, function(v) { return v.toFixed(1); });
   addRate('Best Strike Rate', bat.filter(realBalls), function(r) { return r.Runs; }, function(r) { return r.Balls; },
     function(r) { return r.Batter; }, 10, true, function(v) { return (v * 100).toFixed(1); });
@@ -315,7 +315,7 @@ function renderRecentRecords() {
   // ── Single-match / single-innings records ────────────────
   addSingleEvent('Highest Individual Score', bat,
     function(r) { return r.Runs; }, function(r) { return r.Batter; },
-    function(r) { return r.row.Runs + (r.row.Dismissal === 'Not Out' ? '*' : ''); },
+    function(r) { return r.row.Runs + (wasNotOut(r.row) ? '*' : ''); },
     function(row) { return 'vs ' + row.Opponent; });
 
   addSingleEvent('Best Bowling Figures', bowl,
@@ -444,7 +444,7 @@ function renderRecords() {
   // Highest individual score
   (function(){
     const sortedInn = [...bat].sort((a,b)=>b.Runs-a.Runs); const top = sortedInn[0];
-    if (top) records.push({label:'Highest Individual Score', value:top.Runs, who:top.Batter, detail:'vs '+top.Opponent+' \u00b7 '+top.Date, colour:'amber', board: sortedInn.slice(0,10).map(r=>({player:r.Batter,value:r.Runs+(r.Dismissal==='Not Out'?'*':''),detail:'vs '+r.Opponent+' \u00b7 '+r.Date}))});
+    if (top) records.push({label:'Highest Individual Score', value:top.Runs, who:top.Batter, detail:'vs '+top.Opponent+' \u00b7 '+top.Date, colour:'amber', board: sortedInn.slice(0,10).map(r=>({player:r.Batter,value:r.Runs+(wasNotOut(r)?'*':''),detail:'vs '+r.Opponent+' \u00b7 '+r.Date}))});
   })();
 
   // Most 50s

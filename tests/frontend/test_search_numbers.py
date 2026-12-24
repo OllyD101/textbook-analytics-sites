@@ -68,7 +68,7 @@ WHERE = [
     ('on sundays', lambda m: day(m).weekday() == 6), ('on saturdays', lambda m: day(m).weekday() == 5),
     ('when batting first', lambda m: m['Bat/Field First'] == 'Bat'), ('when chasing', lambda m: m['Bat/Field First'] != 'Bat'),
     ('in wins', lambda m: m['Result'] == 'W'), ('in defeats', lambda m: m['Result'] == 'L'),
-    ('when chasing over 200', lambda m: m['Bat/Field First'] != 'Bat' and m['Runs Conceded'] > 200), ('when we score 200 or more', lambda m: m['Runs Scored'] >= 200),
+    ('when chasing over 200', lambda m: m['Bat/Field First'] != 'Bat' and m['Runs Conceded'] + 1 > 200), ('when we score 200 or more', lambda m: m['Runs Scored'] >= 200),
 ] + [(f'in {w}', lambda m, n=n: day(m).month == n) for n, w in MONTHS.items()]
 
 

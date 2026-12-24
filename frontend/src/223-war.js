@@ -63,13 +63,13 @@ function computeWarForScope(yearFilter, team) {
   // pure strike-rate lens can't see. Replacement-level batters are dismissed
   // MORE often per ball than average (mirroring replacement economy being
   // worse than average), not less.
-  var totalDismissalsBat = timed.reduce(function(s,r){return s+(r.Dismissal!=='Not Out'?1:0);}, 0);
+  var totalDismissalsBat = timed.reduce(function(s,r){return s+(!wasNotOut(r)?1:0);}, 0);
   var replacementDismissalRate = totalBallsBat > 0 ? (totalDismissalsBat / totalBallsBat) * 1.30 : 0;
 
   // Innings with no balls written down are taken as scored at the team's average pace, which cancels the pace out and leaves runs and
   // how often a batter was out. An average batter comes out the same either way.
   var allRuns = bat.reduce(function(s,r){return s+r.Runs;}, 0);
-  var replacementOutsPerRun = allRuns > 0 ? bat.filter(function(r){return r.Dismissal!=='Not Out';}).length / allRuns * 1.30 : 0;
+  var replacementOutsPerRun = allRuns > 0 ? bat.filter(function(r){return !wasNotOut(r);}).length / allRuns * 1.30 : 0;
 
   var totalRunsBowl = bowl.reduce(function(s,r){return s+(r.Runs||0);}, 0);
   var totalBallsBowl = bowl.reduce(function(s,r){return s+oversToBalls(r.Overs);}, 0);
@@ -127,7 +127,7 @@ function computeWarForScope(yearFilter, team) {
     if (!batStats[r.Batter]) batStats[r.Batter] = {runs:0, balls:0, outs:0};
     batStats[r.Batter].runs += r.Runs;
     batStats[r.Batter].balls += r.Balls;
-    if (r.Dismissal !== 'Not Out') batStats[r.Batter].outs += 1;
+    if (!wasNotOut(r)) batStats[r.Batter].outs += 1;
   });
   var bRAR = {};
   Object.keys(batStats).forEach(function(p) {
@@ -137,7 +137,7 @@ function computeWarForScope(yearFilter, team) {
     bRAR[p] = srRAR + wicketPreservation;
   });
   untimed.forEach(function(r) {
-    var outs = r.Dismissal === 'Not Out' ? 0 : 1;
+    var outs = wasNotOut(r) ? 0 : 1;
     bRAR[r.Batter] = (bRAR[r.Batter] || 0) + r.Runs * 0.30 + (replacementOutsPerRun * r.Runs - outs) * runsPerWicket;
   });
 

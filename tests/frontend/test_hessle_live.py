@@ -364,7 +364,8 @@ def test_h2h_counts_match_matches_page(browser, site_url):
     d = h2h_data(page, opp + " CC", "1st", FUTURE_ISO)
     want = page.evaluate("""([o]) => { const f = ms => { const r = {W: 0, L: 0, D: 0, n: ms.length}; ms.forEach(m => { if (r[m.Result] != null) r[m.Result]++; }); return r; };
       const ms = CRICKET_DATA.matches.filter(m => m.Opponent === o); return {all: f(ms), xi: f(ms.filter(m => m.Team === '1st')), last: ms.map(m => m.Date).sort().pop()}; }""", [opp])
-    assert d["allXIs"] == want["all"] and d["thisXI"] == want["xi"] and d["allXIs"]["n"] > 0
+    games = lambda r: {k: r[k] for k in "WLDn"}
+    assert games(d["allXIs"]) == want["all"] and games(d["thisXI"]) == want["xi"] and d["allXIs"]["n"] > 0
     assert d["last"]["Date"] == want["last"]
     # the tab renders the same numbers
     page.evaluate("""([o]) => { LIVE_SCORES = [{key: '01/01/2099|1st', team: '1st', opponent: o + ' CC', home: true, status: 'live', updated: new Date().toISOString(), innings: [], sheet: []}];

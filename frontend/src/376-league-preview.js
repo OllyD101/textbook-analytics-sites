@@ -87,7 +87,7 @@ function _lpvDivision(xi, Y, py, F) {
     '<p class="lpv-count"><b>' + rows.length + '</b><small>teams' + (fresh ? ' · ' + fresh + ' new' : '') + '</small></p></div>' +
     '<p class="lpv-note">Last season’s finish in the corner, our ' + _esc(py) + ' results against them as dots. Tap a club for its preview.</p>' +
     '<div class="lpv-grid">' + _LPV.list.map(function(t, i) { return _lpvTile(t, i, xi, py); }).join('') + '</div>' +
-    '<p class="lpv-key" aria-hidden="true"><span><i class="W"></i>we won</span><span><i class="L"></i>we lost</span><span><i></i>drawn or no result</span></p></section>';
+    '<p class="lpv-key" aria-hidden="true"><span><i class="W"></i>we won</span><span><i class="L"></i>we lost</span><span><i></i>drawn, tied or no result</span></p></section>';
 }
 function _lpvWas(L, xi, py) { return !L ? '' : L.xi === xi ? _lgOrd(L.pos) + ' last season' : _lgOrd(L.pos) + ' in ' + _lpvDivName(L.xi, py); }
 function _lpvTile(t, i, xi, py) {
@@ -98,7 +98,7 @@ function _lpvTile(t, i, xi, py) {
   var inner = badge + dots + _lgCrest(t.r) + '<span class="lpv-tn">' + _esc(t.name) + '</span>' + from;
   if (t.r.isHessle) return '<div class="lpv-tile me">' + inner + '</div>';
   var said = function(k, w) { var n = res.filter(function(x) { return x === k; }).length; return n ? n + ' ' + w : ''; };
-  var v = [said('W', 'won'), said('L', 'lost'), said('D', 'drawn')].filter(Boolean).join(', ');
+  var v = [said('W', 'won'), said('L', 'lost'), said('D', 'drawn or tied')].filter(Boolean).join(', ');
   var label = t.name + ': ' + (L ? _lpvWas(L, xi, py) : 'new to our divisions') + (v ? '. In ' + py + ' we ' + v + ' against them' : '') + '. Open its preview';
   return '<button type="button" class="lpv-tile" data-lpv="' + i + '" aria-label="' + _esc(label) + '" aria-haspopup="dialog">' + inner + '</button>';
 }
@@ -133,7 +133,7 @@ function lpvOpen(i, btn) {
   var boxes = '';
   if (t.ours && t.ours.n) {
     var c = t.ours.rec;
-    boxes = box('Our ' + xi + ' XI v them', '<b><span class="w">' + c.W + '</span>–<span class="l">' + c.L + '</span></b>' + (c.D ? '<small> · ' + c.D + ' drawn</small>' : '')) +
+    boxes = box('Our ' + xi + ' XI v them', '<b><span class="w">' + c.W + '</span>–<span class="l">' + c.L + '</span></b>' + (c.D ? '<small> · ' + c.D + ' drawn or tied</small>' : '')) +
       box('In ' + py, t.ours.last.length ? '<ul class="lpv-res">' + t.ours.last.map(function(m) {
         var k = m.Result === 'W' ? 'Won' : m.Result === 'L' ? 'Lost' : 'No result', mg = m.Result === 'W' || m.Result === 'L' ? _mcMargin(m) : '';
         return '<li class="' + _esc(m.Result) + '">' + k + (mg ? ' ' + _esc(mg) : '') + ', ' + _esc(String(m['Home/Away'] || '').toLowerCase()) + '</li>';
