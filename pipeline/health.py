@@ -5,6 +5,7 @@
 - In season, no fixtures in docs/fixtures.csv for this year: the live check, match-day alerts and this one need them.
 - Result alerts that reached nobody and are waiting to be sent again.
 - With --live (hourly on match days): today's live scores have stopped updating, said the same day.
+- The website's own Supabase key no longer opens live scores, the games or sign-in.
 - Notification sign-ups unused for 12 months are cleared out (docs/privacy.html promises it).
 - After 50 days with no commits (the off season), it says so, so the workflow can make a keep-alive commit:
   GitHub switches off a public repository's scheduled jobs after 60 days without one.
@@ -15,6 +16,7 @@ Prints one line per problem and writes them to health.txt (empty when all's well
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.parse
@@ -24,6 +26,8 @@ from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from supabase_key import key_headers  # noqa: E402
 
 
 def _d(d):
@@ -90,10 +94,39 @@ def _supabase(method, path):
     if not url or not key:
         return None
     req = urllib.request.Request(f"{url}/rest/v1/{path}", method=method)
-    req.add_header("apikey", key); req.add_header("Authorization", "Bearer " + key)
+    for h, v in key_headers(key).items():
+        req.add_header(h, v)
     with urllib.request.urlopen(req, timeout=20) as r:
         body = r.read()
         return json.loads(body) if body else []
+
+
+SITE_KEYS = ("frontend/src/247-site-settings.js", "docs/fantasy.html", "docs/cards.html")
+
+
+def site_keys():
+    """The key each page shows Supabase: public, and the same everywhere"""
+    out = {}
+    for p in SITE_KEYS:
+        with open(os.path.join(ROOT, p), encoding="utf-8") as f:
+            out[p] = re.findall(r"'(sb_publishable_[\w-]+)'", f.read())
+    return out
+
+
+def check_site_key():
+    """Does the website's own key still open the public tables and the sign-in service?"""
+    url = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
+    if not url:
+        return []
+    for key in sorted({k for ks in site_keys().values() for k in ks}):
+        for what, path in (("live scores", "/rest/v1/live_scores?select=game_key&limit=1"), ("fantasy players", "/rest/v1/fantasy_players?select=name&limit=1"),
+                           ("card collections", "/rest/v1/cards_collections?select=user_id&limit=1"), ("sign-in", "/auth/v1/settings")):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url + path, headers={"apikey": key}), timeout=20):
+                    pass
+            except Exception as e:
+                return [f"The website's Supabase key didn't work for {what} ({e}). Visitors may not see live scores or be able to sign in."]
+    return []
 
 
 def _live_rows(since):
@@ -137,6 +170,7 @@ def check():
             problems += missing_live(games, rows, today)
     except Exception as e:
         problems.append(NO_READ.format(e))
+    problems += check_site_key()
     try:
         cutoff = (datetime.now(timezone.utc) - timedelta(days=365)).isoformat()
         if _supabase("DELETE", "push_subscriptions?" + urllib.parse.urlencode({"last_seen": "lt." + cutoff})) is not None:

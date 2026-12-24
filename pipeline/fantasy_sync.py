@@ -2,7 +2,7 @@
 
 Needs two settings in GitHub (Settings > Secrets and variables > Actions):
   Variable  SUPABASE_URL          e.g. https://abcdxyz.supabase.co
-  Secret    SUPABASE_SERVICE_KEY  the service_role key (never put this anywhere else)
+  Secret    SUPABASE_SERVICE_KEY  a secret key, sb_secret_... (never put this anywhere else)
 
 What it does each run
   1. Players, positions and prices: worked out from the data, then pipeline/fantasy/positions.csv
@@ -21,6 +21,7 @@ import urllib.request
 from datetime import date
 
 import fantasy
+from supabase_key import key_headers
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OVERRIDES = os.path.join(HERE, 'fantasy', 'positions.csv')
@@ -32,7 +33,7 @@ class Supabase:
         self.key = key
 
     def _req(self, method, path, body=None, prefer=None):
-        headers = {'apikey': self.key, 'Authorization': 'Bearer ' + self.key, 'Content-Type': 'application/json',
+        headers = {**key_headers(self.key), 'Content-Type': 'application/json',
                    'User-Agent': 'HessleCC-fantasy-sync'}
         if prefer:
             headers['Prefer'] = prefer

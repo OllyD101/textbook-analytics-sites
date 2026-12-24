@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from league_games import _innings, _int  # noqa: E402
 from run import load_json, no_markup  # noqa: E402
+from supabase_key import key_headers  # noqa: E402
 import wincast  # noqa: E402
 
 
@@ -153,7 +154,7 @@ def changed(rows, prev):
 
 def _rest(path, key, data=None, method="GET", prefer=None):
     req = urllib.request.Request(path, data=data, method=method)
-    for h, v in (("apikey", key), ("Authorization", "Bearer " + key), ("Content-Type", "application/json")):
+    for h, v in (*key_headers(key).items(), ("Content-Type", "application/json")):
         req.add_header(h, v)
     if prefer:
         req.add_header("Prefer", prefer)

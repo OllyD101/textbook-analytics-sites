@@ -7,6 +7,6 @@ var SITE_CONFIG = {
   vapidKey: 'BPrz_EhtZspc9epU4prXWdFg54UyrRwfxBf1nT9U5L85PybXpHeVKLLfr5j4Dmpb7yJ4OJ8kLDzgh7pcn_VbLcA',
   // The club's Supabase project (same public details as fantasy.html): fantasy standings and the alerts sign-up list
   supabaseUrl: 'https://jsnjgqhkicsyjvwvazah.supabase.co',
-  supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzbmpncWhraWNzeWp2d3ZhemFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyNzI2MTcsImV4cCI6MjEwNzg0ODYxN30.R4BNMVn4yseMHcdL40FvaKTtAGvjo3f9pymjNUU5sMU'
+  supabaseKey: 'sb_publishable_USgXnIdIfYaxxczewEUPNw_j8eGWavx'
 };
 
