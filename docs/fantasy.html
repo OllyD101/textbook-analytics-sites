@@ -519,6 +519,10 @@ section.card,.tf .card{padding:16px;}
   #savebar{bottom:calc(88px + env(safe-area-inset-bottom,0px));} .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));}
 }
 @media (max-width:350px){ .kps .kp{padding-left:9px;padding-right:6px;} .kps .kp b{font-size:1.2rem;} .tabbar button{letter-spacing:-.3px;} }   /* the narrowest phones: £100.0m and Transfers have to fit */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.start{padding-bottom:4px!important;margin-bottom:14px}.start button.stp{display:flex;gap:14px;align-items:flex-start;width:100%;padding:14px 0;border:0;border-top:1px solid var(--border);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.start .stp:disabled{cursor:default}
+.stp i{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #4a5563;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:var(--muted)}.stp.now i{background:#e8edf5;border-color:#e8edf5;color:#12161c}.stp.done i{background:#2f8f5b;border-color:#2f8f5b;color:#fff}.stp b,.stp small{display:block}.stp b{font-size:1rem}.stp.done b{color:var(--muted)}.stp small{margin-top:3px;font-size:.88rem;line-height:1.45;color:var(--muted)}
+.start-f{display:flex;gap:8px;padding:12px 0;border-top:1px solid var(--border)}.start-f .btn{flex:1}.fh-b.one{grid-template-columns:minmax(0,1fr)}.filled{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px 14px}.filled p{flex:1;margin:0;font-size:.9rem;line-height:1.45}
 </style>
 <script>
 // Visitor counts (GoatCounter, free, no cookies), the same account as the stats site. Only the real address counts:
@@ -949,6 +953,7 @@ function render() {
   document.getElementById('acct').style.display = S.session && LIVE ? 'inline-block' : 'none';
   document.getElementById('more-btn').style.display = S.session && S.manager ? '' : 'none';
   const app = document.getElementById('app'), title = document.getElementById('brand'); title.textContent = 'Fantasy Cricket'; document.body.classList.remove('has-save');
+  if (S.session) ls.set('hessle.fantasySeen', '1'); else if (S.authMode === 'signin' && !S.authTold && !ls.get('hessle.fantasySeen')) S.authMode = 'signup';   // someone new is shown Create account first
   if (!S.session || S.authMode === 'newpass') { app.innerHTML = authView(); renderTabbar([]); return; }
   if (!S.manager) { app.innerHTML = createTeamView(); renderTabbar([]); return; }
   const tabs = [['home', 'Home'], ['team', S.adminFor ? 'Editing team' : 'Team'], ['transfers', 'Transfers'], ['points', 'Points'], ['league', 'League'], ['awards', 'Awards'], ['rules', 'Rules']].concat(S.isAdmin ? [['admin', 'Admin']] : []);
@@ -1041,7 +1046,7 @@ function authView() {
       ${LIVE ? '<div id="diag"></div>' : ''}
     </section></div>`;
 }
-function authMode(m) { S.authMode = m; render(); }
+function authMode(m) { S.authMode = m; S.authTold = true; render(); }
 async function runCheck() {
   const box = document.getElementById('diag'), cfg = window.FANTASY_CONFIG, out = [];
   const line = (ok, text, fix) => out.push(`<div style="margin-top:8px"><strong style="color:${ok === true ? '#7fd6a0' : ok === false ? '#f08a92' : '#8db8f2'}">${ok === true ? '✓' : ok === false ? '✗' : '!'}</strong> ${text}${fix ? `<div class="hint" style="margin-left:18px">${fix}</div>` : ''}</div>`);
@@ -1051,7 +1056,7 @@ async function runCheck() {
   line(!!window.supabase, window.supabase ? 'Sign-in library loaded' : 'Sign-in library didn\u2019t load', 'Something stopped the site\u2019s sign-in file loading (an ad blocker or work network?). Try another browser or network.');
   try {
     const st = await get('/auth/v1/settings');
-    if (st.status === 401 || st.status === 403) line(false, 'Supabase rejected the page\u2019s key', 'Copy the anon public key again from Supabase (Project Settings → API) into fantasy.html. If your project only offers new “publishable” keys, send me that one.');
+    if (st.status === 401 || st.status === 403) line(false, 'Supabase rejected the page\u2019s key', 'Copy the publishable key again from Supabase (Settings → API Keys) into fantasy.html.');
     else if (st.status !== 200) line(false, 'Supabase answered with an error (' + st.status + ')', 'Check the Project URL in fantasy.html, and that the project isn\u2019t paused in Supabase.');
     else {
       line(true, 'Supabase is reachable and accepted the key');
@@ -1132,7 +1137,7 @@ async function doCreate() {
   const tn = document.getElementById('tn').value.trim(), mn = document.getElementById('mn').value.trim(), err = document.getElementById('ferr');
   if (tn.length < 2) { err.textContent = 'Give your team a name (at least 2 characters).'; document.getElementById('tn').focus(); return; }
   if (!mn) { err.textContent = 'Add your name, so people know whose team it is.'; document.getElementById('mn').focus(); return; }
-  try { S.manager = await API.createManager(tn, mn); S.entries = []; resetDraft(); S.view = 'transfers'; render(); } catch (e) { err.textContent = e.message; }
+  try { S.manager = await API.createManager(tn, mn); S.entries = []; resetDraft(); S.view = 'home'; render(); } catch (e) { err.textContent = e.message; }
 }
 
 // ---------------------------------------------------------------- my team
@@ -1178,7 +1183,7 @@ function teamView() {
   if (S.view === 'transfers') { setTeamView(teamTop(ng) + transfersHTML(st) + saveBar(st)); return; }
   const [num, unit] = countdown(ng.deadline).split(' ')[0].match(/(\d+)(\D+)/)?.slice(1) || ['', ''];
   const state = !st.n ? 'Pick your 14 players.' : st.changed ? 'You have unsaved changes.' : st.errs.length ? esc(st.errs[0]) : 'Your team is set.';
-  setTeamView(`${teamTop(ng)}<div class="teamg">
+  setTeamView(`${teamTop(ng)}${filledNote(st)}<div class="teamg">
     <section class="pitchc"><div class="pstrip">${num ? `<b class="pcd">${num}${unit}</b>` : ''}<div class="pst"><b>until Gameweek ${gwNumber(ng.gw)} locks</b><span>${fmtDeadline(ng.deadline)}. ${state}</span></div><div class="pbank"><span>In the bank</span><b class="${st.left < 0 ? 'bad' : ''}">${money(st.left)}</b></div></div>
       ${groundHTML()}${sheetHTML()}</section>
     <div class="tside">${subsHTML()}${chipsHTML(st)}
@@ -1293,6 +1298,7 @@ async function homeView() {
   const high = lastAll.length ? Math.max(...lastAll.map(x => x.points)) : null, n0 = x => Number(x).toLocaleString('en-GB');
   // the headline: is the team ready, and how long is left
   let kick = 'Season finished', head = 'That’s the season done', text = 'Check the League for the final table.', btns = `<button class="btn btn-red" onclick="go('league')">Final table</button><button class="btn" onclick="go('awards')">Awards</button>`;
+  let solo = false;
   if (ng) {
     const st = teamState(ng), days = Math.floor((new Date(ng.deadline) - API.now()) / 864e5), left = days > 0 ? plural(days, 'day') : countdown(ng.deadline), free = Math.max(0, RULES.freeTransfers - st.ti.changes);
     kick = `Gameweek ${gwNumber(ng.gw)} · locks ${fmtDeadline(ng.deadline)}`;
@@ -1302,12 +1308,12 @@ async function homeView() {
     else if (st.changed) { head = 'Your changes aren’t saved'; text = st.errs[0] ? esc(st.errs[0]) : `Save them before it locks, in ${left}.`; btns = `<button class="btn btn-red" onclick="go('team')">Review and save</button><button class="btn" onclick="resetDraft();go('home')">Undo changes</button>`; }
     else if (st.errs.length) { head = 'Your team needs a change'; text = esc(st.errs[0]); }
     else { head = `Team set, ${left} to go`; text = `${esc(S.draft.captain)} is captain. ${st.ti.first ? 'Transfers are free until your first deadline.' : `You have ${plural(free, 'free transfer')} and ${money(st.left)} in the bank.`}`; }
-    if (st.n < 14) btns = `<button class="btn btn-red" onclick="go('transfers')">Pick your players</button><button class="btn" onclick="go('rules')">How to play</button>`;
+    if (st.n < 14) { solo = true; btns = `<button class="btn btn-red" onclick="fillTeam()">${st.n ? 'Fill the rest for me' : 'Fill a team for me'}</button><button class="btn" onclick="go('transfers')">${st.n ? 'Carry on picking' : 'I’ll pick my own'}</button>`; }
   }
   const cap = ng && S.draft.captain, ph = cap && (S.photos || {})[cap], gap = idx > 0 ? rows[idx - 1].total - me.total : rows[1] ? me.total - rows[1].total : null;
   const hero = `<section class="fh ${ph ? 'cut' : ''}">${ph ? `<img class="fh-p" src="players/${esc(ph)}" alt="${esc(cap)}">` : ''}<div class="fh-t"><div class="fh-k">${kick}</div><h2>${head}</h2><p>${text}</p></div>
     <div class="kps">${kpi('Season', n0(me.total || 0), 'points')}${kpi('League', me.total ? ordinal(me.position) : '–', rows.length ? `of ${rows.length} teams` : 'position')}${me.total && gap != null ? kpi(idx > 0 ? 'Next place' : 'Lead', gap ? n0(gap) : 'Level', gap ? (idx > 0 ? 'points away' : 'points clear') : 'on points') : kpi('Next place', '–', 'after Saturday')}</div>
-    <div class="fh-b">${btns}</div>${LIVE && S.session && ng ? `<button type="button" class="remind ${S.reminders ? 'on' : ''}" onclick="toggleFantasyReminders(this)">${S.reminders ? '🔔 Reminders on' : '🔔 Remind me before it locks'}</button>` : ''}</section>`;
+    <div class="fh-b ${solo ? 'one' : ''}">${btns}</div>${LIVE && S.session && ng && !startSteps(ng).length ? `<button type="button" class="remind ${S.reminders ? 'on' : ''}" onclick="toggleFantasyReminders(this)">${S.reminders ? '🔔 Reminders on' : '🔔 Remind me before it locks'}</button>` : ''}</section>`;
   // last gameweek
   let lastCard = '<section class="card"><div class="ch">Last gameweek</div><p class="hint">No points yet. They arrive the evening after your first Saturday.</p></section>';
   if (last) {
@@ -1327,7 +1333,48 @@ async function homeView() {
   const form = `<section class="card"><div class="ch">In form<small>match rating, last 5 games</small></div>${formers.length ? `<div class="ftiles">${formers.map(({ p, f }) => `<button type="button" class="ftile" onclick="playerCard(${jsArg(p.name)})" aria-label="${esc(p.name)}, rating ${f.avg.toFixed(1)}, ${money(p.price)}">${face(p.name)}<span class="fchip ${rcls(f.avg)}">${f.avg.toFixed(1)}</span><b>${esc(p.name.split(/\s+/).slice(1).join(' ') || p.name)}</b><small>${money(p.price)}</small></button>`).join('')}</div>` : '<p class="hint">Ratings appear once games have been played.</p>'}</section>`;
   const moves = Object.entries(S.priceMove || {}).filter(([n, m]) => m && S.byName[n]).sort((a, b) => b[1] - a[1]), pm = moves.slice(0, 3).concat(moves.length > 3 ? moves.slice(-2).filter(x => x[1] < 0) : []);
   const prices = `<section class="card"><div class="ch">Price changes<small>latest update</small></div>${pm.map(([n, m]) => `<button type="button" class="hrow" onclick="playerCard(${jsArg(n)})">${face(n)}<span class="g"><b>${esc(n)}</b><small>now ${money(S.byName[n].price)}</small></span><span class="pmove ${m > 0 ? 'up' : 'down'}">${m > 0 ? '▲' : '▼'} £${Math.abs(m).toFixed(1)}m</span></button>`).join('') || '<p class="hint">No price changes yet.</p>'}</section>`;
-  v.innerHTML = `${hero}<div class="home-grid">${lastCard}${league}<div class="home-col">${form}${prices}</div></div>`;
+  v.innerHTML = `${hero}${startCard(ng)}<div class="home-grid">${lastCard}${league}<div class="home-col">${form}${prices}</div></div>`;
+}
+// Getting started: shown until a new player has saved a team and chosen about reminders (or hides it, or has scored)
+function startSteps(ng) {
+  if (!ng || S.adminFor || ls.get('hessle.fantasyStarted') || scoredGws(API.now()).some(g => entryForGw(S.entries, g))) return [];
+  const st = teamState(ng), saved = S.entries.length > 0, list = [];
+  if (LIVE) list.push(['Create your account', 'Team name saved.', true, '']);
+  list.push(['Pick 14 players', `11 to start and 3 subs, with £${RULES.budget}m to spend.`, st.n === 14, "go('transfers')"], ['Choose a captain and save', 'Your captain scores double points.', saved, "go('team')"]);
+  if (LIVE) list.push(['Get a reminder', 'We’ll message you before teams lock each Saturday.', !!S.reminders, 'toggleFantasyReminders(this)']);
+  return list.every(x => x[2]) ? [] : list;
+}
+function startCard(ng) {
+  const list = startSteps(ng); if (!list.length) return '';
+  const done = list.filter(x => x[2]).length, now = list.findIndex(x => !x[2]), tick = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  return `<section class="card start"><div class="ch">Getting started<small>${done} of ${list.length} done</small></div>${list.map(([t, d, ok, go], i) => `<button type="button" class="stp ${ok ? 'done' : i === now ? 'now' : ''}" ${ok || !go ? 'disabled' : `onclick="${go}"`}><i>${ok ? tick : i + 1}</i><span><b>${t}${ok ? '<span class="sr-only"> (done)</span>' : ''}</b><small>${d}</small></span></button>`).join('')}
+    <div class="start-f"><button type="button" class="btn" onclick="go('rules')">How points work</button><button type="button" class="btn" onclick="ls.set('hessle.fantasyStarted','1');go('home')">Hide this</button></div></section>`;
+}
+// Fills the empty places with a side that fits the rules and the money. Anyone already picked stays. A different one each time.
+function fillTeam(again) {
+  if (again) resetDraft();
+  const keep = S.draft.players.slice(), subs = S.draft.bench.slice(), limit = budgetLimit(), price = n => S.byName[n].price, shuffle = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  const played = n => { const f = formOf(n); return !!f && f.last.length >= 3; };
+  const pool = {}; for (const k of POS_ORDER) { const all = S.players.filter(p => p.position === k).map(p => p.name), reg = all.filter(played); pool[k] = reg.length >= RULES.squad[k] + 2 ? reg : all; }   // people who've been playing, if there are enough
+  let best = null;
+  for (let t = 0; t < 60; t++) {
+    const side = keep.map(n => ({ n, k: S.byName[n].position, fixed: true })), bench = subs.map(n => ({ n, k: S.byName[n].position, fixed: true })), has = n => side.concat(bench).some(x => x.n === n);
+    const cheap = k => pool[k].filter(n => !has(n)).sort((a, b) => price(a) - price(b))[0], cost = () => side.concat(bench).reduce((c, x) => c + price(x.n), 0);
+    for (const k of POS_ORDER) while (side.filter(x => x.k === k).length < RULES.squad[k]) { const n = cheap(k); if (!n) return go('transfers'); side.push({ n, k }); }
+    for (const k of shuffle(['BAT', 'BOWL', 'AR'])) if (bench.length < RULES.bench) { const n = cheap(k); if (n) bench.push({ n, k }); }
+    if (bench.length < RULES.bench || cost() > limit + 1e-9) continue;
+    for (let round = 0; round < 3; round++) for (const x of shuffle(side.filter(x => !x.fixed))) {   // spend what's left on the starters
+      const left = limit - cost() + price(x.n), up = pool[x.k].filter(n => !has(n) && price(n) > price(x.n) && price(n) <= left + 1e-9); if (up.length) x.n = shuffle(up)[0];
+    }
+    if (!best || cost() > best.c) best = { c: cost(), side: side.map(x => x.n), bench: bench.map(x => x.n) };
+  }
+  if (!best) { toast('There isn’t enough money left to fill the rest. Swap someone for a cheaper player first.', true); return go('transfers'); }
+  S.draft.players = best.side; S.draft.bench = best.bench; const by = best.side.slice().sort((a, b) => price(b) - price(a));
+  if (!best.side.includes(S.draft.captain)) S.draft.captain = by.find(n => n !== S.draft.vice); if (!best.side.includes(S.draft.vice) || S.draft.vice === S.draft.captain) S.draft.vice = by.find(n => n !== S.draft.captain);
+  S.filled = !keep.length && !subs.length; S.sel = null; go('team');
+}
+function filledNote(st) {
+  return S.filled && st.changed && !st.saved ? '<section class="card filled"><p><b>Here’s a side to start with.</b> Tap anyone to change them, then save.</p><button type="button" class="btn" onclick="fillTeam(true)">Try another</button></section>' : '';
 }
 function leagueRow(r, arrow) {
   return `<button type="button" class="lrow ${S.session && r.user_id === S.session.id ? 'me' : ''}" onclick="showTeam(${jsArg(r.user_id)},${jsArg(r.team_name)})"><span class="lp">${r.position}</span>${arrow || ''}<span class="g"><b>${esc(r.team_name)}</b> <small>${esc(r.manager_name || '')}</small></span><span class="lw">${r.last_week}</span><b class="num">${Number(r.total).toLocaleString('en-GB')}</b></button>`;
