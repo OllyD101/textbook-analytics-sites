@@ -8,7 +8,8 @@
     <div style="width:28px;height:28px;border:3px solid #30363d;border-top-color:#c5202f;border-radius:50%;animation:spin .8s linear infinite"></div>
     <div style="color:#8b949e;font-family:'Inter',system-ui,sans-serif;font-size:.85rem;letter-spacing:.5px">Loading match data&hellip;</div>
   </div>
-  <style>@keyframes spin{to{transform:rotate(360deg)}}@keyframes fadeIn{to{opacity:1}}/* ── player profile (tabs) ── */
+  <style>@keyframes spin{to{transform:rotate(360deg)}}@keyframes fadeIn{to{opacity:1}}.newer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:#1c232c;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.86rem;white-space:nowrap}.newer[hidden]{display:none}.newer button{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:#e8edf3;color:#12161c;font:inherit;font-weight:700;cursor:pointer}@media(min-width:901px){.newer{bottom:24px}}
+/* ── player profile (tabs) ── */
 #page-profiles{position:relative;isolation:isolate}#page-profiles::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.18),transparent) 0 0/70% 100% no-repeat,radial-gradient(closest-side,rgba(61,127,224,.10),transparent) 100% 0/60% 90% no-repeat}
 .pf2{max-width:1180px}
 .pf2-pick p{color:var(--muted);font-size:.9rem}.pf2-pick>div{display:flex;flex-wrap:wrap;gap:8px}
@@ -885,6 +886,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 <main class="main" id="main" tabindex="-1">
 <button type="button" id="navBack" class="nav-back" hidden onclick="navBack()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
 
+<div id="newerBar" class="newer" role="status" hidden><span>There’s something newer.</span><button type="button" onclick="location.reload()">Show it</button></div>
 <div id="noGames" class="no-games" role="status" hidden><span></span><button type="button" onclick="setFilters([], [])">Show all years and teams</button></div>
 
 <!-- OVERVIEW -->

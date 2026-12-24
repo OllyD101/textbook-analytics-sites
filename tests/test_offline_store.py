@@ -20,15 +20,16 @@ class Store { constructor() { this.m = new Map(); }
   add() { return Promise.resolve(); } }
 global.caches = { open: n => { if (!stores.has(n)) stores.set(n, new Store()); return Promise.resolve(stores.get(n)); },
   keys: () => Promise.resolve([...stores.keys()]), delete: n => Promise.resolve(stores.delete(n)), match: () => Promise.resolve(undefined) };
-global.self = { addEventListener: (k, f) => { h[k] = f; }, location: { origin: 'https://site.test' }, skipWaiting() {}, clients: { claim: () => Promise.resolve() } };
+global.self = { addEventListener: (k, f) => { h[k] = f; }, location: { origin: 'https://site.test' }, skipWaiting() {}, clients: { claim: () => Promise.resolve(), get: () => Promise.resolve(null) } };
 global.Request = class { constructor(url) { this.url = url; } };
-global.fetch = req => Promise.resolve({ ok: true, clone() { return this; } });
+global.setTimeout = (f, ms) => { setImmediate(f); };   // no waiting
+global.fetch = req => Promise.resolve({ ok: true, clone() { return this; }, arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) });
 eval(fs.readFileSync(process.argv[1], 'utf8'));
 stores.set('hessle-v2', new Store());   // an old store from before
 const go = async () => {
   const waits = []; h.activate({ waitUntil: p => waits.push(p) }); await Promise.all(waits);
   const urls = JSON.parse(process.argv[2]);
-  for (const u of urls) { let p; h.fetch({ request: { url: u, method: 'GET', mode: u.endsWith('.json') ? 'cors' : 'navigate' }, respondWith: x => p = x }); await p; await new Promise(r => setTimeout(r, 0)); }
+  for (const u of urls) { let p; h.fetch({ request: { url: u, method: 'GET', mode: u.endsWith('.json') ? 'cors' : 'navigate' }, respondWith: x => p = x, waitUntil() {} }); await p; await new Promise(r => setTimeout(r, 0)); }
   await new Promise(r => setTimeout(r, 20));
   const out = {}; for (const [n, s] of stores) out[n] = [...s.m.keys()];
   console.log(JSON.stringify(out));
