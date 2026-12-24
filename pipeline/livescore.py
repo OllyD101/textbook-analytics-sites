@@ -164,7 +164,8 @@ def events(prev, cur):
     if not prev:
         return []
     out = []
-    for n, ci in enumerate(cur.get("innings") or []):
+    late = cur.get("status") == "result" and not prev.get("innings")   # scored on paper, typed in afterwards: just the result
+    for n, ci in enumerate([] if late else cur.get("innings") or []):
         pi = (prev.get("innings") or [])[n] if n < len(prev.get("innings") or []) else {"card": [], "bowling": [], "overs": "0", "runs": 0}
         before = {b["n"]: b for b in pi.get("card") or []}
         for b in ci.get("card") or []:

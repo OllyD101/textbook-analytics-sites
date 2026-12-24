@@ -134,3 +134,16 @@ def test_live_alert_wording():
     inn = lambda o, r, w: {"us": False, "side": "Roos CC", "runs": r, "wkts": w, "overs": o, "bowling": [], "card": [{"n": "A Smith", "r": 3, "b": 9, "out": w > 9, "how": "b Jones"}]}
     evs = dict(ls.events({"status": "live", "innings": [inn("9.2", 40, 9)]}, {"status": "live", "innings": [inn("11", 61, 10)]}))
     assert evs["wickets"].endswith("Roos CC 61 all out") and evs["overs"] == "After 11 overs: Roos CC 61/10"
+
+
+def test_a_card_typed_in_after_the_game_sends_only_the_result():
+    import livescore as ls
+    inns = [{"us": u, "side": "Hessle" if u else "Roos CC", "runs": 150 + u, "wkts": 9, "overs": "40", "bowling": [], "card": [{"n": "A Smith", "r": 70, "b": 60, "out": True, "how": "b Jones"}]} for u in (0, 1)]
+    evs = ls.events({"status": "not started", "innings": []}, {"status": "result", "result": "Hessle CC - 3rd XI - Won", "innings": inns})
+    assert [k for k, _ in evs] == ["breaks"] and evs[0][1].startswith("Hessle won. Roos CC 150/9")
+
+
+def test_nobody_moves_down_in_the_first_week_with_points():
+    scores = [{"user_id": "a", "gw": "2027-04-24", "points": 143}, {"user_id": "b", "gw": "2027-04-24", "points": 119}]
+    build, _ = fantasy_notify.roundup_messages(scores, "2027-04-24", 4, None)
+    assert build({"fantasy": True, "fantasy_user": "b"})[1].startswith("You're 2nd. ")

@@ -135,7 +135,7 @@ def roundup_messages(scores, gw, gw_no, top_player):
         u = p.get("fantasy_user")
         if not u or u not in this:
             return general
-        move = (was_r.get(u, now_r[u]) - now_r[u]) if gw_no > 1 else 0
+        move = (was_r.get(u, now_r[u]) - now_r[u]) if before else 0
         where = f"You're {_ord(now_r[u])}" + (f", up {move}" if move > 0 else f", down {-move}" if move < 0 else "") + "."
         return (f"Fantasy: you scored {this[u]} in Gameweek {gw_no}", f"{where} Average {avg}.{cap}")
     return build, general
