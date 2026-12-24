@@ -53,11 +53,40 @@ create policy "claim a 1 of 1 for yourself"  on public.cards_one_owners for inse
 grant select on public.cards_one_owners to anon, authenticated;
 grant insert on public.cards_one_owners to authenticated;
 
--- Keep updated_at honest
-create or replace function public.cards_touch() returns trigger language plpgsql as $$
-begin new.updated_at := now(); return new; end $$;
+-- What a collection can hold. The page does the opening of packs, so this can't tell a lucky pack from a made-up one. It does
+-- keep the size sensible (live scores and alerts share this database), and works the leaderboard counts out from the cards
+-- themselves, so nobody can claim more than they hold.
+create or replace function public.cards_touch() returns trigger language plpgsql set search_path = public as $$
+begin
+  if jsonb_typeof(new.have) is distinct from 'object' or octet_length(new.have::text) > 400000 then
+    raise exception 'That isn''t a card collection.';
+  end if;
+  if exists (select 1 from jsonb_each(new.have) c where char_length(c.key) > 120 or case when jsonb_typeof(c.value) = 'number'
+             then (c.value #>> '{}')::numeric not between 1 and 1000000 or (c.value #>> '{}')::numeric % 1 <> 0 else true end) then
+    raise exception 'That isn''t a card collection.';
+  end if;
+  new.cards    := array(select jsonb_object_keys(new.have) order by 1);
+  if cardinality(new.cards) > 5000 then raise exception 'That isn''t a card collection.'; end if;
+  new.n_cards  := cardinality(new.cards);
+  new.n_legend := (select count(*) from unnest(new.cards) c where c like 'L:%');
+  new.n_one    := (select count(*) from unnest(new.cards) c where c like 'R:%'     -- not one that somebody else owns
+                    and not exists (select 1 from cards_one_owners o where o.card_id = c and o.user_id <> new.user_id));
+  new.updated_at := now();
+  return new;
+end $$;
 drop trigger if exists cards_touch on public.cards_collections;
-create trigger cards_touch before update on public.cards_collections for each row execute function public.cards_touch();
+create trigger cards_touch before insert or update on public.cards_collections for each row execute function public.cards_touch();
+
+-- "not valid": checked on every save from now on, without stopping at a row that was already there
+alter table public.cards_collections drop constraint if exists cards_sensible;
+alter table public.cards_collections add constraint cards_sensible
+  check (pts <= 100000000 and n_sets between 0 and 1000 and coalesce(char_length(me), 0) <= 80) not valid;
+
+-- The 1 of 1s there are (the 'R:' cards in docs/cards.html; a test checks the two lists agree)
+alter table public.cards_one_owners drop constraint if exists cards_real_one;
+alter table public.cards_one_owners add constraint cards_real_one check (coalesce(char_length(display_name), 0) <= 40 and card_id in (
+  'R:hs', 'R:bb', 'R:runs', 'R:wk', 'R:g', 'R:motm', 'R:ducks', 'R:golden', 'R:sixes', 'R:long', 'R:leaky', 'R:miser', 'R:tail',
+  'R:srun', 'R:swk', 'R:smotm', 'R:day1')) not valid;
 
 -- To start the card game again from nothing (keeps Fantasy untouched):
 --   truncate public.cards_collections, public.cards_one_owners;

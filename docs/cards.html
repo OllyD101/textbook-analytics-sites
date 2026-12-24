@@ -695,10 +695,10 @@ function buildCards() {
   var mm = Object.keys(motm).sort(function(a, b) { return motm[b] - motm[a]; })[0];
   if (topBat) out.push({ id: 'R:hs', t: 'R', r: 'one', name: topBat.Batter, val: topBat.Runs + (notOut(topBat) ? '*' : ''), lab: 'HIGHEST SCORE', line: topBat.Team + ' XI v ' + opp(topBat.Opponent) + ' · ' + sdate(topBat.Date), sort: '9999' });
   if (topBowl) out.push({ id: 'R:bb', t: 'R', r: 'one', name: topBowl.Bowler, val: topBowl.Wickets + '-' + topBowl.Runs, lab: 'BEST BOWLING', line: topBowl.Team + ' XI v ' + opp(topBowl.Opponent) + ' · ' + sdate(topBowl.Date), sort: '9999' });
-  if (mostR) out.push({ id: 'R:runs', t: 'R', r: 'one', name: mostR.name, val: fmt(mostR.runs), lab: 'MOST CAREER RUNS', line: 'Since records began in 2011', sort: '9999' });
-  if (mostW) out.push({ id: 'R:wk', t: 'R', r: 'one', name: mostW.name, val: mostW.wk, lab: 'MOST CAREER WICKETS', line: 'Since records began in 2011', sort: '9999' });
-  if (mostG) out.push({ id: 'R:g', t: 'R', r: 'one', name: mostG.name, val: mostG.g, lab: 'MOST APPEARANCES', line: 'Since records began in 2011', sort: '9999' });
-  if (mm) out.push({ id: 'R:motm', t: 'R', r: 'one', name: mm, val: motm[mm], lab: 'MOST MAN OF THE MATCH', line: 'Since records began in 2011', sort: '9999' });
+  if (mostR) out.push({ id: 'R:runs', t: 'R', r: 'one', name: mostR.name, val: fmt(mostR.runs), lab: 'MOST CAREER RUNS', line: 'Since records began in ' + D.matches.reduce(function(a, m) { return m.Date < a ? m.Date : a; }, '9999').slice(0, 4), sort: '9999' });
+  if (mostW) out.push({ id: 'R:wk', t: 'R', r: 'one', name: mostW.name, val: mostW.wk, lab: 'MOST CAREER WICKETS', line: 'Since records began in ' + D.matches.reduce(function(a, m) { return m.Date < a ? m.Date : a; }, '9999').slice(0, 4), sort: '9999' });
+  if (mostG) out.push({ id: 'R:g', t: 'R', r: 'one', name: mostG.name, val: mostG.g, lab: 'MOST APPEARANCES', line: 'Since records began in ' + D.matches.reduce(function(a, m) { return m.Date < a ? m.Date : a; }, '9999').slice(0, 4), sort: '9999' });
+  if (mm) out.push({ id: 'R:motm', t: 'R', r: 'one', name: mm, val: motm[mm], lab: 'MOST MAN OF THE MATCH', line: 'Since records began in ' + D.matches.reduce(function(a, m) { return m.Date < a ? m.Date : a; }, '9999').slice(0, 4), sort: '9999' });
   var second = function(arr, key) { return arr[1] ? arr[1] : null; };
   var bats = bat.filter(function(r) { return num(r.Runs); }).sort(function(a, b) { return b.Runs - a.Runs; }), bowls = bowl.filter(function(r) { return num(r.Wickets); }).sort(function(a, b) { return b.Wickets - a.Wickets || a.Runs - b.Runs; });
   var byR = allP.slice().sort(function(a, b) { return b.runs - a.runs; }), byW = allP.slice().sort(function(a, b) { return b.wk - a.wk; }), byG = allP.slice().sort(function(a, b) { return b.g - a.g; }), byM = Object.keys(motm).sort(function(a, b) { return motm[b] - motm[a]; });

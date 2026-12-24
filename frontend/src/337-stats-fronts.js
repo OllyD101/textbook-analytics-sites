@@ -386,7 +386,7 @@ function renderStPOS(pos, years) {
   var most = Object.keys(cnt).map(function(n) { return { name: n, v: cnt[n], d: cnt[n], c: 0 }; }).sort(function(p, q) { return q.v - p.v || (p.name < q.name ? -1 : 1); });
   el.innerHTML = '<div class="st-tl-wrap"><section class="st-card st-tl"><div class="st-tl-r st-tl-h"><small>Season</small><span class="st-xi x1st">1st XI</span><span class="st-xi x2nd">2nd XI</span><span class="st-xi x3rd">3rd XI</span></div>' + rows + '</section>' +
     _stCard('Most wins', most, '', '', 8) + '</div>' +
-    '<p class="gap-note">Highest WAR for each XI. Where balls faced weren’t recorded, batting is judged on runs and how often a player was out.' + (years.some(thin) ? ' † Fewer than half that season’s games have a scorecard.' : '') + gapLink() + '</p>';
+    '<p class="gap-note">Highest WAR for each XI, among players in at least half its games. Where balls faced weren’t recorded, batting is judged on runs and how often a player was out.' + (years.some(thin) ? ' † Fewer than half that season’s games have a scorecard.' : '') + gapLink() + '</p>';
 }
 function renderStPotmCal() {
   var el = document.getElementById('awards-potmcal'); if (!el) return;

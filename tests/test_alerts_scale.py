@@ -230,3 +230,21 @@ def test_results_that_reached_nobody_are_kept_and_tried_again(monkeypatch, tmp_p
     notify.main()
     assert "1st XI beat X" in sent[0] and "2nd XI beat X" in sent[0] and not (tmp_path / "unsent_results.json").exists()
     assert notify.waiting([game(9, "1st"), game(1, "3rd")]) == [game(1, "3rd")]      # last week's score isn't news
+
+
+def test_result_alerts_only_cover_the_xis_you_follow(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    from datetime import date
+    game = lambda xi: {"date": date.today().isoformat(), "team": xi, "result": "W", "icon": "W", "headline": f"{xi} XI beat X", "margin": "by 5 runs", "score": "1", "motm": ""}
+    monkeypatch.setattr(notify, "HERE", str(tmp_path)); monkeypatch.setattr(notify, "UNSENT", str(tmp_path / "unsent_results.json"))
+    monkeypatch.setattr(sys, "argv", ["notify.py"])
+    (tmp_path / "new_results.json").write_text(json.dumps([game("1st"), game("3rd")]))
+    got = {}
+    def push(*a, build=None, **k):
+        for name, prefs in (("third", {"xis": ["3rd"]}), ("second", {"xis": ["2nd"]}), ("off", {"results": False})):
+            got[name] = build(notify.prefs_of({"prefs": prefs}))
+        return "sent to 1 of 3 subscriber(s). Message: x"
+    monkeypatch.setattr(notify, "push_all", push)
+    notify.main()
+    text = " ".join(got["third"][:2])
+    assert "3rd" in text and "1st" not in text and got["second"] is None and got["off"] is None

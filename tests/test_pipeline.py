@@ -170,19 +170,17 @@ def test_motm_entry_applies():
     return f"MoTM for {m['Date']} {m['Team']} XI replaced (not duplicated); PotM added"
 
 
-def test_bad_data_blocks_publish():
+def test_bad_data_is_never_published():
     tmp = sandbox()
     fx = os.path.join(tmp, "tests", "fixtures")
     f = sorted(x for x in os.listdir(fx) if x.startswith("match_5"))[0]
     md = json.load(open(os.path.join(fx, f)))
     md["match_details"][0]["innings"][0]["overs"] = "40.7"  # impossible: 7 balls in an over
     json.dump(md, open(os.path.join(fx, f), "w"))
-    before = md5(os.path.join(tmp, "docs", "data.json"))
-    p = run(tmp, ok=False)
-    assert p.returncode != 0, "publish should have refused"
-    assert md5(os.path.join(tmp, "docs", "data.json")) == before, "data.json was modified despite blocking error"
-    assert "invalid overs" in p.stdout
-    return "impossible overs (40.7) -> publish refused, exit code non-zero, data.json untouched"
+    p = run(tmp)   # held back, and the rest carries on: tests/test_held_games.py
+    assert 40.7 not in [m.get(k) for m in data(tmp)["matches"] for k in ("Overs Batted", "Overs Bowled")], "impossible overs reached the site"
+    assert "Held back" in p.stdout and "invalid overs 40.7" in p.stdout
+    return "impossible overs (40.7) -> that game held back, its earlier version kept"
 
 
 def test_league_table_written():

@@ -4,7 +4,7 @@
   "buttons": 469,
   "canvases": 2,
   "chars": 1061,
-  "elements": 11951,
+  "elements": 11958,
   "sha1": "4de9a4e687ec"
  },
  "batting": {
@@ -83,9 +83,9 @@
   "active": true,
   "buttons": 0,
   "canvases": 0,
-  "chars": 4100,
-  "elements": 233,
-  "sha1": "00a09e3caefe"
+  "chars": 4245,
+  "elements": 234,
+  "sha1": "bb1afaa3c9f9"
  },
  "network": {
   "active": true,

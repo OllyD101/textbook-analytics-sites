@@ -32,7 +32,7 @@ def test_fonts_do_not_hold_up_the_first_paint():
 def test_loading_screen_matches_the_start_up_screen(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     src = page.evaluate("() => document.querySelector('#data-loading-overlay img').getAttribute('src')")
-    assert src == "icons/icon-512.png"
+    assert src == "icons/icon-loading.webp"
 
 
 def _swipe(page, x0, x1, y=400):

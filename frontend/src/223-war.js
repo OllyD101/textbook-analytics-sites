@@ -255,6 +255,13 @@ function computeWarLeaderboard(yearFilter, teamFilter) {
 // cached since this is a property of the whole dataset, not any one player
 // or page, and would otherwise be recomputed unnecessarily on every profile
 // view. Returns a map of player name -> array of {year, team} wins.
+// To win, a player must have been in at least half of the XI's games that say who played (a scorecard or a team sheet).
+// Counting games nobody wrote a team down for would leave some old seasons with no winner at all.
+function seasonAwardRows(year, team) {
+  var inIt = function(d, t) { return t === team && d.slice(0, 4) === year; }, g = fxGames();
+  var n = Object.keys(g).filter(function(k) { return inIt(g[k].date, g[k].team); }).length, by = gamesByPlayer(inIt);
+  return computeWarLeaderboard(year, team).rows.filter(function(r) { return Object.keys(by[r.player] || {}).length >= n / 2; });
+}
 var _playerOfSeasonCache = null;
 function getPlayerOfSeasonWins() {
   if (_playerOfSeasonCache) return _playerOfSeasonCache;
@@ -262,9 +269,9 @@ function getPlayerOfSeasonWins() {
   var years = [...new Set(CRICKET_DATA.matches.map(function(m){return m.Date.slice(0,4);}))];
   years.forEach(function(year) {
     TEAMS.forEach(function(team) {
-      var result = computeWarLeaderboard(year, team);
-      if (result.rows.length) {
-        var winner = result.rows[0].player;
+      var rows = seasonAwardRows(year, team);
+      if (rows.length) {
+        var winner = rows[0].player;
         if (!wins[winner]) wins[winner] = [];
         wins[winner].push({year: year, team: team});
       }

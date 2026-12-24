@@ -11,6 +11,7 @@ publish : add new / amended matches to docs/data.json, refresh docs/league.json,
           check fails (the GitHub job then fails and emails you).
 """
 import argparse
+import copy
 import csv
 import json
 import re
@@ -233,7 +234,8 @@ def mkey(r):
 
 # ---------------------------------------------------------------- checks
 def blocking_checks(data):
-    """Problems that must stop a publish. Mirrors the dashboard's Data Quality page."""
+    """Problems that must never be published. Mirrors the dashboard's Data Quality page. hold_bad_games() takes out the games
+    this run brought in that have one; anything left over stops the publish."""
     errs = []
     keys = Counter(mkey(m) for m in data["matches"])
     errs += [f"duplicate match {k}" for k, n in keys.items() if n > 1]
@@ -255,6 +257,31 @@ def blocking_checks(data):
         if m.get("Result") not in ("W", "L", "D"):
             errs.append(f"unexpected result {m.get('Result')} in {mkey(m)}")
     return errs
+
+
+def hold_bad_games(data, before, state, state_before, report):
+    """One mistyped scorecard mustn't hold up everyone else's results. Any game this run added or changed that fails the checks
+    goes back to how it was on the site before (or isn't added yet), and is fetched again on every run until it's put right."""
+    problems, touched = blocking_checks(data), {tuple(x.split(" ")[:2]) for x in report["added"] + report["amended"]}
+    bad = {}
+    for p in problems:
+        g = re.search(r"'(\d{4}-\d\d-\d\d)', '([^']+)'", p)
+        if g and g.groups() in touched:
+            bad.setdefault(g.groups(), []).append(p)
+    for k, why in sorted(bad.items()):
+        for ds in set(DATASETS) | {"motm"}:
+            data[ds] = [r for r in data.get(ds, []) if (r["Date"], r["Team"]) != k] + [r for r in before.get(ds, []) if (r["Date"], r["Team"]) == k]
+        label = next(x for x in report["added"] + report["amended"] if tuple(x.split(" ")[:2]) == k)
+        for part in ("added", "amended"):
+            report[part] = [x for x in report[part] if tuple(x.split(" ")[:2]) != k]
+        for mid in [i for i, v in state["matches"].items() if tuple(v.get("key", [])[:2]) == k]:
+            if mid in state_before:
+                state["matches"][mid] = state_before[mid]
+            else:
+                del state["matches"][mid]
+        say = "; ".join(re.sub(r" in \(.*?\)|: \(.*?\)| \('.*?'\)", "", p) for p in why)
+        report["held"].append(f"{label}: {say}")
+    return len(bad)
 
 
 # ---------------------------------------------------------------- compare (dry run)
@@ -618,7 +645,8 @@ def merge_match(new, data):
     """Replace every row for this match (by date + XI) with the converted rows."""
     k = mkey(new["match"])
     old = [m for m in data["matches"] if (m["Date"], m["Team"]) == k[:2]]
-    old_keys = {mkey(m) for m in old}
+    was_off = [r for r in data.get("abandoned", []) if (r["Date"], r["Team"]) == k[:2]]   # marked abandoned first, a result since
+    old_keys = {mkey(m) for m in old + was_off}
     for ds in DATASETS:
         data[ds] = [r for r in data[ds] if mkey(r) not in old_keys]
     data["matches"].append(new["match"])
@@ -832,7 +860,8 @@ def main():
 
     names = site_names(data, aliases, state.setdefault("players", {}))
     report = {"mode": mode, "added": [], "amended": [], "unchanged": [], "identical": [], "compared_ok": [], "compared_diff": {},
-              "skipped": [], "filtered": [], "removed": [], "would_remove": [], "kept": [], "league_history": [], "enriched": [], "warnings": [], "errors": [], "league": {}, "bonus": []}
+              "skipped": [], "held": [], "filtered": [], "removed": [], "would_remove": [], "kept": [], "league_history": [], "enriched": [], "warnings": [], "errors": [], "league": {}, "bonus": []}
+    before, state_before = copy.deepcopy(data), copy.deepcopy(state["matches"])
     divisions, league_changed = {}, False
     keep_site = load_keep_site()
 
@@ -888,7 +917,11 @@ def main():
                 report["filtered"].append(f"{md.get('match_date')} {md.get('home_club_name') or ''} v {md.get('away_club_name') or ''}: {why}")
                 remove_excluded(md, data, cfg, aliases, report, mode, why)
                 continue
-            rows, issues = convert(md, names, cfg["club_name_match"], cfg["teams"])
+            try:
+                rows, issues = convert(md, names, cfg["club_name_match"], cfg["teams"])
+            except Exception as e:   # something in this scorecard can't be read: leave it out and carry on with the others
+                report["held"].append(f"{m.get('match_date')} {(m.get('home_club_name') or '')} v {(m.get('away_club_name') or '')} (match {mid}): the scorecard couldn't be read ({type(e).__name__})")
+                continue
             if rows is None:
                 report["skipped"] += issues
                 continue
@@ -975,6 +1008,7 @@ def main():
 
     if mode == "publish":
         # automatic awards first (match ratings, or Match Value frozen once given), then any captain overrides
+        hold_bad_games(data, before, state, state_before, report)   # before the awards, so a bad card can't win one
         acfg = cfg["awards"]
         today = date.fromisoformat(os.environ["PIPELINE_TODAY"]) if os.environ.get("PIPELINE_TODAY") else None  # tests only
         fixed = fix_overs_in_the_maidens_column(data, report)   # before the awards, which rate the bowling
@@ -1032,6 +1066,8 @@ def main():
 
 
 def write_report(report, names):
+    with open(os.path.join(HERE, "held.txt"), "w", encoding="utf-8") as f:   # the workflow opens an issue from this; empty = nothing held
+        f.write("".join(x + "\n" for x in report["held"]))
     L = [f"# Dashboard update - {report['mode'].replace('_', ' ')}", ""]
     fz = report.get("fantasy")
     if fz:
@@ -1069,7 +1105,7 @@ def write_report(report, names):
         L += ["", "## Player names not seen before", "If any of these is an existing player under a different spelling, add it to `pipeline/aliases.json`:", ""] + [f"- {p}" for p in sorted(names.new_players)]
     if names.new_opponents:
         L += ["", "## Opponent names not matched", "Add these to the `opponents` section of `pipeline/aliases.json` if they're existing opponents:", ""] + [f"- {o}" for o in sorted(names.new_opponents)]
-    for title, key in (("Errors (blocking)", "errors"), ("Warnings", "warnings"), ("Skipped", "skipped"),
+    for title, key in (("Errors (blocking)", "errors"), ("Held back until the scorecard is put right on Play-Cricket", "held"), ("Warnings", "warnings"), ("Skipped", "skipped"),
                        ("Not included (cup games, T20s, friendlies: see match_filter in config.json)", "filtered"),
                        ("Removed from the site (cup game, T20 or friendly)", "removed"),
                        ("Kept as on the site (pipeline/manual/keep_site.csv)", "kept"),
