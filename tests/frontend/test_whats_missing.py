@@ -40,7 +40,7 @@ def test_profile_and_awards_notes(browser, site_url):
     page.evaluate("() => { sdOpenProfile('Joel Connell'); PF2.tab = 'stats'; pf2Render(); }")
     assert "abandoned" in page.inner_text("#page-profiles .gap-note")
     page.evaluate("() => { showPage('awards'); stAwTab('pos'); }")
-    assert "2016†" in page.inner_text("#awards-pos") and "runs and how often" in page.inner_text("#awards-pos .gap-note")
+    assert "2016†" in page.inner_text("#awards-pos") and "they’re estimated" in page.inner_text("#awards-pos .gap-note")
 
 
 def test_the_season_table_fits_the_narrowest_phone(browser, site_url):

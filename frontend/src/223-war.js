@@ -5,250 +5,79 @@
 // notation, and MOTM coverage gaps.
 // ============================================================
 // ============================================================
-// WAR LEADERBOARD — a cricket adaptation of baseball's Wins Above
-// Replacement. Batting runs above a replacement-level baseline, plus
-// bowling runs saved, plus fielding value (catches, run-outs, stumpings),
-// converted into wins via a runs-per-win constant derived from this club's
-// own results. See About & Methodology for the full write-up.
+// WAR — wins above replacement, built so that an XI's players add up to the games it won.
+// Par is what BOTH sides managed in that XI's games that season, so a good side's players come out ahead of it. (Measured against
+// their own team's average, as WAR used to be, the players of a great side and a poor one add up to the same.)
+//   Batting: runs, less par for the balls faced and the wicket if out. Bowling: par for the balls bowled and the wickets, less runs.
+//   Half of par is charged to the balls and half to the wickets, so nothing is counted twice.
+//   Fielding: catches, stumpings and run-outs against the XI's own rate, which moves credit between fielders but adds none.
+// A win is worth WAR_WIN of an innings: how our results have followed runs. A side of stand-ins would win WAR_STANDIN of its games,
+// and the gap from there up to par is shared out by balls faced, balls bowled and overs in the field.
+// tests/frontend/test_war.py checks WAR still follows results. The write-up is on the About page.
 // ============================================================
+var WAR_WIN = 2.25, WAR_STANDIN = 0.10, WAR_SHARE = { bat: 0.45, bowl: 0.45, field: 0.10 };
+var WAR_FIELD = { 'Caught': 0.25, 'Run Out': 1 }, WAR_KEEP = { 'Caught': 0.25, 'Stumping': 0.5, 'Stumped': 0.5 }, WAR_KEEPER = 3;   // share of a wicket; the keeper counts as three fielders
 
-// The runs-per-win constant is deliberately NOT recomputed per filter — it's
-// a stable property of how runs translate to wins for this club overall,
-// derived once from every decided match in the whole dataset. Recomputing
-// it on a small filtered slice (e.g. one team, one season) produces a wildly
-// unstable number if that slice happens to over- or under-perform its own
-// run difference, which defeats the point of a fixed conversion constant.
-var _warRPW = null;
-function getWarRPW() {
-  if (_warRPW !== null) return _warRPW;
-  var matches = CRICKET_DATA.matches.filter(function(m) { return m.Result !== 'D'; });
-  var G = matches.length;
-  var avgRS = matches.reduce(function(s,m){return s+m['Runs Scored'];}, 0) / G;
-  var avgRA = matches.reduce(function(s,m){return s+m['Runs Conceded'];}, 0) / G;
-  var k = 2;
-  var dWinPct_dRS = k * Math.pow(avgRS, k-1) * Math.pow(avgRA, k) / Math.pow(Math.pow(avgRS,k)+Math.pow(avgRA,k), 2);
-  _warRPW = 1 / dWinPct_dRS;
-  return _warRPW;
+var _warIdx = null;   // every game with a scorecard, by season and XI, and what a typical game looks like
+function _warGames() {
+  var D = CRICKET_DATA; if (_warIdx && _warIdx.of === D.matches) return _warIdx;
+  var by = {}, key = function(r) { return r.Date + '|' + r.Team + '|' + r.Opponent; }, put = function(rows, k) { rows.forEach(function(r) { var g = by[key(r)]; if (g) g[k].push(r); }); };
+  D.matches.forEach(function(m) { by[key(m)] = { m: m, bf: oversToBalls(m['Overs Batted'] || 0), bb: oversToBalls(m['Overs Bowled'] || 0), bat: [], bowl: [], field: [], keep: [] }; });
+  put(D.batting, 'bat'); put(D.bowling, 'bowl'); put(D.fielding, 'field'); put(D.keeping, 'keep');
+  var all = Object.values(by).filter(function(g) { return g.bf && g.bb && g.bat.length && g.bowl.length; }), scope = {};
+  all.forEach(function(g) { var k = g.m.Date.slice(0, 4) + '|' + g.m.Team; (scope[k] = scope[k] || []).push(g); });
+  var sum = function(f) { return all.reduce(function(s, g) { return s + f(g); }, 0) || 1; }, of = function(rows, k) { return rows.reduce(function(s, r) { return s + (r[k] || 0); }, 0); }, n = all.length || 1;
+  return _warIdx = { of: D.matches, scope: scope,
+    game: { runs: sum(function(g) { return g.m['Runs Scored'] + g.m['Runs Conceded']; }) / n, outs: sum(function(g) { return g.m['Wickets Lost'] + g.m['Wickets Taken']; }) / n, balls: sum(function(g) { return g.bf + g.bb; }) / n },
+    offBat: sum(function(g) { return of(g.bat, 'Runs'); }) / sum(function(g) { return g.m['Runs Scored']; }),          // the rest are extras
+    offBowl: sum(function(g) { return of(g.bowl, 'Runs'); }) / sum(function(g) { return g.m['Runs Conceded']; }),      // the rest are byes
+    byBowl: sum(function(g) { return of(g.bowl, 'Wickets'); }) / sum(function(g) { return g.m['Wickets Taken']; }) };  // the rest are run-outs
+}
+// Runs a win is worth in a typical season. The parts of WAR are kept in runs (bRAR, bwRAR, fRAR) and divided by this.
+function getWarRPW() { return _warGames().game.runs / 2 * WAR_WIN; }
+
+// Balls each batter faced. Where the scorer didn't write them down, the balls left over in the innings are shared out by runs made.
+function _warBalls(g) {
+  var ins = g.bat.filter(function(r) { return r.Dismissal !== 'DNB' && r.Dismissal !== 'Absent' && typeof r.Runs === 'number'; }), left = g.bf, w = 0;
+  ins.forEach(function(r) { if (realBalls(r)) left -= r.Balls; else w += r.Runs + 6; });
+  return ins.map(function(r) { return { r: r, balls: realBalls(r) ? r.Balls : Math.max(left, 0) * (r.Runs + 6) / w }; });
 }
 
-// Computes RAR for one specific team scope (matches played, batting, bowling,
-// fielding all filtered to that team) using baselines relative to THAT team's
-// own player pool. 1st and 2nd XI play at genuinely different competitive
-// levels — pooling both into one baseline would unfairly penalise 2nd XI
-// players against a baseline dragged up by the club's strongest batters, and
-// flatter 1st XI players against one dragged down by the 2nd XI. Keeping
-// baselines separate per XI avoids that.
-function computeWarForScope(yearFilter, team) {
-  function inScope(r) {
-    if (yearFilter && r.Date.slice(0,4) !== yearFilter) return false;
-    if (r.Team !== team) return false;
-    return true;
-  }
-  var bat = CRICKET_DATA.batting.filter(function(r) {
-    return inScope(r) && r.Dismissal !== 'DNB' && typeof r.Runs === 'number';
+// One XI in one season
+var _warScopes = {};
+function computeWarForScope(year, team) {
+  var X = _warGames(), k = year + '|' + team; if (_warScopes.of !== X.of) _warScopes = { of: X.of };
+  if (_warScopes[k]) return _warScopes[k];
+  var games = X.scope[k] || [], T = X.game, RPW = getWarRPW(), out = {};
+  // par, with three typical games mixed in so the first weeks of a season don't swing it
+  var tot = function(f, typical) { return games.reduce(function(s, g) { return s + f(g); }, 3 * typical); };
+  var runs = tot(function(g) { return g.m['Runs Scored'] + g.m['Runs Conceded']; }, T.runs), outs = tot(function(g) { return g.m['Wickets Lost'] + g.m['Wickets Taken']; }, T.outs), balls = tot(function(g) { return g.bf + g.bb; }, T.balls);
+  var wkt = runs / outs / 2, ball = runs / balls / 2, scale = T.runs / (runs / (games.length + 3));   // scale: runs in a high-scoring season buy fewer wins
+  var stand = (0.5 - WAR_STANDIN) * RPW / (T.balls / 2);                                             // what a stand-in costs per ball of a whole innings
+  var worth = function(rows, w) { return rows.reduce(function(s, r) { return s + (w[r.Dismissal] || 0); }, 0); }, kept = games.filter(function(g) { return g.keep.length; });
+  var rate = function(gs, rows, w) { var b = gs.reduce(function(s, g) { return s + g.bb; }, 0); return b ? gs.reduce(function(s, g) { return s + worth(g[rows], w); }, 0) / b : 0; };
+  var fieldRate = rate(games, 'field', WAR_FIELD) / 10, keepRate = rate(kept, 'keep', WAR_KEEP);
+  var add = function(p, part, v) { if (p) (out[p] = out[p] || { bRAR: 0, bwRAR: 0, fRAR: 0 })[part] += v; };
+  games.forEach(function(g) {
+    _warBalls(g).forEach(function(b) { add(b.r.Batter, 'bRAR', (b.r.Runs / X.offBat - ball * b.balls - (wasNotOut(b.r) ? 0 : wkt)) * scale + stand * WAR_SHARE.bat * b.balls); });
+    g.bowl.forEach(function(r) { var b = oversToBalls(r.Overs); add(r.Bowler, 'bwRAR', (ball * b + wkt / X.byBowl * (r.Wickets || 0) - (r.Runs || 0) / X.offBowl) * scale + stand * WAR_SHARE.bowl * b); });
+    var keepers = new Set(g.keep.map(function(r) { return r.Keeper; })), side = new Set([].concat(g.bat.map(function(r) { return r.Batter; }), g.bowl.map(function(r) { return r.Bowler; }), g.field.map(function(r) { return r.Fielder; }), [...keepers]));
+    side.forEach(function(p) { var kp = keepers.has(p); add(p, 'fRAR', g.bb * (stand * WAR_SHARE.field * (kp ? WAR_KEEPER / keepers.size : 1) / (10 + WAR_KEEPER) - wkt * scale * (kp ? keepRate / keepers.size : fieldRate))); });
+    g.field.forEach(function(r) { add(r.Fielder, 'fRAR', (WAR_FIELD[r.Dismissal] || 0) * wkt * scale); });
+    g.keep.forEach(function(r) { add(r.Keeper, 'fRAR', (WAR_KEEP[r.Dismissal] || 0) * wkt * scale); });
   });
-  var timed = bat.filter(realBalls), untimed = bat.filter(function(r) { return !realBalls(r); });
-  var bowl = CRICKET_DATA.bowling.filter(inScope);
-  var fld = CRICKET_DATA.fielding.filter(inScope);
-  var kp = CRICKET_DATA.keeping.filter(inScope);
-
-  var totalRunsBat = timed.reduce(function(s,r){return s+r.Runs;}, 0);
-  var totalBallsBat = timed.reduce(function(s,r){return s+r.Balls;}, 0);
-  var replacementSR = totalBallsBat > 0 ? (totalRunsBat / totalBallsBat) * 0.70 : 0;
-  // Mirrors the bowling wicket fix: a batter's own dismissal uses up one of
-  // the team's limited wickets, independent of how fast they scored getting
-  // there. Without this, two batters with identical runs and balls faced are
-  // valued identically even if one got out every innings and the other was
-  // frequently not out — a real gap, since preserving a wicket has value a
-  // pure strike-rate lens can't see. Replacement-level batters are dismissed
-  // MORE often per ball than average (mirroring replacement economy being
-  // worse than average), not less.
-  var totalDismissalsBat = timed.reduce(function(s,r){return s+(!wasNotOut(r)?1:0);}, 0);
-  var replacementDismissalRate = totalBallsBat > 0 ? (totalDismissalsBat / totalBallsBat) * 1.30 : 0;
-
-  // Innings with no balls written down are taken as scored at the team's average pace, which cancels the pace out and leaves runs and
-  // how often a batter was out. An average batter comes out the same either way.
-  var allRuns = bat.reduce(function(s,r){return s+r.Runs;}, 0);
-  var replacementOutsPerRun = allRuns > 0 ? bat.filter(function(r){return !wasNotOut(r);}).length / allRuns * 1.30 : 0;
-
-  var totalRunsBowl = bowl.reduce(function(s,r){return s+(r.Runs||0);}, 0);
-  var totalBallsBowl = bowl.reduce(function(s,r){return s+oversToBalls(r.Overs);}, 0);
-  var replacementEcon = totalBallsBowl > 0 ? (totalRunsBowl / (totalBallsBowl/6)) * 1.30 : 0;
-
-  var totalWkts = bowl.reduce(function(s,r){return s+(r.Wickets||0);}, 0);
-  var runsPerWicket = totalWkts > 0 ? totalRunsBowl / totalWkts : 0;
-  var totalBowlOvers = totalBallsBowl / 6;
-  var squadWktsPerOver = totalBowlOvers > 0 ? totalWkts / totalBowlOvers : 0;
-  var replacementWktRate = squadWktsPerOver * 0.70;
-
-  // Replacement-level fielding: everyone who plays a match is expected to
-  // contribute SOME general fielding value, at a baseline rate derived from
-  // this scope's own average dismissals per OVER FIELDED — not per match
-  // played. Matches vary hugely in how many overs get bowled (from 17 to a
-  // full 45 this season alone), so a player who fields a full 45-over
-  // innings and one who fields a 17-over blowout had very different real
-  // opportunity, even though both count as "1 match" the same way. Run-outs
-  // are also weighted higher than catches here, consistent with the
-  // Fielder of the Season analysis — a more purely self-made play, not
-  // dependent on a bowler creating a false shot. Wicketkeeping is
-  // deliberately excluded from this baseline: only one person keeps per
-  // match, so it isn't something everyone is expected to do, and stays as
-  // pure bonus value on top.
-  var FIELDING_TYPE_WEIGHT = {'Caught': 1.0, 'Run Out': 1.5};
-  var matchOversLookup = {};
-  CRICKET_DATA.matches.filter(inScope).forEach(function(m) {
-    matchOversLookup[m.Date + '|' + m.Opponent] = m['Overs Bowled'] || 0;
-  });
-  var matchesPlayed = {};
-  [['batting','Batter'], ['bowling','Bowler'], ['fielding','Fielder']].forEach(function(pair) {
-    CRICKET_DATA[pair[0]].filter(inScope).forEach(function(r) {
-      if (r.Dismissal === 'DNB') return;
-      var p = r[pair[1]];
-      if (!matchesPlayed[p]) matchesPlayed[p] = new Set();
-      matchesPlayed[p].add(r.Date + '|' + r.Opponent);
-    });
-  });
-  var oversFielded = {};
-  Object.keys(matchesPlayed).forEach(function(p) {
-    oversFielded[p] = 0;
-    matchesPlayed[p].forEach(function(key) { oversFielded[p] += matchOversLookup[key] || 0; });
-  });
-  var totalOversFielded = Object.keys(oversFielded).reduce(function(s,p){return s+oversFielded[p];}, 0);
-  var totalWeightedFieldingDismissals = fld.reduce(function(s,r) {
-    return s + (FIELDING_TYPE_WEIGHT[r.Dismissal] || 0);
-  }, 0);
-  var avgFieldingRate = totalOversFielded > 0 ? totalWeightedFieldingDismissals / totalOversFielded : 0;
-  var replacementFieldingRate = avgFieldingRate * 0.70;
-
-  var RPW = getWarRPW();
-
-  var batStats = {};
-  timed.forEach(function(r) {
-    if (!batStats[r.Batter]) batStats[r.Batter] = {runs:0, balls:0, outs:0};
-    batStats[r.Batter].runs += r.Runs;
-    batStats[r.Batter].balls += r.Balls;
-    if (!wasNotOut(r)) batStats[r.Batter].outs += 1;
-  });
-  var bRAR = {};
-  Object.keys(batStats).forEach(function(p) {
-    var srRAR = batStats[p].runs - (replacementSR * batStats[p].balls);
-    var expectedOuts = replacementDismissalRate * batStats[p].balls;
-    var wicketPreservation = (expectedOuts - batStats[p].outs) * runsPerWicket;
-    bRAR[p] = srRAR + wicketPreservation;
-  });
-  untimed.forEach(function(r) {
-    var outs = wasNotOut(r) ? 0 : 1;
-    bRAR[r.Batter] = (bRAR[r.Batter] || 0) + r.Runs * 0.30 + (replacementOutsPerRun * r.Runs - outs) * runsPerWicket;
-  });
-
-  var bowlStats = {};
-  bowl.forEach(function(r) {
-    if (!bowlStats[r.Bowler]) bowlStats[r.Bowler] = {runs:0, balls:0, wkts:0};
-    bowlStats[r.Bowler].runs += (r.Runs||0);
-    bowlStats[r.Bowler].balls += oversToBalls(r.Overs);
-    bowlStats[r.Bowler].wkts += (r.Wickets||0);
-  });
-  // Bowling RAR has two genuinely separate components, mirroring how baseball's
-  // own pitching WAR isolates strikeouts (an outcome needing no fielder) from
-  // runs allowed. Economy captures containment skill; wickets are credited
-  // separately using the same runs-per-wicket value used for fielding credit,
-  // since cricket has no baseball equivalent — wickets are a scarce resource
-  // that can end an innings outright, not just suppress scoring.
-  var bwRAR = {};
-  Object.keys(bowlStats).forEach(function(p) {
-    var overs = bowlStats[p].balls/6;
-    var economyRAR = (replacementEcon * overs) - bowlStats[p].runs;
-    var expectedWkts = replacementWktRate * overs;
-    var wicketValue = (bowlStats[p].wkts - expectedWkts) * runsPerWicket;
-    bwRAR[p] = economyRAR + wicketValue;
-  });
-
-  // General fielding RAR: weighted dismissals vs. the replacement-level rate
-  // scaled by overs actually fielded — this is where negative fielding
-  // value comes from.
-  var fRAR = {};
-  Object.keys(matchesPlayed).forEach(function(p) {
-    var actualWeighted = fld.filter(function(r){return r.Fielder===p;})
-      .reduce(function(s,r){return s + (FIELDING_TYPE_WEIGHT[r.Dismissal] || 0);}, 0);
-    var expected = replacementFieldingRate * oversFielded[p];
-    fRAR[p] = (actualWeighted - expected) * runsPerWicket;
-  });
-  // Keeping RAR: gets its OWN replacement-level baseline, calibrated to the
-  // keeper-specific dismissal rate per match kept (roughly 7x the general
-  // fielding rate, since a keeper is involved in every ball) — not treated
-  // as pure bonus. Without this, every dismissal a keeper takes counts as
-  // "above and beyond" value, when a large share of it is simply what a
-  // competent keeper is expected to do by standing there. Only dismissals
-  // above that expected rate represent genuine above-replacement value.
-  var matchesKept = {};
-  kp.forEach(function(r) {
-    var p = r.Keeper;
-    if (!matchesKept[p]) matchesKept[p] = new Set();
-    matchesKept[p].add(r.Date + '|' + r.Opponent);
-  });
-  var totalMatchesKept = Object.keys(matchesKept).reduce(function(s,p){return s+matchesKept[p].size;}, 0);
-  var totalKeepingDismissals = kp.filter(function(r){return r.Dismissal==='Caught'||r.Dismissal==='Stumping'||r.Dismissal==='Stumped';}).length;
-  var avgKeepingRate = totalMatchesKept > 0 ? totalKeepingDismissals / totalMatchesKept : 0;
-  var replacementKeepingRate = avgKeepingRate * 0.70;
-
-  var kRAR = {};
-  Object.keys(matchesKept).forEach(function(p) {
-    var actualDismissals = kp.filter(function(r){return r.Keeper===p && (r.Dismissal==='Caught'||r.Dismissal==='Stumping'||r.Dismissal==='Stumped');}).length;
-    var expected = replacementKeepingRate * matchesKept[p].size;
-    kRAR[p] = (actualDismissals - expected) * runsPerWicket;
-  });
-
-  var allPlayers = {};
-  Object.keys(bRAR).forEach(function(p){allPlayers[p]=true;});
-  Object.keys(bwRAR).forEach(function(p){allPlayers[p]=true;});
-  Object.keys(fRAR).forEach(function(p){allPlayers[p]=true;});
-  Object.keys(kRAR).forEach(function(p){allPlayers[p]=true;});
-
-  var perPlayer = {};
-  Object.keys(allPlayers).forEach(function(p) {
-    perPlayer[p] = {bRAR: bRAR[p]||0, bwRAR: bwRAR[p]||0, fRAR: (fRAR[p]||0) + (kRAR[p]||0)};
-  });
-
-  return {perPlayer: perPlayer, RPW: RPW, replacementSR: replacementSR, replacementEcon: replacementEcon, runsPerWicket: runsPerWicket, replacementKeepingRate: replacementKeepingRate, replacementWktRate: replacementWktRate, replacementDismissalRate: replacementDismissalRate};
+  return _warScopes[k] = { perPlayer: out, games: games, RPW: RPW };
 }
 
+// The leaderboard for a season and XI, or all of either: seasons and XIs are always worked out one at a time and added up.
 function computeWarLeaderboard(yearFilter, teamFilter) {
-  var scopes = teamFilter ? [teamFilter] : TEAMS.slice();
-  var scopeResults = scopes.map(function(t) { return computeWarForScope(yearFilter, t); });
-
-  var RPW = scopeResults[0].RPW; // same constant regardless of scope
-
-  // All time is the seasons added up, each against its own season's standard, as Stat Query and the search do. Measuring every
-  // season against one 20-year standard gave a different leader here.
-  var merged = {}, perSeason = yearFilter ? scopeResults : [].concat.apply([], [...new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))].map(function(y) {
-    return scopes.map(function(t) { return computeWarForScope(y, t); });
-  }));
-  perSeason.forEach(function(res) {
-    Object.keys(res.perPlayer).forEach(function(p) {
-      if (!merged[p]) merged[p] = {bRAR:0, bwRAR:0, fRAR:0};
-      merged[p].bRAR += res.perPlayer[p].bRAR;
-      merged[p].bwRAR += res.perPlayer[p].bwRAR;
-      merged[p].fRAR += res.perPlayer[p].fRAR;
-    });
-  });
-
-  var rows = Object.keys(merged).map(function(p) {
-    var m = merged[p];
-    var total = m.bRAR + m.bwRAR + m.fRAR;
-    return {player:p, bRAR:m.bRAR, bwRAR:m.bwRAR, fRAR:m.fRAR, total:total, war: total/RPW};
-  });
-  rows.sort(function(a,b){return b.war - a.war;});
-
-  return {
-    rows: rows, RPW: RPW,
-    replacementSR: scopeResults.map(function(r){return r.replacementSR;}),
-    replacementEcon: scopeResults.map(function(r){return r.replacementEcon;}),
-    runsPerWicket: scopeResults.map(function(r){return r.runsPerWicket;}),
-    replacementKeepingRate: scopeResults.map(function(r){return r.replacementKeepingRate;}),
-    replacementWktRate: scopeResults.map(function(r){return r.replacementWktRate;}),
-    replacementDismissalRate: scopeResults.map(function(r){return r.replacementDismissalRate;}),
-    scopeLabels: scopes
-  };
+  var RPW = getWarRPW(), sum = {}, years = yearFilter ? [yearFilter] : [...new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))];
+  years.forEach(function(y) { (teamFilter ? [teamFilter] : TEAMS).forEach(function(t) {
+    var per = computeWarForScope(y, t).perPlayer;
+    Object.keys(per).forEach(function(p) { var s = sum[p] = sum[p] || { player: p, bRAR: 0, bwRAR: 0, fRAR: 0 }; s.bRAR += per[p].bRAR; s.bwRAR += per[p].bwRAR; s.fRAR += per[p].fRAR; });
+  }); });
+  var rows = Object.values(sum); rows.forEach(function(s) { s.total = s.bRAR + s.bwRAR + s.fRAR; s.war = s.total / RPW; });
+  return { rows: rows.sort(function(a, b) { return b.war - a.war; }), RPW: RPW };
 }
 
 // Player of the Season winners, across every year on record for both XIs —
@@ -296,38 +125,16 @@ function renderWarLeaderboard() {
   var teamFilter = document.getElementById('warTeam').value;
   var result = computeWarLeaderboard(yearFilter, teamFilter);
 
-  // When both XIs are shown, baselines were computed separately per XI (see
-  // computeWarForScope) rather than pooled — 1st and 2nd XI play at genuinely
-  // different levels, so display each scope's own value rather than a single
-  // blended number that would misrepresent both.
-  function fmtScoped(vals, fmt) {
-    if (vals.length === 1) return fmt(vals[0]);
-    return result.scopeLabels.map(function(label, i) { return label + ' XI: ' + fmt(vals[i]); }).join(' / ');
-  }
-
-  var kpisEl = document.getElementById('war-kpis');
-  if (kpisEl) kpisEl.innerHTML =
-    '<div class="kpi"><div class="kpi-val">' + result.RPW.toFixed(0) + '</div><div class="kpi-label">Runs Per Win</div></div>' +
-    '<div class="kpi"><div class="kpi-val" style="font-size:1.1rem">' + fmtScoped(result.replacementSR, function(v){return (v*100).toFixed(1);}) + '</div><div class="kpi-label">Replacement SR</div></div>' +
-    '<div class="kpi"><div class="kpi-val" style="font-size:1.1rem">' + fmtScoped(result.replacementEcon, function(v){return v.toFixed(2);}) + '</div><div class="kpi-label">Replacement Economy</div></div>' +
-    '<div class="kpi"><div class="kpi-val" style="font-size:1.1rem">' + fmtScoped(result.runsPerWicket, function(v){return v.toFixed(1);}) + '</div><div class="kpi-label">Runs / Fielding Dismissal</div></div>' +
-    '<div class="kpi"><div class="kpi-val" style="font-size:1.1rem">' + fmtScoped(result.replacementKeepingRate, function(v){return v.toFixed(2);}) + '</div><div class="kpi-label">Replacement Keeping Rate /match</div></div>' +
-    '<div class="kpi"><div class="kpi-val" style="font-size:1.1rem">' + fmtScoped(result.replacementWktRate, function(v){return v.toFixed(3);}) + '</div><div class="kpi-label">Replacement Wickets /over</div></div>' +
-    '<div class="kpi"><div class="kpi-val" style="font-size:1.1rem">' + fmtScoped(result.replacementDismissalRate, function(v){return (v*100).toFixed(2);}) + '</div><div class="kpi-label">Replacement Dismissal% /ball</div></div>';
-
   var tbody = document.getElementById('war-tbody');
   if (tbody) {
     tbody.innerHTML = result.rows.map(function(r, i) {
       return '<tr>' +
         '<td>' + (i+1) + '</td>' +
         '<td><strong>' + r.player + '</strong></td>' +
-        '<td style="color:' + (r.bRAR>=0?'var(--green)':'var(--red)') + '">' + r.bRAR.toFixed(0) + '</td>' +
-        '<td style="color:' + (r.bwRAR>=0?'var(--green)':'var(--red)') + '">' + r.bwRAR.toFixed(0) + '</td>' +
-        '<td style="color:' + (r.fRAR>=0?'var(--green)':'var(--red)') + '">' + r.fRAR.toFixed(0) + '</td>' +
-        '<td><strong>' + r.total.toFixed(0) + '</strong></td>' +
         '<td style="color:' + (r.war>=0?'var(--text)':'var(--red)') + '"><strong>' + r.war.toFixed(2) + '</strong></td>' +
+        [r.bRAR, r.bwRAR, r.fRAR].map(function(v) { return '<td style="color:' + (v >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (v / result.RPW).toFixed(2) + '</td>'; }).join('') +
         '</tr>';
-    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No data for this selection</td></tr>';
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No data for this selection</td></tr>';
     if (typeof initTableLimit === 'function') initTableLimit('tblWar');
   }
 }

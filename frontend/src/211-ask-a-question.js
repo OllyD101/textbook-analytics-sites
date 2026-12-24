@@ -80,7 +80,7 @@ var ASK_CANT = [
 ];
 // "what is WAR?"
 var ASK_MEANS = {
-  'war': 'WAR (wins above replacement) is how many extra wins a player is worth compared with a typical fill-in. It adds up batting, bowling and fielding, season by season. Where balls faced weren’t recorded, batting is judged on runs and how often a player was out.',
+  'war': 'WAR (wins above replacement) is how many extra wins a player has been worth compared with a stand-in. It adds up batting, bowling and fielding, season by season, and a team’s players add up to roughly the games it won beyond what stand-ins would have.',
   'wincast': 'WinCast is each side’s chance of winning during a live game. It’s worked out from how past games in the same division went from that position.',
   'rating': 'Every player gets a rating out of 10 for each game, from their runs, wickets, economy and catches. The highest rated is Man of the Match.',
   'economy': 'Economy is the runs a bowler gives away per over. Lower is better.',
