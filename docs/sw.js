@@ -9,7 +9,7 @@ const CACHE = 'hessle-v4';   // a new name clears the old store
 const MAX_FILES = 400;       // about twice what the site has; past it the oldest go first (never the CORE files)
 const WAIT = 700;            // milliseconds
 const DATA = ['data.json', 'data-detail.json', 'league.json', 'players/index.json'];
-const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/icon-loading.webp', 'fonts/fonts.css', 'vendor/chart-4.4.1.umd.js', 'data.json', 'league.json', 'players/index.json'];
+const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/fonts.css', 'fonts/barlow-condensed-latin-800-normal.woff2', 'vendor/chart-4.4.1.umd.js', 'data.json', 'league.json', 'players/index.json'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(f => c.add(f).catch(() => {})))).catch(() => {}));

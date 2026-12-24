@@ -51,7 +51,7 @@ def test_home_asks_for_a_team_when_there_is_none(browser, site_url):
     page, errors, _ = _demo(browser, site_url, pick=False)
     _go(page, "home")
     assert "Pick your 14 players" in page.locator("#view .fh h2").inner_text()
-    page.get_by_role("button", name="Pick your players").click()
+    page.get_by_role("button", name="I’ll pick my own").click()
     assert page.evaluate("() => S.view") == "transfers"
     assert not errors
 

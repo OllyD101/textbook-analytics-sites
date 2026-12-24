@@ -2,13 +2,17 @@
 </head>
 <body>
 <a class="skip-link" href="#main" onclick="var m=document.getElementById('main');if(m){m.focus();}return false">Skip to content</a>
-<div id="data-loading-overlay" style="position:fixed;inset:0;background:#0c1016;z-index:9999;">
-  <img src="icons/icon-loading.webp" alt="Hessle CC" style="position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:27px">
-  <div style="position:absolute;left:0;right:0;top:calc(50% + 84px);display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;animation:fadeIn .4s ease .3s forwards">
-    <div style="width:28px;height:28px;border:3px solid #30363d;border-top-color:#c5202f;border-radius:50%;animation:spin .8s linear infinite"></div>
-    <div style="color:#8b949e;font-family:'Inter',system-ui,sans-serif;font-size:.85rem;letter-spacing:.5px">Loading match data&hellip;</div>
-  </div>
-  <style>@keyframes spin{to{transform:rotate(360deg)}}@keyframes fadeIn{to{opacity:1}}.newer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:#1c232c;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.86rem;white-space:nowrap}.newer[hidden]{display:none}.newer button{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:#e8edf3;color:#12161c;font:inherit;font-weight:700;cursor:pointer}@media(min-width:901px){.newer{bottom:24px}}
+<div id="data-loading-overlay" class="ld" role="status">
+  <img src="logo.png" alt="Hessle CC crest">
+  <div class="ld-f"><b class="ld-n n4" id="ldN">2006</b><strong class="ld-t" id="ldT">Where our records start</strong><span class="ld-l" id="ldL">Every league result since then is in here.</span></div>
+  <div class="ld-p"><i id="ldP"></i></div><small id="ldG">Loading every game</small>
+  <style>.ld{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;padding:calc(44px + env(safe-area-inset-top,0px)) 24px calc(48px + env(safe-area-inset-bottom,0px));background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 26px),linear-gradient(140deg,#7d1420,#3a0f18 60%,#1a1418);color:#fff;font-family:Inter,system-ui,sans-serif}
+.ld img{width:64px;height:64px;object-fit:contain}.ld-f{margin:auto 0;min-height:300px}.ld-f>*{display:block}
+.ld-n{font:800 min(56vw,230px)/.8 'Barlow Condensed',Impact,'Arial Narrow',sans-serif;letter-spacing:-.03em;margin-left:-.03em;white-space:nowrap}.ld-n.n4{font-size:min(46vw,200px)}.ld-n.n5{font-size:min(40vw,175px)}.ld-n.n6{font-size:min(33vw,150px)}
+.ld-t{margin-top:28px;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}.ld-l{margin-top:8px;max-width:34em;font-size:1.05rem;line-height:1.45;color:#f4d5d8}
+.ld-p{height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.ld-p i{display:block;height:4px;border-radius:2px;background:#fff;transform:scaleX(.3);transform-origin:0 50%;transition:transform .5s ease-out;animation:ldgo 1.2s ease-out}.ld small{margin-top:12px;font-size:.88rem;color:#f4d5d8}
+@keyframes ldgo{from{transform:scaleX(.04)}to{transform:scaleX(.3)}}@media(min-width:900px){.ld{padding-left:9vw;padding-right:9vw}}@media(prefers-reduced-motion:reduce){.ld-p i{animation:none;transition:none}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes fadeIn{to{opacity:1}}.newer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:#1c232c;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.86rem;white-space:nowrap}.newer[hidden]{display:none}.newer button{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:#e8edf3;color:#12161c;font:inherit;font-weight:700;cursor:pointer}@media(min-width:901px){.newer{bottom:24px}}
 /* ── player profile (tabs) ── */
 #page-profiles{position:relative;isolation:isolate}#page-profiles::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.18),transparent) 0 0/70% 100% no-repeat,radial-gradient(closest-side,rgba(61,127,224,.10),transparent) 100% 0/60% 90% no-repeat}
 .pf2{max-width:1180px}
@@ -809,6 +813,15 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 }
 </style>
 </div>
+<script>
+// A club record, a different one each time: worked out from the scorecards on the last visit (frontend/src/254-loading-screen.js)
+(function() { try {
+  var L = JSON.parse(localStorage.getItem('hessle.records')), f = L.list[L.next % L.list.length], $ = function(i) { return document.getElementById(i); };
+  L.next = (L.next + 1) % L.list.length; localStorage.setItem('hessle.records', JSON.stringify(L));
+  $('ldN').textContent = f[0]; $('ldN').className = 'ld-n n' + Math.min(6, f[0].length); $('ldT').textContent = f[1]; $('ldL').textContent = f[2]; $('ldG').textContent = 'Loading ' + L.games + ' games';
+} catch (e) {} })();
+function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.animation = 'none'; p.style.transform = 'scaleX(' + x + ')'; } }
+</script>
 <div id="data-error-overlay" style="display:none;position:fixed;inset:0;background:#0d1117;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:12px;padding:24px;text-align:center;">
   <div style="color:#f85149;font-family:'Barlow Condensed',sans-serif;font-size:1.6rem;letter-spacing:1px;">Couldn't load the stats</div>
   <div style="color:#8b949e;font-family:'Inter',sans-serif;font-size:0.95rem;max-width:420px;line-height:1.5;">Check your connection and try again.</div>

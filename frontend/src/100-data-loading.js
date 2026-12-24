@@ -20,7 +20,9 @@ async function _loadCricketData() {
     _loadStreams();
     const res = await fetch('./data.json', { cache: 'no-cache' });   // always check for a newer copy
     if (!res.ok) throw new Error('HTTP ' + res.status);
+    ldStep(.6);
     const raw = await res.json();
+    ldStep(.9);
     for (const grp in raw) {
       raw[grp] = raw[grp].map(_expand);
     }
@@ -59,6 +61,7 @@ async function _loadCricketData() {
     initDashboard();
     _safeRun(renderDataStamp, 'data stamp');
     _scheduleDetailData();
+    setTimeout(function() { _safeRun(saveClubRecords, 'club records'); }, 2500);
   } catch (err) {
     console.error('Failed to load data.json:', err);
     document.querySelectorAll('[data-first-season]').forEach(function(e) { e.textContent = firstSeason(); });

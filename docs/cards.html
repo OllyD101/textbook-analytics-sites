@@ -509,6 +509,14 @@ h2.sec{margin:22px 2px 10px;font-size:1.2rem;font-weight:800;letter-spacing:-.02
   .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 28px)}
 }
 @media(prefers-reduced-motion:reduce){.tb-lens,.tabbar button{transition:none}}
+.ld{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;padding:calc(44px + env(safe-area-inset-top,0px)) 24px calc(48px + env(safe-area-inset-bottom,0px));background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 26px),linear-gradient(140deg,#7d1420,#3a0f18 60%,#1a1418);color:#fff;font-family:Inter,system-ui,sans-serif}
+.ld img{width:64px;height:64px;object-fit:contain}.ld-f{margin:auto 0;min-height:300px}.ld-f>*{display:block}
+.ld-n{font:800 min(56vw,230px)/.8 'Barlow Condensed',Impact,'Arial Narrow',sans-serif;letter-spacing:-.03em;margin-left:-.03em;white-space:nowrap}.ld-n.n4{font-size:min(46vw,200px)}.ld-n.n5{font-size:min(40vw,175px)}.ld-n.n6{font-size:min(33vw,150px)}
+.ld-t{margin-top:28px;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}.ld-l{margin-top:8px;max-width:34em;font-size:1.05rem;line-height:1.45;color:#f4d5d8}
+.ld-p{height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.ld-p i{display:block;height:4px;border-radius:2px;background:#fff;transform:scaleX(.3);transform-origin:0 50%;transition:transform .5s ease-out;animation:ldgo 1.2s ease-out}.ld small{margin-top:12px;font-size:.88rem;color:#f4d5d8}
+@keyframes ldgo{from{transform:scaleX(.04)}to{transform:scaleX(.3)}}@media(min-width:900px){.ld{padding-left:9vw;padding-right:9vw}}@media(prefers-reduced-motion:reduce){.ld-p i{animation:none;transition:none}}
+.in-cards{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:9px}.in-how{padding-bottom:4px}.in-how>b{display:block;font-size:1.1rem;padding-bottom:12px}.in-how div{display:flex;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--border);text-align:left}.in-how i{flex:none;width:38px;height:52px;border-radius:6px;border:1px solid rgba(255,255,255,.2)}.in-how strong{display:block;font-size:1rem}.in-how span span{display:block;margin-top:2px;font-size:.88rem;line-height:1.4;color:var(--muted)}
+.welcome.intro{text-align:left;margin-top:6px}.welcome.intro h2{font-size:1.75rem;line-height:1.1;letter-spacing:-.03em}.welcome.intro .btn{width:100%}
 </style>
 <script>
 // Visitor counts (GoatCounter, free, no cookies), the same account as the stats site. Only the real address counts:
@@ -522,6 +530,20 @@ h2.sec{margin:22px 2px 10px;font-size:1.2rem;font-weight:800;letter-spacing:-.02
 </script>
 </head>
 <body>
+<div id="ld" class="ld" role="status">
+  <img src="logo.png" alt="Hessle CC crest">
+  <div class="ld-f"><b class="ld-n n4" id="ldN">2006</b><strong class="ld-t" id="ldT">Where our records start</strong><span class="ld-l" id="ldL">Every league result since then is in here.</span></div>
+  <div class="ld-p"><i id="ldP"></i></div><small id="ldG">Loading every game</small>
+</div>
+<script>
+// A club record, a different one each time: worked out from the scorecards on the last visit (frontend/src/254-loading-screen.js)
+(function() { try {
+  var L = JSON.parse(localStorage.getItem('hessle.records')), f = L.list[L.next % L.list.length], $ = function(i) { return document.getElementById(i); };
+  L.next = (L.next + 1) % L.list.length; localStorage.setItem('hessle.records', JSON.stringify(L));
+  $('ldN').textContent = f[0]; $('ldN').className = 'ld-n n' + Math.min(6, f[0].length); $('ldT').textContent = f[1]; $('ldL').textContent = f[2]; $('ldG').textContent = 'Loading ' + L.games + ' games';
+} catch (e) {} })();
+function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.animation = 'none'; p.style.transform = 'scaleX(' + x + ')'; } }
+</script>
 <header class="top">
   <a href="index.html" class="home" aria-label="Back to the Hessle CC site"><img src="logo.png" alt="Hessle CC"></a>
   <h1 id="ttl">Cards</h1>
@@ -541,7 +563,7 @@ h2.sec{margin:22px 2px 10px;font-size:1.2rem;font-weight:800;letter-spacing:-.02
   </div></div>
 </header>
 <nav class="tabs" id="tabs" aria-label="Sections"></nav>
-<main id="app"><div class="loading">Loading the scorecards…</div></main>
+<main id="app"></main>
 <nav class="tabbar" id="tabbar" aria-label="Cards sections"></nav>
 <p class="foot" style="text-align:center;margin:24px 0 96px;font-size:.85rem"><a href="privacy.html" style="color:#9aa7b4">Privacy</a></p>
 <script>
@@ -1531,15 +1553,34 @@ async function doAuth(mode) {
   } catch (e) { var t = String(e.message || e); say(/invalid login/i.test(t) ? 'That email and password don’t match. Use the same login as Fantasy Cricket.' : /registered/i.test(t) ? 'That email already has an account. Sign in instead.' : t); }
 }
 async function signOut() { try { await NET.sb.auth.signOut(); } catch (e) {} NET.user = null; NET.name = null; NET.admin = false; ST = null; OTHER = null; closeMenus(); setView('pack'); }
-function viewAuth(why) {
-  return '<div class="welcome"><h2>The Hammers Collection</h2>' +
-    '<p class="muted">' + (why || 'Collect every Hessle player, season, hundred and five-for, all made from the club’s own scorecards. One free pack you can open as often as you like.') + '</p>' +
-    '<form class="authf" onsubmit="event.preventDefault();doAuth(\'in\')"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required>' +
-    '<label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" required>' +
-    '<button type="submit" class="btn gold">Sign in</button><button type="button" class="btn ghost" onclick="doAuth(\'up\')">New here? Create an account</button>' +
-    '<p id="aMsg" class="muted" role="status" style="min-height:20px;font-size:13px"></p></form>' +
-    '<p class="muted" style="font-size:13px">Use the same login as <a href="fantasy.html" style="color:#f6d77a">Fantasy Cricket</a>. Forgotten it? Reset it on the Fantasy page.</p>' +
+// Signed out: what the game is, with real cards, then the form
+var AUTH = null;   // null = the introduction, 'up' = create an account, 'in' = sign in
+function authMode(m) { AUTH = m; render(); window.scrollTo(0, 0); var e = document.getElementById('aEmail'); if (e) e.focus({ preventScroll: true }); }
+function introCards() {   // a player, a hundred and one of the best performances
+  var pick = function(t, r, by) { return CARDS.filter(function(c) { return t.indexOf(c.t) !== -1 && c.r === r; }).sort(function(a, b) { return by(b) > by(a) ? 1 : -1; }).sort(function(a, b) { return !!photo(b.name) - !!photo(a.name); })[0]; };
+  return [pick(['P'], 'common', function(c) { return c.to + '|' + ('0000' + parseInt(String(c.stats[0][0]).replace(/,/g, ''), 10)).slice(-4); }), pick(['H'], 'rare', function(c) { return c.d; }), pick(['H', 'F'], 'epic', function(c) { return c.d; })].filter(Boolean);
+}
+function viewIntro() {
+  var s = Math.min(.62, (Math.min(window.innerWidth, 552) - 50) / 750), how = function(bg, t, d) { return '<div><i style="background:' + bg + '"></i><span><strong>' + t + '</strong><span>' + d + '</span></span></div>'; };
+  return '<div class="welcome intro"><div><h2>Collect the club’s history</h2><p class="muted" style="margin-top:8px;font-size:1rem;line-height:1.45">Free packs, as often as you like. Every card comes from a real scorecard.</p></div>' +
+    '<div class="in-cards">' + introCards().map(function(c) { return cardHTML(c, s.toFixed(3)); }).join('') + '</div>' +
+    '<section class="panel in-how"><b>How it works</b>' + how('linear-gradient(160deg,#a3192a,#4a0d17)', 'Open free packs', '5 cards each, at least one Rare or better.') +
+      how('linear-gradient(160deg,#235a9f,#11284a)', 'Complete sets', 'New cards earn points for special packs.') + how('linear-gradient(135deg,#7ef0ff,#ff8ad8,#ffd27a)', 'Find a 1 of 1', 'There’s only one, and whoever pulls it first owns it.') + '</section>' +
+    '<button type="button" class="btn gold" onclick="authMode(\'up\')">Create a free account</button><button type="button" class="btn ghost" onclick="authMode(\'in\')">Sign in</button>' +
     '<button type="button" class="btn ghost" onclick="setView(\'club\')">Just looking? See everyone’s collections</button></div>';
+}
+function viewAuth(why) {
+  if (!AUTH && !why) return viewIntro();
+  var up = AUTH === 'up';
+  return '<div class="welcome"><h2>' + (up ? 'Create your account' : 'Sign in') + '</h2>' +
+    '<p class="muted">' + (why || (up ? 'It’s free, and your starter pack has 10 cards. The same account works for Fantasy Cricket.' : 'Use the same login as Fantasy Cricket.')) + '</p>' +
+    '<form class="authf" onsubmit="event.preventDefault();doAuth(\'' + (up ? 'up' : 'in') + '\')"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required>' +
+    '<label for="aPass">Password' + (up ? ' (8 characters or more)' : '') + '</label><input id="aPass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" required>' +
+    '<button type="submit" class="btn gold">' + (up ? 'Create account' : 'Sign in') + '</button>' +
+    '<p id="aMsg" class="muted" role="status" style="min-height:20px;font-size:13px"></p></form>' +
+    '<button type="button" class="btn ghost" onclick="authMode(\'' + (up ? 'in' : 'up') + '\')">' + (up ? 'I already have an account' : 'New here? Create an account') + '</button>' +
+    (up ? '' : '<p class="muted" style="font-size:13px">Forgotten your password? <a href="fantasy.html" style="color:#f6d77a">Reset it on the Fantasy page</a>.</p>') +
+    '<button type="button" class="btn ghost" onclick="AUTH=null;setView(\'pack\')">What is this?</button></div>';
 }
 function viewSetup() {
   var names = CARDS.filter(function(c) { return c.t === 'P'; }).map(function(c) { return c.name; }).sort(), old = null;
@@ -1805,18 +1846,18 @@ async function removeAdmin(em) { var r = await NET.sb.rpc('cards_remove_admin', 
   try {
     var detP = fetch('./data-detail.json', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
     var phP = fetch('./players/index.json', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
-    var res = await fetch('./data.json', { cache: 'no-cache' }); if (!res.ok) throw new Error('HTTP ' + res.status);
+    var res = await fetch('./data.json', { cache: 'no-cache' }); if (!res.ok) throw new Error('HTTP ' + res.status); ldStep(.6);
     var raw = await res.json(); D = {};
     for (var g in raw) D[g] = raw[g].map(function(rec) { var o = {}; for (var k in rec) o[KMAP[k] || k] = rec[k]; return o; });
     try { var ph = await phP; PHOTOS = (ph && ph.players) || {}; } catch (e) {}
     try { var det = await detP; if (det && det.partnerships) D.partnerships = det.partnerships.map(function(rec) { var o = {}; for (var k in rec) o[KMAP[k] || k] = rec[k]; return o; }); } catch (e) {}
-    buildCards();
+    buildCards(); ldStep(.9);
     await netInit();
     await loadJokes();
     if (!NET.ok) load();
-    NET.started = true; render(); soundIcon(); route();
+    NET.started = true; render(); document.getElementById('ld').remove(); soundIcon(); route();
     if (NET.failed) toast('Couldn’t reach the server, so this is playing on this device only for now.');
-  } catch (e) { console.error(e); document.getElementById('app').innerHTML = '<div class="empty">Couldn’t load the scorecards. Try refreshing.</div>'; }
+  } catch (e) { console.error(e); var l = document.getElementById('ld'); if (l) l.remove(); document.getElementById('app').innerHTML = '<div class="empty">Couldn’t load the scorecards. Try refreshing.</div>'; }
 })();
 </script>
 </body>

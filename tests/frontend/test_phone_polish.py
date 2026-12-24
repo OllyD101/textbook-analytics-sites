@@ -30,9 +30,13 @@ def test_fonts_do_not_hold_up_the_first_paint():
 
 
 def test_loading_screen_matches_the_start_up_screen(browser, site_url):
+    """The iPhone start-up pictures are the loading screen before its words: same red, same crest (frontend/start_screens.py)"""
     page, errors = open_site(browser, site_url, width=390)
-    src = page.evaluate("() => document.querySelector('#data-loading-overlay img').getAttribute('src')")
-    assert src == "icons/icon-loading.webp"
+    top = page.evaluate("() => getComputedStyle(document.getElementById('data-loading-overlay')).backgroundImage")
+    assert "rgb(125, 20, 32)" in top
+    r, g, b = page.evaluate("""async () => { const i = new Image(); i.src = 'icons/splash/splash-1170x2532.png'; await i.decode(); const c = document.createElement('canvas').getContext('2d');
+        c.drawImage(i, 0, 0); return [...c.getImageData(4, 4, 1, 1).data].slice(0, 3); }""")
+    assert abs(r - 125) < 14 and abs(g - 20) < 14 and abs(b - 32) < 14
 
 
 def _swipe(page, x0, x1, y=400):
