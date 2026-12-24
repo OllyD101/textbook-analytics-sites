@@ -2,6 +2,19 @@
 
 // ── Result alerts: one tap. The browser asks to allow notifications, and the phone or computer is added to the
 // list the automation sends new results to (Supabase push_subscriptions, via push_subscribe / push_unsubscribe).
+// The page opened from the copy saved on the phone (docs/sw.js) and there's something newer. If nobody has touched anything yet,
+// open the new one; otherwise offer it, so nothing moves under a finger. Never by itself twice in five minutes.
+var _newer = { timer: null, touched: false };
+['pointerdown', 'keydown', 'wheel'].forEach(function(k) { addEventListener(k, function() { _newer.touched = true; }, { once: true, passive: true, capture: true }); });
+function newerFound() {
+  clearTimeout(_newer.timer);
+  _newer.timer = setTimeout(function() {      // the page and its data arrive separately: wait for the last
+    var last = 0; try { last = +sessionStorage.getItem('newerAt') || 0; } catch (e) { last = Date.now(); }
+    if (!_newer.touched && window.scrollY < 10 && Date.now() - last > 300000) { try { sessionStorage.setItem('newerAt', Date.now()); } catch (e) {} return location.reload(); }
+    var b = document.getElementById('newerBar'); if (!b) return; b.hidden = false;
+  }, 900);
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e) { if (e.data && e.data.type === 'newer') newerFound(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', function() { navigator.serviceWorker.register('sw.js').catch(function() {}); });
 }

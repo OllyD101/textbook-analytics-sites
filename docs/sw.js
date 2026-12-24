@@ -1,9 +1,15 @@
-// Hessle CC (dashboard and fantasy): lets the pages open with a poor signal, and shows result alerts.
-// Pages and files from this site: try the network first (so updates show straight away), fall back to the last
-// copy saved on the phone. Nothing from Supabase (teams, points, the league) is ever cached: that's always live.
-const CACHE = 'hessle-v3';   // a new name clears the old store (it kept a copy of the page for every link opened)
+// Hessle CC (dashboard and fantasy): opens the site from the copy saved on the phone, and shows result alerts.
+//  - The stats page itself: the saved copy straight away, then a check for a newer one.
+//  - Its data files: the newest, unless the signal is slow. After WAIT the saved copy is used and the check carries on.
+//    When a check finds something newer than what was shown, the page is told (frontend/src/256-result-alerts.js).
+//  - Fonts, icons and the chart code hardly ever change: the saved copy, checked a little later.
+//  - Everything else (live scores, photos, Fantasy, Cards): the network first, the saved copy with no signal.
+// Nothing from Supabase (teams, points, the league) is ever saved: that's always live.
+const CACHE = 'hessle-v4';   // a new name clears the old store
 const MAX_FILES = 400;       // about twice what the site has; past it the oldest go first (never the CORE files)
-const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/fonts.css', 'vendor/chart-4.4.1.umd.js'];
+const WAIT = 700;            // milliseconds
+const DATA = ['data.json', 'data-detail.json', 'league.json', 'players/index.json'];
+const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/icon-loading.webp', 'fonts/fonts.css', 'vendor/chart-4.4.1.umd.js', 'data.json', 'league.json', 'players/index.json'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(f => c.add(f).catch(() => {})))).catch(() => {}));
@@ -14,13 +20,50 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;   // live data and other sites: straight to the network
+  const file = url.pathname.replace(/^\//, '') || 'index.html';
+  if (file === 'index.html') return savedFirst(e, url, 0);
+  if (DATA.includes(file)) return savedFirst(e, url, WAIT);
+  if (/^(fonts|vendor|icons|crests)\/|^logo\.png$/.test(file)) return e.respondWith(caches.open(CACHE).then(c => c.match(url.origin + url.pathname)).then(hit => {
+    if (hit) { e.waitUntil(sleep(6000).then(() => fetch(url.href)).then(res => save(url, res)).catch(() => {})); return hit; }
+    return fetch(req).then(res => save(url, res));
+  }));
   e.respondWith(
-    fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => keep(c, url, copy)); }
-      return res;
-    }).catch(() => caches.open(CACHE).then(c => c.match(url.origin + url.pathname)).then(hit => hit || (req.mode === 'navigate' ? caches.match(/fantasy/.test(url.pathname) ? 'fantasy.html' : 'index.html') : Response.error())))
+    fetch(req).then(res => save(url, res))
+      .catch(() => caches.open(CACHE).then(c => c.match(url.origin + url.pathname)).then(hit => hit || (req.mode === 'navigate' ? caches.match(/fantasy/.test(url.pathname) ? 'fantasy.html' : 'index.html') : Response.error())))
   );
 });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function save(url, res) {
+  if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => keep(c, url, copy)); }
+  return res;
+}
+// The saved copy, if the network hasn't answered within `wait`. Tells the page if what it was shown turns out to be old.
+function savedFirst(e, url, wait) {
+  const at = new URL(url.pathname === '/' ? '/index.html' : url.pathname, url.origin);
+  const saved = caches.open(CACHE).then(c => c.match(at.href)), ask = () => fetch(at.href, { cache: 'no-cache' });
+  const newest = wait ? ask() : saved.then(hit => hit ? sleep(1500).then(ask) : ask());   // the page's own check lets its data go first
+  let usedSaved = false;
+  const use = hit => { usedSaved = true; return hit.clone(); };
+  e.respondWith(saved.then(hit => {
+    if (!hit) return newest.then(res => res.clone());
+    const net = newest.then(res => res.ok ? res.clone() : use(hit)).catch(() => use(hit));
+    return wait ? Promise.race([net, sleep(wait).then(() => use(hit))]) : use(hit);
+  }));
+  e.waitUntil(Promise.all([saved, newest]).then(async ([hit, res]) => {
+    if (!res.ok) return;
+    const now = await res.clone().arrayBuffer(), before = hit && usedSaved ? await hit.clone().arrayBuffer() : null;
+    await caches.open(CACHE).then(c => keep(c, at, res));
+    if (!before || same(before, now)) return;
+    const page = await self.clients.get(e.resultingClientId || e.clientId);
+    if (page) page.postMessage({ type: 'newer', file: at.pathname });
+  }).catch(() => {}));
+}
+function same(a, b) {
+  if (a.byteLength !== b.byteLength) return false;
+  const x = new Uint8Array(a), y = new Uint8Array(b);
+  for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+  return true;
+}
 
 // One copy per file, whatever was after the "?" (index.html?page=match&d=... is still index.html); oldest out past the cap
 function keep(c, url, res) {

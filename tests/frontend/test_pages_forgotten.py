@@ -52,6 +52,7 @@ def test_choices_and_menus_survive_being_cleared(browser, site_url):
 def test_charts_go_with_their_pages(browser, site_url):
     """Cleared pages used to leave their charts behind: 34 more on every tour of the site."""
     page, errors = open_site(browser, site_url, width=390)
+    page.evaluate("() => loadCharts()"); page.wait_for_function("() => typeof Chart !== 'undefined'")   # not fetched until it's wanted
     count = "() => Object.keys(Chart.instances).length"
     def tour():
         most = 0

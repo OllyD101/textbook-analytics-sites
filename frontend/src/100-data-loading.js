@@ -13,10 +13,10 @@ var NOT_PLAYERS = new Set(['Unsure']);   // same list as NOT_PLAYERS in pipeline
 
 async function _loadCricketData() {
   try {
-    // all three start together; the scorecard detail (data-detail.json) follows once the page is showing
-    const leagueP = fetch('./league.json', { cache: 'no-store' }).catch(function() { return null; });
-    const metaP = fetch('./data-meta.json', { cache: 'no-store' }).catch(function() { return null; });
-    const photosP = fetch('./players/index.json', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; });
+    // these started with the page (000-head.html); the scorecard detail (data-detail.json) follows once the page is showing
+    const leagueP = EARLY['league.json'];
+    const metaP = EARLY['data-meta.json'];
+    const photosP = EARLY['players/index.json'].then(function(r) { return r && r.ok ? r.json() : null; }).catch(function() { return null; });
     _loadStreams();
     const res = await fetch('./data.json', { cache: 'no-cache' });   // always check for a newer copy
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -51,11 +51,8 @@ async function _loadCricketData() {
         LEAGUE_HISTORY = (lg && lg.history) || {};
       }
     } catch (e) { console.warn('league.json not loaded, using built-in tables', e); }
-    // When the automation last changed the data (pipeline/run.py writes data-meta.json). Optional.
-    try {
-      const mr = await metaP;
-      if (mr && mr.ok) window._dataMeta = await mr.json();
-    } catch (e) { window._dataMeta = null; }
+    // When the automation last changed the data (pipeline/run.py writes data-meta.json). Optional, so nothing waits for it.
+    metaP.then(function(r) { return r && r.ok ? r.json() : null; }).then(function(m) { window._dataMeta = m; if (m) _safeRun(renderDataStamp, 'data stamp'); }).catch(function() {});
     try { var ph = await photosP; PLAYER_PHOTOS = (ph && ph.players) || {}; } catch (e) {}
     document.querySelectorAll('[data-first-season]').forEach(function(e) { e.textContent = firstSeason(); });
     document.getElementById('data-loading-overlay').style.display = 'none';

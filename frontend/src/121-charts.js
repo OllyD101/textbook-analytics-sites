@@ -158,10 +158,20 @@ function withRefLine(opts, value, label) {
   return opts;
 }
 // Chart.js keeps every chart until it's told to let go, even once its canvas has left the page
-function dropChart(id) { try { chartInstances[id].destroy(); } catch (e) {} delete chartInstances[id]; }
+function dropChart(id) { delete _chartWait[id]; try { chartInstances[id].destroy(); } catch (e) {} delete chartInstances[id]; }
 function dropChartsIn(el) { Object.keys(chartInstances).forEach(function(id) { var c = chartInstances[id].canvas; if (!c || el.contains(c) || !document.body.contains(c)) dropChart(id); }); }
+// The chart code (200 KB) isn't needed for Home, so it's fetched by the first chart, or a few seconds after the page has opened
+var _chartWait = {};
+function loadCharts() {
+  if (loadCharts.asked || typeof Chart !== 'undefined') return; loadCharts.asked = true;
+  var s = document.createElement('script'); s.src = 'vendor/chart-4.4.1.umd.js';
+  s.onload = function() { applyChartTheme('dark'); var w = _chartWait; _chartWait = {}; Object.keys(w).forEach(function(id) { _safeRun(function() { makeChart(id, w[id]); }, 'chart:' + id); }); };
+  s.onerror = function() { loadCharts.asked = false; };   // no signal: tables still work, and the next chart tries again
+  document.head.appendChild(s);
+}
+window.addEventListener('load', function() { setTimeout(loadCharts, 4000); });
 function makeChart(id, config) {
-  if(typeof Chart==='undefined') return; // CDN failed — keep tables/KPIs alive
+  if (typeof Chart === 'undefined') { _chartWait[id] = config; loadCharts(); return; }   // drawn when the chart code arrives
   if (!makeChart._ref) { try { Chart.register(REF_LINE_PLUGIN); } catch (e) {} makeChart._ref = true; }
   const c = document.getElementById(id);
   if (chartInstances[id]) dropChart(id);
