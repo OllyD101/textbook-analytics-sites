@@ -41,3 +41,12 @@ def test_the_rule_agrees_with_seasons_that_have_balls(browser, site_url):
         realBalls = () => false; const c = top(); realBalls = real; out.push([y, t, a, c]); }));
       return out; }""")
     assert len(got) >= 8 and all(a == c for _, _, a, c in got), got
+
+
+def test_a_winner_has_been_in_at_least_half_the_games(browser, site_url):
+    page, _ = open_site(browser, site_url)
+    got = page.evaluate("""() => { const W = getPlayerOfSeasonWins(), out = [];
+      Object.keys(W).forEach(p => W[p].forEach(w => { const f = (d, t) => t === w.team && d.slice(0, 4) === w.year;
+        const all = Object.values(fxGames()).filter(g => f(g.date, g.team)).length;
+        out.push([w.year, w.team, p, Object.keys(gamesByPlayer(f)[p] || {}).length, all]); })); return out; }""")
+    assert len(got) > 40 and [r for r in got if r[3] * 2 < r[4]] == []

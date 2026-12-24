@@ -157,23 +157,14 @@ function withRefLine(opts, value, label) {
   }
   return opts;
 }
+// Chart.js keeps every chart until it's told to let go, even once its canvas has left the page
+function dropChart(id) { try { chartInstances[id].destroy(); } catch (e) {} delete chartInstances[id]; }
+function dropChartsIn(el) { Object.keys(chartInstances).forEach(function(id) { var c = chartInstances[id].canvas; if (!c || el.contains(c) || !document.body.contains(c)) dropChart(id); }); }
 function makeChart(id, config) {
   if(typeof Chart==='undefined') return; // CDN failed — keep tables/KPIs alive
   if (!makeChart._ref) { try { Chart.register(REF_LINE_PLUGIN); } catch (e) {} makeChart._ref = true; }
   const c = document.getElementById(id);
-  if(chartInstances[id]) {
-    // If the canvas was removed/recreated since this chart was made (e.g. profile
-    // page swaps which charts exist per player role), the old instance is pointing
-    // at a detached DOM node. Destroying it can fail to release its 2D context,
-    // which then blocks a fresh Chart from rendering correctly on the new canvas
-    // of the same id. Guard by checking the instance's own canvas is still attached.
-    var oldCanvas = chartInstances[id].canvas;
-    if (!oldCanvas || !document.body.contains(oldCanvas)) {
-      delete chartInstances[id];
-    } else {
-      chartInstances[id].destroy();
-    }
-  }
+  if (chartInstances[id]) dropChart(id);
   if(!c) return;
   try { clubChartStyle(c, config); } catch (e) { console.warn('chart style', e); }
   chartInstances[id] = new Chart(c, config);

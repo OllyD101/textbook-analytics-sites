@@ -47,3 +47,18 @@ def test_choices_and_menus_survive_being_cleared(browser, site_url):
     assert page.evaluate("""async () => { const d = document.querySelector('#page-batting details.chart-fold'); d.open = true;
         await new Promise(r => setTimeout(r, 200)); return d.querySelector('summary').textContent; }""").startswith("Charts (")
     assert not errors
+
+
+def test_charts_go_with_their_pages(browser, site_url):
+    """Cleared pages used to leave their charts behind: 34 more on every tour of the site."""
+    page, errors = open_site(browser, site_url, width=390)
+    count = "() => Object.keys(Chart.instances).length"
+    def tour():
+        most = 0
+        for name in HEAVY + OTHER:
+            _text(page, name); most = max(most, page.evaluate(count))
+        return most, page.evaluate(count)
+    first = tour()
+    assert first[0] > 5 and tour() == first
+    assert page.evaluate("() => Object.values(Chart.instances).filter(c => !document.body.contains(c.canvas)).length") == 0
+    assert not errors

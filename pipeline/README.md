@@ -60,7 +60,8 @@ GitHub emails the repository owner. Open the run in the **Actions** tab; the rep
 | Player / opponent name not seen before | Add it to `pipeline/aliases.json` if it's an existing player or club |
 | Unrecognised dismissal code 'xyz' | Add it to `HOW_OUT` at the top of `pipeline/transform.py` |
 | Batters' runs + extras don't equal the total | The scorecard on Play-Cricket needs correcting by the scorer. The next run picks up the fix |
-| Invalid overs / blocking problem | Correct the scorecard on Play-Cricket; nothing was published |
+| Held back until the scorecard is put right | One game's card has a mistake (e.g. 38.7 overs). Every other result went up. Correct it on Play-Cricket and the next update adds it; a GitHub issue says which game and closes itself |
+| Blocking problem | Something already on the site doesn't add up, so nothing was published. Ask Claude to look at the report |
 
 ## Good to know
 

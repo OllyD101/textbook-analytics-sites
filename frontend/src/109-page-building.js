@@ -51,6 +51,7 @@ function _pageForget(name) {
     var kept = [].map.call(el.querySelectorAll('select[id],input[id]:not(.search-box)'), function(c) { return [c.id, c.value, c.tagName === 'SELECT' ? c.innerHTML : null]; });
     var folds = [].map.call(el.querySelectorAll('details.chart-fold'), function(d) { return d.open; });
     var more = [].map.call(el.querySelectorAll('details.tr-more'), function(d) { return d.open; });
+    dropChartsIn(el);
     el.innerHTML = _pageBlank[old]; _pageStale[old] = true;
     el.querySelectorAll('details.tr-more').forEach(function(d, i) { d.open = !!more[i]; });
     kept.forEach(function(k) { var c = document.getElementById(k[0]); if (!c) return; if (k[2] !== null) c.innerHTML = k[2]; c.value = k[1]; });

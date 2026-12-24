@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: write                   # needed to commit the updated data files
+  issues: write                     # says when a scorecard has been held back
 
 concurrency:
   group: update-dashboard-data      # never run two updates at once
@@ -73,6 +74,28 @@ jobs:
           name: update-report
           path: pipeline/last_report.md
           if-no-files-found: ignore
+
+      # A game whose scorecard has a mistake in it is left out and everything else goes up. One issue says which (GitHub emails
+      # about a new one), and it closes by itself once Play-Cricket has it right.
+      - name: Say if a scorecard was held back
+        if: success() && steps.gate.outputs.go == 'yes'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ github.event.inputs.mode || vars.PIPELINE_MODE || 'dry_run' }}
+          SEASONS: ${{ github.event.inputs.seasons }}
+        run: |
+          TITLE="A scorecard needs fixing on Play-Cricket"
+          [ "$MODE" = "publish" ] && [ -f pipeline/held.txt ] || exit 0
+          open=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -s pipeline/held.txt ]; then
+            { echo "These games are not on the site yet, or still show their earlier version, because the scorecard has a mistake in it:"; echo
+              sed 's/^/- /' pipeline/held.txt; echo
+              echo "Every other result went up as usual. Correct the scorecard on Play-Cricket and the next update picks it up. This issue then closes by itself."; } > held.md
+            if [ -n "$open" ]; then gh issue edit "$open" --body-file held.md; else gh issue create --title "$TITLE" --body-file held.md; fi
+          elif [ -n "$open" ] && [ -z "$SEASONS" ]; then   # a run for other seasons says nothing about this one
+            gh issue close "$open" --comment "All put right."
+          fi
 
       - name: Fixtures calendars
         if: success() && steps.gate.outputs.go == 'yes'

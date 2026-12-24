@@ -166,8 +166,8 @@ function renderSeasonAwards() {
   // Leaderboard methodology), so "best player" should mean best relative to
   // that XI's own peers, not a single pooled comparison across both.
   TEAMS.forEach(function(team) {
-    var w = computeWarLeaderboard(year, team);
-    if (w.rows.length) awards.push({ label: team + ' XI Player of the Season', value: w.rows[0].war.toFixed(2) + ' WAR', who: w.rows[0].player, detail: year });
+    var w = seasonAwardRows(year, team);
+    if (w.length) awards.push({ label: team + ' XI Player of the Season', value: w[0].war.toFixed(2) + ' WAR', who: w[0].player, detail: year });
   });
 
   // Most Improved — biggest rise in total WAR (both XIs combined, each judged
@@ -256,7 +256,7 @@ function renderSeasonAwards() {
     };
   }
   var BOARDS = {};
-  TEAMS.forEach(function(XI_POTS_TEAM) { BOARDS[XI_POTS_TEAM + ' XI Player of the Season'] = function() { return computeWarLeaderboard(year, XI_POTS_TEAM).rows.slice(0, 10).map(function(r) { return { player: r.player, value: r.war.toFixed(2) + ' WAR' }; }); }; });
+  TEAMS.forEach(function(XI_POTS_TEAM) { BOARDS[XI_POTS_TEAM + ' XI Player of the Season'] = function() { return seasonAwardRows(year, XI_POTS_TEAM).slice(0, 10).map(function(r) { return { player: r.player, value: r.war.toFixed(2) + ' WAR' }; }); }; });
   Object.assign(BOARDS, {
     'Most Improved': function() {
       var pm = {}; computeWarLeaderboard(prevYear, '').rows.forEach(function(r) { pm[r.player] = r.war; });
