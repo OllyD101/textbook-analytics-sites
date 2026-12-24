@@ -11,7 +11,9 @@ more; the name is the topic. Everything is one script, so a function in one file
 | Games and catches: the one count every page uses | `games-played` (`gamesByPlayer`), `getSqFieldingRows` in `stat-query-sums` |
 | Loading data, filters, building pages | `data-loading`, `filters-and-xis`, `page-building` |
 | Moving between pages | `page-switching`, `menu-sections`, `addresses-and-back`, `phone-menu`, `phone-bar`, `phone-bar-lens`, `edge-swipe` |
-| Search and questions | `search`, `header-search`, `home-search-answers`, `ask-a-question`, `stat-query-sums`, `stat-query-page` |
+| Search: the numbers, reading the question, the answers | `search-numbers`, `search-reader`, `search-replies`, `search-replies-more` |
+| Search: the box, names and pages, shared cards | `search`, `header-search`, `home`, `home-search-answers` |
+| Stat Query | `ask-a-question`, `stat-query-sums`, `stat-query-page` |
 | Home | `home` |
 | Matches | `matches`, `match-centre-story`, `match-centre-page`, `match-popup`, `youtube-streams`, `fixtures-calendar` |
 | Live | `live-scores`, `hessle-live`, `league-live`, `league-projection`, `wincast` |
@@ -33,3 +35,11 @@ more; the name is the topic. Everything is one script, so a function in one file
 `showPage` or `showTab`: they used to be wrapped seven times over, and the order mattered.
 
 Fantasy (`docs/fantasy.html`) and Cards (`docs/cards.html`) are separate pages, edited directly.
+
+## How search works
+
+No AI: fixed rules in the browser. `qxRead` turns the words into a list of parts (who, when, where, what to count); `qxAnswer` tries each
+kind of answer in turn. An answer names the parts it used, and is thrown away if the question has a part it didn't use, so half a question
+is never answered. To add a measure, add it to `QX_M` and its words to `QX_WORDS`. To add a kind of answer, write a function that returns
+`{ use, html }` and put it in `QX_PLANS`. `test_search_engine.py` puts every condition into every kind of question;
+`test_search_numbers.py` checks the figures against sums done in Python.

@@ -65,7 +65,8 @@ def test_last_week_means_the_last_games_not_all_time(home):
         if r["Date"] == last:
             assert r["MOTM"] in text, text
     assert "awards ·" not in text
-    assert "haven’t answered" in ask("results in June")
+    june = [m for m in D["m"] if m["Date"][5:7] == "06"]
+    assert f"Won {sum(m['Result'] == 'W' for m in june)}, lost {sum(m['Result'] == 'L' for m in june)}" in ask("results in June")
 
 
 @pytest.mark.parametrize("q,says", [("most expensive over", "each over"), ("most runs off one over", "each over"), ("most hat-tricks", "hat-tricks aren’t recorded"), ("most dropped catches", "dropped catches")])

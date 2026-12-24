@@ -15,7 +15,7 @@ def test_games_and_catches_agree_everywhere(browser, site_url):
     page, errors = open_site(browser, site_url)
     hand = page.evaluate(HAND)
     for n in sorted(hand["games"], key=hand["games"].get, reverse=True)[:25] + ["Eddie Dixon", "Gaz Nicholls"]:
-        got = page.evaluate("""n => { const pf = _pf2Cache().all[n], hb = _hbPStats(n), cx = _cxCareer(n);
+        got = page.evaluate("""n => { const pf = _pf2Cache().all[n], hb = qxTally({ only: new Set([n]) })[0], cx = _cxCareer(n);
           return { games: [pf.games, hb.g, cx.nGames, _stGames('', '')[n], sqGamesPlayed('player')[n]], catches: [pf.ct, hb.ct, cx.ct ? cx.ct.v : 0] }; }""", n)
         assert set(got["games"]) == {hand["games"][n]}, (n, got)
         assert set(got["catches"]) == {hand["catches"].get(n, 0)}, (n, got)

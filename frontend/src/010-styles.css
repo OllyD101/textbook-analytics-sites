@@ -2120,3 +2120,8 @@ button.tr-bar{min-height:172px;border-radius:8px;cursor:pointer}.tr-bar b{font:7
 .ab-card p,.ab-card li{font-size:.92rem;line-height:1.6;color:#c3ccd4}.ab-card p{margin:0 0 10px}.ab-card p:last-child{margin-bottom:0}.ab-card ul{margin:0 0 12px;padding-left:20px}.ab-card li{margin-bottom:5px}.ab-card strong{color:var(--text)}
 .ab-fold{max-width:760px}
 .ab-card .gap-t th{font-size:.75rem;padding:8px 3px}
+/* search answers */
+.hb-say{margin:6px 0 10px;font-size:1.02rem;font-weight:600;line-height:1.45;color:var(--text)}.hb-scope{margin:0 0 8px;font-size:.82rem;color:#c3ccd4}
+.hb-lib{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:44px}.hb-ln small{font-size:.78rem}.hb-tap{cursor:pointer}.hb-all{margin-top:10px}
+.hb-rk:empty{display:none}#hbAns .hb-chipline,#askAnswer .hb-chipline{display:flex;flex-wrap:wrap;gap:8px}@media (max-width:480px){#hbAns .hb-tiles,#askAnswer .hb-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hb-alts{margin:10px 4px 0;align-items:center}.hb-alts small{color:#c3ccd4;font-size:.82rem}
