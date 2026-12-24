@@ -31,6 +31,10 @@ Players delete their own account from the game: **More > Delete my account** in 
 points (`fantasy/fantasy_delete_account.sql` must have been run once in Supabase). An admin can also remove someone
 in the game's Admin tab, then delete their login in Supabase > Authentication.
 
+The private `hessle-backups` project keeps a weekly copy of these accounts, with email addresses, for eight weeks. A deleted account is
+gone from the copies once they've all been replaced. If a copy is ever put back, delete again anyone who left since it was made.
+If someone asks to be gone from the copies straight away, delete that project's `copies` branch and run its backup again.
+
 ## Notification sign-ups
 
 Kept only while used: a sign-up is deleted when the person turns notifications off, when their phone stops accepting
