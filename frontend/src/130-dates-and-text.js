@@ -21,6 +21,7 @@ function _shortDate(iso, withDay) {
   var d = _isoDay(iso);
   return (withDay ? _DAYS[d.getDay()] + ' ' : '') + ('0' + d.getDate()).slice(-2) + ' ' + _MONTHS[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2);
 }
+function sdOrd(n) { var t = ['th', 'st', 'nd', 'rd'], v = n % 100; return t[(v - 20) % 10] || t[v] || t[0]; }
 function _esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 // A value as one argument in inline click code: onclick="goToPlayer(' + _jsArg(name) + ')". _esc alone isn't enough
 // there, because the browser turns &#39; back into ' before the code runs; JSON quotes it, then _esc makes it safe in "...".

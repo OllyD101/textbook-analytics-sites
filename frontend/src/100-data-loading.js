@@ -22,6 +22,7 @@ async function _loadCricketData() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     ldStep(.6);
     const raw = await res.json();
+    moreLoad();
     ldStep(.9);
     for (const grp in raw) {
       raw[grp] = raw[grp].map(_expand);
@@ -58,6 +59,7 @@ async function _loadCricketData() {
     try { var ph = await photosP; PLAYER_PHOTOS = (ph && ph.players) || {}; } catch (e) {}
     document.querySelectorAll('[data-first-season]').forEach(function(e) { e.textContent = firstSeason(); });
     document.getElementById('data-loading-overlay').style.display = 'none';
+    if (location.search || location.hash) await new Promise(whenAll);   // a link to a page, player or filter needs all the code (098-two-parts.js)
     initDashboard();
     _safeRun(renderDataStamp, 'data stamp');
     _scheduleDetailData();

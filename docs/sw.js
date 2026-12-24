@@ -1,5 +1,6 @@
 // Hessle CC (dashboard and fantasy): opens the site from the copy saved on the phone, and shows result alerts.
 //  - The stats page itself: the saved copy straight away, then a check for a newer one.
+//    It comes in two parts (docs/app.js?v=...), saved together.
 //  - Its data files: the newest, unless the signal is slow. After WAIT the saved copy is used and the check carries on.
 //    When a check finds something newer than what was shown, the page is told (frontend/src/256-result-alerts.js).
 //  - Fonts, icons and the chart code hardly ever change: the saved copy, checked a little later.
@@ -9,10 +10,10 @@ const CACHE = 'hessle-v4';   // a new name clears the old store
 const MAX_FILES = 400;       // about twice what the site has; past it the oldest go first (never the CORE files)
 const WAIT = 700;            // milliseconds
 const DATA = ['data.json', 'data-detail.json', 'league.json', 'players/index.json'];
-const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/fonts.css', 'fonts/barlow-condensed-latin-800-normal.woff2', 'vendor/chart-4.4.1.umd.js', 'data.json', 'league.json', 'players/index.json'];
+const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/fonts.css', 'fonts/inter-latin-wght-normal.woff2', 'fonts/barlow-condensed-latin-800-normal.woff2', 'vendor/chart-4.4.1.umd.js', 'data.json', 'league.json', 'players/index.json'];
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(f => c.add(f).catch(() => {})))).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(f => c.add(f).catch(() => {}))).then(() => c.match(new URL('index.html', self.location.origin + '/').href)).then(page => page && page.text().then(t => withApp(c, t)))).catch(() => {}));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -22,6 +23,10 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;   // live data and other sites: straight to the network
   const file = url.pathname.replace(/^\//, '') || 'index.html';
   if (file === 'index.html') return savedFirst(e, url, 0);
+  if (file === 'app.js') return e.respondWith(caches.open(CACHE).then(c => c.match(url.href)).then(hit => hit || fetch(req).then(res => {   // one per build, so never out of date
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(new Request(url.href), copy)); }
+    return res;
+  })));
   if (DATA.includes(file)) return savedFirst(e, url, WAIT);
   if (/^(fonts|vendor|icons|crests)\/|^logo\.png$/.test(file)) return e.respondWith(caches.open(CACHE).then(c => c.match(url.origin + url.pathname)).then(hit => {
     if (hit) { e.waitUntil(sleep(6000).then(() => fetch(url.href)).then(res => save(url, res)).catch(() => {})); return hit; }
@@ -52,11 +57,21 @@ function savedFirst(e, url, wait) {
   e.waitUntil(Promise.all([saved, newest]).then(async ([hit, res]) => {
     if (!res.ok) return;
     const now = await res.clone().arrayBuffer(), before = hit && usedSaved ? await hit.clone().arrayBuffer() : null;
-    await caches.open(CACHE).then(c => keep(c, at, res));
+    const c = await caches.open(CACHE);
+    if (at.pathname === '/index.html') await withApp(c, new TextDecoder().decode(now));   // its second part first, so the two always match
+    await keep(c, at, res);
     if (!before || same(before, now)) return;
     const page = await self.clients.get(e.resultingClientId || e.clientId);
     if (page) page.postMessage({ type: 'newer', file: at.pathname });
   }).catch(() => {}));
+}
+// Saves the app.js that a copy of the page asks for, and lets go of all but the last two
+async function withApp(c, page) {
+  const v = (page.match(/MORE=\{v:"(\w+)"/) || [])[1]; if (!v) return;
+  const href = new URL('app.js?v=' + v, self.location.origin + '/').href;
+  if (!await c.match(href)) { const res = await fetch(href); if (!res.ok || !(await res.clone().text()).includes(v)) throw new Error('app.js is from another update'); await c.put(new Request(href), res); }
+  const old = (await c.keys()).filter(k => /\/app\.js\?/.test(k.url) && k.url !== href);
+  await Promise.all(old.slice(0, -1).map(k => c.delete(k)));
 }
 function same(a, b) {
   if (a.byteLength !== b.byteLength) return false;
@@ -65,7 +80,7 @@ function same(a, b) {
   return true;
 }
 
-// One copy per file, whatever was after the "?" (index.html?page=match&d=... is still index.html); oldest out past the cap
+// One copy per file (but app.js), whatever was after the "?" (index.html?page=match&d=... is still index.html); oldest out past the cap
 function keep(c, url, res) {
   return c.put(new Request(url.origin + url.pathname), res).then(() => c.keys()).then(keys => {
     const extra = keys.length - MAX_FILES;

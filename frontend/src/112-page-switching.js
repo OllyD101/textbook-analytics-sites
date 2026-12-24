@@ -14,6 +14,7 @@ function onTabShown(fn) { _tabShown.push(fn); }
 function _tellAll(list, args) { list.slice().forEach(function(fn) { try { fn.apply(null, args); } catch (e) { console.error('page shown:', e); } }); }
 
 function showPage(name) {
+  if (!MORE.ready && name !== 'overview') return whenAll(function() { showPage(name); });
   var old = OLD_PAGES[name];
   if (old) { showPage(old[0]); showTab(old[0], old[1], document.querySelector('#page-' + old[0] + ' .tab[onclick*="\'' + old[1] + '\'"]')); return; }
   if (!document.getElementById('page-' + name)) name = 'overview';   // a page that no longer exists (e.g. an old link to a removed game)

@@ -1,6 +1,5 @@
 // ════ Matches page: latest matchday cards on top, then every result weekend by weekend ════
 var MT = { xi: 'all', res: 'all', ha: 'all', q: '', shown: 5, wk: 0 };
-var MT_XIC = Object.assign({}, XI_COL, { '1st': 'var(--red-text)' });   // for words: the plain red is too dark to read on the cards
 function _mtCol(t) { return MT_XIC[t] || '#a8b3bd'; }
 function _mtSame(m) { return function(r) { return r.Date === m.Date && r.Team === m.Team && r.Opponent === m.Opponent; }; }
 function _mtShortOpp(o) { return String(o || '').replace(/ CC$/, '').replace('South Cave & Brantingham', 'South Cave'); }

@@ -57,5 +57,5 @@ function renderLiveScores() {
   var wp = document.getElementById('page-watch');
   if (wp && wp.classList.contains('active') && typeof renderWatch === 'function') renderWatch();   // Watch decides between Hessle Live and the old live card / score cards
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(loadLiveScores, 1500); }); else setTimeout(loadLiveScores, 1500);
+whenAll(function() { setTimeout(loadLiveScores, 1500); });
 
