@@ -55,9 +55,10 @@ def test_a_link_to_a_folded_tab_opens_it(browser, site_url):
 
 def test_one_set_of_colours(browser, site_url):
     page, _ = phone(browser, site_url)
-    assert page.evaluate("() => [MT_XIC === XI_COL, _fxCol(8) === ratingCol(8)[0]]") == [True, True]
+    assert page.evaluate("() => [MT_XIC['2nd'] === XI_COL['2nd'] && MT_XIC['3rd'] === XI_COL['3rd'], _fxCol(8) === ratingCol(8)[0]]") == [True, True]
     got = page.evaluate("""() => { const hex = c => '#' + c.match(/\\d+/g).slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('');
       const d = document.createElement('div'); document.body.appendChild(d); const css = (c, p) => { d.className = c; return hex(getComputedStyle(d)[p]); };
       return [[8, 'a'], [7, 'b'], [6, 'c'], [5, 'd']].map(([r, k]) => [ratingCol(r)[0], css('mc2-chip mc2-c' + k, 'backgroundColor'), css('fm-pill ' + k, 'backgroundColor')])
-        .concat(['1st', '2nd', '3rd'].map(x => [XI_COL[x], css('st-xi x' + x, 'color')])); }""")
+        .concat(['2nd', '3rd'].map(x => [XI_COL[x], css('st-xi x' + x, 'color')]), [['#f2777c', css('st-xi x1st', 'color')]]); }""")
+    # the 1st XI's red is lighter for words (test_contrast.py); bars and dots use XI_COL
     assert all(len(set(row)) == 1 for row in got), got
