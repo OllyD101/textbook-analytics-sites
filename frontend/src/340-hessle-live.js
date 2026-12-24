@@ -75,8 +75,8 @@ function hlAppearance(site, iso) {
 }
 function hlChosen(games) {
   if (!games.some(function(g) { return g.team === HL.team; })) {
-    var s = games.filter(hlStreamFor)[0];
-    HL.team = (s || games[0]).team;
+    var on = games.filter(function(g) { return g.status === 'live' || g.status === 'innings break'; });   // a game still going beats a finished one
+    HL.team = (on.filter(hlStreamFor)[0] || on[0] || games.filter(hlStreamFor)[0] || games[0]).team;
   }
   return games.filter(function(g) { return g.team === HL.team; })[0];
 }
@@ -130,7 +130,7 @@ function hlPanel(g) {
   var tabs = HL_TABS, m = null;
   if (g.status === 'innings break' && g.innings && g.innings[0] && hlNum(g.innings[0].runs) != null) out += '<p class="hl-line"><b>' + _esc(g.innings[0].us ? (g.opponent || 'They') : 'Hessle') + ' need ' + (g.innings[0].runs + 1) + ' to win</b></p>';
   if (g.status === 'result') {
-    out += '<p class="hl-line"><b>' + _esc(g.result || 'Result') + '</b></p>';
+    out += '<p class="hl-line"><b>' + _esc(resultWords(g.result) || 'Result') + '</b></p>';
     m = iso ? _mcFind(iso, g.team) : null;
     if (m) return out + '<button type="button" class="hl-mc" onclick="openMatchCentre(' + _esc(JSON.stringify(m.Date)) + ',' + _esc(JSON.stringify(m.Team)) + ',' + _esc(JSON.stringify(m.Opponent)) + ')">Full match centre &rarr;</button>';
     tabs = HL_TABS.slice(1);
@@ -159,7 +159,7 @@ function hlRender() {
   var sig = fold ? 'fold|' + (s ? s.id : 'demo') : s ? s.id : demo ? 'demo' : away ? 'away' : '';
   if (box.getAttribute('data-sig') !== sig) {
     box.setAttribute('data-sig', sig);
-    box.innerHTML = fold ? '<button type="button" class="hl-watchbtn" onclick="HL.watch=true;hlRender()"><span class="hl-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span><span><b>Watch the stream</b><small>' + (s ? 'Live from the Hessle ground · plays here' : 'On a matchday the live stream plays here') + '</small></span></button>'
+    box.innerHTML = fold ? '<button type="button" class="hl-watchbtn" onclick="HL.watch=true;hlRender()"><span class="hl-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span><span><b>Watch the stream</b><small>' + (s ? (g.home === false ? 'Live · plays here' : 'Live from the Hessle ground · plays here') : 'On a matchday the live stream plays here') + '</small></span></button>'
       : s ? '<div class="live-card">' + _ytFrame(s.id, g.team + ' XI v ' + (g.opponent || ''), false) + '</div>'
       : demo ? '<div class="live-card hl-demo-stream"><p>On a matchday the live stream plays here.</p></div>'
       : away ? '<p class="hl-awaynote">No stream: away games aren’t filmed. Scores update every few minutes.</p>' : '';

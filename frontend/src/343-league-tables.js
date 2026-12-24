@@ -81,7 +81,7 @@ function _lgStartY() {
 function _lgNote() {
   var fb = LG.fb; if (!fb || LG.picked || LG.y === fb) return '';
   var none = _lgXIs().every(function(x) { return !_lgRows(x, fb).length || _lgPre(x, fb); });
-  return '<div class="lgx-note"><span>The ' + fb + ' season ' + (none ? "hasn't started yet" : 'has only just begun') + ', so this shows ' + LG.y + '.</span><button type="button" onclick="lgSetY(\'' + fb + '\')">See ' + fb + '</button></div>';
+  return '<div class="lgx-note"><span>' + (none ? 'No ' + fb + ' results yet' : 'The ' + fb + ' season has only just begun') + ', so this shows ' + LG.y + '.</span><button type="button" onclick="lgSetY(\'' + fb + '\')">See ' + fb + '</button></div>';
 }
 function _lgURL() { try { updateURL({ lgt: LG.t, lgs: LG.y, lgx: LG.m, lgxi: null }); } catch (e) {} }
 function lgSetTab(t) { LG.t = t; LG.xi = ''; _lgURL(); renderLg(); try { syncTabbar('league'); } catch (e) {} }

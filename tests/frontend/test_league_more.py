@@ -25,7 +25,7 @@ def test_next_season_in_row_but_page_opens_on_last(browser, site_url):
     assert page.evaluate("() => [...document.querySelectorAll('#lg .lgx-years button')].map(b => b.textContent)")[0] == "2027"
     assert page.inner_text("#lg .lgx-years .on") == "2026"
     note = page.inner_text("#lg .lgx-note")
-    assert "The 2027 season hasn't started yet, so this shows 2026." in note
+    assert "No 2027 results yet, so this shows 2026." in note
     page.click("#lg .lgx-note button")
     page.wait_for_timeout(300)
     assert page.inner_text("#lg .lgx-years .on") == "2027" and page.locator("#lg .lgx-note").count() == 0

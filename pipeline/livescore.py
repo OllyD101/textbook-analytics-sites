@@ -172,7 +172,7 @@ def events(prev, cur):
             if b["out"] and not p.get("out"):
                 who = "Hessle" if ci["us"] else ci["side"]
                 out.append(("wickets", f"Wicket: {b['n']} {b['how']} {b['r']}" + (f" ({b['b']})" if b.get("b") is not None else "")
-                            + f". {who} {ci['runs']}/{ci['wkts']}"))
+                            + f". {who} " + (f"{ci['runs']} all out" if ci["wkts"] >= 10 else f"{ci['runs']}/{ci['wkts']}")))
             for mark in (50, 100, 150):
                 if p.get("r", 0) < mark <= b["r"]:
                     out.append(("milestones", f"{mark} for {b['n']}" + (f" off {b['b']} balls" if b.get("b") else "")
@@ -183,7 +183,7 @@ def events(prev, cur):
                 out.append(("milestones", f"Five wickets for {b['n']} ({b['w']}/{b['r']})" + (" \U0001f44f" if not ci["us"] else "")))
         if cur.get("status") == "live" and n == len(cur["innings"]) - 1:
             if _balls(ci["overs"]) // 60 > _balls(pi.get("overs", "0")) // 60:
-                out.append(("overs", f"After {_balls(ci['overs']) // 60 * 10} overs: {ci['side']} {ci['runs']}/{ci['wkts']}"))
+                out.append(("overs", f"After {ci['overs']} overs: {ci['side']} {ci['runs']}/{ci['wkts']}"))
     if cur.get("status") == "innings break" and prev.get("status") != "innings break" and cur.get("innings"):
         i = cur["innings"][0]
         out.append(("breaks", f"Innings break: {'Hessle' if not i['us'] else cur['opponent']} need {i['runs'] + 1} to win"))
@@ -194,8 +194,16 @@ def events(prev, cur):
     if cur.get("status") == "result" and prev.get("status") != "result":
         scores = ", ".join(f"{i['side']} " + (str(i["runs"]) if i["wkts"] >= 10 else f"{i['runs']}/{i['wkts']} ({i['overs']})")
                            for i in cur.get("innings") or [])
-        out.append(("breaks", (cur.get("result") or "Match over") + (f". {scores}" if scores else "")))
+        out.append(("breaks", result_words(cur) + (f". {scores}" if scores else "")))
     return out
+
+
+def result_words(g):
+    """Play-Cricket's "Hessle CC - 1st XI - Won" as "Hessle won"; anything else (abandoned, "won by 5 wickets") as it is."""
+    res = g.get("result") or "Match over"
+    m = re.fullmatch(r"(.+?) - .+ - (Won|Conceded)", res)
+    who = "Hessle" if m and "hessle" in m[1].lower() else m and m[1]
+    return f"{who} {m[2].lower()}" if m else res
 
 
 def notify(game, evs):
@@ -211,7 +219,7 @@ def notify(game, evs):
         lines = [t for k, t in evs if p.get(k)]
         return (title, "\n".join(lines)) if lines else None
     site = (os.environ.get("SITE_URL") or "./").strip()
-    msg = push_all(title, "", site, tag=f"hessle-live-{game['team']}-{game['key'].split('|')[0].replace('/', '')}", build=build)
+    msg = push_all(title, "", site.rstrip("/") + "/?page=watch" if site.startswith("http") else "./?page=watch", tag=f"hessle-live-{game['team']}-{game['key'].split('|')[0].replace('/', '')}", build=build)
     return delivered(msg), msg
 
 

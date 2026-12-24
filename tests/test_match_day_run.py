@@ -123,3 +123,14 @@ def test_no_fantasy_reminder_for_a_weekend_with_no_games(monkeypatch):
     assert not _reminder(monkeypatch, [], {date(2027, 5, 1)})
     assert _reminder(monkeypatch, [], {date(2027, 4, 26)}), "a Monday game counts"
     assert _reminder(monkeypatch, [], set()), "no fixtures known: remind as before"
+
+
+def test_live_alert_wording():
+    import livescore as ls
+    assert ls.result_words({"result": "Hessle CC - 1st XI - Won"}) == "Hessle won"
+    assert ls.result_words({"result": "Pelican CC - 2nd XI - Won"}) == "Pelican CC won"
+    assert ls.result_words({"result": "Hessle CC - 1st XI - Conceded"}) == "Hessle conceded"
+    assert ls.result_words({"result": "Abandoned"}) == "Abandoned" and ls.result_words({}) == "Match over"
+    inn = lambda o, r, w: {"us": False, "side": "Roos CC", "runs": r, "wkts": w, "overs": o, "bowling": [], "card": [{"n": "A Smith", "r": 3, "b": 9, "out": w > 9, "how": "b Jones"}]}
+    evs = dict(ls.events({"status": "live", "innings": [inn("9.2", 40, 9)]}, {"status": "live", "innings": [inn("11", 61, 10)]}))
+    assert evs["wickets"].endswith("Roos CC 61 all out") and evs["overs"] == "After 11 overs: Roos CC 61/10"

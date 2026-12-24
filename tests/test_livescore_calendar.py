@@ -65,7 +65,7 @@ def t_live_moments():
     kinds = sorted(k for k, _ in ev)
     assert kinds == ["milestones", "overs", "wickets"], ev
     assert any("c Smith b Jones 52 (61)" in t for k, t in ev if k == "wickets") and any(t.startswith("50 for ") for k, t in ev if k == "milestones")
-    assert "After 20 overs" in next(t for k, t in ev if k == "overs")
+    assert "After 21.1 overs" in next(t for k, t in ev if k == "overs")
     assert ls.events(None, b) == [], "first sighting shouldn't replay the whole game"
     brk = ls.events(b, ls.summarise(_stage(1), row, CFG))
     assert any(t.startswith("Innings break") and "need 135 to win" in t for k, t in brk), brk
@@ -81,8 +81,8 @@ def t_live_moments():
         other=build(dict(nt.DEFAULT_PREFS, xis=["2nd"], wickets=True)), tag=tag) or "ok"
     ls.notify(b, ev)
     assert got["quiet"][0].startswith("1st XI v Walkington") and "98/3 (21.1)" in got["quiet"][0], got["quiet"]
-    assert "50 for" in got["quiet"][1] and "Wicket" not in got["quiet"][1] and "After 20" not in got["quiet"][1], got["quiet"]
-    assert "Wicket" in got["all"][1] and "After 20" in got["all"][1] and got["other"] is None and got["tag"].startswith("hessle-live-1st-")
+    assert "50 for" in got["quiet"][1] and "Wicket" not in got["quiet"][1] and "After 21" not in got["quiet"][1], got["quiet"]
+    assert "Wicket" in got["all"][1] and "After 21" in got["all"][1] and got["other"] is None and got["tag"].startswith("hessle-live-1st-")
     return "wicket, 50, 20-over score, innings break, tight finish, result spotted; each person gets only their picks"
 
 
