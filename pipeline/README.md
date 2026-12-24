@@ -130,6 +130,8 @@ Only Date and XI are needed. With a season's fixtures in the file:
 - the automation checks Play-Cricket every 30 minutes on any day with a game, not just weekends,
 - each fantasy weekend runs to the day after its last game (Monday at the earliest), so prices and the "still to come" notes cover Sundays, bank holiday Mondays, Good Friday or anything else.
 
+Fantasy's Gameweek 1 is the first weekend with a game. Once all three XIs' fixtures are in the file and before any points, the results job moves teams saved for earlier weeks to that weekend and takes the empty weeks out.
+
 Without the file, Sundays and bank holiday Mondays are still handled, using the usual bank holiday dates. If you keep your own list, change a rearranged game's date yourself; the report also lists any game played on a date the file doesn't have. Check the file any time with `python pipeline/fixtures.py`.
 
 ## Testing without Play-Cricket

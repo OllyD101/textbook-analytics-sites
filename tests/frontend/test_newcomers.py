@@ -27,13 +27,13 @@ def test_records_are_right_and_no_two_people_share_one(browser, site_url):
     assert not errors
 
 
-@pytest.mark.parametrize("pagefile", ["index.html", "cards.html"])
+@pytest.mark.parametrize("pagefile", ["index.html", "cards.html", "fantasy.html"])
 @pytest.mark.parametrize("width", [320, 390, 1280])
 def test_each_visit_shows_another_record_and_it_fits(browser, site_url, pagefile, width):
     p, errors = _open(browser, site_url, "privacy.html", width)
     recs = {"games": "816", "next": 0, "list": [["201", "A Batter v Somebody Else Second", "Line"], ["8-22", "B", "Line"], ["3,808", "C", "Line"], ["10,808", "<b>D</b>", "Line"]]}
     p.evaluate("r => localStorage.setItem('hessle.records', r)", json.dumps(recs))
-    p.route("**/data.json*", lambda r: None)
+    p.route("**/data.json*", lambda r: None); p.route("**/*supabase.co/**", lambda r: None)   # never answers: the screen stays up
     seen = []
     for _ in range(4):
         p.goto(site_url.rsplit("/index.html", 1)[0].rstrip("/") + "/" + pagefile, wait_until="commit"); p.wait_for_function("() => document.getElementById('ldP')")
@@ -96,3 +96,10 @@ def test_cards_introduces_itself_then_asks(browser, site_url, width):
     p.get_by_role("button", name="I already have an account").click()
     assert p.get_attribute("#aPass", "autocomplete") == "current-password" and "Reset it" in p.inner_text(".welcome")
     assert not errors
+
+
+@pytest.mark.parametrize("pagefile", ["fantasy.html", "fantasy-demo.html"])
+def test_fantasy_takes_its_loading_screen_away_even_when_it_cannot_load(browser, site_url, pagefile):
+    p, _ = _open(browser, site_url, pagefile)       # nothing outside the site answers here, so the real page can't open the game
+    p.wait_for_function("() => !document.getElementById('ld')", timeout=30000)
+    assert p.inner_text("#app").strip() and "Loading" not in p.inner_text("#app")
