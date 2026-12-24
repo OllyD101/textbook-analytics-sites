@@ -20,7 +20,6 @@ function renderProfile() {} // replaced by pf2Render (the tabbed profile) at the
 // From the extra scorecard detail the automation keeps (opp_batting, opp_bowling, dismissals, fow, partnerships).
 // Opposition players are joined up by their Play-Cricket ID, so a spelling change doesn't split them.
 function sdRows(ds) { return getFiltered(CRICKET_DATA[ds] || []); }
-function sdOrd(n) { var t = ['th', 'st', 'nd', 'rd'], v = n % 100; return t[(v - 20) % 10] || t[v] || t[0]; }
 function sdOpenProfile(name) {   // jump to a player's profile
   if (typeof sdOppCardClose === 'function') sdOppCardClose();
   showPage('profiles', document.querySelector('.nav-btn[onclick*="\'profiles\'"]'));

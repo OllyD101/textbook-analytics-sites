@@ -1,7 +1,11 @@
 # Front end
 
-`frontend/src/*` is joined in name order into `docs/index.html` by `npm run build`. The number is the load order, nothing
+`frontend/src/*` is joined in name order into the site by `npm run build`. The number is the load order, nothing
 more; the name is the topic. Everything is one script, so a function in one file can be used in any other.
+
+It's built in two parts so a first visit is quick: `docs/index.html` has what Home needs (the `HOME` list in `build.mjs`), and
+`docs/app.js` has the rest and is fetched once the match data is in. `two-parts` holds taps and page changes until it arrives
+(`whenAll(fn)` runs something then). A new file goes in the second part unless Home needs it; `tests/frontend/test_two_parts.py` says if it does.
 
 | Looking for | Files |
 |---|---|

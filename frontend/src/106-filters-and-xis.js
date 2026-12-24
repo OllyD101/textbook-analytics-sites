@@ -77,6 +77,7 @@ function computeTeams() {
 }
 // Each XI's colour, everywhere: red, blue and green, as on the stripe across the top of the site
 var XI_COL = { '1st': '#e5484d', '2nd': '#5b93e8', '3rd': '#3fb06a' };
+var MT_XIC = Object.assign({}, XI_COL, { '1st': 'var(--red-text)' });   // for words: the plain red is too dark to read on the cards
 // Match ratings out of 10: [colour, text on it]. 8 and over, 7, 6, and below. The CSS for .fm-pill and .mc2-ca to .mc2-cd matches.
 function ratingCol(r) { return r >= 8 ? ['#1b8748', '#fff'] : r >= 7 ? ['#7cc24b', '#0d1117'] : r >= 6 ? ['#f0a63a', '#0d1117'] : ['#c8373d', '#fff']; }
 // The first season in the records, from the data: the one place the site's "since 2006" comes from
@@ -136,9 +137,7 @@ function initDashboard() {
   const _batOpts = _opts(batters);
   ['batOppPlayer', 'batFormPlayer'].forEach(id => { const e = document.getElementById(id); if (e) e.insertAdjacentHTML('beforeend', _batOpts); });
 
-  sqPopulateOpponents();
-  sqPopulateYears();
-  sqUpdateOptions();
+  whenAll(function() { sqPopulateOpponents(); sqPopulateYears(); sqUpdateOptions(); });
 
   renderAll();
 

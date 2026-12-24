@@ -17,7 +17,7 @@ function _loadStreams() {
     STREAMS.videos.forEach(function(v) { if (v.date && v.team) { var k = v.date + '|' + v.team; (STREAMS.byGame[k] = STREAMS.byGame[k] || []).push(v); } });
     STREAMS.ready = true;
     try { syncWatchLive(); } catch (e) {}
-    try { renderLiveCard(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {}
+    whenAll(function() { try { renderLiveCard(); var a = document.querySelector('.page.active'); if (a && a.id === 'page-watch') renderWatch(); } catch (e) {} });
   });
 }
 // ── Phone bar: the Matches button shows a LIVE tag (and opens Watch) while a home game is streaming; live.json is re-checked every 2 minutes

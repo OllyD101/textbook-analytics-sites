@@ -1,7 +1,7 @@
 # Hessle CC analytics site: rules for Claude
 
 - The live site is `docs/` on GitHub Pages (textbookanalytics.co.uk). **Never push to main**; always work on a branch and open a pull request.
-- `docs/index.html` is **built** from `frontend/src/*`. Edit the source files, then run `npm run build`, which also compresses it, so never read or edit the built file. CI fails (`npm run check-build`) if they differ.
+- `docs/index.html` (what Home needs) and `docs/app.js` (the rest, fetched just after) are **built** from `frontend/src/*`; the split is the `HOME` list in `frontend/build.mjs`. Edit the source files, then run `npm run build`, which also compresses it, so never read or edit the built files. CI fails (`npm run check-build`) if they differ.
 - `frontend/src` files are joined in name order. The number is only the load order (it goes up in threes, so there's room to add one); the name is the topic. `frontend/README.md` says what's where.
 - To do something whenever a page or tab opens, register it with `onPageShown(fn)` or `onTabShown(fn)`. Never replace `showPage` or `showTab`; a test checks.
 - Nothing on a page is smaller than 12px (.75rem) and no control smaller than 24px on a phone; `tests/frontend/test_readable.py` checks.

@@ -8,6 +8,7 @@ It never prints a name, because these logs are public.
     python pipeline/hide_people.py            # do it
     python pipeline/hide_people.py --check    # only say whether anyone is still there
 """
+import hashlib
 import json
 import os
 import re
@@ -58,6 +59,19 @@ def remove_photos(root, rules):
     return gone
 
 
+def restamp(root):
+    """docs/app.js changed, so it gets a new version, as frontend/build.mjs would give it: phones keep a version for good."""
+    app, page = (os.path.join(root, "docs", f) for f in ("app.js", "index.html"))
+    if not os.path.exists(app):
+        return
+    text = _read(app)
+    old, body = re.match(r'if\(MORE\.v!=="(\w+)"', text), text.split("\n", 1)[1][:-1]
+    new = hashlib.sha256(body.encode("utf-8")).hexdigest()[:10]
+    if old and old[1] != new:
+        _write(app, text.replace(old[1], new, 1))
+        _write(page, _read(page).replace(old[1], new))
+
+
 def sweep(root, rules):
     """[(files changed, photos removed) for each person]"""
     out = []
@@ -70,6 +84,7 @@ def sweep(root, rules):
                 _write(path, new)
                 changed += 1
         out.append((changed, photos))
+    restamp(root)
     return out
 
 

@@ -113,6 +113,7 @@ def open_site(browser, url, width=1280, height=900, storage=None, touch=False, i
     page.route("**/*", route)
     page.clock.install(time=FROZEN_NOW)
     page.goto(url + "/index.html")
+    page.wait_for_function("() => typeof MORE !== 'undefined' && MORE.ready", timeout=30000)   # the second part of the code (docs/app.js)
     page.wait_for_function("typeof CRICKET_DATA !== 'undefined' && CRICKET_DATA && CRICKET_DATA.matches && CRICKET_DATA.matches.length > 0", timeout=30000)
     page.wait_for_timeout(500)
     return page, errors
