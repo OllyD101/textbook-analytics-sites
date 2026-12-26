@@ -20,7 +20,7 @@ It's built in two parts so a first visit is quick: `docs/index.html` has what Ho
 | Stat Query | `ask-a-question`, `stat-query-sums`, `stat-query-page` |
 | Home | `home` |
 | Matches | `matches`, `match-centre-story`, `match-centre-page`, `match-popup`, `youtube-streams`, `fixtures-calendar` |
-| Live | `live-scores`, `hessle-live`, `league-live`, `league-projection`, `wincast` |
+| Live | `live-scores`, `hessle-live` (its data), `live-scoreboard` (the Watch page), `live-moments` (the big moments), `league-live`, `league-projection`, `wincast` |
 | Batting, bowling, fielding | `stats-fronts` (the cards), then `batting-…`, `bowling-…`, `fielding-tables`, `full-scorecard-detail` |
 | Trends, Chase & Defend | `trends-and-chase-fronts` (the cards), then `trends-…`, `chasing`, `defending`, `chase-defend-bands` |
 | Players | `player-profile`, `compare`, `form-ratings`, `best-xi`, `squad-depth`, `player-photos` |
