@@ -61,7 +61,8 @@ def test_video_shows_first_and_stays_put_while_you_read(browser, site_url):
     assert not page.locator("#hl-slim").is_visible()
     page.evaluate("() => window.scrollTo(0, 900)")
     page.wait_for_function("() => document.getElementById('hl-slim').classList.contains('on')")
-    assert abs(page.locator("#hl-stream").bounding_box()["y"]) <= 1     # still at the top of the screen
+    # still at the top of the screen, once the page has finished sliding in (it moves a few pixels as it opens)
+    page.wait_for_function("() => Math.abs(document.getElementById('hl-stream').getBoundingClientRect().top) <= 1")
     assert "110/3" in page.inner_text("#hl-slim") and "77 to win" in page.inner_text("#hl-slim")
     page.evaluate("() => window.scrollTo(0, 0)")
     page.wait_for_function("() => !document.getElementById('hl-slim').classList.contains('on')")
