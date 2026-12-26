@@ -210,8 +210,11 @@ title is still matched if it's on the same day as a single home game.
 
 ## Live scores
 
-On match days in the season, `.github/workflows/watch-live.yml` (every 5 minutes) reads today's Hessle games from
-Play-Cricket with `pipeline/livescore.py` and saves each game's score to Supabase. The Overview and the Watch page show
+On match days in the season, `.github/workflows/watch-live.yml` reads today's Hessle games from
+Play-Cricket about once a minute and saves each game's score to Supabase. GitHub can't start a job every minute (and starts
+them late), so one job stays on while we have a game to play: `pipeline/live_loop.py` checks our scores each minute with
+`pipeline/livescore.py`, and the stream and the other league games every 5. After two and a half hours the next job, already
+waiting, takes over. If Play-Cricket refuses or fails, it waits longer each time (up to 5 minutes). The Overview and the Watch page show
 "Today's scores" and refresh every minute: the score, the batters in, the chase, the innings break and the result.
 It works when the scorers use the Play-Cricket Scorer app with live scoring on (the scorecard fills in as they score).
 If they stop updating on a match day (an expired key, Supabase paused, GitHub not running the job), `health-check.yml` notices
