@@ -142,6 +142,7 @@ def summarise(md, listing, cfg, now=None, names=None):
         chase = {"target": target, "need": max(0, need), "balls_left": left, "batting": inns[1]["side"]}
     return {"key": f"{md.get('match_date') or (listing or {}).get('match_date')}|{team}", "team": team, "opponent": opp, "home": home,
             "status": status, "result": result, "max_overs": max_overs, "innings": inns, "chase": chase, "match_id": md.get("id"),
+            "time": str(md.get("match_time") or (listing or {}).get("match_time") or "")[:5],
             "sheet": _sheet(md, home, names),
             "updated": (now or datetime.now(timezone.utc)).replace(microsecond=0).isoformat().replace("+00:00", "Z")}
 

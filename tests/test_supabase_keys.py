@@ -32,7 +32,10 @@ def test_only_one_place_builds_the_key_headers():
     for p in (ROOT / "pipeline").glob("*.py"):
         assert p.name in ("supabase_key.py", "netlify_retry.py") or "Bearer " not in p.read_text(encoding="utf-8"), p
     for p in [*(ROOT / "frontend/src").glob("*.js"), *(ROOT / "docs").glob("fantasy*.html"), ROOT / "docs/cards.html"]:
-        assert "'Bearer '" not in p.read_text(encoding="utf-8"), p
+        code = p.read_text(encoding="utf-8")
+        if p.name == "341-live-scoreboard.js":      # the signed-in person's own token (never the site's key), to read their Fantasy team
+            code = code.replace("Authorization: 'Bearer ' + u.token", "", 1)
+        assert "'Bearer '" not in code, p
 
 
 def test_the_health_check_says_when_the_sites_key_stops_working(monkeypatch):
