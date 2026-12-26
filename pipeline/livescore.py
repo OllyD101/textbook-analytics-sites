@@ -1,8 +1,8 @@
-"""Live scores: on match days, today's Hessle games from Play-Cricket, every few minutes, for the site's scoreboard.
+"""Live scores: on match days, today's Hessle games from Play-Cricket, about once a minute, for the site's scoreboard.
 
 Play-Cricket's scorecards fill in during a game when the scorer uses the Play-Cricket Scorer app with live scoring on.
 Each game's score is saved to Supabase (table live_scores, see alerts/live_scores_setup.sql); the site reads it every
-minute, so the score moves without the site having to be rebuilt.
+minute, so the score moves without the site having to be rebuilt. pipeline/live_loop.py runs check() over and over.
 
     python pipeline/livescore.py                          # today's games (UK date)
     python pipeline/livescore.py --date 2026-04-25 --fixtures tests/fixtures --dry   # test: print, save nothing
@@ -307,7 +307,7 @@ def add_wincast(r, m, old_wch=None):
     if not hist or hist[-1][1] != us or hist[-1][0] != at:
         hist = [h for h in hist if h[0] < at] + [[at, us]]
     from league_live import _thin
-    r["wch"], r["wcn"], r["wcf"] = _thin(hist), m["n"], m.get("from")
+    r["wch"], r["wcn"], r["wcf"] = _thin(hist, 240), m["n"], m.get("from")
     return r
 
 
@@ -398,31 +398,26 @@ def _names(cfg):
     return site_names(data, aliases, dict(state.get("players") or {}))
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date"); ap.add_argument("--fixtures"); ap.add_argument("--dry", action="store_true")
-    a = ap.parse_args()
-    from run import load_json
-    from pc_api import PlayCricketClient, FixtureClient, PlayCricketError
-    import bank_holidays
-    cfg = load_json(os.path.join(HERE, "config.json"))
-    site_id = os.environ.get("PLAY_CRICKET_SITE_ID") or cfg.get("site_id")
-    day = datetime.strptime(a.date, "%Y-%m-%d").date() if a.date else bank_holidays.uk_today()
+def todays_games(client, site_id, day, cfg):
+    """Today's rows of Play-Cricket's fixture list, Hessle's three XIs only."""
+    from run import hessle_xi
+    return [m for m in client.matches(site_id, day.year) if (m.get("match_date") or "") == day.strftime("%d/%m/%Y") and hessle_xi(m, cfg)]
+
+
+def names_or_none(cfg):
     try:
-        client = FixtureClient(a.fixtures) if a.fixtures else PlayCricketClient(os.environ.get("PLAY_CRICKET_API_TOKEN"), 1.0)
-        listing = [m for m in client.matches(site_id, day.year) if (m.get("match_date") or "") == day.strftime("%d/%m/%Y")]
-    except PlayCricketError as e:
-        print(f"Live scores: couldn't reach Play-Cricket ({e})."); return 1   # shows as a failed step; the other live steps carry on
-    from run import hessle_xi, no_markup
-    try:
-        names = _names(cfg)
+        return _names(cfg)
     except Exception as e:   # the site's names are a nice-to-have: without them rows still save, with Play-Cricket names only
         print(f"Live scores: warning, couldn't build site names ({e}); carrying on without them.")
-        names = None
+        return None
+
+
+def check(client, cfg, day, games, names=None, dry=False):
+    """One look at today's games: read each scorecard, save the scores, send what's new. (rows, exit code)."""
+    from pc_api import PlayCricketError
+    from run import no_markup
     rows = []
-    for m in listing:
-        if not hessle_xi(m, cfg):
-            continue
+    for m in games:
         try:
             md = client.match_detail(m["id"])
         except PlayCricketError as e:
@@ -431,12 +426,12 @@ def main():
         if r:
             rows.append(no_markup(r))   # here, so alerts and the saved alert snapshot are clean too, not just the scores
     if not rows:
-        print(f"Live scores: no Hessle games on {day}."); return
+        print(f"Live scores: no Hessle games on {day}."); return rows, 0
     for r in rows:
         line = " / ".join(f"{i['side']} {i['runs']}/{i['wkts']} ({i['overs']})" for i in r["innings"]) or "not started"
         print(f"  {r['team']} XI v {r['opponent']}: {r['status']} - {line}")
-    if a.dry:
-        print("Live scores: dry run, nothing saved."); return
+    if dry:
+        print("Live scores: dry run, nothing saved."); return rows, 0
     before = previous([r["key"] for r in rows])
     try:   # WinCast (each side's chance of winning) on our live cards: a nice-to-have, never stops the scores
         import wincast
@@ -476,7 +471,27 @@ def main():
             restore_alerted(r["key"], before.get(r["key"]))
             print(f"  {r['team']} XI: alert not delivered, will retry at the next check.")
     save_alerted(advance)
-    return 1 if saved.startswith("couldn't") else 0
+    return rows, 1 if saved.startswith("couldn't") else 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date"); ap.add_argument("--fixtures"); ap.add_argument("--dry", action="store_true")
+    a = ap.parse_args()
+    from run import load_json
+    from pc_api import PlayCricketClient, FixtureClient, PlayCricketError
+    import bank_holidays
+    cfg = load_json(os.path.join(HERE, "config.json"))
+    site_id = os.environ.get("PLAY_CRICKET_SITE_ID") or cfg.get("site_id")
+    day = datetime.strptime(a.date, "%Y-%m-%d").date() if a.date else bank_holidays.uk_today()
+    try:
+        client = FixtureClient(a.fixtures) if a.fixtures else PlayCricketClient(os.environ.get("PLAY_CRICKET_API_TOKEN"), 1.0)
+        games = todays_games(client, site_id, day, cfg)
+    except PlayCricketError as e:
+        print(f"Live scores: couldn't reach Play-Cricket ({e})."); return 1   # shows as a failed step; the other live steps carry on
+    if a.dry:
+        check(client, cfg, day, games, names_or_none(cfg), dry=True); return
+    return check(client, cfg, day, games, names_or_none(cfg))[1]
 
 
 if __name__ == "__main__":

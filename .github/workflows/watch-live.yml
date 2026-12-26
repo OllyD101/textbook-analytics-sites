@@ -1,12 +1,14 @@
 name: Match day live (stream and score)
 
-# On match days in the season, every 5 minutes:
-#  - live scores: today's Hessle games from Play-Cricket, saved to Supabase for the site's live scoreboard
-#  - the stream: is the club's YouTube channel live? When a stream starts, the site shows it on the Overview and the
-#    Watch page and everyone with alerts on gets "Live now". When it ends, the site goes back.
-# Times are UTC (UK summer time is UTC+1), so this covers roughly 11am to 9pm. The checks are at 4, 9, 14... minutes past:
-# everyone's jobs start on the hour, so GitHub starts those late. A step that fails doesn't stop the others; if the scores
-# stop updating, health-check.yml notices within the hour and opens a GitHub issue.
+# On match days in the season, one job stays on while Hessle have a game to play (pipeline/live_loop.py):
+#  - live scores, about once a minute: today's Hessle games from Play-Cricket, saved to Supabase for the live scoreboard
+#  - the stream, every 5 minutes: is the club's YouTube channel live? When a stream starts, the site shows it on the
+#    Overview and the Watch page and everyone with alerts on gets "Live now". When it ends, the site goes back.
+#  - every other game in our divisions, every 5 minutes, for "Around the league"
+# GitHub tries to start one every 5 minutes (at 4, 9, 14... past: on the hour it's busiest and latest). "needed" skips those
+# while a job is already on, and lets the next one wait in line near the end, so there's no gap. If a job dies, the next start
+# takes over. Times are UTC (UK summer time is UTC+1), so this covers roughly 11am to 9pm. If the scores stop updating,
+# health-check.yml notices within the hour and opens a GitHub issue.
 on:
   schedule:
     - cron: "4-59/5 10-19 * 4-9 6,0"     # Saturdays and Sundays, April to September
@@ -15,76 +17,57 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: watch-live
-  cancel-in-progress: false
+  actions: read       # to see whether a job is already on
 
 env:
   HIDDEN_PEOPLE: ${{ secrets.HIDDEN_PEOPLE }}   # people taken off the site (pipeline/manual/PRIVACY.md)
 
 jobs:
-  live:
+  needed:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Game day check (weekday runs only)
+      - name: Is it a game day (weekday runs only), and is a job already on?
         id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event.schedule }}" = "4-59/5 10-19 * 4-9 1-5" ] && ! python pipeline/fixtures.py --today-has-games; then
             echo "go=no" >> "$GITHUB_OUTPUT"
           else
-            echo "go=yes" >> "$GITHUB_OUTPUT"
+            python pipeline/live_loop.py --gate | tee -a "$GITHUB_OUTPUT"
           fi
-      - name: Live scores from Play-Cricket
-        if: steps.gate.outputs.go == 'yes'
-        continue-on-error: true
+
+  live:
+    needs: needed
+    if: needs.needed.outputs.go == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 170     # live_loop.py stops itself after 150
+    concurrency:
+      group: watch-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Live scores, the stream and the league, until our games are over
         env:
           PLAY_CRICKET_API_TOKEN: ${{ secrets.PLAY_CRICKET_API_TOKEN }}
           PLAY_CRICKET_SITE_ID: ${{ vars.PLAY_CRICKET_SITE_ID }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}   # wickets, fifties, innings breaks and results go out from here
-          SITE_URL: ${{ vars.SITE_URL }}
-        run: |
-          pip install --quiet pywebpush==2.0.3 || true
-          python pipeline/livescore.py
-      - name: Is the channel live?
-        if: steps.gate.outputs.go == 'yes'
-        continue-on-error: true
-        env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}   # wickets, fifties, innings breaks, results and "Live now" go out from here
           SITE_URL: ${{ vars.SITE_URL }}
-        run: |
-          pip install --quiet pywebpush==2.0.3 || true
-          python pipeline/youtube.py --live
-      - name: League live scores (every game in Hessle's divisions)
-        if: steps.gate.outputs.go == 'yes'
-        continue-on-error: true
-        timeout-minutes: 3
-        env:
-          PLAY_CRICKET_API_TOKEN: ${{ secrets.PLAY_CRICKET_API_TOKEN }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: python pipeline/league_live.py
-      - name: Save the change to the site
-        if: always() && steps.gate.outputs.go == 'yes'
         run: |
           git config user.name "dashboard-bot"
           git config user.email "dashboard-bot@users.noreply.github.com"
-          for f in docs/live.json; do   # videos.json belongs to the results update (one writer per file, so saves never clash)
-            if [ -e "$f" ]; then git add "$f"; fi
-          done
-          if git diff --cached --quiet; then
-            echo "No change."
-          else
-            git commit -m "Live stream status ($(date -u +'%H:%M') UTC)"
-            bash pipeline/push_retry.sh   # another job may have saved a moment earlier: pull, rebase, try again
-          fi
+          pip install --quiet pywebpush==2.0.3 || true
+          python pipeline/live_loop.py

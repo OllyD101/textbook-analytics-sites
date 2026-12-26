@@ -1,4 +1,4 @@
-// ════ Live scores (Supabase live_scores, saved every few minutes on match days by pipeline/livescore.py) ════
+// ════ Live scores (Supabase live_scores, saved about once a minute on match days by pipeline/livescore.py) ════
 var LIVE_SCORES = [], _lsTimer = null;
 function _todayStartIso() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); }
 // The wait before looking again, or 0 to stop. A game going on, or a request that failed: a minute. Nothing yet, but it's

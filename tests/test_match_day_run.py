@@ -17,7 +17,7 @@ import fixtures  # noqa: E402
 import league_games  # noqa: E402
 import run  # noqa: E402
 
-SENDS = ("livescore.py", "youtube.py --live", "notify.py", "fantasy_notify.py")   # scripts that send notifications
+SENDS = ("live_loop.py", "notify.py", "fantasy_notify.py")   # what sends notifications (live_loop.py runs livescore.py and youtube.py --live)
 
 
 def test_every_step_that_sends_alerts_has_what_it_needs():
@@ -28,7 +28,7 @@ def test_every_step_that_sends_alerts_has_what_it_needs():
             for step in job["steps"]:
                 cmd = step.get("run") or ""
                 for s in SENDS:
-                    if f"python pipeline/{s}" not in cmd:
+                    if f"python pipeline/{s}" not in cmd or "--gate" in cmd:
                         continue
                     seen.add(s)
                     env = {**(job.get("env") or {}), **(step.get("env") or {})}

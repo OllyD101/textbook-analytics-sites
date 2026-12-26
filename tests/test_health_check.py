@@ -101,12 +101,6 @@ def test_steps_that_ask_which_schedule_ran_name_a_real_one():
     assert seen >= 4
 
 
-def test_live_scores_report_failure_without_stopping_the_other_steps():
-    t = (WF / "watch-live.yml").read_text(encoding="utf-8")
-    step = t.split("- name: Live scores from Play-Cricket")[1].split("- name:")[0]
-    assert "continue-on-error: true" in step
-
-
 def test_a_live_check_that_cannot_reach_play_cricket_fails_its_step():
     env = {k: v for k, v in os.environ.items() if k not in ("PLAY_CRICKET_API_TOKEN", "SUPABASE_URL", "SUPABASE_SERVICE_KEY")}
     r = subprocess.run([sys.executable, "pipeline/livescore.py", "--dry"], cwd=WF.parents[1], env=env, capture_output=True, text=True)

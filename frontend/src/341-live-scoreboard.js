@@ -234,7 +234,7 @@ function hlLive(g) {
   }
   out += hlList('Fall of wickets', '', ws.filter(function(q) { return q.r != null; }).reverse().map(function(q) {
     return hlRow(q.r + '/' + q.w, _esc((i.us && hlSite(q.b)) || q.b.n || '') + (hlNum(q.b.r) != null ? ' ' + q.b.r : ''), q.o ? 'over ' + _esc(String(Math.ceil(Number(q.o) || 0) || q.o)) : ''); }));
-  return out + (g.updated ? '<p class="hl-note">Updated ' + _esc(_ago(g.updated)) + '. Scores come through every few minutes.</p>' : '');
+  return out + (g.updated ? '<p class="hl-note">Updated ' + _esc(_ago(g.updated)) + '. Scores are checked about once a minute.</p>' : '');
 }
 // the last 5 overs, from the scores seen at each check (sh: [[balls in the game, innings, runs, wickets]])
 function hlLast5(g) {
