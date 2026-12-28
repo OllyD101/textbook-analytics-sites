@@ -178,8 +178,8 @@ function _sqxTable(rows, m, count, drill, lead) {
     rows.map(function(r, i) {
       var n = String(r.name), q = _sqxRateOf(r);
       var ld = lead && i === 0;
-      return '<button type="button" class="sqx-tr' + (rate ? ' r4' : '') + (ld ? ' lead' : '') + '"' + (drill ? ' data-drill="' + _esc(n.split(' —')[0]) + '"' : '') + '><span class="sqx-rk">' + (i + 1) + '</span><span class="sqx-nm' + (drill && n.indexOf(' & ') !== -1 ? ' two' : '') + '">' + (drill ? _sqxFace(n, ld ? 'lg gold' : '') : '') +
-        '<span class="sqx-nmt">' + (ld ? '<small class="sqx-eye">Top of the list</small>' : '') + '<span title="' + _esc(n) + '">' + _esc(drill ? _sqxShort(n) : n) + '</span><i class="sqx-bl" style="width:' + bar(r) + '%"></i></span></span><b>' + _esc(r.value) + '</b><span data-u="' + _esc(cu) + '">' + _esc(r.count) + '</span>' + (rate ? '<span data-u="' + _esc(ru) + '">' + (isNaN(q) ? '–' : q.toFixed(2)) + '</span>' : '') + '</button>';
+      return '<button type="button" class="sqx-tr' + (rate ? ' r4' : '') + (ld ? ' lead' : '') + (drill ? meCls(n.split(' —')[0]) : '') + '"' + (drill ? ' data-drill="' + _esc(n.split(' —')[0]) + '"' : '') + '><span class="sqx-rk">' + (i + 1) + '</span><span class="sqx-nm' + (drill && n.indexOf(' & ') !== -1 ? ' two' : '') + '">' + (drill ? _sqxFace(n, ld ? 'lg gold' : '') : '') +
+        '<span class="sqx-nmt">' + (ld ? '<small class="sqx-eye">Top of the list</small>' : '') + '<span title="' + _esc(n) + '">' + _esc(drill ? _sqxShort(n) : n) + (drill ? meTag(n.split(' —')[0]) : '') + '</span><i class="sqx-bl" style="width:' + bar(r) + '%"></i></span></span><b>' + _esc(r.value) + '</b><span data-u="' + _esc(cu) + '">' + _esc(r.count) + '</span>' + (rate ? '<span data-u="' + _esc(ru) + '">' + (isNaN(q) ? '–' : q.toFixed(2)) + '</span>' : '') + '</button>';
     }).join('') + '</div>' +
     (srt && srt.col === 'rate' ? '<p class="sqx-note">Ranked by ' + _esc(_sqxLower(_sqxNice(m ? m.label : '')) + ' ' + rateLbl.toLowerCase().replace('inns', 'innings')) + ' among players with at least ' + (parseInt(_sqv('sq-min'), 10) || 10) + ' ' + _esc(SQX.unit === 'inns' ? 'innings' : SQX.unit) + '. Change the minimum under More filters.</p>' : '');
 }
@@ -272,7 +272,7 @@ function sqxPaint() {
   if (_sqxPshp() && !SQX.held) body += '<p class="sqx-note">' + _standsCover() + ' (mostly 2017 onwards).</p>';
   if (m && m.realBalls && !SQX.held) body += '<p class="sqx-note">Balls are only fully recorded from 2025 (most innings from 2021, few before 2017).</p>';
   if (!SQX.held) body += _sqxGaps();
-  var scope = (yearFilterLabel() || teamFilterLabel()) ? '<p class="sqx-note">The Years and Team filters at the top of the site also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + ').</p>' : '';
+  var scope = (yearFilterLabel() || teamFilterLabel()) ? '<p class="sqx-note">The year and XI you’ve picked also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + ').</p>' : '';
   var side = host.querySelector('.sqx-side'), keepOpen = side && side.querySelector('details[open]');
   host.innerHTML = _sqxHero() + '<aside class="sqx-side" aria-label="Filters">' + _sqxSide() + '</aside><div class="sqx-main">' + head + asked + body + scope + '</div>';
   host.querySelectorAll('[data-try]').forEach(function(b) { b.onclick = function() { sqxTry(b.dataset.try); }; });

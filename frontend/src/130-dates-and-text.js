@@ -38,8 +38,8 @@ function _latestMatchDate() {
 }
 
 function renderDataStamp() {
-  var el = document.getElementById('data-stamp');
-  if (!el || !CRICKET_DATA) return;
+  var els = document.querySelectorAll('.hb-stamp'), title = '';
+  if (!els.length || !CRICKET_DATA) return;
   var latest = [window._dataMeta && window._dataMeta.latest_match, _latestMatchDate()].filter(Boolean).sort().pop();
   var parts = [];
   var up = window._dataMeta && window._dataMeta.updated ? new Date(window._dataMeta.updated) : null;
@@ -49,10 +49,10 @@ function renderDataStamp() {
     var time = up.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Europe/London' }).replace(' ', '');
     var when = diff === 0 ? 'today, ' + time : diff === 1 ? 'yesterday, ' + time : ('0' + up.getDate()).slice(-2) + ' ' + _MONTHS[up.getMonth()] + ' ' + String(up.getFullYear()).slice(2);
     parts.push('Updated <b>' + when + '</b>');
-    el.title = 'Data last changed ' + up.toLocaleString('en-GB', { timeZone: 'Europe/London' });
+    title = 'Data last changed ' + up.toLocaleString('en-GB', { timeZone: 'Europe/London' });
   }
   if (latest) parts.push('<span class="ds-res">Results to <b>' + _shortDate(latest) + '</b></span>');
-  el.innerHTML = parts.join('<span class="ds-res"> &middot; </span>');
+  els.forEach(function(el) { el.innerHTML = parts.join('<span class="ds-res"> &middot; </span>'); el.title = title; });
 }
 
 

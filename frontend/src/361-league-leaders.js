@@ -109,7 +109,7 @@ function _lgTable(ps, kind, sort, opts) {
   }).join('') + '</tr></thead>';
   var rows = shown.map(function(o) {
     var p = o.p;
-    return '<tr class="lgl-r' + (lgIsHessle(p.team) ? ' me' : '') + '"><td class="lgl-k">' + o.n + '</td><td class="lgl-p"><button type="button" class="lgl-who" onclick="lgOpenPlayer(\'' + String(p.id).replace(/[^0-9a-z]/gi, '') + '\',this)">' + _lgBadge(p.team) + '<span><b class="lgl-nm">' + _esc(p.name) + '</b><small>' + _esc(lgShort(p.team, {})) + '</small></span></button></td>' +
+    return '<tr class="lgl-r' + (lgIsHessle(p.team) ? ' me' : '') + '"><td class="lgl-k">' + o.n + '</td><td class="lgl-p"><button type="button" class="lgl-who" onclick="lgOpenPlayer(\'' + String(p.id).replace(/[^0-9a-z]/gi, '') + '\',this)">' + _lgBadge(p.team) + '<span><b class="lgl-nm">' + _esc(p.name) + (lgIsHessle(p.team) ? meTag(p.name) : '') + '</b><small>' + _esc(lgShort(p.team, {})) + '</small></span></button></td>' +
       cols.map(function(c, k) { return '<td class="' + (k === 0 ? 'lgl-v' : 'lgl-c') + '">' + _esc(String(c.s(p))) + '</td>'; }).join('') + '</tr>';
   }).join('');
   var empty = !all.length ? '<p class="lgl-none">' + (first.min ? 'Nobody has reached the minimum yet.' : 'No one yet.') + '</p>' : (q && !shown.length ? '<p class="lgl-none">No player or club matches “' + _esc(opts.q) + '”.</p>' : '');

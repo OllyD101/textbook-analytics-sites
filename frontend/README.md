@@ -18,7 +18,8 @@ It's built in two parts so a first visit is quick: `docs/index.html` has what Ho
 | Search: the numbers, reading the question, the answers | `search-numbers`, `search-reader`, `search-replies`, `search-replies-more` |
 | Search: the box, names and pages, shared cards | `search`, `header-search`, `home`, `home-search-answers` |
 | Stat Query | `ask-a-question`, `stat-query-sums`, `stat-query-page` |
-| Home | `home` |
+| Home | `home`, `this-is-me` (your strip, and your row on the leaderboards) |
+| The year and XI picker | `year-and-xi-picker` (also the pop-up sheet) |
 | Matches | `matches`, `match-centre-story`, `match-centre-page`, `match-popup`, `youtube-streams`, `fixtures-calendar` |
 | Live | `live-scores`, `hessle-live` (its data), `live-scoreboard` (the Watch page), `live-moments` (the big moments), `league-live`, `league-projection`, `wincast` |
 | Batting, bowling, fielding | `stats-fronts` (the cards), then `batting-…`, `bowling-…`, `fielding-tables`, `full-scorecard-detail` |

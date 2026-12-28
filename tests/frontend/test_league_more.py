@@ -22,13 +22,13 @@ def _with_2027(browser, site_url, played=0, tab=""):
 
 def test_next_season_in_row_but_page_opens_on_last(browser, site_url):
     page, errors = _with_2027(browser, site_url)
-    assert page.evaluate("() => [...document.querySelectorAll('#lg .lgx-years button')].map(b => b.textContent)")[0] == "2027"
-    assert page.inner_text("#lg .lgx-years .on") == "2026"
+    assert page.get_attribute("#lg .yx-y", "data-years").split(",")[0] == "2027"
+    assert page.inner_text("#lg .yx-y span") == "2026"
     note = page.inner_text("#lg .lgx-note")
     assert "No 2027 results yet, so this shows 2026." in note
     page.click("#lg .lgx-note button")
     page.wait_for_timeout(300)
-    assert page.inner_text("#lg .lgx-years .on") == "2027" and page.locator("#lg .lgx-note").count() == 0
+    assert page.inner_text("#lg .yx-y span") == "2027" and page.locator("#lg .lgx-note").count() == 0
     assert errors == []
 
 
@@ -46,7 +46,7 @@ def test_next_season_table_has_no_positions_yet(browser, site_url):
 
 def test_after_three_games_each_page_opens_on_new_season(browser, site_url):
     page, _ = _with_2027(browser, site_url, played=3)
-    assert page.inner_text("#lg .lgx-years .on") == "2027" and page.locator("#lg .lgx-note").count() == 0
+    assert page.inner_text("#lg .yx-y span") == "2027" and page.locator("#lg .lgx-note").count() == 0
 
 
 def test_show_fifty_more(browser, site_url):
@@ -117,7 +117,7 @@ def test_head_to_head_strip(browser, site_url):
 def test_one_team_behind_does_not_hold_the_page_back(browser, site_url):
     """Review: a team on 2 games (a withdrawal) while the rest have played 5 doesn't keep the page on last season."""
     page, _ = _with_2027(browser, site_url, played=5)
-    assert page.inner_text("#lg .lgx-years .on") == "2027" and page.locator("#lg .lgx-note").count() == 0
+    assert page.inner_text("#lg .yx-y span") == "2027" and page.locator("#lg .lgx-note").count() == 0
 
 
 def test_preseason_is_not_a_finish(browser, site_url):

@@ -68,7 +68,7 @@ function renderHub() {
       '<span class="hb-sr hb-sr-' + m.Result + '">' + (m.Result === 'W' ? 'Won ' : m.Result === 'L' ? 'Lost ' : '') + _esc(_mcMargin(m) || (isTie(m) ? 'Tied' : m.Result === 'D' ? 'Drawn' : '')) + '</span></button>';
   };
   var keep = document.activeElement && document.activeElement.id === 'hbQ', val = (document.getElementById('hbQ') || {}).value || '';
-  el.innerHTML =
+  el.innerHTML = meStrip() +
     '<section class="hb-hero"><div class="hb-hero-l"><div class="hb-eye">HESSLE CRICKET CLUB · SINCE ' + f.first + '</div><h1>What do you want to know?</h1>' +
       '<form class="hb-form" onsubmit="event.preventDefault();hbGo()" role="search"><label for="hbQ" class="sr-only">Ask a question or find a player</label>' + _hbIco(HB_I.search) +
       '<input id="hbQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Try “Jordan Callis v Driffield”" value="' + _esc(val) + '"></form>' +
@@ -80,7 +80,8 @@ function renderHub() {
     '<div id="hb-next"></div>' +
     '<div class="hb-latest-h"><h2>Latest results</h2><span class="hb-acts"><button type="button" class="lr-alerts" onclick="openAlertSettings()">' + _hbIco(HB_I.bell) + 'Alert me</button><button type="button" class="lr-cal" onclick="openCalendar()">' + _hbIco(HB_I.cal) + 'Fixtures calendar</button>' +
       (f.last.length ? '<a href="#" onclick="event.preventDefault();showPage(\'matches\')">All matches</a>' : '') + '</span></div>' +
-    (f.last.length ? '<div class="hb-scores">' + f.last.map(mini).join('') + '</div>' : '');
+    (f.last.length ? '<div class="hb-scores">' + f.last.map(mini).join('') + '</div>' : '') + '<p class="hb-stamp"></p>';
+  renderDataStamp();
   var q = document.getElementById('hbQ');
   q.addEventListener('input', function() { clearTimeout(HB.t); HB.t = setTimeout(hbAnswer, 220); });
   q.addEventListener('keydown', function(e) { if (e.key === 'Escape') { q.value = ''; hbAnswer(); } });
