@@ -89,7 +89,7 @@ def test_fingerprints_is_gone(browser, site_url):
 
 def test_one_search(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
-    hidden = "() => getComputedStyle(document.querySelector('.hdr-ask')).visibility === 'hidden'"
+    hidden = "() => (s => s.visibility === 'hidden' || s.display === 'none')(getComputedStyle(document.querySelector('.hdr-ask')))"
     page.wait_for_timeout(300)
     assert page.evaluate(hidden)                                                # Home shows its own big box only
     page.mouse.wheel(0, 1500); page.wait_for_timeout(500)

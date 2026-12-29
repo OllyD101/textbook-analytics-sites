@@ -17,6 +17,13 @@ var HB_I = {
   play: '<path d="M7 5v14l12-7z"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
 };
 
+// where each XI sits in its league: "1sts 4th · 2nds 2nd". An XI whose table hasn't started is left out.
+function _hbPos() {
+  return _lgXIs().map(function(x) {
+    var y = leagueCurrentYear(x), h = !_lgPre(x, y) && _lgRows(x, y).find(function(r) { return r.isHessle; });
+    return h ? x + 's ' + h.pos + sdOrd(h.pos) : '';
+  }).filter(Boolean).join(' · ');
+}
 // facts for the tiles, all worked out from the data
 function _hbFacts() {
   var D = CRICKET_DATA, season = _hbSeason(), ms = D.matches.filter(function(m) { return m.Date.slice(0, 4) === season; });
@@ -27,10 +34,7 @@ function _hbFacts() {
   f.last = all.filter(function(m) { return wk(m.Date) === lw; }).sort(function(a, b) { return XI_ORDER.indexOf(a.Team) - XI_ORDER.indexOf(b.Team); });
   var w = f.last.filter(function(m) { return m.Result === 'W'; }).length, l = f.last.filter(function(m) { return m.Result === 'L'; }).length;
   f.lastTxt = [w ? w + ' win' + (w > 1 ? 's' : '') : '', l ? l + ' loss' + (l > 1 ? 'es' : '') : ''].filter(Boolean).join(', ') || 'Latest results';
-  // league positions
-  var tables = { '1st': typeof LEAGUE_TABLE !== 'undefined' ? LEAGUE_TABLE : null, '2nd': typeof LEAGUE_TABLE_2ND !== 'undefined' ? LEAGUE_TABLE_2ND : null };
-  if (typeof LEAGUE_TABLES !== 'undefined') Object.keys(LEAGUE_TABLES).forEach(function(k) { tables[k] = LEAGUE_TABLES[k]; });
-  f.pos = XI_ORDER.map(function(x) { var t = tables[x], h = t && t.find && t.find(function(r) { return r.isHessle; }); return h ? x + ' ' + h.pos + sdOrd(h.pos) : ''; }).filter(Boolean).join(' · ');
+  f.pos = _hbPos();
   // best current winning run
   var best = null;
   XI_ORDER.forEach(function(x) { var g = all.filter(function(m) { return m.Team === x; }), n = 0; for (var i = g.length - 1; i >= 0 && g[i].Result === 'W'; i--) n++; if (n && (!best || n > best.n)) best = { x: x, n: n }; });
