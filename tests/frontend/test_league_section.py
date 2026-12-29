@@ -19,16 +19,16 @@ def open_league(browser, site_url, which="full", query="", width=390, height=900
 
 
 def chip(page, group):
-    return page.evaluate(f"() => (document.querySelector('#lg .lgx-{group} .on') || {{}}).textContent")
+    return page.evaluate("s => (document.querySelector(s) || {}).textContent", {"xis": "#lg .yx-xi .on", "years": "#lg .yx-y span"}[group])
 
 
 def test_tabs_and_pickers_shared(browser, site_url):
     page, errors = open_league(browser, site_url)
     assert page.evaluate("() => [...document.querySelectorAll('#lg [role=tab]')].map(b => b.textContent.trim())")[:3] == ["Tables", "Results", "Leaders"]   # plus the preview while next season's tables are out
-    page.click("#lg .lgx-xis button:has-text('2nd XI')")
+    page.click("#lg .yx-xi button:has-text('2nd')")
     page.click("#lg [role=tab]:has-text('Results')")
     page.wait_for_timeout(300)
-    assert chip(page, "xis").strip() == "2nd XI"
+    assert chip(page, "xis").strip() == "2nd"
     assert page.evaluate("() => document.querySelector('#lg [role=tab][aria-selected=true]').textContent.trim()") == "Results"
     url = page.url
     assert "lgt=results" in url and "lgx=2nd" in url
@@ -38,7 +38,7 @@ def test_tabs_and_pickers_shared(browser, site_url):
 def test_deep_link_opens_tab(browser, site_url):
     page, errors = open_league(browser, site_url, query="lgt=leaders&lgs=2025&lgx=1st")
     assert page.evaluate("() => document.querySelector('#lg [role=tab][aria-selected=true]').textContent.trim()") == "Leaders"
-    assert chip(page, "years").strip() == "2025" and chip(page, "xis").strip() == "1st XI"
+    assert chip(page, "years").strip() == "2025" and chip(page, "xis").strip() == "1st"
     assert errors == []
 
 
@@ -105,9 +105,12 @@ def test_latest_results_panel_laptop(browser, site_url):
 
 def test_quick_switch_draws_last_choice(browser, site_url):
     page, errors = open_league(browser, site_url, delay={"2026-1st.json": 900})
-    page.click("#lg .lgx-years button:has-text('2025')")
-    page.click("#lg .lgx-years button:has-text('2026')")
-    page.click("#lg .lgx-years button:has-text('2025')")
+    page.click("#lg .yx-y")
+    page.click('#sheet [data-v="2025"]')
+    page.click("#lg .yx-y")
+    page.click('#sheet [data-v="2026"]')
+    page.click("#lg .yx-y")
+    page.click('#sheet [data-v="2025"]')
     page.wait_for_timeout(1500)
     assert chip(page, "years").strip() == "2025"
     want = page.evaluate("() => LEAGUE_HISTORY['2025']['1st'].rows.map(r => String(r.pts))")
@@ -125,18 +128,18 @@ def test_table_form_for_opponents_from_other_xis(browser, site_url):
 
 def test_season_row_has_every_season_and_no_earlier_box(browser, site_url):
     page, _ = open_league(browser, site_url)
-    ys = page.evaluate("() => [...document.querySelectorAll('#lg .lgx-years button')].map(b => b.textContent.trim())")
+    ys = page.get_attribute("#lg .yx-y", "data-years").split(",")
     want = page.evaluate("() => _lgYears()")
     assert ys == want and len(ys) > 5
     assert page.locator("#lg .lgx-earlier").count() == 0
     assert page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth")
 
 
-def test_old_season_scrolled_into_view(browser, site_url):
+def test_old_season_is_named_on_the_button_and_marked_in_the_sheet(browser, site_url):
     page, _ = open_league(browser, site_url, query="lgs=2010&lgx=1st")
-    vis = page.evaluate("""() => { const r = document.querySelector('#lg .lgx-years'), b = r.querySelector('.on'); const a = r.getBoundingClientRect(), c = b.getBoundingClientRect();
-        return c.left >= a.left - 1 && c.right <= a.right + 1; }""")
-    assert vis
+    assert chip(page, "years") == "2010"
+    page.click("#lg .yx-y")
+    assert page.inner_text("#sheet .on").strip() == "2010"
 
 
 def test_page_has_one_description_line(browser, site_url):
@@ -188,6 +191,6 @@ def test_where_weve_finished_is_the_new_view(browser, site_url):
     assert first[0] > first[-1]                                     # newest first
     page.click("#lg .lgf-r:has-text('2015')")
     page.wait_for_selector("#lg .lgx-tabs")
-    assert page.inner_text("#lg .lgx-years .on").strip() == "2015"
+    assert page.inner_text("#lg .yx-y span").strip() == "2015"
     assert page.evaluate("() => document.querySelector('#lg [role=tab][aria-selected=true]').textContent.trim()") == "Tables"
     assert errors == []

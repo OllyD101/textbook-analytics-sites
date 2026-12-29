@@ -349,7 +349,7 @@ function askRun() {
   if (!rows().length && q.view !== 'list' && q.meas.needsMin && !q.min) {   // nobody qualified: relax the minimum
     [5, 3, 1].some(function(n) { document.getElementById('sq-min').value = n; runStatQuery(); if (rows().length) { lowered = n; return true; } return false; });
   }
-  var r = rows(), scopeNote = (yearFilterLabel() || teamFilterLabel()) ? '<p class="ask-note">The Years and Team filters at the top also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + '). <button type="button" class="ask-pill" onclick="setFilters([],[]);askRun()">Clear them</button></p>' : '';
+  var r = rows(), scopeNote = (yearFilterLabel() || teamFilterLabel()) ? '<p class="ask-note">The year and XI you’ve picked also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + '). <button type="button" class="ask-pill" onclick="setFilters([],[]);askRun()">Clear them</button></p>' : '';
   if (!r.length && window._SQ_LOADING) { ans.innerHTML = '<p class="ask-note">Loading scorecards\u2026</p>'; return; }
   if (!r.length) { ans.innerHTML = '<p class="ask-none">No results for that question. Try fewer conditions or a wider range of seasons.</p>' + scopeNote; return; }
   var cell = function(row, i) { return row.cells[i] ? row.cells[i].textContent.trim() : ''; };

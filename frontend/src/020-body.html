@@ -588,7 +588,6 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 /* ── League tables ── */
 #page-league{position:relative;isolation:isolate}
 #page-league::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.16),transparent) 0 0/70% 100% no-repeat,radial-gradient(closest-side,rgba(61,127,224,.09),transparent) 100% 0/60% 90% no-repeat}
-.lg-years{display:flex;gap:8px;align-items:center}.lg-years .st-sel{height:40px}
 .lg-pos{color:#8b949e}.lg-pos.up{color:#3fb06a}.lg-pos.down{color:#ff8a8e}
 .lg-cr .crest{width:22px;height:22px}.lg-nocr{display:block;width:22px;height:22px;border-radius:50%;background:#262c36}
 .lg-line{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:.75rem;font-weight:700;letter-spacing:.04em}.lg-line span{border-top:1px dashed}
@@ -602,7 +601,6 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 /* League section: pickers, tabs, one table, results, scorecard, leaders */
 .lgx-sub{margin:-8px 0 12px;color:var(--muted);font-size:.88rem}
 .lgx-pick{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
-.lgx-yrow{display:flex;gap:8px;align-items:center;min-width:0}.lgx-years{display:flex;overflow-x:auto;min-width:0;flex:1}.lgx-years button{flex:1 0 auto}
 .lgx-xis{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
 .lgx-xis button{height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:.85rem;cursor:pointer}
 .lgx-xis button.on{border-color:var(--accent);background:rgba(200,32,47,.22)}
@@ -610,7 +608,7 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 .lgx-tabs button{flex:1;height:44px;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .lgx-tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
 .lgx-wrap{display:block}#lg-side{display:none}
-@media (min-width:900px){.lgt-r{grid-template-columns:24px minmax(0,1fr) 30px 30px 80px 44px;gap:8px;padding:9px 6px}.lgt.nf .lgt-r{grid-template-columns:24px minmax(0,1fr) 30px 30px 44px}.lgx-pick{flex-direction:row;align-items:center;flex-wrap:wrap}.lgx-years{flex:0 1 auto}.lgx-xis{display:flex}.lgx-xis button{padding:0 18px}.lgx-tabs{justify-content:flex-start}.lgx-tabs button{flex:0 0 auto;padding:0 18px}
+@media (min-width:900px){.lgt-r{grid-template-columns:24px minmax(0,1fr) 30px 30px 80px 44px;gap:8px;padding:9px 6px}.lgt.nf .lgt-r{grid-template-columns:24px minmax(0,1fr) 30px 30px 44px}.lgx-pick{flex-direction:row;align-items:center;flex-wrap:wrap}.lgx-xis{display:flex}.lgx-xis button{padding:0 18px}.lgx-tabs{justify-content:flex-start}.lgx-tabs button{flex:0 0 auto;padding:0 18px}
   .lgx-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}#lg-side{display:block}#lg-side:empty{display:none}.lgx-wrap:has(#lg-side:empty){grid-template-columns:minmax(0,1fr)}}
 .lgt-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;margin-bottom:14px;border-radius:14px;border:1px solid rgba(229,72,77,.45);background:linear-gradient(135deg,rgba(200,32,47,.28),rgba(22,27,34,.9))}
 .lgt-card small{font-size:.75rem;font-weight:700;color:#ff8a8e;letter-spacing:.04em;text-transform:uppercase}.lgt-card p{margin:4px 0 0;font-size:.82rem;color:#c9d1d9}
@@ -682,7 +680,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lgr-h2h-in{display:flex;align-items:center;gap:8px;font-size:.92rem}.lgr-h2h-row{display:flex;align-items:center;gap:8px;margin-top:8px}.lgr-h2h-row small{color:var(--muted);font-size:.76rem}.lgr-h2h p{margin:6px 0 0;font-size:.82rem;color:#c9d1d9}
 .lgp-prof,.lgc-back{display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:0;border:0;background:none;color:#58a6ff;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}.lgc-back{margin:0 0 10px}.lgc-back svg{fill:none;stroke:currentColor;stroke-width:2}
 .lgc-prof{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(88,166,255,.6);text-underline-offset:3px}
-@media (min-width:900px){.lgx-years{max-width:460px}}
+
 .lgx-main{min-width:0}
 .lgl-live{display:inline-flex;align-items:center;gap:5px;margin-right:8px;padding:2px 7px 2px 6px;border-radius:6px;background:rgba(229,72,77,.16);border:1px solid rgba(229,72,77,.5);font-size:.75rem;font-weight:800;letter-spacing:.06em;color:#ff7b7f;vertical-align:middle}.lgl-live>span{width:6px;height:6px;border-radius:50%;background:#e5484d}
 .lgl-fin{margin-right:8px;font-size:.75rem;font-weight:800;letter-spacing:.06em;color:var(--green)}
@@ -733,7 +731,6 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 /* ── Season ── */
 #page-season{position:relative;isolation:isolate}
 #page-season::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.16),transparent) 0 0/70% 100% no-repeat,radial-gradient(closest-side,rgba(61,127,224,.09),transparent) 100% 0/60% 90% no-repeat}
-.ss-ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 0 16px}.ss-ctl .lg-tabs{margin:0}
 .ss-hero{position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(115deg,#45101a 0%,#24141a 50%,#161b22 100%);border:1px solid rgba(255,255,255,.07);display:grid;grid-template-columns:300px minmax(0,1fr);min-height:320px}
 .ss-hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 16px);pointer-events:none}.ss-hero>*{position:relative}
 .ss-hero.np{grid-template-columns:minmax(0,1fr)}.ss-hero.np .ss-hero-b{padding-left:28px}
@@ -768,7 +765,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .ss-ch-s .st-face{width:34px;height:34px}.ss-ch-s b{display:block;font-size:.82rem}.ss-ch-s small{font-weight:500}
 @media(max-width:1100px){.ss-chs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ss-cast{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-hero{grid-template-columns:220px minmax(0,1fr)}.ss-hero-p img{height:260px}}
 @media(max-width:640px){
-  .ss-ctl{margin-top:0}.ss-hero{grid-template-columns:minmax(0,1fr);min-height:0}.ss-hero-p{height:180px;justify-content:flex-end;padding-right:16px;margin-bottom:-180px;pointer-events:none;opacity:.9}.ss-hero-p img{height:180px}
+  .ss-hero{grid-template-columns:minmax(0,1fr);min-height:0}.ss-hero-p{height:180px;justify-content:flex-end;padding-right:16px;margin-bottom:-180px;pointer-events:none;opacity:.9}.ss-hero-p img{height:180px}
   .ss-hero-b{padding:16px}.ss-hero-b h2{font-size:1.35rem;max-width:62%}.ss-k4{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-strip{flex-wrap:wrap}.ss-t{flex:0 0 max(24px,calc(10% - 4px));height:28px;font-size:.8rem}
   .ss-chs{grid-template-columns:minmax(0,1fr)!important}.ss-c-top{height:120px}.ss-c-top img{height:120px}.ss-c-top .st-big{font-size:2rem}.ss-bar small{display:none}
 }
@@ -879,21 +876,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
 </div>
 
 <div class="filters">
-  <div class="filter-group" style="flex:1.2;min-width:150px">
-    <span class="filter-label" id="lblYears">Years</span>
-    <div class="msel" id="mselYear" data-all="All years">
-      <button type="button" class="msel-btn" aria-haspopup="true" aria-expanded="false" aria-labelledby="lblYears mselYearText"><span id="mselYearText">All years</span></button>
-      <div class="msel-panel" hidden role="group" aria-labelledby="lblYears"></div>
-    </div>
-  </div>
-  <div class="filter-group" style="flex:1;min-width:130px">
-    <span class="filter-label" id="lblTeams">Team</span>
-    <div class="msel" id="mselTeam" data-all="All XIs">
-      <button type="button" class="msel-btn" aria-haspopup="true" aria-expanded="false" aria-labelledby="lblTeams mselTeamText"><span id="mselTeamText">All XIs</span></button>
-      <div class="msel-panel" hidden role="group" aria-labelledby="lblTeams"></div>
-    </div>
-  </div>
-  <div id="data-stamp" class="data-stamp" aria-live="polite"></div>
+  <div id="yxBar"></div>
 </div>
 
 <main class="main" id="main" tabindex="-1">

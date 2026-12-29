@@ -77,7 +77,7 @@ function renderFx() {
   var spark = function(seq) { return '<span class="fx-sp">' + seq.map(function(x) { return '<i title="' + _esc(_stShort(x.m.Opponent) + ' · ' + _shortDate(x.m.Date) + ' · ' + x.r.toFixed(1)) + '" style="height:' + Math.max(3, Math.round(x.r / 10 * 34)) + 'px;background:' + _fxCol(x.r) + '"></i>'; }).join('') + '</span>'; };
   var list = function(t, sub, arr, cls) {
     return '<section class="st-card"><h3>' + t + ' <small>' + sub + '</small></h3>' + (arr.length ? arr.map(function(p, i) {
-      return '<button type="button" class="st-row fx-r' + (i ? '' : ' top') + '" onclick="' + _stProf(p.n) + '">' + _stFace(p.n) + '<span class="st-nm"><b>' + _esc(p.n) + '</b><small>' + p.s.toFixed(1) + ' season → ' + p.l.toFixed(1) + ' last ' + N + '</small></span>' + spark(p.seq) + '<b class="fx-d ' + cls + '">' + (p.d > 0 ? '+' : '−') + Math.abs(p.d).toFixed(1) + '</b></button>';
+      return '<button type="button" class="st-row fx-r' + (i ? '' : ' top') + meCls(p.n) + '" onclick="' + _stProf(p.n) + '">' + _stFace(p.n) + '<span class="st-nm"><b>' + _esc(p.n) + meTag(p.n) + '</b><small>' + p.s.toFixed(1) + ' season → ' + p.l.toFixed(1) + ' last ' + N + '</small></span>' + spark(p.seq) + '<b class="fx-d ' + cls + '">' + (p.d > 0 ? '+' : '−') + Math.abs(p.d).toFixed(1) + '</b></button>';
     }).join('') : '<div class="st-none">Nobody yet</div>') + '</section>';
   };
   var hero = '';

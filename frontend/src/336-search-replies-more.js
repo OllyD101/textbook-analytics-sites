@@ -438,7 +438,7 @@ function qxReply(v) {
   var alt = q.alts.map(function(a) { return a.rest.map(function(p) { return '<button type="button" class="hb-chip" data-which="' + _esc(src.replace(new RegExp('\\b' + qxEsc(a.w) + '\\b', 'i'), p)) + '">' + _esc(p) + '</button>'; }).join(''); }).join('');
   // a bare name, year or page: the answer, then the ways in
   finds = words <= 2 && !q.typed && !base && !r.wait && !q.conds.length && (!q.M.length || words === 1) ? _hbFind(v) : '';
-  var site = q.site ? '<p class="hb-note">The Years and Team filters at the top also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + '). <button type="button" class="hb-chip" onclick="setFilters([],[]);hbAnswer()">Clear them</button></p>' : '';
+  var site = q.site ? '<p class="hb-note">The year and XI you’ve picked also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + '). <button type="button" class="hb-chip" onclick="setFilters([],[]);hbAnswer()">Clear them</button></p>' : '';
   return { ok: !r.wait, wait: r.wait, q: q, html: top + r.html + (alt && !r.wait ? '<div class="hb-chipline hb-alts"><small>Not who you meant?</small>' + alt + '</div>' : '') + finds + site };
 }
 var QX_TRY = ['Most wickets in August', 'Callis last 5 innings', 'Best average chasing over 150', 'Who have we lost to most', 'Compare Callis and Connell', 'Highest partnership v Driffield'];

@@ -6,8 +6,8 @@ function _ssMoM() { var o = {}; (CRICKET_DATA.motm || []).forEach(function(r) { 
 function _ssR(m) { return m.Result === 'W' ? 'W' : m.Result === 'L' ? 'L' : 'T'; }
 function _ssList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 function _ssMon(d) { return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+String(d).slice(5, 7) - 1]; }
-function ssSetY(y) { SS.y = y; renderSs(); }
-function ssSetX(x) { SS.xi = x; renderSs(); }
+function ssSetY(y) { SS.y = y; renderSs(); yxKeep(y, ''); }
+function ssSetX(x) { SS.xi = x; renderSs(); yxKeep('', x); _yxFocus('.yx-xi .on'); }
 function _ssTile(m, small) {
   var r = _ssR(m);
   return '<button type="button" class="ss-t ' + r + (small ? ' sm' : '') + '" title="' + _esc(_shortDate(m.Date) + ' v ' + _stShort(m.Opponent) + ' · ' + (_mcMargin(m) || 'tied')) + '" onclick="openMatchCentre(\'' + m.Date + '\',\'' + m.Team + '\',\'' + _stQ(m.Opponent) + '\')">' + (small ? _stCrest(m.Opponent) : r) + '</button>';
@@ -63,9 +63,7 @@ function renderSs() {
   xis = XI_ORDER.filter(function(x) { return _ssMatches(y, x).length; }).concat(xis.filter(function(x) { return XI_ORDER.indexOf(x) === -1 && _ssMatches(y, x).length; }));
   if (xis.indexOf(SS.xi) === -1) SS.xi = xis[0];
   var xi = SS.xi, ms = _ssMatches(y, xi), mom = _ssMoM();
-  var ctl = '<div class="ss-ctl"><div class="lg-tabs">' + xis.map(function(x) { return '<button type="button" class="' + (x === xi ? 'on' : '') + '" onclick="ssSetX(\'' + x + '\')">' + x + ' XI</button>'; }).join('') + '</div>' +
-    '<div class="lg-years"><div class="st-seg">' + ys.slice(0, 3).map(function(v) { return '<button type="button" class="' + (v === y ? 'on' : '') + '" onclick="ssSetY(\'' + v + '\')">' + v + '</button>'; }).join('') + '</div>' +
-    (ys.length > 3 ? '<select class="st-sel" aria-label="Earlier seasons" onchange="ssSetY(this.value)"><option value="">Earlier</option>' + ys.slice(3).map(function(v) { return '<option' + (v === y ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select>' : '') + '</div></div>';
+  var ctl = yxPicker({ xis: xis, xi: [xi], years: ys, y: y, label: y, setXi: 'ssSetX', setY: 'ssSetY' });
   if (!ms.length) { el.innerHTML = ctl + '<div class="st-none big">No ' + xi + ' XI games in ' + y + '.</div>'; return; }
   var W = ms.filter(function(m) { return _ssR(m) === 'W'; }).length, L = ms.filter(function(m) { return _ssR(m) === 'L'; }).length, T = ms.length - W - L;
   var lrows = (typeof _lgRows === 'function') ? _lgRows(xi, y) : [], lme = lrows.find(function(r) { return r.isHessle; });

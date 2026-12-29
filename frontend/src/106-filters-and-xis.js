@@ -115,9 +115,7 @@ function initDashboard() {
     if (headerEl) new ResizeObserver(syncHeaderHeight).observe(headerEl);
   }
   const years = [...new Set(CRICKET_DATA.matches.map(r=>r.Date.slice(0,4)))].sort().reverse();
-  buildMultiSelect('mselYear', years.map(y => ({value: y, label: y})), selYears);
   document.getElementById('depthYear').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
-  buildMultiSelect('mselTeam', TEAMS.map(t => ({value: t, label: t + ' XI'})), selTeams);
   // fill each dropdown in one go (adding options one at a time with += re-parsed the whole list every time)
   const _opts = list => list.map(v => `<option value="${v}">${v}</option>`).join('');
 
@@ -139,7 +137,7 @@ function initDashboard() {
 
   whenAll(function() { sqPopulateOpponents(); sqPopulateYears(); sqUpdateOptions(); });
 
-  renderAll();
+  yxBar(); renderAll();
 
   // (Phone chart heights now come from the stylesheet: 270px, more for sideways bar charts with many names)
 
@@ -156,53 +154,22 @@ function initDashboard() {
   }, 400);
 };
 
-// ---- multi-select filter picker (Years, Team)
-function buildMultiSelect(id, items, set) {
-  var box = document.getElementById(id), btn = box.querySelector('.msel-btn'), panel = box.querySelector('.msel-panel');
-  var opt = function(value, label, checked, extra) {
-    return '<label class="msel-opt' + (extra || '') + '"><input type="checkbox" value="' + value + '"' + (checked ? ' checked' : '') + '> ' + label + '</label>';
-  };
-  panel.innerHTML = opt('', box.dataset.all, !set.size, ' msel-all') +
-    '<div class="' + (items.length > 6 ? 'msel-cols' : '') + '">' + items.map(function(it) { return opt(it.value, it.label, set.has(it.value)); }).join('') + '</div>';
-  panel.addEventListener('change', function(e) {
-    var v = e.target.value;
-    if (!v) set.clear();                                  // "All" clears the choice
-    else if (e.target.checked) set.add(v); else set.delete(v);
-    if (set.size === items.length) set.clear();           // everything ticked = all
-    syncMultiSelect(id, set); applyFilters();
-  });
-  btn.addEventListener('click', function(e) { e.stopPropagation(); toggleMultiSelect(box, panel.hidden); });
-  box.addEventListener('keydown', function(e) { if (e.key === 'Escape' && !panel.hidden) { toggleMultiSelect(box, false); btn.focus(); e.stopPropagation(); } });
-  panel.addEventListener('click', function(e) { e.stopPropagation(); });
-}
-function toggleMultiSelect(box, open) {
-  document.querySelectorAll('.msel').forEach(function(b) {
-    var o = open && b === box;
-    b.querySelector('.msel-panel').hidden = !o; b.querySelector('.msel-btn').setAttribute('aria-expanded', o ? 'true' : 'false');
-  });
-}
-document.addEventListener('click', function() { toggleMultiSelect(null, false); });
-function syncMultiSelect(id, set) {
-  var box = document.getElementById(id);
-  box.querySelectorAll('input').forEach(function(i) { i.checked = i.value ? set.has(i.value) : !set.size; });
-  var txt = id === 'mselYear' ? yearFilterLabel() : teamFilterLabel();
-  box.querySelector('.msel-btn span').textContent = txt || box.dataset.all;
-}
 function setFilters(years, teams) {   // used by deep links and other pages: arrays, or null to leave alone
-  if (years) { selYears = new Set(years.map(String).filter(Boolean)); syncMultiSelect('mselYear', selYears); }
-  if (teams) { selTeams = new Set(teams.filter(Boolean)); syncMultiSelect('mselTeam', selTeams); }
+  if (years) { selYears = new Set(years.map(String).filter(Boolean)); }
+  if (teams) { selTeams = new Set(teams.filter(Boolean)); }
   applyFilters();
 }
-function applyFilters() {
+function _filtersChanged() {
   filterYear = selYears.size === 1 ? [...selYears][0] : '';
   filterTeam = selTeams.size === 1 ? [...selTeams][0] : '';
   var ys = [...selYears].sort(), ts = [...selTeams].sort(function(a, b) { return XI_ORDER.indexOf(a) - XI_ORDER.indexOf(b); });
   updateURL({year: ys.length ? ys.join(',') : null, to: null, team: ts.length ? ts.join(',') : null});
+  yxBar();
+}
+function applyFilters() {
+  _filtersChanged();
+  _yxFollow(filterYear, filterTeam);
   renderAll();
-  // nothing to show (a link to a year we didn't play, or an XI that hadn't started): say so, with a way out
-  var ng = document.getElementById('noGames'); if (!ng) return;
-  ng.hidden = !CRICKET_DATA.matches.length || getFiltered(CRICKET_DATA.matches).length > 0;
-  if (!ng.hidden) ng.querySelector('span').textContent = 'No games for ' + [yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(', ') + '.';
 }
 
 function updateLoadingMsg(msg) {

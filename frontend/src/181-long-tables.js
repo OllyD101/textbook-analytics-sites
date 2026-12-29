@@ -45,6 +45,7 @@ function applyTableLimit(tableId) {
   const rows = Array.from(tbody.querySelectorAll('tr:not(.show-more-row)'));
   const kept = _tblRest[tableId] ? _tblRest[tableId].length : 0;
   rows.forEach((r, i) => r.style.display = i < shown ? '' : 'none');
+  meMarkTable(tbody);
   const existing = tbody.querySelector('.show-more-row');
   if(existing) existing.remove();
   if(rows.length + kept > shown) {

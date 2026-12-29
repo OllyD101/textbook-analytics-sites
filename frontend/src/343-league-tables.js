@@ -30,10 +30,10 @@ function _lgLines(xi, y, r, n, compact) {
   if (xi === '1st' && r.pos === n - RELG_SPOTS + 1) return '<div class="lg-line down"><span></span>RELEGATION<span></span></div>';
   return '';
 }
-function lgSetY(y) { LG.y = y; LG.picked = true; LG.club = ''; LG.lim = 0; LG.q = ''; if (!LG.xi) _lgURL(); renderLg(); }
+function lgSetY(y) { LG.y = y; LG.picked = true; LG.club = ''; LG.lim = 0; LG.q = ''; if (!LG.xi) _lgURL(); renderLg(); yxKeep(y, ''); }
 function lgOpen(xi) { LG.xi = xi; LG.m = xi; try { updateURL({ lgxi: xi }); } catch (e) {} renderLg(); window.scrollTo(0, 0); }
 function lgBack() { LG.xi = ''; try { updateURL({ lgxi: null }); } catch (e) {} renderLg(); window.scrollTo(0, 0); }
-function lgPick(xi) { LG.m = xi; LG.club = ''; LG.lim = 0; LG.q = ''; _lgURL(); renderLg(); }
+function lgPick(xi) { LG.m = xi; LG.club = ''; LG.lim = 0; LG.q = ''; _lgURL(); renderLg(); yxKeep('', xi); _yxFocus('.yx-xi .on'); }
 function _lgYears() {
   var ys = {}; _lgXIs().forEach(function(x) { var c = leagueCurrentYear(x); if (c) ys[c] = 1; });
   Object.keys(LEAGUE_HISTORY).forEach(function(y) { ys[y] = 1; });
@@ -56,8 +56,6 @@ function renderLg() {
   if (xis.indexOf(LG.m) === -1) LG.m = xis[0] || '1st';
   var req = ++LG.req;
   el.innerHTML = _lgHeader(xis) + '<div class="lgx-wrap"><div class="lgx-main"><div id="lg-live">' + (typeof _lgResultsLiveHTML === 'function' ? _lgResultsLiveHTML() : '') + '</div><div id="lg-body" role="tabpanel" aria-labelledby="lgtab-' + LG.t + '"></div></div><aside id="lg-side" aria-label="Latest results"></aside></div>';
-  var yr = el.querySelector('.lgx-years'), on = yr && yr.querySelector('.on');
-  if (on) yr.scrollLeft = Math.max(0, on.offsetLeft - yr.offsetLeft - (yr.clientWidth - on.offsetWidth) / 2);
   var body = document.getElementById('lg-body');
   if (LG.t === 'preview') _lgPreview(body, req);
   else if (LG.t === 'results' && typeof _lgResults === 'function') _lgResults(body, req);
@@ -89,8 +87,6 @@ function _lgDiv(xi, y) { var t = _lgLive(xi, y) ? { division_name: LEAGUE_DIVS[x
 function _lgHeader(xis) {
   var ys = _lgYears(), y = LG.y, xi = LG.m;
   var b = function(on, label, call, extra) { return '<button type="button" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '" onclick="' + call + '"' + (extra || '') + '>' + label + '</button>'; };
-  var years = '<div class="lgx-yrow"><div class="lgx-years st-seg hs" role="group" aria-label="Season">' + ys.map(function(v) { return b(v === y, v, "lgSetY('" + v + "')"); }).join('') + '</div></div>';
-  var xb = '<div class="lgx-xis" role="group" aria-label="XI">' + xis.map(function(x) { return b(x === xi, x + ' XI', "lgPick('" + x + "')"); }).join('') + '</div>';
   var pv = lgPreviewYear(), tl = [['tables', 'Tables'], ['results', 'Results'], ['leaders', 'Leaders']].concat(pv ? [['preview', pv + ' preview']] : []);
   var tabs = '<div class="lgx-tabs" role="tablist" aria-label="League">' + tl.map(function(t) {
     return '<button type="button" role="tab" id="lgtab-' + t[0] + '" aria-controls="lg-body" aria-selected="' + (LG.t === t[0]) + '" class="' + (LG.t === t[0] ? 'on' : '') + '" onclick="lgSetTab(\'' + t[0] + '\')">' + t[1] + '</button>';
@@ -103,7 +99,7 @@ function _lgHeader(xis) {
     return '<p class="lgx-sub">The ' + _esc(pv) + ' season, before a ball is bowled</p><div class="lgx-pick"><div class="lgx-xis" role="group" aria-label="XI">' +
       pxi.map(function(x) { return b(x === cur, x + ' XI', "lgPick('" + x + "')"); }).join('') + '</div></div>' + tabs;
   }
-  return '<p class="lgx-sub">' + what + (d ? ' · ' + _esc(d) : '') + '</p>' + _lgNote() + '<div class="lgx-pick">' + years + xb + '</div>' + tabs;
+  return '<p class="lgx-sub">' + what + (d ? ' · ' + _esc(d) : '') + '</p>' + _lgNote() + yxPicker({ xis: xis, xi: [xi], years: ys, y: y, label: y, setXi: 'lgPick', setY: 'lgSetY' }) + tabs;
 }
 // The league file for this season and XI, or null when there isn't one (yet)
 function _lgFileFor(y, xi) {

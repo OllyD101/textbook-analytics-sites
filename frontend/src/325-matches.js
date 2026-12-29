@@ -1,5 +1,5 @@
 // ════ Matches page: latest matchday cards on top, then every result weekend by weekend ════
-var MT = { xi: 'all', res: 'all', ha: 'all', q: '', shown: 5, wk: 0 };
+var MT = { res: 'all', ha: 'all', q: '', shown: 5, wk: 0 };
 function _mtCol(t) { return MT_XIC[t] || '#a8b3bd'; }
 function _mtSame(m) { return function(r) { return r.Date === m.Date && r.Team === m.Team && r.Opponent === m.Opponent; }; }
 function _mtShortOpp(o) { return String(o || '').replace(/ CC$/, '').replace('South Cave & Brantingham', 'South Cave'); }
@@ -141,14 +141,12 @@ function renderMatchesPage() {
     (hw.ms.length > 1 ? '<div class="mt-pips">' + hw.ms.map(function(_, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '') + '</section>';
 
   var seg = function(k, opts) { return '<div class="mt-seg" role="group">' + opts.map(function(o) { return '<button type="button" data-f="' + k + '" data-v="' + o[0] + '"' + (MT[k] === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>'; };
-  var teams = TEAMS.filter(function(t) { return all.some(function(m) { return m.Team === t; }); });
-  var filt = '<div class="mt-filters">' + (teams.length > 1 ? seg('xi', [['all', 'All XIs']].concat(teams.map(function(t) { return [t, t]; }))) : '') +
-    seg('res', [['all', 'All'], ['W', 'Won'], ['L', 'Lost']]) + seg('ha', [['all', 'Home & away'], ['Home', 'Home'], ['Away', 'Away']]) +
+  var filt = '<div class="mt-filters">' + seg('res', [['all', 'All'], ['W', 'Won'], ['L', 'Lost']]) + seg('ha', [['all', 'Home & away'], ['Home', 'Home'], ['Away', 'Away']]) +
     '<input class="mt-q" type="search" placeholder="Search opponent" aria-label="Search opponent" value="' + _esc(MT.q) + '"></div>';
 
   // the feed skips the weekend shown in the header unless a filter is on
-  var filtering = MT.xi !== 'all' || MT.res !== 'all' || MT.ha !== 'all' || MT.q;
-  var keep = function(m) { return (MT.xi === 'all' || m.Team === MT.xi) && (MT.res === 'all' || (!m._ab && m.Result === MT.res)) && (MT.ha === 'all' || m['Home/Away'] === MT.ha) && (!MT.q || m.Opponent.toLowerCase().indexOf(MT.q.toLowerCase()) !== -1); };
+  var filtering = MT.res !== 'all' || MT.ha !== 'all' || MT.q;
+  var keep = function(m) { return (MT.res === 'all' || (!m._ab && m.Result === MT.res)) && (MT.ha === 'all' || m['Home/Away'] === MT.ha) && (!MT.q || m.Opponent.toLowerCase().indexOf(MT.q.toLowerCase()) !== -1); };
   // the feed also lists abandoned games (the header and side panel are results only)
   var ab = getFiltered(CRICKET_DATA.abandoned || []).map(function(a) { return Object.assign({ _ab: true }, a); });
   var fweeks = [];

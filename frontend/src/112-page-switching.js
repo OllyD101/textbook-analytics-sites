@@ -1,7 +1,7 @@
 // ============================================================
 // NAVIGATION
 // ============================================================
-// Pages that don't use the Year/Team filters (they have their own selectors, or none) — the filter bar hides there
+// Pages that don't use the Year/Team filters (they show the picker themselves, or don't take a year) — the shared bar (yxBar) hides there
 var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','weather','network','streaks'];
 var OLD_PAGES = { seasonawards: ['awards', 'season'], warleaderboard: ['awards', 'war'] };   // pages that are now a tab of another; old links still work
 
@@ -22,9 +22,6 @@ function showPage(name) {
   document.getElementById('page-'+name).classList.add('active');
   if (_pageStale[name]) renderPage(name);
   _pageForget(name);
-  var _fb = document.querySelector('.filters');
-  if (_fb) { _fb.style.display = FILTERLESS_PAGES.indexOf(name) !== -1 ? 'none' : ''; syncHeaderHeight(); }
-  if (name === 'awards') _awardsFilters();
   navSync(name);   // the menu entry for the page's section lights up
   // Scroll to top of page on mobile
   if(window.innerWidth <= 768) { window.scrollTo({top:0, behavior:'smooth'}); var _tb = document.getElementById('tabbar'); if (_tb) _tb.classList.remove('tb-small'); }

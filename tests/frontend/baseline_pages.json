@@ -1,178 +1,178 @@
 {
  "awards": {
   "active": true,
-  "buttons": 469,
+  "buttons": 474,
   "canvases": 2,
-  "chars": 1062,
-  "elements": 11398,
-  "sha1": "988a07839450"
+  "chars": 1088,
+  "elements": 11410,
+  "sha1": "c0fa701425bb"
  },
  "batting": {
   "active": true,
-  "buttons": 108,
+  "buttons": 111,
   "canvases": 6,
-  "chars": 2512,
-  "elements": 14088,
-  "sha1": "263a35986f7c"
+  "chars": 2396,
+  "elements": 14079,
+  "sha1": "0e1ec9b787ff"
  },
  "bestxi": {
   "active": true,
-  "buttons": 16,
+  "buttons": 21,
   "canvases": 0,
   "chars": 7753,
-  "elements": 924,
+  "elements": 936,
   "sha1": "7b6cfec685a9"
  },
  "bowling": {
   "active": true,
-  "buttons": 116,
+  "buttons": 119,
   "canvases": 10,
-  "chars": 2475,
-  "elements": 7736,
-  "sha1": "8e9edd17ea08"
+  "chars": 2359,
+  "elements": 7727,
+  "sha1": "22bc2cfeb38d"
  },
  "chasing": {
   "active": true,
-  "buttons": 98,
+  "buttons": 103,
   "canvases": 4,
-  "chars": 1329,
-  "elements": 9472,
-  "sha1": "e0cfe7930dcc"
+  "chars": 1355,
+  "elements": 9484,
+  "sha1": "5fcfcadac142"
  },
  "compare": {
   "active": true,
-  "buttons": 6,
+  "buttons": 11,
   "canvases": 0,
   "chars": 7579,
-  "elements": 698,
+  "elements": 710,
   "sha1": "d84497d97bf0"
  },
  "fielding": {
   "active": true,
-  "buttons": 64,
+  "buttons": 67,
   "canvases": 2,
-  "chars": 1936,
-  "elements": 2084,
-  "sha1": "26c765c744cd"
+  "chars": 1820,
+  "elements": 2075,
+  "sha1": "3bcf24a25aa2"
  },
  "form": {
   "active": true,
-  "buttons": 515,
+  "buttons": 520,
   "canvases": 0,
-  "chars": 1737,
-  "elements": 1596,
-  "sha1": "b6c523cd943d"
+  "chars": 1763,
+  "elements": 1608,
+  "sha1": "834a4c7ac427"
  },
  "league": {
   "active": true,
-  "buttons": 36,
+  "buttons": 20,
   "canvases": 0,
-  "chars": 1264,
-  "elements": 374,
-  "sha1": "6671b65b3035"
+  "chars": 1150,
+  "elements": 366,
+  "sha1": "28ca251dd31d"
  },
  "matches": {
   "active": true,
-  "buttons": 20,
+  "buttons": 21,
   "canvases": 0,
-  "chars": 3177,
-  "elements": 582,
-  "sha1": "3cfb206e2ff0"
+  "chars": 3183,
+  "elements": 589,
+  "sha1": "0e0e03042368"
  },
  "methodology": {
   "active": true,
-  "buttons": 0,
+  "buttons": 5,
   "canvases": 0,
   "chars": 4202,
-  "elements": 219,
+  "elements": 231,
   "sha1": "96c6ac1a2026"
  },
  "network": {
   "active": true,
-  "buttons": 6,
+  "buttons": 11,
   "canvases": 0,
   "chars": 1372,
-  "elements": 1673,
+  "elements": 1685,
   "sha1": "0ae11cf9bedd"
  },
  "opponents": {
   "active": true,
-  "buttons": 58,
+  "buttons": 63,
   "canvases": 0,
-  "chars": 2884,
-  "elements": 711,
-  "sha1": "2ed929a9583f"
+  "chars": 2910,
+  "elements": 723,
+  "sha1": "4b224cd4cc20"
  },
  "overview": {
   "active": true,
-  "buttons": 23,
+  "buttons": 30,
   "canvases": 0,
-  "chars": 1057,
-  "elements": 223,
-  "sha1": "f83521c1c9fb"
+  "chars": 1148,
+  "elements": 253,
+  "sha1": "967f7be77a88"
  },
  "profiles": {
   "active": true,
-  "buttons": 57,
+  "buttons": 62,
   "canvases": 0,
-  "chars": 5197,
-  "elements": 748,
-  "sha1": "3c7a0ce6c0fd"
+  "chars": 5223,
+  "elements": 760,
+  "sha1": "173721c0dcf8"
  },
  "records": {
   "active": true,
-  "buttons": 527,
+  "buttons": 532,
   "canvases": 0,
-  "chars": 1673,
-  "elements": 5431,
-  "sha1": "bb444cef4029"
+  "chars": 1699,
+  "elements": 5443,
+  "sha1": "68b3afec3ab6"
  },
  "season": {
   "active": true,
-  "buttons": 76,
+  "buttons": 79,
   "canvases": 0,
-  "chars": 2215,
-  "elements": 429,
-  "sha1": "a211a38098cc"
+  "chars": 2098,
+  "elements": 420,
+  "sha1": "56e6ffdf08a9"
  },
  "statquery": {
   "active": true,
-  "buttons": 93,
+  "buttons": 98,
   "canvases": 0,
   "chars": 1923,
-  "elements": 1209,
+  "elements": 1221,
   "sha1": "9b658ecd9097"
  },
  "streaks": {
   "active": true,
-  "buttons": 57,
+  "buttons": 62,
   "canvases": 0,
   "chars": 2843,
-  "elements": 386,
+  "elements": 398,
   "sha1": "6925c89aad3c"
  },
  "trends": {
   "active": true,
-  "buttons": 54,
+  "buttons": 59,
   "canvases": 10,
-  "chars": 1034,
-  "elements": 2390,
-  "sha1": "3e2dbdb71d22"
+  "chars": 1060,
+  "elements": 2402,
+  "sha1": "005bec8db0b9"
  },
  "watch": {
   "active": true,
-  "buttons": 18,
+  "buttons": 23,
   "canvases": 0,
   "chars": 1064,
-  "elements": 118,
+  "elements": 130,
   "sha1": "8a7d3546be4a"
  },
  "weather": {
   "active": true,
-  "buttons": 32,
+  "buttons": 37,
   "canvases": 0,
   "chars": 1967,
-  "elements": 239,
+  "elements": 251,
   "sha1": "917589e26200"
  }
 }
