@@ -29,7 +29,7 @@ function renderCx() {
   var both = Object.keys(A.games).filter(function(k) { return B.games[k]; });
   var bm = CRICKET_DATA.matches.filter(function(m) { return both.indexOf(m.Date + '|' + m.Team) !== -1; });
   var tw = bm.filter(function(m) { return m.Result === 'W'; }).length, tl = bm.filter(function(m) { return m.Result === 'L'; }).length;
-  var sel = function(side, cur) { return '<label class="cx-pick ' + side + '"><span class="sr-only">Player ' + (side === 'a' ? 1 : 2) + '</span>' + _stFace(cur) + '<select onchange="cxSet(\'' + side + '\',this.value)">' + all.map(function(n) { return '<option' + (n === cur ? ' selected' : '') + '>' + _esc(n) + '</option>'; }).join('') + '</select></label>'; };
+  var sel = function(side, cur) { return '<label class="cx-pick ' + side + '"><span class="sr-only">Player ' + (side === 'a' ? 1 : 2) + '</span>' + _stFace(cur) + '<span class="cx-pn" aria-hidden="true">' + _esc(cur) + '</span>' + _YX_DOWN + '<select onchange="cxSet(\'' + side + '\',this.value)">' + all.map(function(n) { return '<option' + (n === cur ? ' selected' : '') + '>' + _esc(n) + '</option>'; }).join('') + '</select></label>'; };
   var lead = function(k, d) { var a = A[k], b = B[k]; if (!a || !b || a.v === b.v) return a && !b ? 1 : b && !a ? 2 : 0; return (a.v > b.v) === (d > 0) ? 1 : 2; };
   var tally = [0, 0, 0];
   var groups = _CX_ROWS.map(function(g) {
