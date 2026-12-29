@@ -11,7 +11,7 @@ function meName() {
 function meSet(n) {
   ME.name = n; ME.ok = null;
   try { if (n) localStorage.setItem('hessle.me', n); else localStorage.removeItem('hessle.me'); } catch (e) {}
-  sheetClose(); renderAll();
+  sheetClose(); topBar(); renderAll();
 }
 // For lists of players
 function isMe(n) { return !!n && n === meName(); }

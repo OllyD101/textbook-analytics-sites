@@ -16,6 +16,7 @@ It's built in two parts so a first visit is quick: `docs/index.html` has what Ho
 | Loading data, filters, building pages | `data-loading`, `filters-and-xis`, `page-building` |
 | Moving between pages | `page-switching`, `menu-sections`, `addresses-and-back`, `phone-menu`, `phone-bar`, `phone-bar-lens`, `edge-swipe` |
 | Search: the numbers, reading the question, the answers | `search-numbers`, `search-reader`, `search-replies`, `search-replies-more` |
+| The top bar | `top-bar` |
 | Search: the box, names and pages, shared cards | `search`, `header-search`, `home`, `home-search-answers` |
 | Stat Query | `ask-a-question`, `stat-query-sums`, `stat-query-page` |
 | Home | `home`, `this-is-me` (your strip, and your row on the leaderboards) |

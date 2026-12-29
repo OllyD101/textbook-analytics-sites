@@ -781,10 +781,10 @@ tbody tr:hover,tbody tr:nth-child(even):hover{background:var(--surface2);}
 body{font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';}
 [style*="Barlow Condensed"],.logo,.tp-team li::before,.lr-sc .n,.kpi-val,.opp-name,.match-detail-title,.match-score,.cmp-vs,.mc-v{font-weight:600;letter-spacing:0.2px !important;}
 /* header: flat, with the club's three colours as a thin line */
-.header{background:rgba(12,16,22,0.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border);}
+.header{background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 18px),linear-gradient(110deg,#7d1420,#4a111a 58%,#241219);border-bottom:1px solid rgba(226,56,74,.35);}
 .header::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--club-red) 0 33.3%,var(--club-blue) 33.3% 66.6%,var(--club-green) 66.6%);}
 .nav-btn{font-size:0.85rem;}
-.nav-btn.active{color:var(--text);background:var(--surface2);box-shadow:inset 0 -2px 0 var(--accent);}
+.nav-btn{color:#f0ccd0;}.nav-btn:hover{color:#fff;background:rgba(0,0,0,.18);}.nav-btn.active{color:#fff;background:rgba(0,0,0,.3);box-shadow:inset 0 -2px 0 #ff8a8e;}
 /* page frame */
 .main{max-width:1480px;margin:0 auto;padding:24px 28px 40px;}
 .pg-head{border-bottom:0;padding-bottom:0;margin-bottom:14px;}
@@ -1788,7 +1788,7 @@ html{touch-action:manipulation}
 @media (max-width:768px){.sec-strip{margin-right:-14px;padding-right:14px}}
 /* Laptop menu: ten sections and two links. Under 1440px it gets a row of its own below the logo and search, so the search box keeps its width */
 #mainNav{flex-wrap:nowrap}#mainNav .nav-btn{white-space:nowrap}
-@media (min-width:769px) and (max-width:1439px){
+@media (min-width:769px){
   .header{flex-wrap:wrap;row-gap:0}
   #mainNav{order:3;flex:1 0 100%;margin:0 -8px;padding:0 0 6px;overflow-x:auto;scrollbar-width:none}#mainNav::-webkit-scrollbar{display:none}
   .hdr-ask{flex:0 1 420px;margin-left:auto}
@@ -2015,7 +2015,7 @@ a.sdl{padding:4px 0;margin:-4px 0;}   /* the negative margin keeps flex rows the
 .pg-views button.on{color:var(--text);background:var(--surface2);box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .pg-views button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* one search: Home's own big box is on screen, so the one at the top steps aside */
-.home-search .hdr-ask{visibility:hidden}
+
 /* profile, Career: who they've played with most */
 .pf2-mates button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 0;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .pf2-mates button span:nth-of-type(2){flex:1;min-width:0}
@@ -2133,3 +2133,24 @@ tr.me-tr td{background:rgba(200,31,51,.2)!important}tr.me-tr td:first-child{box-
 .hb-stamp{margin:18px 0 0;text-align:center;font-size:.78rem;color:var(--muted)}.hb-stamp b{color:inherit}
 /* Season on a phone: the player's photo stays behind the figures */
 @media(max-width:768px){.ss-hero .st-eye{max-width:calc(100% - 120px)}.ss-hero .st-kpis{position:relative;z-index:1}.ss-hero .st-kpi{background:#2a141b}}
+
+/* The top bar (236): badge, club name and league positions; the calendar, alerts and you */
+.hd-home{flex:none;display:flex;align-items:center;gap:12px;min-width:0;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.hd-home img{height:74px;width:auto;flex:none;margin:5px 0 -1px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.hd-t{min-width:0}.hd-t b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:700;line-height:1;white-space:nowrap}
+.hd-t small{display:block;margin-top:4px;font-size:.85rem;line-height:1.2;color:#f0ccd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-r{flex:none;display:flex;align-items:center;gap:10px}#hdMe:empty{display:none}
+.hd-b{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.22);color:#fff;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}.hd-b:hover{background:rgba(0,0,0,.36)}
+.hd-b svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hd-me{display:block;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}.hd-me .hb-face{display:flex;width:44px;height:44px;box-sizing:border-box;border-color:#fff}
+.hd-b:focus-visible,.hd-me:focus-visible,.hd-home:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.header .hdr-ask{background:rgba(12,14,20,.5);border-color:rgba(255,255,255,.18);color:#f0ccd0}.header .hdr-ask input::placeholder{color:#f0ccd0;opacity:1}.header .hdr-ask .search-btn-kbd{border-color:rgba(255,255,255,.22)}.header .hdr-ask:focus-within{border-color:#fff}
+@media(min-width:769px){.home-search .hdr-ask{visibility:hidden}}
+@media(max-width:1150px){.hd-b{width:42px;padding:0}.hd-b span{display:none}}
+@media(min-width:769px) and (max-width:1150px){.header .hdr-ask{flex:1 1 250px;max-width:420px}}
+/* on a phone, Home has the club's name and the buttons; everywhere else (and further down Home) the search box and you */
+@media(max-width:768px){
+  .header{gap:11px;padding-left:14px;padding-right:14px;min-height:62px}
+  .hd-home img{height:62px;margin:3px 0 -3px}.hd-t b{font-size:1.45rem}.hd-t small{margin-top:3px;font-size:.78rem}
+  .home-search .hd-home{flex:1 1 auto}.home-search .hdr-ask,.home-search #hdMe,body:not(.home-search) .hd-t,body:not(.home-search) .hd-cal,body:not(.home-search):not(.me-none) .hd-bell{display:none}
+}

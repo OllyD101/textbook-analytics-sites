@@ -137,7 +137,7 @@ function initDashboard() {
 
   whenAll(function() { sqPopulateOpponents(); sqPopulateYears(); sqUpdateOptions(); });
 
-  yxBar(); renderAll();
+  yxBar(); topBar(); renderAll();
 
   // (Phone chart heights now come from the stylesheet: 270px, more for sideways bar charts with many names)
 
