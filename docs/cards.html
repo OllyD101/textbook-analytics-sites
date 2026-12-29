@@ -20,6 +20,7 @@
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
+<meta name="theme-color" content="#7d1420">
 <style>
 :root{--bg:#0c1016;--surface:#121821;--surface2:#18202b;--border:#232c38;--text:#e8edf3;--muted:#8a96a6;--red:#c8202f;--gold:#f6d77a;--green:#3fb06a;
 --r-common:#9aa4b2;--r-rare:#6fb3ff;--r-epic:#b48cff;--r-legendary:#ffb347;--r-one:#ff8ad8;}
@@ -517,6 +518,16 @@ h2.sec{margin:22px 2px 10px;font-size:1.2rem;font-weight:800;letter-spacing:-.02
 @keyframes ldgo{from{transform:scaleX(.04)}to{transform:scaleX(.3)}}@media(min-width:900px){.ld{padding-left:9vw;padding-right:9vw}}@media(prefers-reduced-motion:reduce){.ld-p i{animation:none;transition:none}}
 .in-cards{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:9px}.in-how{padding-bottom:4px}.in-how>b{display:block;font-size:1.1rem;padding-bottom:12px}.in-how div{display:flex;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--border);text-align:left}.in-how i{flex:none;width:38px;height:52px;border-radius:6px;border:1px solid rgba(255,255,255,.2)}.in-how strong{display:block;font-size:1rem}.in-how span span{display:block;margin-top:2px;font-size:.88rem;line-height:1.4;color:var(--muted)}
 .welcome.intro{text-align:left;margin-top:6px}.welcome.intro h2{font-size:1.75rem;line-height:1.1;letter-spacing:-.03em}.welcome.intro .btn{width:100%}
+/* The top bar, as on the main site: striped red, the badge and the club's name with the page's */
+.top{position:sticky;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 18px),linear-gradient(110deg,#7d1420,#4a111a 58%,#241219);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid rgba(226,56,74,.35)}
+.top::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#c8202f 0 33.3%,#3d7fe0 33.3% 66.6%,#2fa35a 66.6%)}
+.bar-t{flex:1 1 auto;min-width:0}.bar-t small{display:block;margin-top:0;font-size:.78rem;line-height:1.2;color:#f0ccd0;white-space:nowrap}
+.bar-t h1{flex:none;margin:0;font-family:'Barlow Condensed',sans-serif;font-size:1.45rem;font-weight:700;letter-spacing:0;line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:769px){.bar-t h1{font-size:1.9rem}.bar-t small{font-size:.85rem}}
+.top{padding-top:calc(5px + env(safe-area-inset-top,0px));padding-bottom:0;min-height:62px;box-sizing:border-box}.top img{height:62px;margin:-2px 0 -3px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.top .chip{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.16);color:#fff}.top button.chip:hover{background:rgba(0,0,0,.36)}.top .home:focus-visible,.top .chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:374px){.top .pw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.top .chip{padding:0 12px}}
+@media(min-width:769px){.top img{height:74px}.top{min-height:76px}}
 </style>
 <script>
 // Visitor counts (GoatCounter, free, no cookies), the same account as the stats site. Only the real address counts:
@@ -546,8 +557,8 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
 </script>
 <header class="top">
   <a href="index.html" class="home" aria-label="Back to the Hessle CC site"><img src="logo.png" alt="Hessle CC"></a>
-  <h1 id="ttl">Cards</h1>
-  <span class="chip" id="ptsChip" hidden><i></i><span id="pts">0</span> points</span>
+  <div class="bar-t"><h1 id="ttl">Cards</h1><small>Hessle CC</small></div>
+  <span class="chip" id="ptsChip" hidden><i></i><span id="pts">0</span> <span class="pw">points</span></span>
   <div class="menuwrap" id="more"><button type="button" class="chip" onclick="toggleMore()" aria-haspopup="true" aria-expanded="false">More</button><div class="menu">
     <div id="acct"></div>
     <button type="button" onclick="closeMenus();setView('how')">How it works</button>

@@ -20,7 +20,7 @@
 <link rel="icon" href="logo.png">
 <!-- installable app: icon, name and colours on the home screen -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0c1016">
+<meta name="theme-color" content="#7d1420">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -518,7 +518,7 @@ section.card,.tf .card{padding:16px;}
   .has-save .toast{bottom:calc(172px + env(safe-area-inset-bottom,0px));}
   #savebar{bottom:calc(88px + env(safe-area-inset-bottom,0px));} .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));}
 }
-@media (max-width:350px){ .kps .kp{padding-left:9px;padding-right:6px;} .kps .kp b{font-size:1.2rem;} .tabbar button{letter-spacing:-.3px;} }   /* the narrowest phones: £100.0m and Transfers have to fit */
+@media (max-width:350px){ .prw.subs{gap:0;} .prw.subs .ptk{width:33.3%;min-width:0;} .kps .kp{padding-left:9px;padding-right:6px;} .kps .kp b{font-size:1.2rem;} .tabbar button{letter-spacing:-.3px;} }   /* the narrowest phones: £100.0m and Transfers have to fit */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .start{padding-bottom:4px!important;margin-bottom:14px}.start button.stp{display:flex;gap:14px;align-items:flex-start;width:100%;padding:14px 0;border:0;border-top:1px solid var(--border);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.start .stp:disabled{cursor:default}
 .stp i{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #4a5563;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:var(--muted)}.stp.now i{background:#e8edf5;border-color:#e8edf5;color:#12161c}.stp.done i{background:#2f8f5b;border-color:#2f8f5b;color:#fff}.stp b,.stp small{display:block}.stp b{font-size:1rem}.stp.done b{color:var(--muted)}.stp small{margin-top:3px;font-size:.88rem;line-height:1.45;color:var(--muted)}
@@ -529,6 +529,15 @@ section.card,.tf .card{padding:16px;}
 .ld-t{margin-top:28px;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}.ld-l{margin-top:8px;max-width:34em;font-size:1.05rem;line-height:1.45;color:#f4d5d8}
 .ld-p{height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.ld-p i{display:block;height:4px;border-radius:2px;background:#fff;transform:scaleX(.3);transform-origin:0 50%;transition:transform .5s ease-out;animation:ldgo 1.2s ease-out}.ld small{margin-top:12px;font-size:.88rem;color:#f4d5d8}
 @keyframes ldgo{from{transform:scaleX(.04)}to{transform:scaleX(.3)}}@media(min-width:900px){.ld{padding-left:9vw;padding-right:9vw}}@media(prefers-reduced-motion:reduce){.ld-p i{animation:none;transition:none}}
+/* The top bar, as on the main site: striped red, the badge and the club's name with the page's */
+.top{position:sticky;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 18px),linear-gradient(110deg,#7d1420,#4a111a 58%,#241219);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid rgba(226,56,74,.35)}
+.top::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#c8202f 0 33.3%,#3d7fe0 33.3% 66.6%,#2fa35a 66.6%)}
+.bar-t{flex:1 1 auto;min-width:0}.bar-t small{display:block;margin-top:0;font-size:.78rem;line-height:1.2;color:#f0ccd0;white-space:nowrap}
+.bar-t h1{flex:none;margin:0;font-family:'Barlow Condensed',sans-serif;font-size:1.45rem;font-weight:700;letter-spacing:0;line-height:1.2;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:769px){.bar-t h1{font-size:1.9rem}.bar-t small{font-size:.85rem}}
+.top .wrap{height:62px}.top .brandlink{flex:none}.top .brandlink img{height:62px;margin:2px 0 -3px}
+.top-links{flex:none}.top-links a{color:#f0ccd0}.top-links a:hover{color:#fff}.top .acct{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.16);color:#fff}.top #install-btn{background:#e6edf3;border-color:#e6edf3;color:#14181e}.top .brandlink:focus-visible,.top .acct:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(min-width:769px){.top .wrap{height:76px}.top .brandlink img{height:74px}}
 </style>
 <script>
 // Visitor counts (GoatCounter, free, no cookies), the same account as the stats site. Only the real address counts:
@@ -559,7 +568,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
 <header class="top">
   <div class="wrap">
     <a class="brandlink" href="index.html" title="Hessle CC stats dashboard"><img src="logo.png" alt="Hessle CC crest"></a>
-    <h1 class="brand" id="brand">Fantasy Cricket</h1>
+    <div class="bar-t"><h1 class="brand" id="brand">Fantasy Cricket</h1><small>Hessle CC</small></div>
     <div class="top-links">
       <a class="dash" href="fantasy.html">Play for real</a>
       <a class="dash" href="index.html">Stats dashboard</a>
