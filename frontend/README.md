@@ -15,7 +15,7 @@ It's built in two parts so a first visit is quick: `docs/index.html` has what Ho
 | Games and catches: the one count every page uses | `games-played` (`gamesByPlayer`), `getSqFieldingRows` in `stat-query-sums` |
 | Loading data, filters, building pages | `data-loading`, `filters-and-xis`, `page-building` |
 | Moving between pages | `page-switching`, `menu-sections`, `addresses-and-back`, `phone-menu`, `phone-bar`, `phone-bar-lens`, `edge-swipe` |
-| Search: the numbers, reading the question, the answers | `search-numbers`, `search-reader`, `search-replies`, `search-replies-more` |
+| Search: the numbers, reading the question, the answers | `search-numbers`, `search-reader`, `search-replies`, `search-replies-more`, `search-recall` |
 | The top bar | `top-bar` |
 | Search: the box, names and pages, shared cards | `search`, `header-search`, `home`, `home-search-answers` |
 | Stat Query | `ask-a-question`, `stat-query-sums`, `stat-query-page` |
@@ -49,3 +49,7 @@ kind of answer in turn. An answer names the parts it used, and is thrown away if
 is never answered. To add a measure, add it to `QX_M` and its words to `QX_WORDS`. To add a kind of answer, write a function that returns
 `{ use, html }` and put it in `QX_PLANS`. `test_search_engine.py` puts every condition into every kind of question;
 `test_search_numbers.py` checks the figures against sums done in Python.
+
+`qxRecall` (`search-recall`) goes first. It takes questions about when: last time, first time, how many games since, have we ever, how many
+times, the only one to, how old is the record, on this day. Something new to put a date on goes in `QXR_EVENTS`. Anything it doesn't
+follow is left to the rest of search. `test_search_recall.py` checks it.
