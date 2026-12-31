@@ -262,6 +262,9 @@ function qxRead(text, prev) {
   if ((m = T.take(/\btop (\d+)\b|\b(\d+) (?:best|highest|leading|top)\b/))) q.top = +(m[1] || m[2]);
   if ((m = T.take(/\b(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|2nd|3rd|[4-9]th|10th)(?: |-)?(?=(?:most|highest|best|biggest|lowest|worst|leading|top|fewest|all time|in the))/))) q.nth = QX_ORD[m[1]];
   if (T.take(/\binaseason\b/)) q.unit = 'season'; else if (T.take(/\binamonth\b/)) q.unit = 'monthof'; else if (T.take(/\binagame\b/)) q.unit = 'game';
+  // "graph of callis runs", "as a chart", "over the years"
+  if (T.take(/\b(?:(?:show|draw|give|make|plot)(?: me| us)? )?(?:(?:that|this|it) )?(?:(?:as|on|in) )?(?:an? |the )?(?:bar |line )?(?:graph|chart)(?:s|ed)?(?: (?:of|for|showing|that|it))?\b|\bplot(?:ted)?\b/)) q.graph = true;
+  if (T.take(/\b(?:over|through|across|down) (?:the |all the )?(?:years|seasons|time)\b/)) q.over = true;
   var BY = [['season', '(?:seasons?|years?|season by season|year by year|annual|yearly)'], ['opp', '(?:opponents?|opponent|clubs?|teams?|sides?)'], ['month', 'months?'], ['pos', '(?:batting )?positions?'], ['dow', '(?:days?(?: of the week)?|weekdays?)'], ['xi', '(?:xis?|elevens?)'], ['ha', '(?:venues?|grounds?|home away)'], ['game', '(?:games?|match(?:es)?)'], ['res', 'results?']];
   if (T.take(/\b(?:season by season|year by year|each season|each year|yearly|every season|every year)\b/)) q.by = 'season'; else if (T.take(/\bgame by game|match by match\b/)) q.by = 'game';
   if ((m = T.take(/\b(?:per|each|every|for each) (game|match|innings|spell)\b/)) && !has(/\bin (?:every|each) (?:game|match|innings)\b/)) q.per = { game: 'g', match: 'g', innings: 'bi', spell: 'sp' }[m[1]];
@@ -383,6 +386,7 @@ function qxRead(text, prev) {
   if (q.res === 'W' && !q.conds.length && q.M.some(function(k) { return k === 'mom' || k === 'pots' || k === 'potm'; }) && !has(/\b(?:in|when|we|hessle) (?:we )?(?:wins?|won|winning|victor)/)) q.res = null;
   if (q.unit === 'season' && !q.M.length && !q.conds.length && !q.ask && has(/inaseason/) && (q.P.length === 1 || q.we || q.xi.length) && !q.batish && !q.bowlish) { q.ask = 'season'; q.unit = null; }
   if (has(/\bshould\b.*\b(?:bat|open|bowl|play|keep|batting|pick|select|drop|be)\b|\bwho would\b/) && !q.cmpBy && !q.danger && !q.opp.length) q.pred = 'pick';
+  if (q.over && !q.by && !q.ask && !q.cmpBy && !q.unit && !q.sup && !q.low && !q.lastN) q.by = 'season';
   q.bits = T.t.trim();
   if (/^ (?:whos? |who (?:does|is|are|plays?|do) |best )/.test(q.said) && !q.M.length && (q.opp.length || q.ha || q.wx || q.situ)) { if (T.take(/\bwell\b/)) q.sup = true; }
   q.left = T.t.trim().split(' ').filter(function(w) { return w && w.length > 1 && w !== 'v' && !QX_FILL.has(w); });

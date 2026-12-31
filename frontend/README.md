@@ -15,7 +15,7 @@ It's built in two parts so a first visit is quick: `docs/index.html` has what Ho
 | Games and catches: the one count every page uses | `games-played` (`gamesByPlayer`), `getSqFieldingRows` in `stat-query-sums` |
 | Loading data, filters, building pages | `data-loading`, `filters-and-xis`, `page-building` |
 | Moving between pages | `page-switching`, `menu-sections`, `addresses-and-back`, `phone-menu`, `phone-bar`, `phone-bar-lens`, `edge-swipe` |
-| Search: the numbers, reading the question, the answers | `search-numbers`, `search-reader`, `search-replies`, `search-replies-more`, `search-recall` |
+| Search: the numbers, reading the question, the answers | `search-numbers`, `search-reader`, `search-replies`, `search-replies-more`, `search-recall`, `search-graphs` |
 | The top bar | `top-bar` |
 | Search: the box, names and pages, shared cards | `search`, `header-search`, `home`, `home-search-answers` |
 | Stat Query | `ask-a-question`, `stat-query-sums`, `stat-query-page` |
@@ -53,3 +53,6 @@ is never answered. To add a measure, add it to `QX_M` and its words to `QX_WORDS
 `qxRecall` (`search-recall`) goes first. It takes questions about when: last time, first time, how many games since, have we ever, how many
 times, the only one to, how old is the record, on this day. Something new to put a date on goes in `QXR_EVENTS`. Anything it doesn't
 follow is left to the rest of search. `test_search_recall.py` checks it.
+
+`search-graphs` draws the bars above an answer by season, month or batting position, and above a player's last few innings or spells. Asked
+for a graph it can't draw, search says so and still answers. `test_search_graphs.py` checks the bars against the scorecards.
