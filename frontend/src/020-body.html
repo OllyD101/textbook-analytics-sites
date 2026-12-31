@@ -238,6 +238,8 @@
 .hb-hero h1{margin:6px 0 14px;font-size:2.6rem;line-height:1.05;font-weight:800;letter-spacing:-.02em}
 .hb-form{display:flex;align-items:center;gap:12px;height:58px;padding:0 18px;border-radius:16px;background:#161b22;border:1px solid #30363d;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .hb-form:focus-within{border-color:#e5484d}
+.q-x.q-x{flex:none;display:grid;place-items:center;width:40px;height:40px;min-height:0;margin:0 -10px 0 -6px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}.q-x.q-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+input:placeholder-shown+.q-x.q-x{display:none}.q-x:focus-visible{outline:2px solid #fff;outline-offset:-4px}.sqx-ask .q-x{margin-right:-4px}.hdr-ask input:not(:placeholder-shown)~.search-btn-kbd{display:none}:is(.hb-form,.sqx-ask) input::-webkit-search-cancel-button{display:none}
 .hb-form svg{width:20px;height:20px;fill:none;stroke:#c9d1d9;stroke-width:2;stroke-linecap:round;flex-shrink:0}
 .hb-form input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:1rem}
 .hb-chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -839,6 +841,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <label for="hdrAsk" class="sr-only">Ask a stats question, or search for a player or page</label>
     <input id="hdrAsk" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ask a question or find a player">
+    <button type="button" class="q-x" onclick="searchClear(this)" aria-label="Clear the search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <span class="search-btn-kbd" aria-hidden="true">Ctrl K</span>
   </form>
   <div class="hd-r">

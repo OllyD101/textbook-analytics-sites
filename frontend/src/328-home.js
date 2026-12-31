@@ -75,7 +75,7 @@ function renderHub() {
   el.innerHTML = meStrip() +
     '<section class="hb-hero"><div class="hb-hero-l"><div class="hb-eye">HESSLE CRICKET CLUB · SINCE ' + f.first + '</div><h1>What do you want to know?</h1>' +
       '<form class="hb-form" onsubmit="event.preventDefault();hbGo()" role="search"><label for="hbQ" class="sr-only">Ask a question or find a player</label>' + _hbIco(HB_I.search) +
-      '<input id="hbQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Try “Jordan Callis v Driffield”" value="' + _esc(val) + '"></form>' +
+      '<input id="hbQ" type="search" autocomplete="off" enterkeyhint="search" placeholder="Try “Jordan Callis v Driffield”" value="' + _esc(val) + '">' + SEARCH_X + '</form>' +
       '<div class="hb-chips">' + HB_EX.map(function(x) { return '<button type="button" class="hb-chip" data-ex="' + _esc(x) + '">' + _esc(x) + '</button>'; }).join('') + '</div>' +
       '<div id="hbAns" class="hb-ans" aria-live="polite"></div></div>' +
       '<div class="hb-nums">' + [['Games', f.games], ['Players', f.players], ['W–L–D ’' + String(f.season).slice(2), f.rec], ['Seasons', f.seasons]].map(function(n) { return '<div><small>' + n[0] + '</small><b>' + n[1] + '</b></div>'; }).join('') + '</div></section>' +
@@ -129,6 +129,9 @@ function _hbNear(text, types) {   // every word typed has to be close to a word 
   }).filter(function(o) { return o.d >= 0; }).sort(function(a, b) { return a.d - b.d || (HB.apps && ((HB.apps[b.x.label] || 0) - (HB.apps[a.x.label] || 0))) || a.x.label.length - b.x.label.length; }).slice(0, 4).map(function(o) { return o.x; });
 }
 
+// the × in a question box: empties it, takes the answer away and leaves you ready to type
+var SEARCH_X = '<button type="button" class="q-x" onclick="searchClear(this)" aria-label="Clear the search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+function searchClear(b) { var i = b.parentNode.querySelector('input'); i.value = ''; if (i.id === 'hbQ') { clearTimeout(HB.t); hbAnswer(); } i.focus(); }
 // Enter: the answer is already on screen, so put the keyboard away; a name or a page opens
 function hbGo() {
   var b = document.getElementById('hbQ'); if (!b || !b.value.trim()) return;

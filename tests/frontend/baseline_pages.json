@@ -105,10 +105,10 @@
  },
  "overview": {
   "active": true,
-  "buttons": 30,
+  "buttons": 31,
   "canvases": 0,
   "chars": 1151,
-  "elements": 253,
+  "elements": 256,
   "sha1": "40f8e53a439d"
  },
  "profiles": {
@@ -137,10 +137,10 @@
  },
  "statquery": {
   "active": true,
-  "buttons": 98,
+  "buttons": 99,
   "canvases": 0,
   "chars": 1923,
-  "elements": 1221,
+  "elements": 1224,
   "sha1": "9b658ecd9097"
  },
  "streaks": {
