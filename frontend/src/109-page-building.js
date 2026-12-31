@@ -32,7 +32,7 @@ var PAGE_DEFERRED = { awards: ['renderSeasonAwards', 'renderWarLeaderboard'], tr
 var LIMITED_TABLES = ['tblBatStats','tblBatInnings','tblBowlStats','tblBowlSpells',
    'tblOpponents','tblBatStats','tblPosBat','tblWinSpells','tblBowlPairs',
    'tblExtras','tblBestChases','tblFailedChases','tblBestDef','tblDefLost',
-   'tblFormBat','tblFormBowl','tblMotmLeaderboard','tblPotmLeaderboard','tblSeasonLeaderboard','tblMotmLog','tblWar'];
+   'tblFormBat','tblFormBowl'];
 var _pageStale = {};
 // deferred renders still to run: the front-end tests wait for 0 before reading a page
 var _pageDeferredPending = 0;

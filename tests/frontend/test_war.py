@@ -43,6 +43,6 @@ def test_more_runs_or_fewer_conceded_is_worth_more(browser, site_url, part, rows
 def test_the_war_table_adds_up(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     page.evaluate("() => { showPage('awards'); showTab('awards', 'war', null); }"); page.wait_for_timeout(400)
-    rows = page.evaluate("() => [...document.querySelectorAll('#war-tbody tr')].slice(0, 10).map(r => [...r.cells].slice(2).map(c => parseFloat(c.textContent)))")
-    assert len(rows) == 10 and all(len(r) == 4 and abs(sum(r[1:]) - r[0]) < .02 for r in rows)
+    rows = page.evaluate("() => [...document.querySelectorAll('#aw-war [data-war]')].slice(0, 10).map(r => r.dataset.war.split(',').map(Number))")
+    assert len(rows) == 10 and all(len(r) == 4 and abs(sum(r[:3]) - r[3]) < .02 for r in rows)
     assert not errors
