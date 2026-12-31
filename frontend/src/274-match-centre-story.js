@@ -29,10 +29,13 @@ function _mcMargin(m) {
   var us = m['Runs Scored'], th = m['Runs Conceded'], wl = m['Wickets Lost'], wt = m['Wickets Taken'], f = m['Bat/Field First'];
   var pl = function(n, w) { return 'by ' + n + ' ' + w + (n === 1 ? '' : 's'); };
   if (typeof us !== 'number' || typeof th !== 'number') return '';
+  if (m.Result === 'W' && f === 'Bat' && us <= th || m.Result === 'L' && f === 'Field' && th <= us) return '';   // the card has fewer runs than the side it says lost: no margin to give
   if (m.Result === 'W') return f === 'Bat' ? pl(us - th, 'run') : (wl < 10 ? pl(10 - wl, 'wicket') : '');
   if (m.Result === 'L') return f === 'Field' ? pl(th - us, 'run') : (wt < 10 ? pl(10 - wt, 'wicket') : '');
   return '';
 }
+// "Won by 23 runs", "Lost by 4 wickets", "Drawn": the one wording for a result in a table
+function resultText(m) { return isTie(m) ? 'Tied' : m.Result === 'D' ? 'Drawn' : ((m.Result === 'W' ? 'Won ' : 'Lost ') + _mcMargin(m)).trim(); }
 function _mcHow(how, bowler, fielder) {
   var b = bowler ? ' b ' + bowler.split(' ').slice(-1)[0] : '', f = fielder ? fielder.split(' ').slice(-1)[0] : '';
   switch (how) {
@@ -63,12 +66,12 @@ function _mcPerformers(m, d) {
   var P = {};
   var get = function(n, side) { return P[side + n] || (P[side + n] = { name: n, side: side, runs: 0, balls: 0, out: true, w: 0, r: 0, o: 0, ct: 0, st: 0, ro: 0 }); };
   d.bat.filter(_did).forEach(function(r) { var p = get(r.Batter, 'us'); p.runs = r.Runs; p.balls = typeof r.Balls === 'number' && !r.BallsEstimated ? r.Balls : 0; p.out = !/not out/i.test(r.Dismissal); });
-  d.bowl.forEach(function(r) { var p = get(r.Bowler, 'us'); p.w = +r.Wickets || 0; p.r = +r.Runs || 0; p.o = +r.Overs || 0; });
+  d.bowl.forEach(function(r) { var p = get(r.Bowler, 'us'); p.w = +r.Wickets || 0; p.r = +r.Runs || 0; p.o = oversToBalls(r.Overs) / 6; });
   // catches, run-outs, and the keeper's catches and stumpings (kept in their own table) all count the same
   d.fld.forEach(function(r) { if (!r.Fielder) return; if (/caught/i.test(r.Dismissal || '')) get(r.Fielder, 'us').ct++; else if (/run out/i.test(r.Dismissal || '')) get(r.Fielder, 'us').ro++; });
   (d.keep || []).forEach(function(r) { if (!r.Keeper) return; if (/caught/i.test(r.Dismissal || '')) get(r.Keeper, 'us').ct++; else if (/stump/i.test(r.Dismissal || '')) get(r.Keeper, 'us').st++; });
   d.oBat.filter(_did).forEach(function(r) { var p = get(r.Batter, 'them'); p.runs = r.Runs; p.balls = typeof r.Balls === 'number' && !r.BallsEstimated ? r.Balls : 0; p.out = !/not out/i.test(r.Dismissal); });
-  d.oBowl.forEach(function(r) { var p = get(r.Bowler, 'them'); p.w = r.Wickets || 0; p.r = r.Runs || 0; p.o = r.Overs || 0; });
+  d.oBowl.forEach(function(r) { var p = get(r.Bowler, 'them'); p.w = r.Wickets || 0; p.r = r.Runs || 0; p.o = oversToBalls(r.Overs) / 6; });
   Object.keys(P).forEach(function(k) {
     var p = P[k], econ = p.o ? p.r / p.o : 0;
     p.score = p.runs + (p.runs >= 50 ? 10 : 0) + (p.balls ? Math.max(-10, (p.runs / p.balls * 100 - 75) * p.balls / 250) : 0)

@@ -30,8 +30,7 @@ function openMatchDetail(date, opponent, team) {
   let resultText;
   if (isTie(match)) resultText = 'Match tied';
   else if (match.Result === 'D') resultText = 'Match drawn';
-  else if (match.Result === 'W') resultText = batFirst ? `Hessle won by ${RS - RC} run${RS - RC === 1 ? '' : 's'}` : `Hessle won by ${10 - WL} wicket${10 - WL === 1 ? '' : 's'}`;
-  else resultText = batFirst ? `${esc(opponent)} won by ${10 - WT} wicket${10 - WT === 1 ? '' : 's'}` : `${esc(opponent)} won by ${RC - RS} run${RC - RS === 1 ? '' : 's'}`;
+  else resultText = ((match.Result === 'W' ? 'Hessle' : esc(opponent)) + ' won ' + _mcMargin(match)).trim();
   const resCls = match.Result === 'W' ? 'win' : match.Result === 'L' ? 'loss' : 'draw';
 
   const side = (name, runs, wkts, overs, us) =>

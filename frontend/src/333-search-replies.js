@@ -77,7 +77,7 @@ function qxFloor(q, k, rows, U) {   // the least anyone needs for an average to 
   var M = QX_M[k], b = { overs: ['b', 6, 'overs'], wickets: ['w', 1, 'wickets'], runs: ['br', 1, 'runs'], games: ['g', 1, 'games'], matches: ['g', 1, 'games'], balls: ['rb', 1, 'balls'], innings: ['bi', 1, 'innings'], spells: ['sp', 1, 'spells'] };
   if (q.min) { var u = q.min.u === 'innings' && M.base === 'ri' ? ['ri', 1, 'innings with balls recorded'] : b[q.min.u] || [M.base, 1, QX_BASE[M.base][1]]; return { t: 'Minimum ' + q.min.n + ' ' + u[2], rows: rows.filter(function(a) { return a[u[0]] >= q.min.n * u[1] && qxVal(k, a) !== null; }) }; }
   if (!M.rate && !q.low) return { t: '', rows: rows };
-  var base = M.rate || M.base, steps = U ? [5, 3, 1] : [10, 5, 3, 1], got = null;
+  var base = M.rate || M.base, steps = U ? [5, 3, 1] : k === 'winp' ? [15, 10, 5, 3, 1] : [10, 5, 3, 1], got = null;
   steps.some(function(n) { var r = rows.filter(function(a) { return a[base] >= n && qxVal(k, a) !== null; }); if (r.length >= (n > 1 ? 3 : 0)) { got = { t: n > 1 ? 'Minimum ' + n + ' ' + (M.rw || QX_BASE[base][1]) : '', rows: r }; return true; } return false; });
   return got;
 }

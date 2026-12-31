@@ -84,6 +84,7 @@ function getURLParam(key) {
 function applyDeepLink() {
   var page     = getURLParam('page') || (getURLParam('demo') === 'live' ? 'watch' : null);   // ?demo=live opens Watch with a made-up game
   var player   = getURLParam('player');
+  var ptab     = getURLParam('ptab'), withP = getURLParam('with');   // the profile's tab, and who he's being compared with
   var opponent = getURLParam('opponent');
   var year     = getURLParam('year');
   var team     = getURLParam('team');
@@ -108,7 +109,8 @@ function applyDeepLink() {
       var sel = document.getElementById('profileSelect');
       if(sel){
         var low = player.toLowerCase(), hit = clubPlayers().filter(function(n) { return n === player; })[0] || clubPlayers().filter(function(n) { return n.toLowerCase() === low; })[0];
-        sel.value = hit || ''; PF2G.miss = hit ? '' : player; renderProfile();
+        sel.value = hit || ''; PF2G.miss = hit ? '' : player; PF2.tab = ['matches', 'stats', 'career', 'compare'].indexOf(ptab) !== -1 ? ptab : 'profile'; renderProfile();
+        if (hit && withP && PF2.tab === 'compare' && clubPlayers().indexOf(withP) !== -1) { PF2.cmp = withP; pf2Render(); }
       }
     }, 200);
   } else if(opponent) {

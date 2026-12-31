@@ -77,11 +77,16 @@ function nwDraw() {
     var hot = sel >= 0 && (e.a === sel || e.b === sel);
     return '<line x1="' + L.X[e.a].toFixed(1) + '" y1="' + L.Y[e.a].toFixed(1) + '" x2="' + L.X[e.b].toFixed(1) + '" y2="' + L.Y[e.b].toFixed(1) + '" stroke-width="' + (0.4 + 3.6 * e.n / L.maxE).toFixed(2) + '" class="' + (hot ? 'hot' : sel >= 0 ? 'dim' : '') + '"/>';
   }).join('');
+  // names are drawn at 12px or more however far out the picture is, most games first, leaving out any that would sit on another
+  var fs = Math.max(13, 12.5 * L.W / ((el.clientWidth || Math.min(L.W, window.innerWidth - 60)) * (NW.zoom || 1))), at = {}, put = [], rad = function(x) { return 3 + 11 * Math.sqrt(x.g / maxG); };
+  G.nodes.map(function(x, i) { return i; }).filter(function(i) { return sel < 0 ? G.nodes[i].g >= maxG * 0.45 : i === sel || lab.has(i); }).sort(function(a, b) { return (b === sel) - (a === sel) || G.nodes[b].g - G.nodes[a].g; }).forEach(function(i) {
+    var w = G.nodes[i].p.length * fs * 0.58, x = Math.max(w / 2, Math.min(L.W - w / 2, L.X[i])), y = Math.max(fs, L.Y[i] - rad(G.nodes[i]) - 4), box = [x - w / 2, y - fs, x + w / 2, y + 2];
+    if (put.some(function(b) { return box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3]; })) return; put.push(box); at[i] = [x, y];
+  });
   var dots = G.nodes.map(function(x, i) {
-    var r = 3 + 11 * Math.sqrt(x.g / maxG), cls = sel < 0 ? '' : i === sel ? 'sel' : nb.has(i) ? 'nb' : 'dim';
-    var lbl = (sel < 0 ? x.g >= maxG * 0.45 : (i === sel || lab.has(i))) ? '<text x="' + L.X[i].toFixed(1) + '" y="' + (L.Y[i] - r - 4).toFixed(1) + '">' + _esc(x.p) + '</text>' : '';
-    return '<g class="nw-n ' + cls + '" data-i="' + i + '"><circle cx="' + L.X[i].toFixed(1) + '" cy="' + L.Y[i].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col(x) + '"><title>' + _esc(x.p) + ' · ' + x.g + ' games</title></circle>' + lbl + '</g>';
-  }).join('');
+    var r = rad(x), cls = sel < 0 ? '' : i === sel ? 'sel' : nb.has(i) ? 'nb' : 'dim';
+    return '<g class="nw-n ' + cls + '" data-i="' + i + '"><circle cx="' + L.X[i].toFixed(1) + '" cy="' + L.Y[i].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col(x) + '"><title>' + _esc(x.p) + ' · ' + x.g + ' games</title></circle></g>';
+  }).join('') + G.nodes.map(function(x, i) { return at[i] ? '<g class="nw-n ' + (sel < 0 ? '' : i === sel ? 'sel' : 'nb') + '" data-i="' + i + '"><text style="font-size:' + fs.toFixed(1) + 'px" x="' + at[i][0].toFixed(1) + '" y="' + at[i][1].toFixed(1) + '">' + _esc(x.p) + '</text></g>' : ''; }).join('');   // names last, so no dot sits on one
   var full = el.classList.contains('nw-full'), z = NW.zoom || 1;
   el.innerHTML = '<div class="nw-tools"><button data-nz="-1" aria-label="Zoom out">−</button><button data-nz="1" aria-label="Zoom in">+</button><button class="nw-fs">' + (full ? 'Close' : 'Full screen') + '</button></div>' +
     '<div class="nw-cap">' + (sel >= 0 ? _esc(G.nodes[sel].p) + ' · tap a dot' : 'Tap a player') + '</div>' +

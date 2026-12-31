@@ -834,6 +834,19 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .lgt-r{grid-template-columns:20px minmax(0,1fr) max(22px,1.35rem) max(22px,1.35rem) 74px max(36px,2.2rem)}
 .lgt.nf .lgt-r{grid-template-columns:22px minmax(0,1fr) max(28px,1.5rem) max(28px,1.5rem) max(42px,2.4rem)}
 @container (max-width:18.5rem){.lgt .lgt-r{grid-template-columns:max(20px,1.1rem) minmax(0,1fr) 1.35rem 1.35rem 2.3rem}.lgt-r .lgt-fh,.lgt-r .lgt-f{display:none}}   /* no room for the last five: names matter more */
+.pf2-donut .pf2-dl{font-size:15px}.nw-svg{align-self:stretch}
+/* On a phone, a game or a season is a small grid, so the same figure sits in the same place all the way down */
+@media(max-width:640px){
+  table.m-cards.op-games tr,table.m-cards.pf2-games tr,table.m-cards.pf2-tbl tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;align-items:start;padding-left:0;padding-right:0}
+  table.m-cards.op-games td,table.m-cards.pf2-games td,table.m-cards.pf2-tbl td{white-space:normal;overflow-wrap:anywhere;order:0;text-align:left!important}
+  table.m-cards.pf2-games td:nth-child(7),table.m-cards.pf2-tbl td:nth-child(10){text-align:right!important}
+  table.m-cards.op-games td::before,table.m-cards.pf2-tbl td::before,table.m-cards.pf2-games td::before{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  table.m-cards.op-games tr{grid-template-columns:1fr 1.2fr .9fr 1.7fr}
+  table.m-cards.op-games td:nth-child(1),table.m-cards.pf2-games td:nth-child(-n+2),table.m-cards.pf2-tbl td.pf2-aw{grid-column:1/-1}
+  table.m-cards.op-games td:nth-child(7){order:1}table.m-cards.op-games td:nth-child(5),table.m-cards.op-games td:nth-child(6),table.m-cards.op-games td:nth-child(8){order:2}table.m-cards.op-games td:nth-child(8){grid-column:3/-1}
+  table.m-cards.pf2-games td:nth-child(3){grid-column:1/4}table.m-cards.pf2-games td:nth-child(7){order:1}table.m-cards.pf2-games td:nth-child(n+4):nth-child(-n+6){order:2}table.m-cards.pf2-games td:nth-child(6){grid-column:3/-1}
+  table.m-cards.pf2-tbl td:nth-child(1){grid-column:1/3}table.m-cards.pf2-tbl td:nth-child(n+3){order:2}table.m-cards.pf2-tbl td:nth-child(10){order:1}table.m-cards.pf2-tbl td:nth-child(5),table.m-cards.pf2-tbl td:nth-child(8){grid-column:3/-1}table.m-cards.pf2-tbl td.pf2-aw:empty{display:none}
+}
 </style>
 </div>
 <script>

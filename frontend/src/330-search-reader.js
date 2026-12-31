@@ -40,6 +40,8 @@ function qxNorm(s) {
 }
 // the way people type it, put the way the rest of search expects. Before anything else is read
 var QX_SAID = [
+  [/\b(\d{2,3}) (?:partnerships|stands)\b(?! (?:between|of))/g, 'partnerships over $1'], [/\bclose to (?=\d)/g, 'closest to '], [/\bhow many players (?:(?:have|had|did|were|has|do) )?(?:we |hessle )?(?:have )?used?\b(?: by us)?/g, 'how many different players'],
+  [/\blowest (?:ever )?(?:all out (?:total|score)|(?:total|score) (?:when )?(?:we were |were )?all out)\b/g, 'lowest total'],
   [/^ (how many )?(games |matches |innings |spells )?since (?:our|his|the|my) last /, function(m, a, b) { return ' how many ' + (b || 'games ') + 'since '; }],
   [/\byrs?\b/g, function(m) { return m === 'yr' ? 'year' : 'years'; }], [/\bhigh scores?\b/g, 'highest score'], [/\b(fastest|quickest) (?:(50|fifty|half century)|(?:100|hundred|ton|century))s?\b/g, function(m, a, b) { return 'fastest ' + (b ? 'fifties' : 'hundreds'); }],
   [/\b(a|an|his|our|my|last) (?:50|fifty)\b(?! (?:games?|innings|matches|runs|spells|appearances|wickets|catches|partnership|stand|plus|or))/g, '$1 fifties'], [/\b(a|an|his|our|my|last) (?:100|hundred|ton)\b(?! (?:games?|innings|matches|runs|spells|appearances|wickets|catches|partnership|stand|plus|or))/g, '$1 hundreds'],
@@ -333,7 +335,7 @@ function qxRead(text, prev) {
   if (T.take(/\b(?:fastest|quickest|fewest (?:games|innings|matches)|least (?:games|innings|matches)) (?:to|for)?(?: reach| get| get to)?\b/)) q.fast = true;
   if (T.take(/\b(?:compare|comparison(?: of)?|head to head|h2h|compared (?:to|with)|difference between)\b/)) q.cmp = true;
   if (q.P.length >= 2 && has(/ (?:v|or) /)) q.cmp = true;
-  if (T.take(/\bin form\b|\b(?:current |recent |best |on )?form\b|\bin (?:good|great|the best) nick\b|\bhot streak\b/)) q.form = true;
+  if (T.take(/\b(?:most )?out of (?:form|nick)\b|\bout of touch\b/)) { q.form = true; if (!q.P.length) q.low = true; } else if (T.take(/\bin form\b|\b(?:current |recent |best |on )?form\b|\bin (?:good|great|the best) nick\b|\bhot streak\b/)) q.form = true;
   if (T.take(/\bhow many (?:different )?(?:players|people|batters|bowlers|lads|men|of us)\b|\bnumber of (?:different )?players\b/)) q.howmany = true;
   if (has(/\b(?:every|list|show me (?:all|every|the)|all (?:the |of |his |our )*(?:hundreds|fifties|fivefor|duck|games|wins|results|scores)|which (?:games|matches|innings)|what (?:games|matches))\b/)) q.list = true;
   if (T.take(/\bhow many times\b|\bnumber of times\b|\bhow often\b|\bhow regularly\b/)) q.times = true;

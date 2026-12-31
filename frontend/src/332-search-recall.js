@@ -130,7 +130,7 @@ function _qxrDay(q) {
 }
 // The answer, or null to leave the question to the rest of search
 function qxRecall(v) {
-  var s = _qxrNorm(v), mw = QX_CANT.some(function(c) { return c[0].test(s); }) ? null : qxMoreWins(s); if (mw) return mw; var F = _qxrFrame(s), m, r = null; if (!F) return null;
+  var s = _qxrNorm(v), mw = QX_CANT.some(function(c) { return c[0].test(s); }) ? null : qxMoreWins(s) || qxPhrase(s); if (mw) return mw; var F = _qxrFrame(s), m, r = null; if (!F) return null;
   // "has he ever …" is about whoever was asked about before, which the rest of search knows
   if (/ (?:he|his|him|she|her) /.test(s)) return null;
   if (F.mode !== 'record' && QX_CANT.some(function(c) { return c[0].test(s); })) return null;

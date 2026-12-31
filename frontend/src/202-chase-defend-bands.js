@@ -9,9 +9,7 @@ function openChaseBand(idx) {
   document.getElementById('chase-band-title').textContent = 'Target Band: ' + b.label + ' — ' + b.played + ' games';
   var tbody = document.querySelector('#tblChaseBandDetail tbody');
   tbody.innerHTML = b.games.map(function(r) {
-    var margin = r.Result==='W'
-      ? 'Won by ' + (r['Wickets Lost']!==undefined ? (10-(r['Wickets Lost']||0))+' wkts' : r['Runs Scored']-r['Runs Conceded']+' runs')
-      : 'Lost by ' + (r['Runs Conceded']-r['Runs Scored']) + ' runs';
+    var margin = resultText(r);
     return '<tr>' +
       '<td>' + r.Date + '</td>' +
       '<td><span class="badge badge-' + xiClass(r.Team) + '">' + r.Team + ' XI</span></td>' +
@@ -52,9 +50,7 @@ function openDefBand(idx) {
   document.getElementById('def-band-title').textContent = 'Score Band: ' + b.label + ' — ' + b.played + ' games';
   var tbody = document.querySelector('#tblDefBandDetail tbody');
   tbody.innerHTML = b.games.map(function(r) {
-    var margin = r.Result==='W'
-      ? 'Won by ' + (r['Runs Scored']-r['Runs Conceded']) + ' runs'
-      : 'Lost by ' + (r['Wickets Taken']!==undefined ? (10-(r['Wickets Taken']||0))+' wkts' : r['Runs Conceded']-r['Runs Scored']+' runs');
+    var margin = resultText(r);
     return '<tr>' +
       '<td>' + r.Date + '</td>' +
       '<td><span class="badge badge-' + xiClass(r.Team) + '">' + r.Team + ' XI</span></td>' +
