@@ -188,6 +188,13 @@ If a result alert reaches nobody (the database down, a key expired), it's kept i
 update tries again; after three days it's dropped. The daily health check mentions any that are waiting. Alerts only ever go
 to the real notification services (Google, Apple, Mozilla, Microsoft): the list is in `notify.py` and `alerts/push_setup.sql`.
 
+**Made-up sign-ups:** anyone can call the sign-up, so a phone keeps its place for good only once a notification has reached it.
+Until then it's "waiting": one internet connection can add 60 an hour, 3,000 can wait at once, and past that the oldest from the busiest
+connection makes room, so real people are never locked out. `.github/workflows/check-signups.yml` looks three times a day; if more than 200
+are waiting it sends each "you're signed up", which clears the ones that aren't real. The last table in `alerts/security_check.sql` has the numbers.
+
+**Fantasy reminders** follow a team only when its owner, signed in, turned them on from that phone. The database sets this itself.
+
 ## YouTube streams
 
 Home games are streamed on youtube.com/@HessleCricketClub, and the site shows them in three places:

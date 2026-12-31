@@ -176,8 +176,16 @@ def check():
         cutoff = (datetime.now(timezone.utc) - timedelta(days=365)).isoformat()
         if _supabase("DELETE", "push_subscriptions?" + urllib.parse.urlencode({"last_seen": "lt." + cutoff})) is not None:
             notes.append("Cleared notification sign-ups unused for 12 months.")
+        month = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()   # privacy.html: which connection a phone signed up from
+        _supabase("PATCH", "push_subscriptions?" + urllib.parse.urlencode({"src": "not.is.null", "created_at": "lt." + month}), {"src": None})
     except Exception as e:
         notes.append(f"Didn't clear old notification sign-ups ({e}); has alerts/push_setup.sql been run again?")
+    try:   # a flood of made-up sign-ups: check-signups.yml clears them, so this many still here means it isn't coping
+        waiting = _supabase("GET", "push_subscriptions?select=endpoint&ok_at=is.null&limit=1000") or []
+        if len(waiting) >= 1000:
+            problems.append("Over 1,000 notification sign-ups have never received anything: someone may be adding made-up phones. Real phones keep working. Look at Actions > Check new sign-ups.")
+    except Exception as e:
+        notes.append(f"Couldn't count new sign-ups ({e}); has alerts/push_setup.sql been run again?")
     try:
         last = subprocess.run(["git", "log", "-1", "--format=%cs"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
         if last and needs_keep_alive(date.fromisoformat(last), today):

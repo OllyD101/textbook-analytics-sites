@@ -35,6 +35,8 @@ def test_only_one_place_builds_the_key_headers():
         code = p.read_text(encoding="utf-8")
         if p.name == "341-live-scoreboard.js":      # the signed-in person's own token (never the site's key), to read their Fantasy team
             code = code.replace("Authorization: 'Bearer ' + u.token", "", 1)
+        if p.name in ("fantasy.html", "fantasy-demo.html"):   # the same, so the database knows whose reminders these are
+            code = code.replace("if (t) headers.Authorization = 'Bearer ' + t", "", 1)
         assert "'Bearer '" not in code, p
 
 
