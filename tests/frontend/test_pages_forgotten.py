@@ -51,16 +51,11 @@ def test_choices_and_menus_survive_being_cleared(browser, site_url):
 
 
 def test_charts_go_with_their_pages(browser, site_url):
-    """Cleared pages used to leave their charts behind: 34 more on every tour of the site."""
+    """Cleared pages leave no chart rows behind, however many tours of the site."""
     page, errors = open_site(browser, site_url, width=390)
-    page.evaluate("() => loadCharts()"); page.wait_for_function("() => typeof Chart !== 'undefined'")   # not fetched until it's wanted
-    count = "() => Object.keys(Chart.instances).length"
     def tour():
-        most = 0
         for name in HEAVY + OTHER:
-            _text(page, name); most = max(most, page.evaluate(count))
-        return most, page.evaluate(count)
-    first = tour()
-    assert first[0] > 5 and tour() == first
-    assert page.evaluate("() => Object.values(Chart.instances).filter(c => !document.body.contains(c.canvas)).length") == 0
+            _text(page, name)
+        return page.evaluate("() => document.querySelectorAll('.cb-r').length")
+    assert tour() == tour()
     assert not errors

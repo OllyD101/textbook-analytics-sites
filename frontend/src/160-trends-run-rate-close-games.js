@@ -25,12 +25,12 @@ function renderNRR() {
     return {y,rs,rc,ob:ob.toFixed(1),obw:obw.toFixed(1),rrf:rrf.toFixed(3),rra:rra.toFixed(3),nrr:(rrf-rra).toFixed(3),matches:ym.length};
   });
 
-  makeChart('chartNRR1',{type:'bar',data:{labels:years,datasets:[{label:'NRR',data:nrrData.map(d=>parseFloat(d.nrr)),backgroundColor:nrrData.map(d=>parseFloat(d.nrr)>=0?'#3fb950':'#f85149')}]},options:{...chartOpts({plugins:{legend:{display:false}}}),scales:{x:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}},y:{ticks:{color:'#8b949e'},grid:{color:'#21262d',drawBorder:false},grace:'5%'}}}});
+  makeChart('chartNRR1',{data:{labels:years,datasets:[{label:'NRR',data:nrrData.map(d=>parseFloat(d.nrr)),backgroundColor:nrrData.map(d=>parseFloat(d.nrr)>=0?'#3fb950':'#f85149')}]}});
 
-  makeChart('chartNRR2',{type:'bar',data:{labels:years,datasets:[
+  makeChart('chartNRR2',{data:{labels:years,datasets:[
     {label:'Run Rate For',data:nrrData.map(d=>parseFloat(d.rrf)),backgroundColor:'#3fb950'},
     {label:'Run Rate Against',data:nrrData.map(d=>parseFloat(d.rra)),backgroundColor:'#f85149'}
-  ]},options:chartOpts()});
+  ]}});
 
   document.querySelector('#tblNRR tbody').innerHTML=nrrData.map(d=>`<tr>
     <td><strong>${d.y}</strong></td><td>${d.matches}</td>
@@ -55,9 +55,9 @@ function renderCloseGames() {
 
   trCloseFront(close, comfortable);
 
-  makeChart('chartClose1',{type:'bar',data:{labels:['Close (≤20 runs/2 wkts)','Comfortable'],datasets:[
+  makeChart('chartClose1',{data:{labels:['Close (≤20 runs/2 wkts)','Comfortable'],datasets:[
     {label:'Win %',data:[cpct,compct],backgroundColor:[cpct,compct].map(v => v >= 50 ? themeColor('--green') : themeColor('--red')),borderRadius:4}
-  ]},options:{...chartOpts({plugins:{legend:{display:false}}}),scales:{x:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}},y:{max:100,ticks:{color:'#8b949e',callback:v=>v+'%'},grid:{color:'#21262d'}}}}});
+  ]}});
 
   // Margin distribution buckets
 
@@ -68,7 +68,6 @@ function renderCloseGames() {
   const closePlayedBySeason=closeYears.map(y=>close.filter(r=>r.Date.slice(0,4)===y).length);
   const closeWinPctBySeason=closeYears.map((y,i)=>closePlayedBySeason[i]>0?Math.round(closeWinsBySeason[i]/closePlayedBySeason[i]*100):null);
   makeChart('chartClose2',{
-    type:'bar',
     data:{
       labels:closeYears,
       datasets:[
@@ -77,17 +76,7 @@ function renderCloseGames() {
         {type:'line',label:'Win %',data:closeWinPctBySeason,borderColor:themeColor('--accent2'),backgroundColor:'transparent',
          pointBackgroundColor:themeColor('--accent2'),pointRadius:5,tension:0.3,yAxisID:'y2',borderWidth:2}
       ]
-    },
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{labels:{color:'#8b949e',font:{size:11}}}},
-      scales:{
-        x:{stacked:true,ticks:{color:'#8b949e'},grid:{color:'#21262d'}},
-        y:{stacked:true,ticks:{color:'#8b949e'},grid:{color:'#21262d'},title:{display:true,text:'Matches',color:'#8b949e',font:{size:11}}},
-        y2:{position:'right',min:0,max:100,ticks:{color:themeColor('--accent2'),callback:v=>v+'%'},grid:{display:false},title:{display:true,text:'Win %',color:themeColor('--accent2'),font:{size:11}}}
-      }
-    }
-  });
+    },options:{stacked:true}});
 
   const sorted=[...close].sort((a,b)=>a.margin-b.margin);
   document.querySelector('#tblClose tbody').innerHTML=sorted.map(r=>{

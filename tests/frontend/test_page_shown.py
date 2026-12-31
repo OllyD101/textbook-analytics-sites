@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 import pytest
-from conftest import CHART_JS, DOCS, open_site
+from conftest import DOCS, open_site
 
 SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
 
@@ -77,8 +77,6 @@ def test_visits_are_counted_once_a_page_on_the_real_address(browser):
             return r.fulfill(path=str(f)) if f.is_file() else r.fulfill(status=404, body="")
         if "gc.zgo.at" in u:
             return r.fulfill(content_type="application/javascript", body="window.__n = []; window.goatcounter.count = x => window.__n.push(x.path);")
-        if "chart" in u.lower():
-            return r.fulfill(path=str(CHART_JS), content_type="application/javascript")
         return r.abort()
     ctx.route("**/*", route)
     page = ctx.new_page(); page.goto(base)

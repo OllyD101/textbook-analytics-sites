@@ -53,9 +53,10 @@ function renderStreaksPage() {
   // club runs, game by game (for one XI) — with all XIs, each XI's own sequence and the best of them
   var seqs = xis.map(function(x) { return M.filter(function(m) { return m.Team === x; }); });
   var kinds = [['Winning run', function(m) { return m.Result === 'W'; }, 'good'], ['Unbeaten run', function(m) { return m.Result !== 'L'; }, 'good'], ['Losing run', function(m) { return m.Result === 'L'; }, 'bad'], ['Without a win', function(m) { return m.Result !== 'W'; }, 'bad']];
-  var club = kinds.map(function(k) {
+  var lead = null, club = kinds.map(function(k) {
     var best = { n: 0 }, curs = [];
     seqs.forEach(function(s) { if (!s.length) return; var r = _skRuns(s, k[1], true); if (r.best.n > best.n) { best = r.best; best.xi = s[0].Team; } if (now && r.cur.n >= 2) curs.push(s[0].Team + ' XI: ' + r.cur.n); });
+    if (best.n > 1 && !lead) lead = [best, k[0]];
     return '<button class="sk-tile sk-' + k[2] + '"' + (best.n ? ' data-sk="' + _skReg('club', best.xi + ' XI' + ': ' + k[0].toLowerCase(), best) + '"' : '') + '><div class="wx-tl">' + k[0] + '</div><div class="wx-tv">' + (best.n || '–') + '</div><span class="wx-gm">' + (best.n ? (!one ? best.xi + ' XI · ' : '') + _skSpan(best) : '') + '</span>' + (curs.length ? '<span class="sk-now">Now: ' + curs.join(' · ') + '</span>' : '') + '</button>';
   }).join('');
   // players: weekends in a row, innings in double figures, games with a wicket
@@ -77,9 +78,9 @@ function renderStreaksPage() {
     b.sort(function(a, z) { return z.best.n - a.best.n || (end(a.best) < end(z.best) ? 1 : end(a.best) > end(z.best) ? -1 : 0); });
     b = b.slice(0, 10);
     var c = arr.filter(function(x) { return x.cur.n >= 3 && (x.cur.to.Date || x.cur.to.d) >= _skWeekend(latest).slice(0, 4) + '-01-01'; }).sort(function(a, z) { return z.cur.n - a.cur.n; }).slice(0, 5);
-    return '<div class="profile-card sk-card"><div class="profile-section-title" style="margin-top:0">' + title + ' <small>' + note + '</small></div><ol class="sk-list">' +
-      b.map(function(x) { var live = x.cur.n === x.best.n && x.cur.to === x.best.to && (x.cur.to.Date || x.cur.to.d) >= latest.slice(0, 4); return '<li><span>' + sdLink(x.p) + (live ? ' <span class="sk-live">still going</span>' : '') + '<small>' + _skSpan(x.best) + '</small></span><button class="sk-n" data-sk="' + _skReg(kind, x.p + ': ' + title.toLowerCase(), x.best, x.p) + '" aria-label="See the ' + x.best.n + ' games">' + x.best.n + '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></li>'; }).join('') + '</ol>' +
-      (c.length ? '<div class="wx-sub">Going now</div><div class="sk-now-list">' + c.map(function(x) { return '<button class="sk-cur" data-sk="' + _skReg(kind, x.p + ': ' + title.toLowerCase() + ' (still going)', x.cur, x.p) + '">' + _esc(x.p) + ' <b>' + x.cur.n + '</b></button>'; }).join('') + '</div>' : '') + '</div>';
+    return '<section class="st-card sk-card"><h3>' + title + ' <small>' + note + '</small></h3><ol class="sk-list">' +
+      b.map(function(x) { var live = x.cur.n === x.best.n && x.cur.to === x.best.to && (x.cur.to.Date || x.cur.to.d) >= latest.slice(0, 4); return '<li>' + _stFace(x.p) + '<span class="st-nm"><b>' + sdLink(x.p) + (live ? ' <span class="sk-live">still going</span>' : '') + '</b><small>' + _skSpan(x.best) + '</small></span><button class="sk-n" data-sk="' + _skReg(kind, x.p + ': ' + title.toLowerCase(), x.best, x.p) + '" aria-label="See the ' + x.best.n + ' games">' + x.best.n + '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></li>'; }).join('') + '</ol>' +
+      (c.length ? '<div class="wx-sub">Going now</div><div class="sk-now-list">' + c.map(function(x) { return '<button class="sk-cur" data-sk="' + _skReg(kind, x.p + ': ' + title.toLowerCase() + ' (still going)', x.cur, x.p) + '">' + _esc(x.p) + ' <b>' + x.cur.n + '</b></button>'; }).join('') + '</div>' : '') + '</section>';
   };
   // ever-presents: played every weekend the club (or XI) played in a season
   var bySeason = {}; W.forEach(function(w) { var y = w.slice(0, 4); (bySeason[y] = bySeason[y] || []).push(w); });
@@ -88,15 +89,15 @@ function renderStreaksPage() {
   var seasons = {}; Object.keys(played).forEach(function(n) { seasons[n] = new Set(Array.from(played[n]).map(function(w) { return w.slice(0, 4); })).size; });
   var everList = Object.keys(ever).sort(function(a, b) { return ever[b].length - ever[a].length || a.localeCompare(b); });
   var longServe = Object.keys(seasons).sort(function(a, b) { return seasons[b] - seasons[a] || played[b].size - played[a].size; }).slice(0, 10);
-  el.innerHTML = '<h2 class="fx-h2" style="margin-top:4px">Club runs</h2><p class="fx-note">Games in a row for ' + (one ? 'the ' + one + ' XI' : 'any one XI (each XI counted on its own)') + (yearFilterLabel() ? ' in ' + yearFilterLabel() : '') + '.' + (now ? ' “Now” shows runs still going.' : '') + '</p><div class="sk-tiles">' + club + '</div>' +
-    '<h2 class="fx-h2">Player streaks</h2><div class="sk-grid">' +
+  el.innerHTML = '<section class="st-band"><div class="st-eye">CLUB RUNS · ' + _esc(_stScope()).toUpperCase() + '</div><h2>' + (lead ? lead[0].n + (lead[1] === 'Winning run' ? ' wins' : lead[1] === 'Losing run' ? ' defeats' : lead[1] === 'Unbeaten run' ? ' games unbeaten' : ' games without a win') + (lead[1] === 'Winning run' || lead[1] === 'Losing run' ? ' in a row' : '') : 'No long runs') + '</h2><p>Games in a row for ' + (one ? 'the ' + one + ' XI' : 'any one XI (each XI counted on its own)') + (yearFilterLabel() ? ' in ' + yearFilterLabel() : '') + '.' + (now ? ' “Now” shows runs still going.' : '') + '</p><div class="sk-tiles">' + club + '</div></section>' +
+    '<div class="st-sec"><h2>Player streaks</h2></div><div class="sk-grid">' +
     top(weekRuns, 'weeks', 'Weekends in a row', 'played every weekend the club had a game') +
     top(dbl, 'inns', 'Double figures in a row', 'consecutive innings of 10+') +
     top(wkt, 'wkts', 'A wicket in every game', 'consecutive games bowling with 1+ wicket') + '</div>' +
-    '<h2 class="fx-h2">Ever-presents</h2><p class="fx-note">Played on every weekend the ' + (teamFilterLabel() || 'club') + ' had a game that season (seasons with 8+ weekends).</p>' +
-    '<div class="sk-grid"><div class="profile-card sk-card"><div class="profile-section-title" style="margin-top:0">Ever-present seasons</div>' + (everList.length ? '<ol class="sk-list">' + everList.slice(0, 15).map(function(n) { return '<li><span>' + sdLink(n) + '<small>' + ever[n].join(', ') + '</small></span><b>' + ever[n].length + '</b></li>'; }).join('') + '</ol>' : '<p class="fx-empty">Nobody has played every weekend of a season.</p>') +
-    (Object.keys(near).length ? '<div class="wx-sub">Missed just one</div><div class="sk-now-list">' + Object.keys(near).sort(function(a, b) { return near[b].length - near[a].length; }).slice(0, 12).map(function(n) { return sdLink(n) + ' <small>' + near[n].join(', ') + '</small>'; }).join(' · ') + '</div>' : '') + '</div>' +
-    '<div class="profile-card sk-card"><div class="profile-section-title" style="margin-top:0">Most seasons <small>with at least one game</small></div><ol class="sk-list">' + longServe.map(function(n) { return '<li><span>' + sdLink(n) + '<small>' + played[n].size + ' weekends</small></span><b>' + seasons[n] + '</b></li>'; }).join('') + '</ol></div></div>';
+    '<div class="st-sec"><h2>Ever-presents</h2></div><p class="fx-note">Played on every weekend the ' + (teamFilterLabel() || 'club') + ' had a game that season (seasons with 8+ weekends).</p>' +
+    '<div class="sk-grid"><section class="st-card sk-card"><h3>Ever-present seasons</h3>' + (everList.length ? '<ol class="sk-list">' + everList.slice(0, 15).map(function(n) { return '<li>' + _stFace(n) + '<span class="st-nm"><b>' + sdLink(n) + '</b><small>' + ever[n].join(', ') + '</small></span><b>' + ever[n].length + '</b></li>'; }).join('') + '</ol>' : '<p class="fx-empty">Nobody has played every weekend of a season.</p>') +
+    (Object.keys(near).length ? '<div class="wx-sub">Missed just one</div><div class="sk-now-list">' + Object.keys(near).sort(function(a, b) { return near[b].length - near[a].length; }).slice(0, 12).map(function(n) { return sdLink(n) + ' <small>' + near[n].join(', ') + '</small>'; }).join(' · ') + '</div>' : '') + '</section>' +
+    '<section class="st-card sk-card"><h3>Most seasons <small>with at least one game</small></h3><ol class="sk-list">' + longServe.map(function(n) { return '<li>' + _stFace(n) + '<span class="st-nm"><b>' + sdLink(n) + '</b><small>' + played[n].size + ' weekends</small></span><b>' + seasons[n] + '</b></li>'; }).join('') + '</ol></section></div>';
   el.onclick = function(e) { var t = e.target.closest('[data-sk]'); if (t && !e.target.closest('a')) skOpen(+t.dataset.sk); };
 }
 

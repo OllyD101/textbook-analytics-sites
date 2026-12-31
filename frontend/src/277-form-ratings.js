@@ -46,10 +46,10 @@ function renderForm() {
   // a month is only awarded once it's over (plus the pipeline's 3 days' grace for late scorecards): until then it's a race
   var _monthOver = function(k) { var y = +k.slice(0, 4), mo = +k.slice(5, 7); return Date.now() >= new Date(y, mo, 1).getTime() + 3 * 86400000; };
   var bestLine = function(p) { var b = p.g.slice().sort(function(a, c) { return c.r - a.r; })[0]; return p.g.length + ' games · best ' + b.r.toFixed(1) + ' v ' + _esc(b.m.Opponent); };
-  var potmHTML = potm.length ? '<section class="fm-potm"><div class="fm-potm-main"><div class="mc2-kick gold">' + (_monthOver(potm[0].k) ? '&#9733; Player of the Month · ' + mName(potm[0].k) : 'Leading the way · ' + mName(potm[0].k) + ' so far') + '</div>' +
-      '<div class="fm-star">' + _mcAv(potm[0].top[0].name) + '<span class="mc2-sn">' + sdLink(potm[0].top[0].name) + '<small>' + bestLine(potm[0].top[0]) + '</small></span>' + _avgChip(potm[0].top[0].a) + '</div>' +
-      (potm[0].top.length > 1 ? '<ol class="fm-runners" start="2">' + potm[0].top.slice(1).map(function(p) { return '<li><span>' + sdLink(p.name) + ' <small>' + p.g.length + ' games</small></span>' + _avgChip(p.a) + '</li>'; }).join('') + '</ol>' : '') + '</div>' +
-      (potm.length > 1 ? '<div class="fm-months"><div class="mc2-grp">Earlier in ' + year + '</div><ul>' + potm.slice(1).map(function(x) { return '<li><span class="mc2-mut">' + mName(x.k).split(' ')[0] + '</span><span class="fm-mn">' + sdLink(x.top[0].name) + '</span>' + _avgChip(x.top[0].a) + '</li>'; }).join('') + '</ul></div>' : '') +
+  var potmHTML = potm.length ? '<section class="fm-potm"><div class="fm-potm-main"><div class="fm-eye">' + (_monthOver(potm[0].k) ? '&#9733; Player of the Month · ' + mName(potm[0].k) : 'Leading the way · ' + mName(potm[0].k) + ' so far') + '</div>' +
+      '<div class="fm-star">' + _stFace(potm[0].top[0].name, 'lg') + '<span class="mc2-sn">' + sdLink(potm[0].top[0].name) + '<small>' + bestLine(potm[0].top[0]) + '</small></span>' + _avgChip(potm[0].top[0].a) + '</div>' +
+      (potm[0].top.length > 1 ? '<ol class="fm-runners" start="2">' + potm[0].top.slice(1).map(function(p) { return '<li>' + _stFace(p.name) + '<span>' + sdLink(p.name) + ' <small>' + p.g.length + ' games</small></span>' + _avgChip(p.a) + '</li>'; }).join('') + '</ol>' : '') + '</div>' +
+      (potm.length > 1 ? '<div class="fm-months"><h3>Earlier in ' + year + '</h3><ul>' + potm.slice(1).map(function(x) { return '<li><span class="mc2-mut">' + mName(x.k).split(' ')[0] + '</span><span class="fm-mn">' + sdLink(x.top[0].name) + '</span>' + _avgChip(x.top[0].a) + '</li>'; }).join('') + '</ul></div>' : '') +
     '</section>' : '';
 
   // Form table: players who played in the latest season, last N rated games
@@ -74,7 +74,7 @@ function renderForm() {
   var lead = Object.keys(by).map(function(n) { var s = by[n].filter(inYear); return { name: n, g: s, a: s.length ? avg(s) : 0 }; }).filter(function(p) { return p.g.length >= 8; }).sort(function(a, b) { return b.a - a.a; }).slice(0, 10);
   var side = '<div class="fm-side">' +
     (lead.length ? '<section class="table-card fm-card"><div class="table-header"><span class="table-title">' + year + ' ratings leaderboard</span></div><p class="fm-note">Season average, 8 games or more.</p><ol class="fm-list">' +
-      lead.map(function(p) { return '<li><span class="fm-ln">' + sdLink(p.name) + ' <small>' + p.g.length + ' games</small></span>' + _avgChip(p.a) + '</li>'; }).join('') + '</ol></section>' : '') + '</div>';
+      lead.map(function(p) { return '<li>' + _stFace(p.name) + '<span class="fm-ln">' + sdLink(p.name) + ' <small>' + p.g.length + ' games</small></span>' + _avgChip(p.a) + '</li>'; }).join('') + '</ol></section>' : '') + '</div>';
 
   // Team form: last 10 results, each opening its Match Centre
   var team = getFiltered(CRICKET_DATA.matches).slice().sort(function(a, b) { return a.Date < b.Date ? 1 : -1; }).slice(0, 10).reverse();

@@ -197,7 +197,7 @@ function tpRenderSquad() {
   var rows = TP.squad.filter(function(v) { return !q || v.name.toLowerCase().indexOf(q) >= 0; });
   document.getElementById('tpSquad').innerHTML = rows.map(function(v) {
     var id = 'tpp_' + v.name.replace(/[^A-Za-z0-9]/g, '_');
-    return '<label class="tp-row" for="' + id + '"><input type="checkbox" id="' + id + '" data-name="' + _esc(v.name) + '"' + (TP.avail.has(v.name) ? ' checked' : '') + '>' +
+    return '<label class="tp-row" for="' + id + '"><input type="checkbox" id="' + id + '" data-name="' + _esc(v.name) + '"' + (TP.avail.has(v.name) ? ' checked' : '') + '>' + _stFace(v.name) +
       '<span><span class="tp-name">' + _esc(v.name) + '</span><br><span class="tp-meta">' + (v.forXI ? v.forXI + ' games for the ' + TP.xi + ' XI last season' : v.home ? 'Mostly ' + v.home + ' XI' : '') + ' · ' + _esc(tpLine(v)) + '</span></span>' +
       '<span class="tp-role ' + v.role + '">' + TP_ROLE[v.role] + '</span></label>';
   }).join('') || '<div class="tp-empty">No players match that name.</div>';
@@ -218,7 +218,7 @@ function tpRenderTeam() {
   capt.innerHTML = '<option value="">None</option>' + t.map(function(v) { return '<option>' + _esc(v.name) + '</option>'; }).join('');
   capt.value = t.some(function(v) { return v.name === cv; }) ? cv : '';
   document.getElementById('tpTeam').innerHTML = t.length ? t.map(function(v) {
-    return '<li><span><span class="tp-name">' + _esc(v.name) + (capt.value === v.name ? ' (c)' : '') + (v.name === TP.keeper ? ' (wk)' : '') + '</span><br><span class="tp-meta">' + _esc(tpLine(v)) + '</span></span>' +
+    return '<li>' + _stFace(v.name) + '<span><span class="tp-name">' + _esc(v.name) + (capt.value === v.name ? ' (c)' : '') + (v.name === TP.keeper ? ' (wk)' : '') + '</span><br><span class="tp-meta">' + _esc(tpLine(v)) + '</span></span>' +
       '<span class="tp-role ' + v.shown + '">' + TP_ROLE[v.shown] + '</span>' +
       '<button type="button" class="tp-drop" title="Leave out" aria-label="Leave out ' + _esc(v.name) + '" data-name="' + _esc(v.name) + '">✕</button></li>';
   }).join('') : '<li class="tp-empty" style="display:block">Tick the players who are available and the side appears here.</li>';

@@ -476,7 +476,6 @@ button.sqx-tr[data-drill]{cursor:pointer}button.sqx-tr[data-drill]:hover{backgro
 /* ── Batting / Bowling / Fielding fronts, Records book, Awards tabs ── */
 #page-batting,#page-bowling,#page-fielding,#page-records,#page-awards{position:relative;isolation:isolate}
 #page-batting::before,#page-bowling::before,#page-fielding::before,#page-records::before,#page-awards::before{content:'';position:absolute;left:-10%;right:-10%;top:-40px;height:900px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(200,32,47,.16),transparent) 0 0/70% 100% no-repeat,radial-gradient(closest-side,rgba(61,127,224,.09),transparent) 100% 0/60% 90% no-repeat}
-#bat-tiles,#bowl-tiles{display:none}
 .st{width:100%;box-sizing:border-box;margin-bottom:8px}.rail-host.active:has(> .chart-fold[open]) > .st:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > .st-sec-more:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > .pg-head:not(.chart-fold ~ *){grid-column:1 / -1}#potm-cards{display:none}
 .st-ctrls{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin:-6px 0 14px}
 .st-seg{display:inline-flex;background:rgba(13,17,23,.7);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:3px}
@@ -889,6 +888,75 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .aw-what{margin:14px 2px;color:#a8b3bd;font-size:.88rem;line-height:1.5;max-width:70ch}.aw-wt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.aw-wt .st-v{margin:0}.aw-bar{display:flex;gap:1px;height:9px;margin:5px 0 4px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.06)}.aw-w small{display:flex;justify-content:space-between;gap:10px}
 @media(max-width:1000px){.aw-sea{grid-template-columns:minmax(0,1fr);gap:0}.aw-sea .st-sec:first-child{margin-top:18px}.aw-two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.aw-weeks{columns:1}.aw-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.aw-cards:not(.p)>:last-child:nth-child(odd){grid-column:1/-1}.aw-tb th{width:54px}.aw-parts{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* ════ The full tables, charts and lists, in the same look as the front pages ════ */
+.table-card,.chart-card,.sd-panel,.profile-card,.tp-card,.ab-card,.wx-tile,.nw-svg{background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);border-radius:16px}
+.table-title,.chart-title,.sd-panel-h h3,.profile-section-title,.tp-card-head h2{font-size:.95rem !important;font-weight:700;color:var(--text);text-transform:none;letter-spacing:0}
+.chart-title{margin-bottom:10px}.chart-title small,.table-title small,.profile-section-title small{font-size:.75rem;font-weight:500;color:#8b949e;margin-left:6px}.chart-chip{display:none}
+.chart-card{padding:16px 18px;align-self:start}.section-header{font-size:1.2rem;font-weight:800}
+.wx-sub{text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:600}
+.ab-card h2{font-family:inherit;font-size:1.1rem;font-weight:800;letter-spacing:-.01em}
+.tbl-top{padding:0 0 12px}.tbl-tools{display:flex;align-items:center;gap:8px;margin-left:auto}.tbl-min{display:flex;align-items:center;gap:8px;font-size:.8rem;color:#a8b3bd;white-space:nowrap}
+:is(.search-box,.m-sort,.tbl-min input,.sd-label select,#nw-filters select,#nw-filters input,.tp-card select,.tp-card input:not([type=checkbox]),.wx-psel,.wx-rg input){height:40px;box-sizing:border-box;padding:0 12px;border:1px solid #30363d;border-radius:10px;background:#161b22;color:var(--text);font:inherit;font-size:1rem}
+.tbl-min input{width:64px}.sd-label{font-size:.8rem;color:#a8b3bd}
+/* tables */
+.tr-more table{font-variant-numeric:tabular-nums}.tr-more thead th,.tr-more thead th .th-b{font-size:.75rem;font-weight:500;color:#8b949e;text-transform:none;letter-spacing:0;background-color:transparent}
+.tr-more tbody td{border-bottom:0;border-top:1px solid rgba(255,255,255,.06);font-size:.85rem}.tr-more td strong{font-weight:500}.tr-more td.stick,.tr-more th.stick{background:#161b22}
+.tr-more td.highlight{font:700 1.15rem/1.2 'Barlow Condensed',sans-serif;color:var(--text)}
+.main .tr-more td a.sdl,.tr-more .sd-panel a,.main .sk-list a.sdl,.main .nw-list a,.nw-name a.sdl,.fm-potm a,.fm-t a,.fm-list a,.pm-h a,.ml-r a,.main .tr-more .sd-tile a{color:var(--text);text-decoration:none;border:0}
+.main .tr-more td a.sdl:hover,.tr-more .sd-panel a:hover,.main .sk-list a.sdl:hover,.main .nw-list a:hover,.fm-potm a:hover,.fm-t a:hover,.fm-list a:hover,.pm-h a:hover,.ml-r a:hover{text-decoration:underline;color:var(--text)}
+.tr-more #bat-partners-content a,.tr-more #bat-dismissals-content a,.tr-more #bowl-victims-content a{border-bottom:0}
+.tf{display:inline-flex;align-items:center;justify-content:center;overflow:hidden;width:28px;height:28px;margin-right:9px;border-radius:50%;background:#21262d;border:1px solid #30363d;vertical-align:middle;font-size:.75rem;font-weight:700;color:#a8b3bd}.tf[data-i]::before{content:attr(data-i)}.tf img{width:115%;height:auto;align-self:flex-start;margin-top:2px}
+.badge{border-radius:6px;padding:2px 7px;letter-spacing:0;font-weight:700}.badge-1st,.badge-2nd,.badge-3rd{background:rgba(255,255,255,.06)}.badge-1st{color:var(--red-text)}.badge-2nd{color:#5b93e8}.badge-3rd{color:#3fb06a}.tr-more .badge-motm{padding:0;background:none;color:#e3b341;font-weight:600}
+.tr-more .table-wrap{container-type:inline-size}.show-more-row td{padding:12px 18px;background:none;text-align:left}
+.show-more-btn,.fm-all{display:block;width:100%;min-height:44px;margin:0;border:1px solid var(--border);border-radius:10px;background:none;color:var(--text);font:inherit;font-size:.88rem;font-weight:600}.show-more-row .show-more-btn{position:sticky;left:18px;width:calc(100cqw - 36px)}.fm-all{width:calc(100% - 36px);margin:10px 18px 16px}
+/* bar charts as rows */
+.chart-wrap.cb-host{height:auto !important;min-height:0}.cb-k{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font-size:.78rem;color:#a8b3bd}.cb-k span{display:inline-flex;align-items:center;gap:6px}.cb-k i{width:10px;height:10px;border-radius:3px}
+.cb-r{display:flex;align-items:center;gap:11px;width:100%;padding:7px 0;border:0;border-top:1px solid rgba(255,255,255,.06);background:none;color:inherit;font:inherit;text-align:left}.cb>.cb-r:first-child,.cb-k+.cb-r{border-top:0}button.cb-r{cursor:pointer}button.cb-r:hover .cb-n{text-decoration:underline}.cb-r.off{opacity:.4}
+.cb-r .st-face{width:32px;height:32px}.cb-m{flex:1;min-width:0;display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:3px 12px}.cb.p .cb-m{display:block}.cb-n{font-size:.85rem}.cb.two .cb-n{grid-row:1/span 2}.cb-n small{color:#8b949e;font-size:.75rem;display:block}.cb.p .cb-n{display:block;margin-bottom:5px}
+.cb-t{grid-column:2;position:relative;display:flex;height:9px;border-radius:4px;background:rgba(255,255,255,.05);gap:1px}.cb.p .cb-t+.cb-t{margin-top:3px}.cb-t i{display:block;height:100%;border-radius:4px}.cb-t u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e6edf3;opacity:.75}.cb-t.mid::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(255,255,255,.25)}
+.cb-v{display:flex;gap:10px;justify-content:flex-end;min-width:44px}.cb-v .st-v{min-width:34px;text-align:right}.cb-note{margin:8px 0 0;font-size:.75rem;color:#8b949e}.cb:not(.open) .cb-x,.cb.open .cb-all{display:none}.cb-all{margin-top:10px}
+.chart-fold>summary{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:none;color:var(--text);font-size:.85rem;font-weight:600}
+/* scorecard sections */
+.sd-tile{background:rgba(22,27,34,.88);border:1px solid rgba(255,255,255,.06);border-radius:16px}.sd-tile-v{font:700 2.1rem/1 'Barlow Condensed',sans-serif}.sd-tile-l{color:var(--text)}.sd-tile-c{font-size:.75rem;color:#8b949e}.sd-tile-c a{color:#c9d1d9}
+.sd-panel{padding:16px 18px}.sd-row,.tr-more .sd-row:not(:has(.sd-badge)){display:flex;gap:11px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06);border-radius:0}.sd-row .st-face{width:32px;height:32px}.sd-row-main{flex:1;min-width:0}.sd-row-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.sd-row-t{font-size:.85rem;font-weight:500}
+.sd-bar{display:flex;gap:1px;height:9px;margin:5px 0 4px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.05)}.sd-bar i{border-radius:4px;background:#5b93e8}.sd-bar i.warm{background:#e5484d}.sd-bar i.rest{background:rgba(139,148,158,.4)}
+.sd-fill{background:rgba(91,147,232,.5)}.sd-track{background:rgba(255,255,255,.05)}.sd-badge{background:rgba(255,255,255,.06);border:0}.sd-chip{min-height:36px;padding:0 14px;border-radius:999px;background:none}.sd-chip.on{background:linear-gradient(180deg,#a3202d,#7d1822);border-color:#a3202d}
+.sd-foe,.sd-foe.hot{background:none;border:0;border-top:1px solid rgba(255,255,255,.06);border-radius:0;padding:11px 0}.sd-foes{gap:0 24px}.sd-foe-n{font:700 1.45rem/1 'Barlow Condensed',sans-serif}.sd-foe-n small{font:500 .75rem/1.3 Inter,sans-serif}.sd-foe-name{font-size:.88rem}
+.sd-pair{background:rgba(255,255,255,.03);border:0;border-radius:14px}.sd-pair-stats b,.sd-ring span,.sd-key b,.wx-tv,.kpi-val{font-family:'Barlow Condensed',sans-serif;font-weight:700}.sd-pair-stats b{font-size:1.3rem}.wx-tile{border-radius:14px}.wx-lead{border-color:rgba(227,179,65,.45)}.wx-tv{font-size:1.9rem;line-height:1.05;margin:4px 0}.wx-sm{font-size:1.4rem}
+.kpi-row{gap:10px;border:0;background:none;border-radius:0;overflow:visible}.kpi{border-radius:14px;background:rgba(255,255,255,.04);box-shadow:none;padding:12px 14px}.kpi::before{display:none}
+/* records lists */
+.rb-row{border-color:rgba(255,255,255,.06)}.rb-label{color:#8b949e}.rb-val{font:700 1.25rem/1 'Barlow Condensed',sans-serif;color:var(--text);margin-left:8px}.rb-share{border:1px solid var(--border);border-radius:999px;background:none;color:var(--text);font:inherit;font-size:.78rem}.rb-more{border-style:solid;border-radius:10px;min-height:44px;color:var(--text)}
+#records-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}#records-grid .st-big{font-size:2.1rem}.ml{max-height:560px;overflow-y:auto;padding:0 18px 12px}.ml-r{display:flex;align-items:center;gap:11px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}.ml-r .st-face{width:32px;height:32px}.ml-r .st-nm small{white-space:normal}.ml-r .st-xi{padding:0;background:none}
+.ml-v{text-align:right;line-height:1.1}.ml-v .st-v{display:block;font-size:1.35rem}.ml-v small{font-size:.75rem;color:#8b949e}.ml-s{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:none;color:#a8b3bd;cursor:pointer}.ml-s:hover{color:#fff}.ml-s svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#potm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}#potm-cards .pm-c{margin:0;padding:14px 18px}.pm-h{display:flex;align-items:center;gap:11px}.pm-h .st-face{width:36px;height:36px}.pm-h b:nth-of-type(1){flex:1;font-size:.95rem}.pm-h .st-v{font-size:1.6rem}.pm-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pm-m button{min-height:32px;padding:0 10px;border:0;border-radius:8px;background:rgba(255,255,255,.05);color:#c9d1d9;font:inherit;font-size:.78rem;cursor:pointer}.pm-m button:hover{background:rgba(255,255,255,.1)}
+/* streaks */
+.st-band h2{margin:6px 0 6px;font-size:1.6rem;font-weight:800;letter-spacing:-.02em}.st-band p{margin:0 0 14px;font-size:.88rem;color:#e6c9cc}.st-band .sk-tile{border:0;border-radius:14px;background:rgba(13,17,23,.45)}.st-band .sk-tile:hover{background:rgba(13,17,23,.65)}.st-band :is(.wx-tl,.wx-gm){color:#e6c9cc}.st-band .sk-now{color:#fff}.st-band .sk-good .wx-tv{color:#8fe3ae}.st-band .sk-bad .wx-tv{color:#ffb3b5}
+.sk-list,.nw-list{list-style:none;padding:0;counter-reset:n;line-height:1.35}.sk-list li,.nw-list li{display:flex;align-items:center;gap:11px;padding:8px 0;border:0;border-top:1px solid rgba(255,255,255,.06);counter-increment:n}.sk-list li:first-child,.nw-list li:first-child{border-top:0}.sk-list li::before,.nw-list li::before{content:counter(n);width:15px;flex-shrink:0;font-size:.75rem;font-weight:700;color:#8b949e}
+.sk-list .st-face,.nw-list .st-face{width:32px;height:32px}.sk-list li>span.st-nm{display:block;max-width:none}.sk-list li>span.hb-face{max-width:none}.sk-list .st-nm b{float:none;font:500 .85rem/1.3 Inter,sans-serif;white-space:normal}.sk-list li:first-child .st-nm b{font-weight:700}.sk-list .sk-n,.sk-list li>b{float:none;margin-left:auto}.sk-card h3{flex-wrap:wrap}.sk-cur{background:none;color:var(--text)}
+/* club network */
+.nw-side.st-card{padding:16px 18px;font-size:.85rem}.nw-list li>a,.nw-list li>span:not(.hb-face):not(.sqx-pair){flex:1;min-width:0;line-height:1.35}.nw-list li b{float:none;font:700 1.15rem/1 'Barlow Condensed',sans-serif;color:var(--text)}.nw-side h3.nw-h{margin-top:14px}.nw-clear{min-height:40px;border-radius:999px;color:var(--text)}
+/* form */
+.fm-runners li>span.hb-face,.sk-list li>span.hb-face{flex:none;flex-direction:row}.fm-potm{border:1px solid rgba(255,255,255,.07);border-radius:20px;gap:0;background:linear-gradient(115deg,#45101a 0%,#24141a 45%,#161b22 100%)}.fm-potm>div,.fm-potm .fm-months{background:none}.fm-eye{font-size:.75rem;font-weight:700;color:#ffc9cd}.fm-months h3{margin:0 0 4px;font-size:.95rem}.fm-runners li,.fm-months li,.fm-list li{border-top-color:rgba(255,255,255,.08)}:is(.fm-runners,.fm-list) .st-face{width:32px;height:32px}.fm-team .form-dot{border-radius:6px}.fm-seg{border-radius:10px}.fm-seg button{border-radius:8px}.fm-seg button.on{background:#30363d;color:#e6edf3}.tr-more td .fm-show{margin-top:5px}.fm-runners li>span:nth-child(2){flex:1;min-width:0}
+/* team picker */
+.tp-row{grid-template-columns:auto auto 1fr auto;border-color:rgba(255,255,255,.06);padding:8px 4px}.tp-row .st-face,.tp-team .st-face{width:32px;height:32px}.tp-squad{border-top:0}.tp-team li{grid-template-columns:1.2rem auto 1fr auto auto;border-color:rgba(255,255,255,.06)}.tp-team li::before{font:700 .75rem Inter,sans-serif;color:#8b949e;text-align:left}.tp-btn{min-height:40px;border-radius:10px}.tp-role{border:0;border-radius:6px;background:rgba(255,255,255,.06)}.tp-name{font-size:.85rem}
+/* top-ten pop-ups */
+.sd-oc-table .stick{background:var(--bg)}.lb-modal{border-radius:18px}.lb-close{width:40px;height:40px;border-radius:50%}.lb-table td{border-color:rgba(255,255,255,.06);padding:8px 5px;font-size:.88rem}.lb-f{width:34px}.lb-f .st-face{width:32px;height:32px;display:flex}.lb-rank{width:16px;font-size:.75rem}.lb-val{font:700 1.2rem/1 'Barlow Condensed',sans-serif}.lb-first .lb-val{font-size:1.5rem}.lb-first .lb-rank,.lb-first .lb-val{color:var(--text)}
+@media(max-width:768px){
+  .tr-more .table-wrap :is(th,td){padding:8px 7px}.tr-more .table-wrap :is(th,td):first-child{padding-left:16px}.tr-more .table-wrap :is(th,td):last-child{padding-right:16px}.fm-t :is(th,td):first-child{display:none}.fm-t :is(th,td):nth-child(2){padding-left:16px}.fm-t .fm-pills{gap:3px}.fm-t .fm-show .fm-pill.sm{width:31px;padding:3px 0}#potm-detail-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.tr-more .tf{margin-right:7px}
+  .tp-tools input{flex:1 1 100%}.wx-tiles>.wx-lead,#records-grid>:last-child:nth-child(odd){grid-column:1/-1}.nw-svg:not(.nw-full) .nw-scroll{padding-top:52px}
+  #records-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#records-grid .st-rec{padding:13px;gap:7px}#potm-cards{grid-template-columns:minmax(0,1fr)}.tbl-tools{width:100%;margin:0}
+  /* innings, spells and games: who or against whom, the figure on the right, the rest underneath */
+  .tr-more table.m-cards tr:not(.show-more-row){padding:11px 16px;gap:3px 9px;align-items:center;border-top:1px solid rgba(255,255,255,.06);border-bottom:0}.tr-more table.m-cards tr::before,.tr-more table.m-cards tr::after{content:'';flex:0 0 100%;order:4;height:0}.tr-more table.m-cards tr::after{order:9}.tr-more table.m-cards tr.show-more-row::before,.tr-more table.m-cards tr.show-more-row::after{display:none}
+  .tr-more table.m-cards td{order:10;flex:0 0 auto;font-size:.78rem;color:#c9d1d9}.tr-more table.m-cards td::before{display:inline;margin:0 4px 0 0;color:#8b949e}
+  .tr-more table.m-cards td:is([data-l=Batter],[data-l=Bowler]){order:1;flex:1 1 50%;font-size:.9rem;font-weight:600;color:var(--text)}.tr-more table.m-cards td:is([data-l=Batter],[data-l=Bowler],[data-l=XI],[data-l="W/L"],[data-l=Result],[data-l="Won By"],[data-l="Short By"],[data-l="Lost By"],[data-l=Margin],[data-l=MoTM])::before{content:none}
+  .tr-more table.m-cards td[data-l=XI]{order:5}.tr-more table.m-cards td[data-l=Opponent]{order:6;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.8rem;font-weight:500;white-space:nowrap}.tr-more table.m-cards td[data-l=Date]{order:7;flex:0 0 auto;font-size:.75rem}
+  .tr-more table.m-cards td:is([data-l="W/L"],[data-l=Result],[data-l="Won By"],[data-l="Short By"],[data-l="Lost By"],[data-l=Margin]){order:8;margin-left:auto}.tr-more table.m-cards td[data-l=Result]~td[data-l=Margin]{margin-left:0}
+  #tblBatInnings td[data-l=Runs],:is(#tblBowlSpells,#tblWinSpells) td:is([data-l=Wkts],[data-l=Runs]),:is(#tblBestChases,#tblFailedChases) td[data-l=Target],:is(#tblBestDef,#tblDefLost) td[data-l="Hessle Score"],#tblChaseBandDetail td[data-l=Target],#tblDefBandDetail td[data-l=Score],#tblClose td[data-l=Scored]{order:2 !important;font:700 1.35rem/1 'Barlow Condensed',sans-serif !important;color:var(--text) !important}
+  #tblBatInnings td[data-l=Runs]::before,:is(#tblBowlSpells,#tblWinSpells) td[data-l=Wkts]::before,:is(#tblBestChases,#tblFailedChases,#tblChaseBandDetail) td[data-l=Target]::before,:is(#tblBestDef,#tblDefLost) td[data-l="Hessle Score"]::before,#tblDefBandDetail td[data-l=Score]::before,#tblClose td[data-l=Scored]::before{content:none !important}
+  :is(#tblBowlSpells,#tblWinSpells) td[data-l=Runs]{order:3 !important;margin-left:-8px}:is(#tblBowlSpells,#tblWinSpells) td[data-l=Runs]::before{content:'/' !important;margin:0 !important;color:inherit !important}
+  :is(#tblBestChases,#tblFailedChases,#tblBestDef,#tblDefLost,#tblChaseBandDetail,#tblDefBandDetail,#tblClose) td[data-l=Opponent]{order:1 !important;flex:1 1 50% !important;font-size:.9rem !important;font-weight:600 !important;color:var(--text) !important}
+  .tr-more .m-sort{display:block;margin:0 16px 10px auto}
+}
 </style>
 </div>
 <script>
@@ -1006,12 +1074,12 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
     <div id="tr-bf" class="st tr"></div>
     <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Win Rate — Batting First vs Second by Season</div><div class="chart-wrap"><canvas id="chartBF1"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Avg Runs Scored — Batting First vs Second by Season</div><div class="chart-wrap"><canvas id="chartBF2"></canvas></div></div>
-      <div class="chart-card" style="grid-column:span 2"><div class="chart-title">Avg Runs per Innings by Batting Position — Bat First vs Field First</div><div class="chart-wrap" style="height:240px"><canvas id="chartBFPos1"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Win rate, batting first or fielding</div><div class="chart-wrap"><canvas id="chartBF1"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Average total, batting first or fielding</div><div class="chart-wrap"><canvas id="chartBF2"></canvas></div></div>
+      <div class="chart-card" style="grid-column:span 2"><div class="chart-title">Runs an innings by position, batting first or fielding</div><div class="chart-wrap"><canvas id="chartBFPos1"></canvas></div></div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Batting First vs Second — Detail by Season</span></div>
+      <div class="table-header"><span class="table-title">Every season</span></div>
       <div class="table-wrap"><table id="tblBF"><thead><tr>
         <th onclick="sortTable('tblBF',0)">Season</th>
         <th onclick="sortTable('tblBF',1)">Bat First P</th><th onclick="sortTable('tblBF',2)">Bat First W</th><th onclick="sortTable('tblBF',3)">Bat First Win%</th><th onclick="sortTable('tblBF',4)">Bat First Avg</th>
@@ -1026,12 +1094,12 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
     <div id="tr-ha" class="st tr"></div>
     <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Win Rate — Home vs Away by Season</div><div class="chart-wrap"><canvas id="chartHA1"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Avg Runs Scored — Home vs Away by Season</div><div class="chart-wrap"><canvas id="chartHA2"></canvas></div></div>
-      <div class="chart-card" style="grid-column:span 2"><div class="chart-title">Avg Runs per Innings by Batting Position — Home vs Away</div><div class="chart-wrap" style="height:240px"><canvas id="chartHAPos1"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Win rate, home and away</div><div class="chart-wrap"><canvas id="chartHA1"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Average total, home and away</div><div class="chart-wrap"><canvas id="chartHA2"></canvas></div></div>
+      <div class="chart-card" style="grid-column:span 2"><div class="chart-title">Runs an innings by position, home and away</div><div class="chart-wrap"><canvas id="chartHAPos1"></canvas></div></div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Home vs Away — Detail by Season</span></div>
+      <div class="table-header"><span class="table-title">Every season</span></div>
       <div class="table-wrap"><table id="tblHA"><thead><tr>
         <th onclick="sortTable('tblHA',0)">Season</th>
         <th onclick="sortTable('tblHA',1)">Home P</th><th onclick="sortTable('tblHA',2)">Home W</th><th onclick="sortTable('tblHA',3)">Home Win%</th><th onclick="sortTable('tblHA',4)">Home Avg</th>
@@ -1046,11 +1114,11 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
     <div id="tr-nrr" class="st tr"></div>
     <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Net Run Rate by Season</div><div class="chart-wrap"><canvas id="chartNRR1"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Runs Scored vs Conceded per Over by Season</div><div class="chart-wrap"><canvas id="chartNRR2"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Net run rate</div><div class="chart-wrap"><canvas id="chartNRR1"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Runs an over, scored and conceded</div><div class="chart-wrap"><canvas id="chartNRR2"></canvas></div></div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">NRR Detail by Season</span></div>
+      <div class="table-header"><span class="table-title">Every season</span></div>
       <div class="table-wrap"><table id="tblNRR"><thead><tr>
         <th onclick="sortTable('tblNRR',0)">Season</th>
         <th onclick="sortTable('tblNRR',1)">Matches</th>
@@ -1067,11 +1135,11 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
     <div id="tr-close" class="st tr"></div>
     <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Close Game Win Rate vs Comfortable</div><div class="chart-wrap"><canvas id="chartClose1"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Margin Distribution</div><div class="chart-wrap"><canvas id="chartClose2"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Win rate in close games</div><div class="chart-wrap"><canvas id="chartClose1"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Close games each season</div><div class="chart-wrap"><canvas id="chartClose2"></canvas></div></div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Close Games (decided by ≤20 runs or ≤2 wickets)</span></div>
+      <div class="table-header"><span class="table-title">Every close game</span></div>
       <div class="table-wrap"><table id="tblClose"><thead><tr>
         <th onclick="sortTable('tblClose',0)">Date</th><th onclick="sortTable('tblClose',1)">XI</th>
         <th onclick="sortTable('tblClose',2)">Opponent</th><th onclick="sortTable('tblClose',3)">Result</th>
@@ -1089,23 +1157,21 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <div data-gap></div>
   <div id="st-bat" class="st"></div>
   <details class="tr-more"><summary>Full batting stats</summary>
-  <div id="bat-tiles"></div>
   <div class="tabs">
-    <button class="tab active" onclick="showTab('batting','stats',this)">Player Stats</button>
-    <button class="tab" onclick="showTab('batting','innings',this)">Innings Log</button>
-    <button class="tab" onclick="showTab('batting','charts',this)">Charts</button>
-    <button class="tab" onclick="showTab('batting','positions',this)">By Position</button>
+    <button class="tab active" onclick="showTab('batting','stats',this)">Players</button>
+    <button class="tab" onclick="showTab('batting','innings',this)">Innings</button>
+    <button class="tab" onclick="showTab('batting','charts',this)">Top 10s</button>
+    <button class="tab" onclick="showTab('batting','positions',this)">By position</button>
     <button class="tab" onclick="showTab('batting','partners',this);renderBatPartnerships()">Partnerships</button>
-    <button class="tab" onclick="showTab('batting','dismissals',this);renderBatDismissals()">How We Get Out</button>
+    <button class="tab" onclick="showTab('batting','dismissals',this);renderBatDismissals()">How we get out</button>
   </div>
   <div id="batting-stats" class="sub-page active">
-    <div class="table-header" style="padding:0 0 12px;flex-wrap:wrap;gap:8px">
-      <span class="table-title">Batting Averages & Aggregates</span>
-      <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
-        <label style="font-size:0.78rem;color:var(--muted);display:flex;align-items:center;gap:6px">Min Innings
-          <input id="batMinInnings" type="number" min="0" value="0" oninput="renderBatStats()" style="width:60px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:5px 8px;font-size:0.82rem">
+    <div class="table-header tbl-top">
+      <span class="table-title">Every batter</span>
+      <div class="tbl-tools">
+        <label class="tbl-min">Min innings <input id="batMinInnings" type="number" min="0" value="0" oninput="renderBatStats()">
         </label>
-        <input class="search-box" placeholder="Search player..." oninput="filterTableSearch('tblBatStats',this.value)">
+        <input class="search-box" placeholder="Find a player" oninput="filterTableSearch('tblBatStats',this.value)">
       </div>
     </div>
     <div class="table-card"><div class="table-wrap"><table id="tblBatStats"><thead><tr>
@@ -1118,9 +1184,9 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
     </tr></thead><tbody></tbody></table></div></div>
   </div>
   <div id="batting-innings" class="sub-page">
-    <div class="table-header" style="padding:0 0 12px">
-      <span class="table-title">All Innings</span>
-      <input class="search-box" placeholder="Search player..." oninput="filterTableSearch('tblBatInnings',this.value)">
+    <div class="table-header tbl-top">
+      <span class="table-title">Every innings</span>
+      <input class="search-box" placeholder="Find a player" oninput="filterTableSearch('tblBatInnings',this.value)">
     </div>
     <div class="table-card"><div class="table-wrap"><table id="tblBatInnings"><thead><tr>
       <th onclick="sortTable('tblBatInnings',0)">Date</th><th onclick="sortTable('tblBatInnings',1)">XI</th>
@@ -1133,23 +1199,23 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   </div>
   <div id="batting-charts" class="sub-page">
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Top 10 Run Scorers</div><div class="chart-wrap"><canvas id="chartBatRuns"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Top 10 Batting Averages (min 10 innings)</div><div class="chart-wrap"><canvas id="chartBatAvg"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Dismissal Types</div><div class="chart-wrap"><canvas id="chartDismissals"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Top Strike Rates (min 10 innings)</div><div class="chart-wrap"><canvas id="chartBatSR"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Most runs</div><div class="chart-wrap"><canvas id="chartBatRuns"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Best averages <small>10+ innings</small></div><div class="chart-wrap"><canvas id="chartBatAvg"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">How we get out</div><div id="batRing"></div></div>
+      <div class="chart-card"><div class="chart-title">Best strike rates <small>10+ innings</small></div><div class="chart-wrap"><canvas id="chartBatSR"></canvas></div></div>
     </div>
   </div>
 
   <!-- BY POSITION -->
   <div id="batting-positions" class="sub-page">
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Average Runs by Batting Position <span style="font-weight:400;color:var(--muted);font-size:.75rem">— click a bar to filter the table</span></div><div class="chart-wrap" style="height:240px"><canvas id="chartPosAvg" style="cursor:pointer"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Duck % by Position</div><div class="chart-wrap" style="height:240px"><canvas id="chartPosDuck"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Average by position <small>tap one to filter the table</small></div><div class="chart-wrap"><canvas id="chartPosAvg"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Out for a duck, by position</div><div class="chart-wrap"><canvas id="chartPosDuck"></canvas></div></div>
     </div>
     <div class="table-card">
       <div class="table-header">
-        <span class="table-title" id="posBatTableTitle">Top Performers by Batting Position (min 5 innings)</span>
-        <input class="search-box" placeholder="Search player..." oninput="filterTableSearch('tblPosBat',this.value)">
+        <span class="table-title" id="posBatTableTitle">Best at each position, 5+ innings</span>
+        <input class="search-box" placeholder="Find a player" oninput="filterTableSearch('tblPosBat',this.value)">
       </div>
       <div id="posBatFilterBar" style="display:none;padding:0 0 10px;font-size:0.78rem;color:var(--muted);align-items:center;gap:8px;">
         Showing position <strong id="posBatFilterLabel" style="color:var(--text)"></strong>
@@ -1183,24 +1249,22 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <div data-gap></div>
   <div id="st-bowl" class="st"></div>
   <details class="tr-more"><summary>Full bowling stats</summary>
-  <div id="bowl-tiles"></div>
   <div class="tabs">
-    <button class="tab active" onclick="showTab('bowling','stats',this)">Player Stats</button>
-    <button class="tab" onclick="showTab('bowling','spells',this)">Spell Log</button>
-    <button class="tab" onclick="showTab('bowling','charts',this)">Charts</button>
-    <button class="tab" onclick="showTab('bowling','winspells',this)">Match-Winning Spells</button>
+    <button class="tab active" onclick="showTab('bowling','stats',this)">Players</button>
+    <button class="tab" onclick="showTab('bowling','spells',this)">Spells</button>
+    <button class="tab" onclick="showTab('bowling','charts',this)">Top 10s</button>
+    <button class="tab" onclick="showTab('bowling','winspells',this)">In wins</button>
     <button class="tab" onclick="showTab('bowling','partnerships',this)">Partnerships</button>
-    <button class="tab" onclick="showTab('bowling','extras',this)">Wides & No Balls</button>
-    <button class="tab" onclick="showTab('bowling','victims',this);renderBowlVictims()">Wickets & Victims</button>
+    <button class="tab" onclick="showTab('bowling','extras',this)">Wides and no-balls</button>
+    <button class="tab" onclick="showTab('bowling','victims',this);renderBowlVictims()">Who we get out</button>
   </div>
   <div id="bowling-stats" class="sub-page active">
-    <div class="table-header" style="padding:0 0 12px;flex-wrap:wrap;gap:8px">
-      <span class="table-title">Bowling Aggregates</span>
-      <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
-        <label style="font-size:0.78rem;color:var(--muted);display:flex;align-items:center;gap:6px">Min Wickets
-          <input id="bowlMinWickets" type="number" min="0" value="0" oninput="renderBowlStats()" style="width:60px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:5px 8px;font-size:0.82rem">
+    <div class="table-header tbl-top">
+      <span class="table-title">Every bowler</span>
+      <div class="tbl-tools">
+        <label class="tbl-min">Min wickets <input id="bowlMinWickets" type="number" min="0" value="0" oninput="renderBowlStats()">
         </label>
-        <input class="search-box" placeholder="Search player..." oninput="filterTableSearch('tblBowlStats',this.value)">
+        <input class="search-box" placeholder="Find a player" oninput="filterTableSearch('tblBowlStats',this.value)">
       </div>
     </div>
     <div class="table-card"><div class="table-wrap"><table id="tblBowlStats"><thead><tr>
@@ -1213,9 +1277,9 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
     </tr></thead><tbody></tbody></table></div></div>
   </div>
   <div id="bowling-spells" class="sub-page">
-    <div class="table-header" style="padding:0 0 12px">
-      <span class="table-title">All Spells</span>
-      <input class="search-box" placeholder="Search player..." oninput="filterTableSearch('tblBowlSpells',this.value)">
+    <div class="table-header tbl-top">
+      <span class="table-title">Every spell</span>
+      <input class="search-box" placeholder="Find a player" oninput="filterTableSearch('tblBowlSpells',this.value)">
     </div>
     <div class="table-card"><div class="table-wrap"><table id="tblBowlSpells"><thead><tr>
       <th onclick="sortTable('tblBowlSpells',0)">Date</th><th onclick="sortTable('tblBowlSpells',1)">XI</th>
@@ -1227,21 +1291,21 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   </div>
   <div id="bowling-charts" class="sub-page">
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Top Wicket Takers</div><div class="chart-wrap"><canvas id="chartBowlWkts"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Best Bowling Averages (min 10 wkts)</div><div class="chart-wrap"><canvas id="chartBowlAvg"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Best Economy Rates (min 20 overs)</div><div class="chart-wrap"><canvas id="chartBowlEcon"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Dismissal Types</div><div class="chart-wrap"><canvas id="chartBowlDismissals"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Most wickets</div><div class="chart-wrap"><canvas id="chartBowlWkts"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Best bowling averages <small>10+ wickets</small></div><div class="chart-wrap"><canvas id="chartBowlAvg"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Best economy <small>20+ overs</small></div><div class="chart-wrap"><canvas id="chartBowlEcon"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">How our wickets come</div><div id="bowlRing"></div></div>
     </div>
   </div>
 
   <!-- MATCH-WINNING SPELLS -->
   <div id="bowling-winspells" class="sub-page">
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Economy Rate — Wins vs Losses</div><div class="chart-wrap"><canvas id="chartBowlWinEcon"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Wickets in Wins vs Losses</div><div class="chart-wrap"><canvas id="chartBowlWinWkts"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Economy in wins and defeats</div><div class="chart-wrap"><canvas id="chartBowlWinEcon"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Wickets a game in wins and defeats</div><div class="chart-wrap"><canvas id="chartBowlWinWkts"></canvas></div></div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Best Spells in Winning Matches (min 2 wickets)</span></div>
+      <div class="table-header"><span class="table-title">Best spells in wins</span></div>
       <div class="table-wrap"><table id="tblWinSpells"><thead><tr>
         <th onclick="sortTable('tblWinSpells',0)">Date</th>
         <th onclick="sortTable('tblWinSpells',1)">Bowler</th>
@@ -1258,18 +1322,18 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <!-- BOWLING PARTNERSHIPS -->
   <div id="bowling-partnerships" class="sub-page">
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Top Bowling Pairs by Wickets Together</div><div class="chart-wrap" style="height:260px"><canvas id="chartBowlPairs"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Top Bowling Pairs by Win Rate</div><div class="chart-wrap" style="height:260px"><canvas id="chartBowlPairsWin"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Pairs with most wickets</div><div class="chart-wrap"><canvas id="chartBowlPairs"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Pairs with the best win rate</div><div class="chart-wrap"><canvas id="chartBowlPairsWin"></canvas></div></div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Bowling Partnerships (pairs who bowled in the same match)</span></div>
+      <div class="table-header"><span class="table-title">Pairs who bowled in the same game</span></div>
       <div class="table-wrap"><table id="tblBowlPairs"><thead><tr>
         <th onclick="sortTable('tblBowlPairs',0)">Partnership</th>
-        <th onclick="sortTable('tblBowlPairs',1)">Matches Together</th>
-        <th onclick="sortTable('tblBowlPairs',2)">Combined Wkts</th>
-        <th onclick="sortTable('tblBowlPairs',3)">Wins</th>
+        <th onclick="sortTable('tblBowlPairs',1)">Games</th>
+        <th onclick="sortTable('tblBowlPairs',2)">Wkts</th>
+        <th onclick="sortTable('tblBowlPairs',3)">Won</th>
         <th onclick="sortTable('tblBowlPairs',4)">Win%</th>
-        <th onclick="sortTable('tblBowlPairs',5)">Avg Wkts/Match</th>
+        <th onclick="sortTable('tblBowlPairs',5)">Wkts a game</th>
       </tr></thead><tbody></tbody></table></div>
     </div>
   </div>
@@ -1280,11 +1344,11 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <!-- WIDES & NO BALLS -->
   <div id="bowling-extras" class="sub-page">
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Wides per Over (min 20 recorded overs)</div><div class="chart-wrap" style="height:260px"><canvas id="chartWides"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">No Balls per Over (min 20 recorded overs)</div><div class="chart-wrap" style="height:260px"><canvas id="chartNoBalls"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Fewest wides an over <small>20+ overs</small></div><div class="chart-wrap"><canvas id="chartWides"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Fewest no-balls an over <small>20+ overs</small></div><div class="chart-wrap"><canvas id="chartNoBalls"></canvas></div></div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Extras Breakdown per Bowler</span><span style="font-size:0.75rem;color:var(--muted)">Only games where wides and no-balls were recorded on the scorecard</span></div>
+      <div class="table-header"><span class="table-title">Wides and no-balls</span><span style="font-size:0.75rem;color:var(--muted)">Only games where wides and no-balls were recorded on the scorecard</span></div>
       <div class="table-wrap"><table id="tblExtras"><thead><tr>
         <th onclick="sortTable('tblExtras',0)">Bowler</th>
         <th onclick="sortTable('tblExtras',1)">Overs</th>
@@ -1307,18 +1371,18 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <div id="st-field" class="st"></div>
   <details class="tr-more"><summary>Charts and full tables</summary>
   <div class="charts-grid">
-    <div class="chart-card"><div class="chart-title">Top Fielders (Catches + Run Outs)</div><div class="chart-wrap"><canvas id="chartFielders"></canvas></div></div>
-    <div class="chart-card"><div class="chart-title">Wicketkeepers (Catches + Stumpings)</div><div class="chart-wrap"><canvas id="chartKeepers"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">Catches and run outs</div><div class="chart-wrap"><canvas id="chartFielders"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">Wicketkeepers</div><div class="chart-wrap"><canvas id="chartKeepers"></canvas></div></div>
   </div>
   <div class="table-card">
-    <div class="table-header"><span class="table-title">Fielding Dismissals</span><input class="search-box" placeholder="Search..." oninput="filterTableSearch('tblFielding',this.value)"></div>
+    <div class="table-header"><span class="table-title">Every fielder</span><input class="search-box" placeholder="Find a player" oninput="filterTableSearch('tblFielding',this.value)"></div>
     <div class="table-wrap"><table id="tblFielding"><thead><tr>
-      <th onclick="sortTable('tblFielding',0)">Player</th><th onclick="sortTable('tblFielding',1)">Catches in the field</th>
+      <th onclick="sortTable('tblFielding',0)">Player</th><th onclick="sortTable('tblFielding',1)">Catches</th>
       <th onclick="sortTable('tblFielding',2)">Run Outs</th><th onclick="sortTable('tblFielding',3)">Total</th>
     </tr></thead><tbody></tbody></table></div>
   </div>
   <div class="table-card" style="margin-top:16px">
-    <div class="table-header"><span class="table-title">Wicketkeeping</span></div>
+    <div class="table-header"><span class="table-title">Every wicketkeeper</span></div>
     <div class="table-wrap"><table id="tblKeeping"><thead><tr>
       <th onclick="sortTable('tblKeeping',0)">Player</th><th onclick="sortTable('tblKeeping',1)">Catches</th>
       <th onclick="sortTable('tblKeeping',2)">Stumpings</th><th onclick="sortTable('tblKeeping',3)">Total</th>
@@ -1360,9 +1424,8 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
 <div id="page-profiles" class="page">
   <header class="pg-head"><h1>Player Profiles</h1><p>Pick a player for their full record: career, seasons, best performances, partners and rivals.</p></header>
   <div style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-    <label style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;">Select Player</label>
-    <select id="profileSelect" aria-label="Player" onchange="renderProfile()" style="font-size:0.95rem;padding:8px 16px;min-width:220px;">
-      <option value="">Choose a player...</option>
+    <select id="profileSelect" class="st-sel" aria-label="Player" onchange="renderProfile()">
+      <option value="">Choose a player…</option>
     </select>
   </div>
   <div id="profile-content"></div>
@@ -1395,11 +1458,11 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
     <div id="tr-chase" class="st tr"></div>
     <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Win Rate by Target Band</div><div class="chart-wrap"><canvas id="chartChaseWR"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Matches Played by Target Band</div><div class="chart-wrap"><canvas id="chartChasePlayed"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Win rate by target</div><div class="chart-wrap"><canvas id="chartChaseWR"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Games by target</div><div class="chart-wrap"><canvas id="chartChasePlayed"></canvas></div></div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Chasing Record by Target Band <span class="table-hint">— click a band to see its games</span></span></div>
+      <div class="table-header"><span class="table-title">By target <small class="table-hint">tap one to see its games</small></span></div>
       <div class="table-wrap"><table id="tblChaseBands"><thead><tr>
         <th onclick="sortTable('tblChaseBands',0)">Target Band</th>
         <th onclick="sortTable('tblChaseBands',1)">Played</th>
@@ -1423,7 +1486,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
       </div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Best Successful Chases</span></div>
+      <div class="table-header"><span class="table-title">Biggest chases</span></div>
       <div class="table-wrap"><table id="tblBestChases" data-limit="10"><thead><tr>
         <th onclick="sortTable('tblBestChases',0)">Date</th>
         <th onclick="sortTable('tblBestChases',1)">XI</th>
@@ -1436,7 +1499,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
       </tr></thead><tbody></tbody></table></div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Near Misses — Closest Failed Chases</span></div>
+      <div class="table-header"><span class="table-title">Closest we came</span></div>
       <div class="table-wrap"><table id="tblFailedChases" data-limit="10"><thead><tr>
         <th onclick="sortTable('tblFailedChases',0)">Date</th>
         <th onclick="sortTable('tblFailedChases',1)">XI</th>
@@ -1458,11 +1521,11 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
     <div id="tr-def" class="st tr"></div>
     <details class="tr-more"><summary>Charts and full tables</summary>
     <div class="charts-grid">
-      <div class="chart-card"><div class="chart-title">Win Rate by Score Posted</div><div class="chart-wrap"><canvas id="chartDefWR"></canvas></div></div>
-      <div class="chart-card"><div class="chart-title">Matches by Score Band</div><div class="chart-wrap"><canvas id="chartDefPlayed"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Win rate by our total</div><div class="chart-wrap"><canvas id="chartDefWR"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Games by our total</div><div class="chart-wrap"><canvas id="chartDefPlayed"></canvas></div></div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Defending Record by Score Band <span class="table-hint">— click a band to see its games</span></span></div>
+      <div class="table-header"><span class="table-title">By our total <small class="table-hint">tap one to see its games</small></span></div>
       <div class="table-wrap"><table id="tblDefBands"><thead><tr>
         <th onclick="sortTable('tblDefBands',0)">Score Band</th>
         <th onclick="sortTable('tblDefBands',1)">Played</th>
@@ -1486,7 +1549,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
       </div>
     </div>
     <div class="table-card">
-      <div class="table-header"><span class="table-title">Best Defences — Lowest Totals Successfully Defended</span></div>
+      <div class="table-header"><span class="table-title">Lowest totals defended</span></div>
       <div class="table-wrap"><table id="tblBestDef" data-limit="10"><thead><tr>
         <th onclick="sortTable('tblBestDef',0)">Date</th>
         <th onclick="sortTable('tblBestDef',1)">XI</th>
@@ -1500,7 +1563,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
       </tr></thead><tbody></tbody></table></div>
     </div>
     <div class="table-card" style="margin-top:16px">
-      <div class="table-header"><span class="table-title">Scores That Weren't Enough — Highest Scores That Still Lost</span></div>
+      <div class="table-header"><span class="table-title">Highest totals that lost</span></div>
       <div class="table-wrap"><table id="tblDefLost" data-limit="10"><thead><tr>
         <th onclick="sortTable('tblDefLost',0)">Date</th>
         <th onclick="sortTable('tblDefLost',1)">XI</th>
@@ -1588,7 +1651,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
 <div id="page-network" class="page">
   <header class="pg-head"><h1>Club Network</h1><p>Who has played with whom. Each dot is a player and each line a partnership in the same XI. Tap anyone to see their most regular teammates.</p></header>
   <div id="nw-filters" class="fx-filters"></div>
-  <div class="nw-wrap"><div id="nw-svg" class="nw-svg"></div><div id="nw-side" class="nw-side"></div></div>
+  <div class="nw-wrap"><div id="nw-svg" class="nw-svg"></div><div id="nw-side" class="nw-side st-card"></div></div>
 </div>
 <div id="page-streaks" class="page">
   <header class="pg-head"><h1>Club Records</h1><p>The club’s longest winning and losing runs, the players who never miss a weekend, and the runs of form still going.</p></header>
@@ -1616,7 +1679,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <div id="awards-potm" class="sub-page">
     <div id="awards-potmcal" class="st"></div>
     <!-- Month detail panel -->
-    <div id="potm-detail-panel" style="display:none;margin-bottom:20px">
+    <div id="potm-detail-panel" class="tr-more" style="display:none;margin-bottom:20px">
       <div class="table-card">
         <div class="table-header" style="display:flex;justify-content:space-between;align-items:center">
           <span class="table-title" id="potm-detail-title" style="font-size:1rem;color:var(--text)"></span>
@@ -1625,13 +1688,13 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
         <div class="kpi-row" id="potm-detail-kpis" style="padding:14px 18px 0"></div>
         <div style="padding:16px;display:flex;flex-direction:column;gap:16px">
           <div>
-            <div class="chart-title" style="margin-bottom:8px">Batting — that month</div>
+            <div class="chart-title" style="margin-bottom:8px">Batting</div>
             <div class="table-wrap" style="-webkit-overflow-scrolling:touch"><table id="potm-detail-bat"><thead><tr>
               <th>Player</th><th>Inn</th><th>Runs</th><th>Avg</th><th>HS</th>
             </tr></thead><tbody></tbody></table></div>
           </div>
           <div>
-            <div class="chart-title" style="margin-bottom:8px">Bowling — that month</div>
+            <div class="chart-title" style="margin-bottom:8px">Bowling</div>
             <div class="table-wrap" style="-webkit-overflow-scrolling:touch"><table id="potm-detail-bowl"><thead><tr>
               <th>Player</th><th>Wkts</th><th>Overs</th><th>Avg</th><th>Econ</th>
             </tr></thead><tbody></tbody></table></div>
@@ -1640,7 +1703,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
       </div>
     </div>
     <!-- Winner cards -->
-    <div id="potm-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:4px;"></div>
+    <div id="potm-cards"></div>
   </div>
 
 
@@ -1669,7 +1732,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
         <div class="table-title">Set in the last 90 days</div>
         <div id="recent-records-count" style="font-size:0.78rem;color:var(--muted)"></div>
       </div>
-      <div id="recent-records-grid" style="max-height:560px;overflow-y:auto;padding:4px 16px 14px"></div>
+      <div id="recent-records-grid" class="ml"></div>
     </div>
   </div>
 
@@ -1677,9 +1740,9 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <div class="section-header">Milestones</div>
   <div class="table-card">
     <div class="table-header">
-      <div class="table-title">50s, 100s &amp; 5-Wicket Hauls</div>
+      <div class="table-title">Fifties, hundreds and five-wicket hauls</div>
     </div>
-    <div id="milestone-timeline" style="max-height:520px;overflow-y:auto;padding:4px 16px 16px"></div>
+    <div id="milestone-timeline" class="ml"></div>
   </div>
   </details>
 </div>

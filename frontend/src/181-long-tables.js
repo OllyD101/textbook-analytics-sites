@@ -45,7 +45,7 @@ function applyTableLimit(tableId) {
   const rows = Array.from(tbody.querySelectorAll('tr:not(.show-more-row)'));
   const kept = _tblRest[tableId] ? _tblRest[tableId].length : 0;
   rows.forEach((r, i) => r.style.display = i < shown ? '' : 'none');
-  meMarkTable(tbody);
+  meMarkTable(tbody); tblFaces(tbody.closest('table'));
   const existing = tbody.querySelector('.show-more-row');
   if(existing) existing.remove();
   if(rows.length + kept > shown) {
@@ -55,7 +55,7 @@ function applyTableLimit(tableId) {
     tr.className = 'show-more-row';
     const btn = document.createElement('button');
     btn.className = 'show-more-btn';
-    btn.textContent = 'Show ' + Math.min(remaining, step) + ' more of ' + remaining + ' remaining ▼';
+    btn.textContent = 'Show ' + Math.min(remaining, step) + ' more (' + remaining.toLocaleString('en-GB') + ' left)';
     btn.addEventListener('click', function() { showMoreRows(tableId); });
     const td = document.createElement('td');
     td.colSpan = cols;

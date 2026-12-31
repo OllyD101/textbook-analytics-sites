@@ -22,10 +22,10 @@ function foldChartGrids() {
 document.addEventListener('toggle', function(e) {
   var d = e.target; if (!d.classList || !/chart-fold|tr-more/.test(d.className)) return;
   var cs = d.querySelectorAll('canvas');
-  if (d.classList.contains('tr-more')) { if (d.open) { try { layoutChartGrids(); } catch (err) {} cs.forEach(function(c) { var ch = window.Chart && Chart.getChart(c); if (ch) ch.resize(); }); } return; }
+  if (d.classList.contains('tr-more')) { if (d.open) { try { layoutChartGrids(); } catch (err) {} } return; }
   d.querySelector('summary').textContent = (d.open ? 'Charts' : 'Show charts') + ' (' + cs.length + ')';
   try { localStorage.setItem(_CHARTS_KEY, d.open ? '1' : '0'); } catch (err) {}
-  if (d.open) { try { layoutChartGrids(); } catch (err) {} cs.forEach(function(c) { var ch = window.Chart && Chart.getChart(c); if (ch) ch.resize(); }); }
+  if (d.open) { try { layoutChartGrids(); } catch (err) {} }
 }, true);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', foldChartGrids); else foldChartGrids();
 try { if (matchMedia('(max-width:768px)').matches) document.getElementById('hdrAsk').placeholder = 'Ask anything\u2026'; } catch (e) {}

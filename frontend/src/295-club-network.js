@@ -111,11 +111,11 @@ function nwDraw() {
     Object.keys(G.pairs).forEach(function(k) { var ab = k.split('\u0001'); if (ab[0] === me.p) mates.push({ p: ab[1], n: G.pairs[k] }); else if (ab[1] === me.p) mates.push({ p: ab[0], n: G.pairs[k] }); });
     mates.sort(function(a, b) { return b.n - a.n || a.p.localeCompare(b.p); });
     side.innerHTML = '<div class="nw-head">' + _hbFace(me.p, 'lg') + '<div><div class="nw-name">' + sdLink(me.p) + '</div><div class="fx-note">' + me.g + ' games · played with ' + mates.length + ' teammates</div></div></div>' +
-      '<div class="wx-sub">Most games together</div><ol class="nw-list">' + mates.slice(0, 12).map(function(m) { return '<li><a href="#" onclick="NW.sel=' + _esc(JSON.stringify(m.p)) + ';nwDraw();return false">' + _esc(m.p) + '</a><b>' + m.n + '</b></li>'; }).join('') + '</ol>' +
+      '<h3 class="nw-h">Most games together</h3><ol class="nw-list">' + mates.slice(0, 12).map(function(m) { return '<li>' + _stFace(m.p) + '<a href="#" onclick="NW.sel=' + _esc(JSON.stringify(m.p)) + ';nwDraw();return false">' + _esc(m.p) + '</a><b>' + m.n + '</b></li>'; }).join('') + '</ol>' +
       '<button class="nw-clear" onclick="NW.sel=null;nwDraw()">Show the whole club</button>' + key;
   } else {
     var top = Object.keys(G.pairs).map(function(k) { return { ab: k.split('\u0001'), n: G.pairs[k] }; }).sort(function(a, b) { return b.n - a.n; }).slice(0, 10);
-    side.innerHTML = '<div class="wx-sub" style="margin-top:0">Most games together</div><ol class="nw-list">' + top.map(function(t) { return '<li><span>' + sdLink(t.ab[0]) + ' & ' + sdLink(t.ab[1]) + '</span><b>' + t.n + '</b></li>'; }).join('') + '</ol>' +
+    side.innerHTML = '<h3>Most games together</h3><ol class="nw-list">' + top.map(function(t) { return '<li><span class="sqx-pair">' + _stFace(t.ab[0]) + _stFace(t.ab[1]) + '</span><span>' + sdLink(t.ab[0]) + ' & ' + sdLink(t.ab[1]) + '</span><b>' + t.n + '</b></li>'; }).join('') + '</ol>' +
       '<p class="fx-note">' + G.nodes.length + ' players, ' + G.edges.length + ' lines.</p>' + key;
   }
 }

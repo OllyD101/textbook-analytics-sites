@@ -23,7 +23,7 @@ function showLeaderboard(title, subtitle, rows) {
   document.getElementById('lb-body').innerHTML = (rows && rows.length) ?
     '<table class="lb-table"><tbody>' + rows.map(function(r, i) {
       return '<tr' + (i === 0 ? ' class="lb-first"' : '') + '><td class="lb-rank">' + (i + 1) + '</td>' +
-        '<td>' + (r.noLink ? '<span style="font-weight:600">' + safe(r.player) + '</span>'
+        '<td class="lb-f">' + (r.noLink || clubPlayers().indexOf(r.player) < 0 ? '' : _stFace(r.player, i ? '' : 'gold')) + '</td><td>' + (r.noLink ? '<span style="font-weight:600">' + safe(r.player) + '</span>'
                            : '<a href="#" class="lb-player" data-player="' + safe(r.player) + '">' + safe(r.player) + '</a>') +
         (r.detail ? '<div class="lb-detail">' + safe(r.detail) + '</div>' : '') + '</td>' +
         '<td class="lb-val">' + safe(r.value) + '</td></tr>';
@@ -48,7 +48,7 @@ function openRecentRecordBoard(i) {
 }
 function openSeasonAwardBoard(i) {
   var a = (window._seasonAwardsData || [])[i]; if (!a) return;
-  showLeaderboard(a.label + ' \u2014 ' + a.boardYear, a.boardNote || 'Top 10 this season', _boardRows(a));
+  showLeaderboard(a.label + ', ' + a.boardYear, a.boardNote || 'Top 10 this season', _boardRows(a));
 }
 
 

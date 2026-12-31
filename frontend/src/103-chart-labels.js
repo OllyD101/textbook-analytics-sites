@@ -39,7 +39,7 @@ function chartName(fullName) {
 }
 
 function chartNames(names) {
-  return names.map(chartName);
+  const short = names.map(chartName); short.full = names; return short;   // full: for the rows in 122-bar-lists.js
 }
 
 

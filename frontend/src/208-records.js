@@ -6,6 +6,7 @@ var _REC_SORTED = new WeakMap();   // records page: date-sorted copies of each l
 // MILESTONE TIMELINE — 50s, 100s, 5-wicket hauls, chronological
 // ============================================================
 
+var ML_SHARE = '<path d="M12 15V4M8 7.5 12 4l4 3.5M5 12v7h14v-7"/>';
 function renderMilestoneTimeline() {
   var container = document.getElementById('milestone-timeline');
   if (!container) return;
@@ -17,7 +18,7 @@ function renderMilestoneTimeline() {
     milestones.push({
       date: r.Date, team: r.Team, opponent: r.Opponent, player: r.Batter,
       type: r.Runs >= 100 ? 'century' : 'fifty',
-      label: r.Runs >= 100 ? 'Century' : 'Half-Century',
+      label: r.Runs >= 100 ? 'Hundred' : 'Fifty',
       detail: r.Runs + (wasNotOut(r) ? '*' : '') + ' runs off ' + (r.Balls || '—') + ' balls',
       sortVal: r.Runs
     });
@@ -28,7 +29,7 @@ function renderMilestoneTimeline() {
     milestones.push({
       date: r.Date, team: r.Team, opponent: r.Opponent, player: r.Bowler,
       type: 'fiver',
-      label: '5-Wicket Haul',
+      label: 'Five-wicket haul',
       detail: r.Wickets + '/' + (r.Runs || 0) + ' off ' + (r.Overs || '—') + ' overs',
       sortVal: r.Wickets
     });
@@ -40,28 +41,16 @@ function renderMilestoneTimeline() {
   milestones.sort(function(a, b) { return b.date.localeCompare(a.date) || (b.sortVal - a.sortVal); });
 
   if (milestones.length === 0) {
-    container.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);font-size:0.85rem">No milestones in this period.</div>';
+    container.innerHTML = '<div class="st-none">Nothing for these filters.</div>';
     return;
   }
 
   window._milestoneTimelineData = milestones;
 
-  var typeColor = { century: 'var(--accent2)', fifty: 'var(--green)', fiver: 'var(--purple)' };
-
   container.innerHTML = milestones.map(function(m, idx) {
-    return '<div style="display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--border)">' +
-      '<div style="flex-shrink:0;width:3px;align-self:stretch;border-radius:2px;background:' + typeColor[m.type] + '"></div>' +
-      '<div style="flex:1;min-width:0">' +
-        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
-          '<a class="player-link" href="#" data-player="' + _esc(m.player) + '" style="color:var(--text);font-weight:600;text-decoration:none;font-size:0.88rem">' + _esc(m.player) + '</a>' +
-          '<span class="badge badge-' + xiClass(m.team) + '" style="font-size:.75rem">' + m.team + '</span>' +
-          '<span style="font-size:.75rem;color:' + typeColor[m.type] + ';font-weight:600">' + m.label + '</span>' +
-        '</div>' +
-        '<div style="font-size:0.78rem;color:var(--muted);margin-top:2px">' + m.detail + ' vs ' + m.opponent + '</div>' +
-      '</div>' +
-      '<button onclick="shareMilestoneCard(\'timeline\',' + idx + ')" title="Share as image" style="flex-shrink:0;background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;min-height:36px;padding:4px 14px;cursor:pointer;font-size:.75rem;font-weight:600">Share</button>' +
-      '<div style="font-size:.75rem;color:var(--muted);flex-shrink:0;text-align:right">' + m.date + '</div>' +
-    '</div>';
+    return '<div class="ml-r">' + _stFace(m.player) + '<div class="st-nm"><b><a class="player-link" href="#" data-player="' + _esc(m.player) + '">' + _esc(m.player) + '</a></b><small>' + m.label + ' · <span class="st-xi x' + m.team + '">' + m.team + ' XI</span> v ' + _esc(_stShort(m.opponent)) + ' · ' + m.date + '</small></div>' +
+      '<div class="ml-v"><b class="st-v">' + m.detail.split(' ')[0] + '</b>' + (/—/.test(m.detail) ? '' : '<small>' + m.detail.replace(/^\S+ (runs )?/, '') + '</small>') + '</div>' +
+      '<button type="button" class="ml-s" onclick="shareMilestoneCard(\'timeline\',' + idx + ')" aria-label="Share ' + _esc(m.player) + '’s ' + m.label.toLowerCase() + '">' + _stIco(ML_SHARE, 16) + '</button></div>';
   }).join('');
 
   container.onclick = function(e) {
@@ -546,14 +535,11 @@ function renderRecords() {
   })();
 
   window._clubRecords = records;
-  document.getElementById('records-grid').innerHTML = records.map((r, i) => `
-    <div class="kpi ${r.colour} lb-clickable" style="padding:16px 18px;" role="button" tabindex="0" title="View top 10" onclick="openClubRecordBoard(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openClubRecordBoard(${i});}">
-      <div class="kpi-label">${r.label}</div>
-      <div class="kpi-val" style="font-size:1.9rem;">${r.value}</div>
-      <div style="font-size:0.85rem;font-weight:600;color:var(--text);margin-top:4px;">${r.who}</div>
-      <div style="font-size:.75rem;color:var(--muted);margin-top:2px;">${r.detail}</div>
-    </div>
-  `).join('');
+  document.getElementById('records-grid').innerHTML = records.map((r, i) => {
+    const lone = clubPlayers().includes(r.who);   // one player's record shows his face
+    return `<button type="button" class="st-rec" title="View top 10" onclick="openClubRecordBoard(${i})"><span class="st-rec-t"><small>${r.label}</small></span><b class="st-big">${r.value}</b>
+      <span class="st-rec-w">${lone ? _stFace(r.who) : ''}<span><b>${r.who}</b><small>${r.detail}</small></span></span></button>`;
+  }).join('');
 
 }
 
