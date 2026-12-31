@@ -47,6 +47,14 @@
   "elements": 180,
   "sha1": "16cae9242102"
  },
+ "coaching": {
+  "active": true,
+  "buttons": 11,
+  "canvases": 0,
+  "chars": 182,
+  "elements": 28,
+  "sha1": "bc9680a8cbbe"
+ },
  "compare": {
   "active": true,
   "buttons": 12,
@@ -198,13 +206,5 @@
   "chars": 1771,
   "elements": 224,
   "sha1": "d104240702c7"
- },
- "workon": {
-  "active": true,
-  "buttons": 10,
-  "canvases": 0,
-  "chars": 172,
-  "elements": 25,
-  "sha1": "249f3a66c930"
  }
 }
