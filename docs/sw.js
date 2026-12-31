@@ -13,7 +13,7 @@ const DATA = ['data.json', 'data-detail.json', 'league.json', 'players/index.jso
 const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/fonts.css', 'fonts/inter-latin-wght-normal.woff2', 'fonts/barlow-condensed-latin-800-normal.woff2', 'data.json', 'league.json', 'players/index.json'];
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(f => c.add(f).catch(() => {}))).then(() => c.match(new URL('index.html', self.location.origin + '/').href)).then(page => page && page.text().then(t => withApp(c, t)))).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(f => first(c, f).catch(() => {}))).then(() => c.match(new URL('index.html', self.location.origin + '/').href)).then(page => page && page.text().then(t => withApp(c, t)))).catch(() => {}));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -42,6 +42,15 @@ function save(url, res) {
   if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => keep(c, url, copy)); }
   return res;
 }
+// For some minutes after an update some of GitHub's servers still give the old files: never swap a newer copy for one of those
+function older(res, hit) {
+  const at = r => Date.parse(r.headers.get('last-modified') || '');
+  return !!hit && at(res) < at(hit);
+}
+async function first(c, f) {
+  const href = new URL(f, self.location.origin + '/').href, res = await fetch(href, { cache: 'no-cache' });
+  if (res.ok && !older(res, await c.match(href))) await c.put(new Request(href), res);
+}
 // The saved copy, if the network hasn't answered within `wait`. Tells the page if what it was shown turns out to be old.
 function savedFirst(e, url, wait) {
   const at = new URL(url.pathname === '/' ? '/index.html' : url.pathname, url.origin);
@@ -51,16 +60,15 @@ function savedFirst(e, url, wait) {
   const use = hit => { usedSaved = true; return hit.clone(); };
   e.respondWith(saved.then(hit => {
     if (!hit) return newest.then(res => res.clone());
-    const net = newest.then(res => res.ok ? res.clone() : use(hit)).catch(() => use(hit));
+    const net = newest.then(res => res.ok && !older(res, hit) ? res.clone() : use(hit)).catch(() => use(hit));
     return wait ? Promise.race([net, sleep(wait).then(() => use(hit))]) : use(hit);
   }));
   e.waitUntil(Promise.all([saved, newest]).then(async ([hit, res]) => {
-    if (!res.ok) return;
+    if (!res.ok || older(res, hit)) return;
     const now = await res.clone().arrayBuffer(), before = hit && usedSaved ? await hit.clone().arrayBuffer() : null;
     const c = await caches.open(CACHE);
     if (at.pathname === '/index.html') await withApp(c, new TextDecoder().decode(now));   // its second part first, so the two always match
-    await keep(c, at, res);
-    if (!before || same(before, now)) return;
+    if (!await keep(c, at, res) || !before || same(before, now)) return;
     const page = await self.clients.get(e.resultingClientId || e.clientId);
     if (page) page.postMessage({ type: 'newer', file: at.pathname });
   }).catch(() => {}));
@@ -85,7 +93,7 @@ function keep(c, url, res) {
   return c.put(new Request(url.origin + url.pathname), res).then(() => c.keys()).then(keys => {
     const extra = keys.length - MAX_FILES;
     return extra > 0 ? Promise.all(keys.filter(k => !CORE.some(f => k.url.endsWith('/' + f))).slice(0, extra).map(k => c.delete(k))) : null;
-  }).catch(() => {});
+  }).then(() => true, () => false);   // false: not saved (the phone is full, say), so opening it again would show nothing new
 }
 
 // Result alerts: the automation sends one after new results are published (pipeline/notify.py)

@@ -25,7 +25,7 @@ function moreLoad() {
 if (location.search || location.hash) moreLoad(); else setTimeout(moreLoad, 8000);
 (function() {
   var hold = function(e) {
-    if (MORE.ready || !e.isTrusted) return;
+    if (MORE.ready || !e.isTrusted || (e.target.closest && e.target.closest('#newerBar'))) return;
     var t = e.target.closest && e.target.closest('button,summary,select,label,[onclick],[role=button],[data-mc],a'); if (!t && e.type === 'click') return;
     if (e.type === 'click' && t.matches('a') && !t.onclick && !/^(#|javascript)/.test(t.getAttribute('href') || '#')) return;   // a plain link to another page
     if (e.type === 'keydown' && (e.key !== 'Enter' || !e.target.matches('input'))) return;
