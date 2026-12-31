@@ -11,6 +11,8 @@ def test_privacy_page_reads_and_loads_nothing_from_elsewhere(browser, site_url):
     page.goto(f"{site_url}/privacy.html")
     heads = page.evaluate("() => [...document.querySelectorAll('h2')].map(h => h.textContent)")
     assert heads == ["Who runs it", "What the site publishes", "What it keeps about visitors", "Being removed"]
+    assert page.evaluate("() => document.querySelectorAll('a[href=\"mailto:textbookanalytics@outlook.co.uk\"]').length") == 2
+    assert page.evaluate("() => { document.body.style.width = '320px'; return document.body.scrollWidth <= 320; }")
     assert not errors
 
 
