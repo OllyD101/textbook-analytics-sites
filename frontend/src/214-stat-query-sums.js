@@ -278,8 +278,8 @@ function sqPartnershipRows() {
 // Games each player (or player and season, or player and opponent) played under the current filters: batted, did not
 // bat, bowled, fielded, kept, or on an old or abandoned game's team sheet. The same count as the player pages.
 function sqGamesPlayed(groupBy) {
-  const parts = [['batting', getFiltered(CRICKET_DATA.batting), 'Batter'], ['bowling', getFiltered(CRICKET_DATA.bowling), 'Bowler'],
-                 ['fielding', getFiltered(getSqFieldingRows()), 'Fielder'], ['appearances', getFiltered(CRICKET_DATA.appearances || []), 'Player']];
+  const parts = [['batting', CRICKET_DATA.batting, 'Batter'], ['bowling', CRICKET_DATA.bowling, 'Bowler'],
+                 ['fielding', getSqFieldingRows(), 'Fielder'], ['appearances', CRICKET_DATA.appearances || [], 'Player']];
   const games = {};
   parts.forEach(([cat, rows, nameField]) => {
     sqApplyFilters(rows, cat, true).forEach(r => {
@@ -294,8 +294,8 @@ function sqGamesPlayed(groupBy) {
 }
 
 function renderStatQueryGames(measure, groupBy) {
-  const parts = [['batting', getFiltered(CRICKET_DATA.batting), 'Batter'], ['bowling', getFiltered(CRICKET_DATA.bowling), 'Bowler'],
-                 ['fielding', getFiltered(getSqFieldingRows()), 'Fielder'], ['appearances', getFiltered(CRICKET_DATA.appearances || []), 'Player']];
+  const parts = [['batting', CRICKET_DATA.batting, 'Batter'], ['bowling', CRICKET_DATA.bowling, 'Bowler'],
+                 ['fielding', getSqFieldingRows(), 'Fielder'], ['appearances', CRICKET_DATA.appearances || [], 'Player']];
   const agg = {};
   parts.forEach(([cat, rows, nameField]) => {
     sqApplyFilters(rows, cat, true).forEach(r => {
@@ -356,10 +356,10 @@ function runStatQueryLeaderboard(cat) {
   }
 
   const dataMap = {
-    batting: getFiltered(CRICKET_DATA.batting),
-    bowling: getFiltered(CRICKET_DATA.bowling),
-    fielding: getFiltered(getSqFieldingRows()),
-    partnerships: cat === 'partnerships' ? getFiltered(sqPartnershipRows()) : []
+    batting: CRICKET_DATA.batting,
+    bowling: CRICKET_DATA.bowling,
+    fielding: getSqFieldingRows(),
+    partnerships: cat === 'partnerships' ? sqPartnershipRows() : []
   };
   const nameField = {batting:'Batter', bowling:'Bowler', fielding:'Fielder', partnerships:'Pair'}[cat];
 
@@ -505,10 +505,10 @@ function runStatQueryList(cat) {
   window._SQ_LOADING = cat === 'partnerships' && !DETAIL_READY;
   if (window._SQ_LOADING) { window._SQ_LIST = { cat: cat, rows: [] }; if (typeof _loadDetailData === 'function') _loadDetailData(); return; }
   const dataMap = {
-    batting: getFiltered(CRICKET_DATA.batting),
-    bowling: getFiltered(CRICKET_DATA.bowling),
-    fielding: getFiltered(getSqFieldingRows()),
-    partnerships: cat === 'partnerships' ? getFiltered(sqPartnershipRows()) : []
+    batting: CRICKET_DATA.batting,
+    bowling: CRICKET_DATA.bowling,
+    fielding: getSqFieldingRows(),
+    partnerships: cat === 'partnerships' ? sqPartnershipRows() : []
   };
   let rows = sqApplyFilters(dataMap[cat], cat);
 

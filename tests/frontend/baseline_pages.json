@@ -3,9 +3,9 @@
   "active": true,
   "buttons": 474,
   "canvases": 2,
-  "chars": 1088,
-  "elements": 11410,
-  "sha1": "c0fa701425bb"
+  "chars": 986,
+  "elements": 11331,
+  "sha1": "0a2d722851f6"
  },
  "batting": {
   "active": true,
@@ -97,11 +97,11 @@
  },
  "opponents": {
   "active": true,
-  "buttons": 63,
+  "buttons": 62,
   "canvases": 0,
-  "chars": 2910,
-  "elements": 723,
-  "sha1": "4b224cd4cc20"
+  "chars": 2855,
+  "elements": 714,
+  "sha1": "0828e322628f"
  },
  "overview": {
   "active": true,
@@ -115,17 +115,17 @@
   "active": true,
   "buttons": 62,
   "canvases": 0,
-  "chars": 5223,
+  "chars": 5222,
   "elements": 760,
-  "sha1": "173721c0dcf8"
+  "sha1": "23ee4876de73"
  },
  "records": {
   "active": true,
   "buttons": 533,
   "canvases": 0,
-  "chars": 1935,
-  "elements": 5446,
-  "sha1": "5846de498b76"
+  "chars": 1928,
+  "elements": 5424,
+  "sha1": "7db45dbe7323"
  },
  "season": {
   "active": true,
@@ -153,11 +153,11 @@
  },
  "streaks": {
   "active": true,
-  "buttons": 62,
+  "buttons": 58,
   "canvases": 0,
-  "chars": 2843,
-  "elements": 398,
-  "sha1": "6925c89aad3c"
+  "chars": 2840,
+  "elements": 392,
+  "sha1": "20e01071405b"
  },
  "trends": {
   "active": true,
@@ -179,8 +179,8 @@
   "active": true,
   "buttons": 38,
   "canvases": 0,
-  "chars": 2017,
-  "elements": 252,
-  "sha1": "4975b5bc3076"
+  "chars": 1771,
+  "elements": 224,
+  "sha1": "d104240702c7"
  }
 }

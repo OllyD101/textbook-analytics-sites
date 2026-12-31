@@ -42,7 +42,7 @@ def test_old_addresses_still_open_the_right_awards_tab(browser, site_url, old, t
     heard = page.evaluate("(o) => { const s = []; onPageShown(n => s.push(n)); showPage(o); return s; }", old)
     assert heard == ["awards"], "listeners hear the page that's on show, not the old name"
     assert page.evaluate("() => document.querySelector('#page-awards .sub-page.active').id") == f"awards-{tab}"
-    assert page.evaluate("() => document.querySelector('.filters').style.display") == "none"
+    assert page.evaluate("() => document.querySelector('.filters').style.display") != "none", "these tabs follow the shared picker"
     page.evaluate("() => showPage('trends')" if page.locator("#page-trends").count() else "() => showPage('overview')")
     assert not errors
 

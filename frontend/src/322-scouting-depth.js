@@ -44,7 +44,7 @@ function _sdHTML(name, theirXi, y, files, others) {
     var s = lgSideOf(g, f.teams, name, theirXi); if (!s || !theirXi || lgXiOf(f.teams[g[s]])) return s;
     return Object.keys(f.teams).filter(function(id) { return _crestKey(lgClubOf(f.teams[id])) === key; }).length > 1 ? null : s;
   };
-  var recent = files.filter(function(f) { return +f.season >= +y - 1; });
+  var recent = files.filter(function(f) { return +f.season >= +y - 1 && +f.season <= +y; });
   // every game of theirs, newest first, with their side and their innings
   var games = function(fs) {
     var out = [];
@@ -69,7 +69,7 @@ function _sdHTML(name, theirXi, y, files, others) {
       return '<li' + (all ? ' class="all"' : '') + ' title="' + p.n + ' of ' + last3.length + ' · ' + p.runs + ' runs"><span class="sd-n">' + _esc(p.name) + '</span>' +
         (all ? '<i aria-hidden="true">●</i><span class="sr-only"> (played all ' + last3.length + ')</span>' : '') + tag + '</li>';
     }).join('');
-  var xiHTML = '<h4>Likely XI' + (last3.length ? ' <small>from their last ' + (last3.length === 1 ? 'scorecard' : last3.length + ' scorecards') + (last3.length > 1 ? ' · <i class="sd-dotk" aria-hidden="true">●</i> played all ' + last3.length : '') + '</small>' : '') + '</h4>' +
+  var xiHTML = '<h4>' + (String(y) === _lgCur() ? 'Likely XI' : 'Their XI') + (last3.length ? ' <small>from their last ' + (last3.length === 1 ? 'scorecard' : last3.length + ' scorecards') + (last3.length > 1 ? ' · <i class="sd-dotk" aria-hidden="true">●</i> played all ' + last3.length : '') + '</small>' : '') + '</h4>' +
     (xiRows ? '<ol class="sd-xi">' + xiRows + '</ol>' : '<p class="fx-empty">No scorecards of theirs yet.</p>');
 
   // ── danger men: their top three run scorers, and how they get out

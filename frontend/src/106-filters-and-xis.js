@@ -168,6 +168,7 @@ function _filtersChanged() {
 function applyFilters() {
   _filtersChanged();
   _yxFollow(filterYear, filterTeam);
+  if (typeof SC !== 'undefined') SC.xi = '';   // a new choice here beats the XI a Scout link came with
   renderAll();
 }
 

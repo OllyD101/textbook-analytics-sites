@@ -3,17 +3,22 @@
 // ============================================================
 function renderAwards() {
   var motm = getFiltered(CRICKET_DATA.motm);
-  var potm = CRICKET_DATA.potm || [];
+  // Player of the Month is one award for the whole club, so only the year applies to it
+  var potm = (CRICKET_DATA.potm || []).map(function(r) { var m = r.months.filter(function(x) { return yearInFilter(x.slice(-4)); }); return { player: r.player, months: m, wins: m.length }; })
+    .filter(function(r) { return r.wins; }).sort(function(a, b) { return b.wins - a.wins; });
 
   var motmWinners = {};
-  CRICKET_DATA.motm.forEach(function(r){ motmWinners[r.MOTM]=(motmWinners[r.MOTM]||0)+1; });
+  motm.forEach(function(r){ motmWinners[r.MOTM]=(motmWinners[r.MOTM]||0)+1; });
   var topMotm = Object.entries(motmWinners).sort(function(a,b){return b[1]-a[1];})[0];
   var totalPotmAwards = potm.reduce(function(s,r){return s+r.wins;},0);
   var topPotm = potm.length ? potm[0] : null;
   var potmMap = {};
   potm.forEach(function(r){ potmMap[r.player]=r.wins; });
 
-  var seasonWinMap = getPlayerOfSeasonWins();
+  var seasonWinMap = {}, _allWins = getPlayerOfSeasonWins();
+  Object.keys(_allWins).forEach(function(p) { var w = _allWins[p].filter(function(x) { return yearInFilter(x.year) && teamInFilter(x.team); }); if (w.length) seasonWinMap[p] = w; });
+  var span = yxLabel() || 'All time', spanY = yearFilterLabel() || 'All time';
+  [['aw-l-motm', span], ['aw-l-potm', spanY + ' · whole club'], ['aw-l-pos', span + ', by WAR']].forEach(function(x) { var e = document.getElementById(x[0]); if (e) e.textContent = x[1]; });
   var totalSeasonAwards = Object.keys(seasonWinMap).reduce(function(s,p){return s+seasonWinMap[p].length;}, 0);
   var topSeasonEntry = Object.keys(seasonWinMap).map(function(p){return [p, seasonWinMap[p].length];}).sort(function(a,b){return b[1]-a[1];})[0];
 
@@ -28,21 +33,8 @@ function renderAwards() {
     (topSeasonEntry ? '<div class="kpi" style="border-color:rgba(200,32,47,0.4)"><div class="kpi-val" style="font-size:1rem;padding-top:8px;color:var(--gold)">' + chartName(topSeasonEntry[0]) + '</div><div class="kpi-label">Most Player of Season (' + topSeasonEntry[1] + ')</div></div>' : '');
 
   // Matches played per player for rate calc
-  var allBatDates = {}, allBowlDates = {};
-  CRICKET_DATA.batting.forEach(function(r){
-    if(!r.Batter) return;
-    if(!allBatDates[r.Batter]) allBatDates[r.Batter]=new Set();
-    allBatDates[r.Batter].add(r.Date+'|'+r.Team);
-  });
-  CRICKET_DATA.bowling.forEach(function(r){
-    if(!r.Bowler) return;
-    if(!allBowlDates[r.Bowler]) allBowlDates[r.Bowler]=new Set();
-    allBowlDates[r.Bowler].add(r.Date+'|'+r.Team);
-  });
-  function mp(player) {
-    var bd=allBatDates[player]||new Set(), wd=allBowlDates[player]||new Set();
-    return new Set([...bd,...wd]).size;
-  }
+  var _gp = gamesByPlayer(function(d, t) { return yearInFilter(d.slice(0, 4)) && teamInFilter(t); }), rateMin = selYears.size ? 5 : 15;
+  function mp(player) { return Object.keys(_gp[player] || {}).length; }
 
   var allAwardPlayers = new Set([...Object.keys(motmWinners),...potm.map(function(r){return r.player;})]);
   var leaderboard = Array.from(allAwardPlayers).map(function(p){
@@ -52,7 +44,6 @@ function renderAwards() {
 
   // ── LEADERBOARD tables — MoTM and PotM side by side ──
   var topMotmSorted = Object.entries(motmWinners).sort(function(a,b){return b[1]-a[1];});
-  var rateData = leaderboard.filter(function(r){return r.mp>=15&&r.motm>0;});
 
   // MoTM leaderboard
   var motmLbBody = document.querySelector('#tblMotmLeaderboard tbody');
@@ -96,7 +87,7 @@ function renderAwards() {
   // ── MoTM tab ──
   document.getElementById('motm-kpis').innerHTML =
     '<div class="kpi"><div class="kpi-val">'+motm.length+'</div><div class="kpi-label">Total MoTM</div></div>' +
-    TEAMS.map(function(t, i) { return '<div class="kpi ' + (['green', 'blue', 'amber', 'purple'][i] || 'purple') + '"><div class="kpi-val">' + motm.filter(function(r){ return r.Team === t; }).length + '</div><div class="kpi-label">' + t + ' XI MoTM</div></div>'; }).join('') +
+    (selTeams.size === 1 ? [] : TEAMS.filter(teamInFilter)).map(function(t, i) { return '<div class="kpi ' + (['green', 'blue', 'amber', 'purple'][i] || 'purple') + '"><div class="kpi-val">' + motm.filter(function(r){ return r.Team === t; }).length + '</div><div class="kpi-label">' + t + ' XI MoTM</div></div>'; }).join('') +
     '<div class="kpi purple"><div class="kpi-val">'+Object.keys(motmWinners).length+'</div><div class="kpi-label">Different Winners</div></div>';
 
   makeChart('chartMotmTop',{type:'bar',data:{
@@ -105,8 +96,9 @@ function renderAwards() {
   },options:{...chartOpts({plugins:{legend:{display:false}}}),indexAxis:'y',
     scales:{x:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}},y:{ticks:{color:'#e6edf3',font:{size:11}},grid:{color:'#21262d'}}}}});
 
-  var rateChartData = leaderboard.filter(function(r){return r.mp>=15&&r.motm>0;})
+  var rateChartData = leaderboard.filter(function(r){return r.mp>=rateMin&&r.motm>0;})
     .sort(function(a,b){return b.rate-a.rate;}).slice(0,10);
+  document.getElementById('motm-rate-t').textContent = 'Man of the Match rate (awards ÷ games played, at least ' + rateMin + ' games)';
   makeChart('chartMotmRate',{type:'bar',data:{
     labels:chartNames(rateChartData.map(function(r){return r.player;})),
     datasets:[{label:'Rate %',data:rateChartData.map(function(r){return r.rate;}),backgroundColor:'#f0a500'}]

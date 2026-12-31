@@ -107,26 +107,29 @@ function _pf2MatchOf(k) { var p = k.split('|'); return CRICKET_DATA.matches.find
 var PF2G = { q: '', scope: null };
 function _pf2Ini(n) { return String(n).split(/\s+/).map(function(w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); }
 function _pf2Grid(C, el, sel) {
-  var names = Object.keys(C.all), year = '';
+  var names = Object.keys(C.all), year = '', lab = yxLabel(), n1 = function(n) { return lab ? Array.from(C.games[n]).filter(_pf2InPick).length : C.all[n].games; };
+  if (PF2G.pick !== lab) { PF2G.pick = lab; PF2G.scope = lab ? 'season' : null; }
   names.forEach(function(n) { C.games[n].forEach(function(k) { if (k.slice(0, 4) > year) year = k.slice(0, 4); }); });
-  var recent = names.filter(function(n) { return Array.from(C.games[n]).some(function(k) { return k.slice(0, 4) === year; }); });
+  var recent = names.filter(function(n) { return Array.from(C.games[n]).some(function(k) { return lab ? _pf2InPick(k) : k.slice(0, 4) === year; }); });
   if (PF2G.scope === null) PF2G.scope = recent.length >= 6 ? 'season' : 'all';
   el.innerHTML = '<div class="pf2g">' + (PF2G.miss ? '<p class="pf2g-miss" role="status">There’s no player called “' + _esc(PF2G.miss) + '” in our records. Search for them here, or pick from the list.</p>' : '') + '<div class="pf2g-bar">' +
     '<input type="search" class="pf2g-q" placeholder="Search ' + names.length + ' players" aria-label="Search players" value="' + _esc(PF2G.q) + '" autocomplete="off">' +
     '<div class="pf2-seg" role="group" aria-label="Which players">' +
-    '<button type="button" data-sc="season"' + (PF2G.scope === 'season' ? ' class="on"' : '') + '>Played in ' + year + ' (' + recent.length + ')</button>' +
+    '<button type="button" data-sc="season"' + (PF2G.scope === 'season' ? ' class="on"' : '') + '>' + (lab ? _esc(lab) : 'Played in ' + year) + ' (' + recent.length + ')</button>' +
     '<button type="button" data-sc="all"' + (PF2G.scope === 'all' ? ' class="on"' : '') + '>Everyone (' + names.length + ')</button></div></div>' +
     '<div class="pf2g-grid" id="pf2g-grid"></div></div>';
   function fill() {
     var q = PF2G.q.trim().toLowerCase(), pool = PF2G.scope === 'season' && !q ? recent : names;
+    var sub = lab && PF2G.scope === 'season' && !q, cnt = sub ? n1 : function(n) { return C.all[n].games; };
     var list = pool.filter(function(n) { return !q || n.toLowerCase().indexOf(q) !== -1; })
-      .sort(function(a, b) { return C.all[b].games - C.all[a].games || (a < b ? -1 : 1); });
+      .sort(function(a, b) { return cnt(b) - cnt(a) || C.all[b].games - C.all[a].games || (a < b ? -1 : 1); });
+    var rt = function(n) { var r = sub ? (C.ratings[n] || []).filter(function(x) { return _pf2InPick(x.m.Date + '|' + x.m.Team); }) : null; return r ? (r.length ? r.reduce(function(s, x) { return s + x.r; }, 0) / r.length : null) : C.all[n].rating; };
     var g = document.getElementById('pf2g-grid'); if (!g) return;
     g.innerHTML = list.length ? list.map(function(n) {
       var a = C.all[n], ph = photoFor(n);
       return '<button type="button" class="pf2g-card" data-p="' + _esc(n) + '">' +
         (ph ? '<img class="pf2g-av" src="' + ph + '" alt="" loading="lazy">' : '<span class="pf2g-av pf2g-ini" aria-hidden="true">' + _esc(_pf2Ini(n)) + '</span>') +
-        '<span class="pf2g-name">' + _esc(n) + '</span><span class="pf2g-sub">' + a.games + ' games' + (a.rating != null ? ' · ' + a.rating.toFixed(1) : '') + '</span></button>';
+        '<span class="pf2g-name">' + _esc(n) + '</span><span class="pf2g-sub">' + cnt(n) + (cnt(n) === 1 ? ' game' : ' games') + (rt(n) != null ? ' · ' + rt(n).toFixed(1) : '') + '</span></button>';
     }).join('') : '<p class="pf2g-none">No player matches \u201c' + _esc(PF2G.q) + '\u201d.</p>';
     g.querySelectorAll('[data-p]').forEach(function(b) { b.onclick = function() { sel.value = b.dataset.p; pf2Render(); window.scrollTo(0, 0); }; });
   }
@@ -141,12 +144,13 @@ function pf2Render() {
   try { updateURL({ page: 'profiles', player: p || null, ptab: p && PF2.tab !== 'profile' ? PF2.tab : null, with: p && PF2.tab === 'compare' && PF2.player === p ? PF2.cmp : null }); } catch (e) {}
   if (!p || !C.all[p]) { _pf2Grid(C, el, sel); return; }
   PF2G.miss = '';
+  var pick = rsKeySafe(); if (PF2.pick !== pick) { PF2.pick = pick; PF2.period = _pf2Picked(p) ? 'season' : 'career'; }   // a year or XI picked above opens Matches and Stats on it
   if (PF2.player !== p) { PF2.player = p; PF2.cmp = null; PF2.mSeason = 'all'; PF2.mXI = 'all'; PF2.mRes = 'all'; PF2.mShown = 20; }
   var a = C.all[p], photo = photoFor(p), rk = _pf2Rank(p, function(x) { return x.rated >= 20 ? x.rating : null; });
   var tabs = [['profile', 'Profile'], ['matches', 'Matches'], ['stats', 'Stats'], ['career', 'Career'], ['compare', 'Compare']];
   var first = Array.from(C.games[p]).sort()[0], last = Array.from(C.games[p]).sort().pop();
   var chips = [_pf2Role(a), _pf2Pos(a), _pf2Fmt(a.games) + ' games', first.slice(0, 4) + (last.slice(0, 4) !== first.slice(0, 4) ? '–' + last.slice(0, 4) : '')].filter(Boolean);
-  var periodSeg = (PF2.tab === 'stats' || PF2.tab === 'matches') ? '<div class="pf2-seg" role="group" aria-label="Period">' + [['career', 'Career'], ['season', last.slice(0, 4)], ['last10', 'Last 10']].map(function(x) { return '<button data-period="' + x[0] + '"' + (PF2.period === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' : '';
+  var periodSeg = (PF2.tab === 'stats' || PF2.tab === 'matches') ? '<div class="pf2-seg" role="group" aria-label="Period">' + [['career', 'Career'], ['season', _esc(_pf2SeasonKeys(p).label)], ['last10', 'Last 10']].map(function(x) { return '<button data-period="' + x[0] + '"' + (PF2.period === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' : '';
   var html = '<section class="pf2-hero"><div class="pf2-hero-in">' +
     (photo ? '<img class="pf2-photo" src="' + photo + '" alt="' + _esc(p) + '">' : '<span class="pf2-photo pf2-ini">' + _esc(p.split(/\s+/).map(function(w) { return w[0]; }).join('').slice(0, 2).toUpperCase()) + '</span>') +
     '<div class="pf2-id"><div class="pf2-club"><img src="logo.png" alt="">Hessle CC · ' + _esc(_pf2MainXI(p)) + ' XI</div><h2>' + _esc(p) + '</h2><div class="pf2-chips">' + chips.map(function(c) { return '<span>' + _esc(c) + '</span>'; }).join('') + '</div>' + meProfileBtn(p) + '</div>' +
@@ -154,7 +158,7 @@ function pf2Render() {
     '<button class="pf2-share" onclick="shareProfileCard(' + _esc(JSON.stringify(p)) + ')" aria-label="Share profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg></button></div></div></section>' +
     '<nav class="pf2-tabs">' + tabs.map(function(t) { return '<button data-tab="' + t[0] + '"' + (PF2.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav><div class="pf2-body">';
   html += PF2.tab === 'matches' ? _pf2Matches(p) : PF2.tab === 'stats' ? _pf2Stats(p) : PF2.tab === 'career' ? _pf2Career(p) : PF2.tab === 'compare' ? _pf2Compare(p) : _pf2Profile(p);
-  el.innerHTML = '<div class="pf2">' + html + '</div></div>';
+  el.innerHTML = '<div class="pf2">' + (yxLabel() && !_pf2Picked(p) ? '<p class="tr-note" style="margin:0 0 12px">' + _esc(p) + ' didn’t play ' + _esc(yxIn()) + ', so this shows everything.</p>' : '') + html + '</div></div>';
   el.querySelectorAll('[data-tab]').forEach(function(b) { b.onclick = function() { PF2.tab = b.dataset.tab; pf2Render(); }; });
   el.querySelectorAll('[data-period]').forEach(function(b) { b.onclick = function() { PF2.period = b.dataset.period; PF2.mShown = 20; pf2Render(); }; });
   el.querySelectorAll('[data-pf2]').forEach(function(s) { s.onchange = function() { PF2[s.dataset.pf2] = s.value; PF2.mShown = 20; pf2Render(); }; });
@@ -164,9 +168,21 @@ function pf2Render() {
   el.querySelectorAll('[data-stand]').forEach(function(b) { b.onclick = function() { var q = b.dataset.stand.split('|'); openMatchCentre(q[0], q[1], q.slice(2).join('|')); }; });
   el.querySelectorAll('[data-p]').forEach(function(b) { b.onclick = function() { sel.value = b.dataset.p; PF2.tab = 'profile'; pf2Render(); window.scrollTo(0, 0); }; });
 }
+// the games of his that fit the year and XI picked above; null when nothing's picked, or he didn't play in it
+function _pf2Picked(p) {
+  if (!selYears.size && !selTeams.size) return null;
+  var k = Array.from(_pf2Cache().games[p] || []).filter(_pf2InPick); return k.length ? k.sort() : null;
+}
+function _pf2InPick(k) { return yearInFilter(k.slice(0, 4)) && teamInFilter(k.split('|')[1]); }
+// his latest season, or what's picked
+function _pf2SeasonKeys(p) {
+  var pk = _pf2Picked(p); if (pk) return { keys: new Set(pk), label: yxLabel(), picked: true };
+  var all = Array.from(_pf2Cache().games[p]).sort(), y = all[all.length - 1].slice(0, 4);
+  return { keys: new Set(all.filter(function(k) { return k.slice(0, 4) === y; })), label: y };
+}
 function _pf2Scope(p) {
   var all = Array.from(_pf2Cache().games[p]).sort();
-  if (PF2.period === 'season') { var y = all[all.length - 1].slice(0, 4); return { keys: new Set(all.filter(function(k) { return k.slice(0, 4) === y; })), label: y }; }
+  if (PF2.period === 'season') return _pf2SeasonKeys(p);
   if (PF2.period === 'last10') return { keys: new Set(all.slice(-10)), label: 'last 10 games' };
   return { keys: null, label: 'career' };
 }
@@ -175,13 +191,12 @@ function _pf2Line(x) { return String(x.line || '').replace(/&middot;/g, '·').re
 
 // ── Profile tab
 function _pf2Profile(p) {
-  var C = _pf2Cache(), a = C.all[p], all = Array.from(C.games[p]).sort(), y = all[all.length - 1].slice(0, 4);
-  var sk = new Set(all.filter(function(k) { return k.slice(0, 4) === y; })), s = _pf2Agg(p, sk, C.games[p]);
+  var C = _pf2Cache(), a = C.all[p], sc = _pf2SeasonKeys(p), sk = sc.keys, s = _pf2Agg(p, sk, C.games[p]), mine = _pf2MyRatings(p).filter(function(x) { return !sc.picked || sk.has(x.m.Date + '|' + x.m.Team); });
   var won = Array.from(sk).filter(function(k) { var m = _pf2MatchOf(k); return m && m.Result === 'W'; }).length;
-  var rs = _pf2MyRatings(p).filter(function(x) { return x.m.Date.slice(0, 4) === y; }), ry = rs.length ? rs.reduce(function(t, x) { return t + x.r; }, 0) / rs.length : null;
+  var rs = _pf2MyRatings(p).filter(function(x) { return sk.has(x.m.Date + '|' + x.m.Team); }), ry = rs.length ? rs.reduce(function(t, x) { return t + x.r; }, 0) / rs.length : null;
   var tiles = [['Games', s.games], ['Won', won], ['Runs', _pf2Fmt(s.runs)], ['Bat avg', s.avg != null ? s.avg.toFixed(1) : '–'], [s.wk ? 'Wickets' : 'Catches', s.wk ? s.wk : s.ct], ['Avg rating', ry != null ? ry.toFixed(1) : '–']];
   var season = '<div class="pf2-tiles">' + tiles.map(function(t) { return '<div><small>' + t[0] + '</small><b>' + t[1] + '</b></div>'; }).join('') + '</div>';
-  var recent = _pf2MyRatings(p).slice(-5).reverse().map(function(x) { var m = x.m;
+  var recent = mine.slice(-5).reverse().map(function(x) { var m = x.m;
     return '<div class="pf2-mrow" data-mc="' + _esc(m.Date + '|' + m.Team + '|' + m.Opponent) + '"><span class="pf2-d">' + _shortDate(m.Date) + '</span><span class="pf2-mid"><b>' + _esc(m.Opponent) + '</b><small>' + _esc(_pf2Line(x)) + '</small></span>' + _pf2Res(m.Result) + _pf2Pill(x.r) + '</div>'; }).join('');
   // next milestones: the next round number for each
   var step = function(v, st) { return (Math.floor(v / st) + 1) * st; };
@@ -193,7 +208,7 @@ function _pf2Profile(p) {
   var R = [['Runs', function(x) { return x.runs || null; }, a.runs], ['Wickets', function(x) { return x.wk || null; }, a.wk], ['Man of the Match', function(x) { return x.motm || null; }, a.motm], ['Catches', function(x) { return x.ct || null; }, a.ct], ['Games', function(x) { return x.games; }, a.games]];
   var ranks = R.map(function(r) { var k = _pf2Rank(p, r[1]); return k && r[2] ? { k: k, l: r[0], v: r[2] } : null; }).filter(Boolean).sort(function(x, z) { return x.k.r - z.k.r; }).map(function(x) { return '<div class="pf2-rank"><span class="' + (x.k.r === 1 ? 'gold' : '') + '">#' + x.k.r + '</span><b>' + x.l + '</b><em>' + _pf2Fmt(x.v) + '</em></div>'; }).join('');
   var tr = _pf2Traits(p), radar = a.games >= 20 ? _pf2Radar([{ v: tr, col: '#e5484d', fill: 'rgba(229,72,77,0.28)' }]) + '<p class="pf2-note">Percentile against club players with 20+ games</p>' : '<p class="pf2-note">Needs 20 games for a comparison with the club.</p>';
-  return '<div class="pf2-cols"><div class="pf2-col">' + _pf2Card('Season ' + y, season) + _pf2Card('Recent matches', recent || '<p class="pf2-note">No rated games yet.</p>', '<button class="pf2-link" data-tab="matches">All matches</button>') + _pf2Card('Next milestones', miles) + '</div>' +
+  return '<div class="pf2-cols"><div class="pf2-col">' + _pf2Card(sc.picked ? _esc(sc.label) : 'Season ' + sc.label, season) + _pf2Card(sc.picked ? 'Last matches' : 'Recent matches', recent || '<p class="pf2-note">No rated games yet.</p>', '<button class="pf2-link" data-tab="matches">All matches</button>') + _pf2Card('Next milestones', miles) + '</div>' +
     '<div class="pf2-col">' + _pf2Card('Trophies', troph) + _pf2Card('Player traits', radar) + _pf2Card('Club rankings', ranks, '<small>all time</small>') + '</div></div>' + _pf2PartnersHtml(p);
 }
 

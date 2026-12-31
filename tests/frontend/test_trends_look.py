@@ -114,7 +114,9 @@ def test_the_other_weather_tools_are_still_there(browser, site_url):
     assert page.evaluate("() => [document.getElementById('wx-more').open, WX.tab, WX.cond.t[1]]") == [True, "build", 14]
     page.locator("#wx-more .wx-tabs button", has_text="Every game").click(); page.wait_for_timeout(200)
     assert page.locator("#wx-more .wx-sc circle").count() > 700
-    page.select_option("#wx-xi", "1st"); page.wait_for_timeout(300)
+    n = page.locator("#wx-more .wx-sc circle").count()
+    page.locator(".filters .yx-xi button", has_text="1st").click(); page.wait_for_timeout(400)
+    assert 0 < page.locator("#wx-more .wx-sc circle").count() < n
     assert page.evaluate("() => document.getElementById('wx-more').open")
     assert not errors
 

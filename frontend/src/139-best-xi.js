@@ -165,16 +165,19 @@ function renderTeamPicker() {
     if (saved) { document.getElementById('tpOpp').value = saved.opp || ''; document.getElementById('tpDate').value = saved.date || ''; TP.capt = saved.capt || ''; }
     TP.ready = true;
   }
+  // it picks next week's side, so the year doesn't apply, but the XI you've been looking at does
+  if (filterTeam && filterTeam !== TP.xi) { document.getElementById('tpXI').value = filterTeam; tpChangeXI(); return; }
   tpRenderSquad(); tpRenderTeam();
 }
 function tpUseXI() {   // each XI keeps its own availability; first time, its regulars are ticked
   TP.avail = new Set((TP.availByXI[TP.xi] || []).filter(function(n) { return TP.byName[n]; }));
   if (!TP.availByXI[TP.xi]) tpTickRegulars(true);
 }
-function tpChangeXI() {
+function tpChangeXI(quiet) {
   TP.availByXI[TP.xi] = [...TP.avail];
   TP.xi = document.getElementById('tpXI').value; TP.dropped.clear();
   tpBuildSquad(); tpUseXI(); tpSave(); tpRenderSquad(); tpRenderTeam();
+  if (filterTeam !== TP.xi && !quiet) yxKeep('', TP.xi);
 }
 function tpTickRegulars(quiet) {   // anyone who played at least 3 games for this XI in the most recent season
   TP.squad.forEach(function(v) { if (v.forXI >= 3) TP.avail.add(v.name); });

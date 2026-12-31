@@ -8,7 +8,7 @@ function _fxSeasons() { var s = new Set(); (CRICKET_DATA.matches || []).forEach(
 function _fxOpts(list, sel, all) { return (all ? '<option value="all">' + all + '</option>' : '') + list.map(function(v) { var x = typeof v === 'object' ? v : { v: v, l: v }; return '<option value="' + _esc(x.v) + '"' + (String(x.v) === String(sel) ? ' selected' : '') + '>' + _esc(x.l) + '</option>'; }).join(''); }
 
 // ═══════════════ WEATHER ═══════════════
-var WX = { data: null, loading: false, venue: 'all', xi: 'all', from: 'all', err: '' };
+var WX = { data: null, loading: false, venue: 'all', err: '' };
 var WX_HOME = [53.718, -0.438];
 var WX_GROUNDS = {"NCCE": [53.775, -0.36], "Cottingham CC": [53.781, -0.414], "Sutton": [53.783, -0.3], "Beverley Town": [53.842, -0.43], "Welton CC": [53.733, -0.553], "Driffield Town": [54.006, -0.443], "Hull Zingari": [53.765, -0.375], "Patrington CC": [53.684, -0.012], "South Holderness": [53.745, -0.215], "Kirkella CC": [53.753, -0.468], "North Ferriby": [53.721, -0.507], "Brandesburton CC": [53.912, -0.3], "Gilberdyke": [53.749, -0.735], "Middleton & ND": [53.928, -0.567], "Humbleton": [53.789, -0.145], "Hornsea CC": [53.911, -0.168], "Walkington": [53.817, -0.497], "Newport CC": [53.76, -0.7], "Skirlaugh": [53.84, -0.27], "Pelican CC": [53.75, -0.33], "Drax CC": [53.733, -0.988], "Hutton Cranswick": [53.956, -0.437], "Eastrington CC": [53.774, -0.787], "Carlton Towers CC": [53.708, -1.032], "Cherry Burton CC": [53.861, -0.502], "Dalton Holme": [53.893, -0.537], "Swanland": [53.741, -0.494], "Hull Strikers CC": [53.76, -0.35], "Goole Town CC": [53.703, -0.877], "North Dalton CC": [53.957, -0.583], "Old Hymerians CC": [53.766, -0.38], "Airmyn CC": [53.722, -0.9], "South Cave & Brantingham CC": [53.77, -0.598], "Hull CC": [53.77, -0.38], "Hill Top CC": [53.75, -0.4], "Roos CC": [53.751, -0.04], "Bransholme": [53.795, -0.325], "Londesborough Park CC": [53.89, -0.68], "East Halton CC": [53.66, -0.3], "Hensall CC": [53.7, -1.11], "Middleton on the Wolds CC": [53.931, -0.564], "Newland CC, Yorks": [53.775, -0.365], "Skidby CC": [53.79, -0.465], "Pocklington CC": [53.93, -0.778], "Filey CC": [54.21, -0.289], "Nafferton CC": [54.017, -0.388], "Fenner CC": [53.745, -0.27], "Leven CC": [53.89, -0.312], "North Cave CC": [53.784, -0.647]};
 var WX_FALLBACK = [53.76, -0.36];
@@ -60,7 +60,7 @@ var WX_BUCKETS = {
 function _wxBucket(f, v) { var c = WX_BUCKETS[f].cuts; for (var i = 0; i < c.length; i++) if (v >= c[i][0] && v < c[i][1]) return i; return -1; }
 function _wxGames() {
   return (CRICKET_DATA.matches || []).filter(function(m) {
-    return /^[WLDT]$/.test(m.Result || '') && WX.data[m.Date + '|' + m.Team] && (WX.venue === 'all' || m['Home/Away'] === WX.venue) && (WX.xi === 'all' || m.Team === WX.xi) && (WX.from === 'all' || m.Date.slice(0, 4) >= WX.from);
+    return /^[WLDT]$/.test(m.Result || '') && WX.data[m.Date + '|' + m.Team] && (WX.venue === 'all' || m['Home/Away'] === WX.venue) && teamInFilter(m.Team) && yearInFilter(m.Date.slice(0, 4));
   }).map(function(m) { return { m: m, w: WX.data[m.Date + '|' + m.Team] }; });
 }
 var WX_TABS = [['overview', 'Overview'], ['toss', 'Toss'], ['games', 'Every game'], ['build', 'Build conditions'], ['player', 'Player'], ['table', 'All games']];
@@ -96,17 +96,13 @@ function renderWeather() {
   var f = document.getElementById('wx-filters');
   if (f && !f.dataset.built) {
     f.dataset.built = 1;
-    f.innerHTML = '<div class="fx-seg" id="wx-venue">' + [['all', 'Home & away'], ['Home', 'Home'], ['Away', 'Away']].map(function(v) { return '<button data-v="' + v[0] + '"' + (WX.venue === v[0] ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('') + '</div>' +
-      '<select id="wx-xi" aria-label="Team">' + _fxOpts(_fxXIs().map(function(x) { return { v: x, l: x + ' XI' }; }), WX.xi, 'All XIs') + '</select>' +
-      '<select id="wx-from" aria-label="From season">' + _fxOpts(_fxSeasons().slice().reverse().map(function(y) { return { v: y, l: 'Since ' + y }; }), WX.from, 'All seasons') + '</select>';
+    f.innerHTML = '<div class="fx-seg" id="wx-venue">' + [['all', 'Home & away'], ['Home', 'Home'], ['Away', 'Away']].map(function(v) { return '<button data-v="' + v[0] + '"' + (WX.venue === v[0] ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('') + '</div>';
     f.querySelectorAll('#wx-venue button').forEach(function(b) { b.onclick = function() { WX.venue = b.dataset.v; f.querySelectorAll('#wx-venue button').forEach(function(x) { x.classList.toggle('on', x === b); }); renderWeather(); }; });
-    document.getElementById('wx-xi').onchange = function() { WX.xi = this.value; renderWeather(); };
-    document.getElementById('wx-from').onchange = function() { WX.from = this.value; renderWeather(); };
   }
   var front = document.getElementById('wx-front');
   if (!WX.data) { front.innerHTML = ''; el.innerHTML = '<p class="fx-empty">Loading the weather…</p>'; wxLoad(); return; }
   var G = _wxGames();
-  if (!G.length) { front.innerHTML = ''; el.innerHTML = '<p class="fx-empty">' + (WX.err || 'No weather yet for these games. It fills in after the nightly update runs.') + '</p>'; return; }
+  if (!G.length) { front.innerHTML = ''; el.innerHTML = '<p class="fx-empty">' + (WX.err || (yxLabel() || WX.venue !== 'all' ? 'No weather on record for ' + _esc([yxLabel(), WX.venue === 'all' ? '' : WX.venue.toLowerCase() + ' games'].filter(Boolean).join(', ')) + '. Try more seasons, or all XIs.' : 'No weather yet for these games. It fills in after the nightly update runs.')) + '</p>'; return; }
   var tabs = '<div class="fx-seg wx-tabs">' + WX_TABS.map(function(t) { return '<button data-tab="' + t[0] + '"' + (WX.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>';
   var fa = document.activeElement, fk = fa && fa.dataset && fa.dataset.day ? '#wx-front [data-day="' + fa.dataset.day + '"][data-i="' + fa.dataset.i + '"]' : fa && fa.dataset && fa.dataset.kind ? '#wx-body [data-kind="' + fa.dataset.kind + '"]' : '';
   front.innerHTML = wxFront(G);

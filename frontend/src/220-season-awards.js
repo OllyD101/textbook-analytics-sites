@@ -2,26 +2,16 @@
 // SEASON AWARDS — a season's trophy cabinet: Team of the Season plus
 // individual award categories, each shareable as an image.
 // ============================================================
-var _seasonAwardsYearsPopulated = false;
-
 function renderSeasonAwards() {
-  var yearSel = document.getElementById('saYear');
-  if (!yearSel) return;
+  if (!document.getElementById('sa-toty-list')) return;
+  var year = yxSeason();
 
-  if (!_seasonAwardsYearsPopulated || !yearSel.options.length) {
-    var years = Array.from(new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))).sort().reverse();
-    yearSel.innerHTML = years.map(function(y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
-    _seasonAwardsYearsPopulated = true;
-  }
-
-  var year = yearSel.value;
-
-  // Whole club, both XIs combined — no team filter.
-  var batF = CRICKET_DATA.batting.filter(function(r) { return r.Date.slice(0, 4) === year; });
-  var bowlF = CRICKET_DATA.bowling.filter(function(r) { return r.Date.slice(0, 4) === year; });
-  var fldF = CRICKET_DATA.fielding.filter(function(r) { return r.Date.slice(0, 4) === year; });
-  var kpF = CRICKET_DATA.keeping.filter(function(r) { return r.Date.slice(0, 4) === year; });
-  var motmF = CRICKET_DATA.motm.filter(function(r) { return r.Date.slice(0, 4) === year; });
+  // The season on the site's picker (the latest when it has several, or none), for the XIs on it.
+  var batF = CRICKET_DATA.batting.filter(function(r) { return r.Date.slice(0, 4) === year && teamInFilter(r.Team); });
+  var bowlF = CRICKET_DATA.bowling.filter(function(r) { return r.Date.slice(0, 4) === year && teamInFilter(r.Team); });
+  var fldF = CRICKET_DATA.fielding.filter(function(r) { return r.Date.slice(0, 4) === year && teamInFilter(r.Team); });
+  var kpF = CRICKET_DATA.keeping.filter(function(r) { return r.Date.slice(0, 4) === year && teamInFilter(r.Team); });
+  var motmF = CRICKET_DATA.motm.filter(function(r) { return r.Date.slice(0, 4) === year && teamInFilter(r.Team); });
 
   // ── Team of the Season: a genuinely balanced XI, not just the top 11 by
   // raw score. Every player is classified by role from their own season
@@ -29,7 +19,8 @@ function renderSeasonAwards() {
   // is filled against a normal cricket template: 5 batters, 1 keeper, 2
   // all-rounders, 3 bowlers — falling back to the next-best player
   // regardless of role if any bucket comes up short.
-  document.getElementById('sa-toty-title').textContent = 'Balanced XI by role — ' + year;
+  document.getElementById('sa-toty-title').textContent = 'Balanced XI by role — ' + year + (teamFilterLabel() ? ' · ' + teamFilterLabel() : '');
+  document.getElementById('sa-note').textContent = (selTeams.size ? 'The ' + teamFilterLabel() + '’s season' : 'The whole club’s season, every XI combined') + (selYears.size === 1 ? '' : ': ' + year + ', the latest. Pick a year above for another') + '. A balanced XI by role, not just the top eleven scorers.';
   var allPlayers = Array.from(new Set(batF.map(function(r) { return r.Batter; }).concat(bowlF.map(function(r) { return r.Bowler; })).filter(Boolean)));
 
   // A genuine squad regular should have played a reasonable slice of the
@@ -38,7 +29,7 @@ function renderSeasonAwards() {
   // no output just to reach 11 names. The bar scales with how much cricket
   // was actually played that year, so short/interrupted seasons aren't
   // unfairly emptied out by a fixed number.
-  var seasonMatchCount = new Set(CRICKET_DATA.matches.filter(function(m) { return m.Date.slice(0, 4) === year; }).map(function(m) { return m.Date + m.Team + m.Opponent; })).size;
+  var seasonMatchCount = new Set(CRICKET_DATA.matches.filter(function(m) { return m.Date.slice(0, 4) === year && teamInFilter(m.Team); }).map(function(m) { return m.Date + m.Team + m.Opponent; })).size;
   var minMatchesForEligibility = Math.max(4, Math.round(seasonMatchCount * 0.25));
 
   var playerData = {};
@@ -165,7 +156,7 @@ function renderSeasonAwards() {
   // teams play at genuinely different competitive levels (see the WAR
   // Leaderboard methodology), so "best player" should mean best relative to
   // that XI's own peers, not a single pooled comparison across both.
-  TEAMS.forEach(function(team) {
+  TEAMS.filter(teamInFilter).forEach(function(team) {
     var w = seasonAwardRows(year, team);
     if (w.length) awards.push({ label: team + ' XI Player of the Season', value: w[0].war.toFixed(2) + ' WAR', who: w[0].player, detail: year });
   });
@@ -177,7 +168,7 @@ function renderSeasonAwards() {
   var prevYear = String(parseInt(year, 10) - 1);
   var hasPrev = CRICKET_DATA.matches.some(function(m){ return m.Date.slice(0,4) === prevYear; });
   if (hasPrev) {
-    var nowRows = computeWarLeaderboard(year, '').rows, prevRows = computeWarLeaderboard(prevYear, '').rows;
+    var nowRows = computeWarLeaderboard(year, [...selTeams]).rows, prevRows = computeWarLeaderboard(prevYear, [...selTeams]).rows;
     var prevMap = {};
     prevRows.forEach(function(r){ prevMap[r.player] = r.war; });
     var best = null;
@@ -246,7 +237,7 @@ function renderSeasonAwards() {
     });
   });
   var potmEntries = Object.keys(potmByYear).sort(function(a, b) { return potmByYear[b] - potmByYear[a]; });
-  if (potmEntries.length) awards.push({ label: 'Most Player of the Month Awards', value: potmEntries[0], noWho: true, valueIsWinner: true, count: potmByYear[potmEntries[0]], detail: year });
+  if (potmEntries.length && !selTeams.size) awards.push({ label: 'Most Player of the Month Awards', value: potmEntries[0], noWho: true, valueIsWinner: true, count: potmByYear[potmEntries[0]], detail: year });
 
   // Leaderboards behind each award — built from exactly the same season data the award used
   function rankTotals(rows, valueFn, playerFn, fmt) {
@@ -259,8 +250,8 @@ function renderSeasonAwards() {
   TEAMS.forEach(function(XI_POTS_TEAM) { BOARDS[XI_POTS_TEAM + ' XI Player of the Season'] = function() { return seasonAwardRows(year, XI_POTS_TEAM).slice(0, 10).map(function(r) { return { player: r.player, value: r.war.toFixed(2) + ' WAR' }; }); }; });
   Object.assign(BOARDS, {
     'Most Improved': function() {
-      var pm = {}; computeWarLeaderboard(prevYear, '').rows.forEach(function(r) { pm[r.player] = r.war; });
-      return computeWarLeaderboard(year, '').rows.filter(function(r) { return r.player in pm; })
+      var pm = {}; computeWarLeaderboard(prevYear, [...selTeams]).rows.forEach(function(r) { pm[r.player] = r.war; });
+      return computeWarLeaderboard(year, [...selTeams]).rows.filter(function(r) { return r.player in pm; })
         .map(function(r) { return { player: r.player, d: r.war - pm[r.player], from: pm[r.player], to: r.war }; })
         .sort(function(a, b) { return b.d - a.d; }).slice(0, 10)
         .map(function(e) { return { player: e.player, value: (e.d >= 0 ? '+' : '') + e.d.toFixed(2) + ' WAR', detail: e.from.toFixed(2) + ' \u2192 ' + e.to.toFixed(2) }; });

@@ -9,7 +9,10 @@ var CRESTS = { beverleytown: 'beverley-town', brandesburton: 'brandesburton', ca
 // crests drawn in dark ink get a thin light outline so they still read on the dark site
 var CREST_HALO = { brandesburton: 1, humbleton: 1, kirkella: 1, 'londesborough-park': 1, 'north-ferriby': 1, snainton: 1, 'south-holderness': 1, walkington: 1, sutton: 1, 'beverley-town': 1, 'cherry-burton': 1, 'dalton-holme': 1, eastrington: 1, yapham: 1 };
 var _crestBase = 'crests/';
-function _crestKey(n) { return String(n || '').toLowerCase().replace(/\bcricket club\b|\bc\.?c\.?\b|,\s*yorks.*$|\bthe\b|\band\b/g, '').replace(/[^a-z]/g, ''); }
+// clubs Play-Cricket's tables call something else than our scorecards do
+var CLUB_SAME = { suttononhull: 'sutton', middletonnorthdalton: 'middletonnd', bransholmekingswood: 'bransholme', northcavecoalexporters: 'ncce' };
+function _crestKey(n) { var k = _clubKey(n); return CLUB_SAME[k] || k; }
+function _clubKey(n) { return String(n || '').toLowerCase().replace(/\bcricket club\b|\bc\.?c\.?\b|,\s*yorks.*$|\bthe\b|\band\b/g, '').replace(/[^a-z]/g, ''); }
 function crestFor(n) {
   var k = _crestKey(n); if (!k) return null;
   if (CRESTS[k]) return CRESTS[k];

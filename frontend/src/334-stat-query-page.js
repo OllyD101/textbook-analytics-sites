@@ -1,12 +1,21 @@
 // ════ Stat Query: filter sidebar + leaderboard with podium; tap a player for their charts by season and by opponent ════
 // The old builder's controls stay in the page (hidden) and still do the sums: this view sets them, runs the query, and draws the answer.
 var SQX = { stack: [], asked: '', copied: 0, sort: null, keep: null, runs: 0, held: false };
+// Its own pickers decide what's counted. When the year or XI has changed on another page, they start on that, where you can see it.
+var _sqxPick = '|';
+onPageShown(function(page) {
+  if (page !== 'statquery') return;
+  var pick = rsKeySafe(); if (pick === _sqxPick) return; _sqxPick = pick;
+  if (getURLParam('q')) return;
+  var y = [...selYears].sort();
+  _sqs('sq-team', filterTeam); _sqs('sq-yearfrom', y[0] || ''); _sqs('sq-yearto', y[y.length - 1] || ''); _sqxRun();
+});
 // what the seasons and XI in the question leave out
 function _sqxGaps() {
   if (_sqxPshp()) return '';   // stands say their own
   var f = _sqv('sq-yearfrom'), t = _sqv('sq-yearto'), team = _sqv('sq-team');
-  var ys = Object.keys(seasonCover()).filter(function(y) { return (!f || y >= f) && (!t || y <= t) && (!selYears.size || selYears.has(y)); });
-  return ys.length ? gapNote(ys, team ? [team] : [...selTeams]) : '';
+  var ys = Object.keys(seasonCover()).filter(function(y) { return (!f || y >= f) && (!t || y <= t); });
+  return ys.length ? gapNote(ys, team ? [team] : []) : '';
 }
 function _sqv(id) { var e = document.getElementById(id); return e ? e.value : ''; }
 function _sqs(id, v) { var e = document.getElementById(id); if (e) e.value = v == null ? '' : v; }
@@ -269,7 +278,7 @@ function sqxPaint() {
     body = '<section class="sqx-card">' + _sqxTable(rows, m, count, true, own && rows.length >= 3) + '</section>' +
       '<p class="sqx-note">Tap a ' + (_sqxPshp() ? 'pair' : 'player') + ' to see their numbers by season' + (_sqv('sq-category') === 'war' ? '' : ' and by opponent') + '.</p>';
   }
-  if (_sqxPshp() && !SQX.held) body += '<p class="sqx-note">' + _standsCover() + ' (mostly 2017 onwards).</p>';
+  if (_sqxPshp() && !SQX.held) body += '<p class="sqx-note">' + _standsCover(true) + ' (mostly 2017 onwards).</p>';
   if (m && m.realBalls && !SQX.held) body += '<p class="sqx-note">Balls are only fully recorded from 2025 (most innings from 2021, few before 2017).</p>';
   if (!SQX.held) body += _sqxGaps();
   var scope = (yearFilterLabel() || teamFilterLabel()) ? '<p class="sqx-note">The year and XI you’ve picked also apply (' + _esc([yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · ')) + ').</p>' : '';

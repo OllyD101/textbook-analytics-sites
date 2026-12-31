@@ -16,7 +16,8 @@ document.addEventListener('click', function(e) {
 
 // fills el with one card per division the club has a team in this season (nothing when it has none)
 function scoutLeague(name, el, done, xi) {   // done(html): told what was drawn ('' when the club isn't in our tables); xi: our XI to put first
-  var key = _crestKey(name), y = _lgCur(), req = ++SC.req, first = xi != null ? xi : SC.xi;
+  // on the club's page the site's filters apply: their season in the year picked, and the side the XI picked plays first (a Scout link's XI comes before it)
+  var own = xi == null, key = _crestKey(name), y = own && !SC.xi && filterYear && _lgXIs().some(function(x) { return _lgRows(x, filterYear).length; }) ? filterYear : _lgCur(), req = ++SC.req, first = own ? SC.xi || TEAMS.filter(function(t) { return selTeams.has(t); })[0] : xi;
   if (!el || !key || !y) { if (done) done(''); return; }
   var spots = [];
   _lgXIs().forEach(function(x) {
@@ -27,7 +28,7 @@ function scoutLeague(name, el, done, xi) {   // done(html): told what was drawn 
     mine.forEach(function(r) { spots.push({ xi: x, row: r, n: rows.length, theirXi: xiOf(r), twins: twins }); });
   });
   spots.sort(function(a, b) { return (b.xi === first) - (a.xi === first); });
-  if (!spots.length) { el.innerHTML = ''; if (done) done(''); return; }
+  if (!spots.length) { el.innerHTML = own ? _scNone(name, key, y) : ''; if (done) done(''); return; }
   el.innerHTML = '<p class="fx-empty">Looking up their league season…</p>';
   var early = _lgEarly(y), prev = String(+y - 1);
   Promise.all(spots.map(function(s) {
@@ -35,13 +36,22 @@ function scoutLeague(name, el, done, xi) {   // done(html): told what was drawn 
   })).then(function(files) {
     if (req !== SC.req || !document.body.contains(el)) return;
     // one XI at a time: their team in the division we're asked about first, the others behind a switcher
+    var labs = spots.map(function(s, i) { return _scPickLabel(name, s, files[i][0]); });
+    labs = labs.map(function(l, i) { return labs.filter(function(m) { return m === l; }).length > 1 ? l + ' v our ' + spots[i].xi + 's' : l; });   // two sides of theirs with one name
     var pick = spots.length > 1 ? '<div class="sc-pick" role="group" aria-label="Their XI">' + spots.map(function(s, i) {
-      return '<button type="button" data-sc-pick="' + i + '" aria-pressed="' + (i === 0) + '"' + (i === 0 ? ' class="on"' : '') + '>' + _esc(_scPickLabel(name, s, files[i][0])) + '</button>'; }).join('') + '</div>' : '';
+      return '<button type="button" data-sc-pick="' + i + '" aria-pressed="' + (i === 0) + '"' + (i === 0 ? ' class="on"' : '') + '>' + _esc(labs[i]) + '</button>'; }).join('') + '</div>' : '';
     el.innerHTML = '<h2 class="sc-h2">Their side' + (spots.length > 1 ? 's' : '') + ' in ' + _esc(y) + '</h2>' + pick +
       spots.map(function(s, i) { return _scCard(name, s, y, files[i][0], early ? files[i][1] : null, i); }).join('');
     sdStart(el.querySelector('.sc-xi'));
     if (done) done(el.innerHTML);
   }).catch(function() { if (req === SC.req) el.innerHTML = ''; });
+}
+// not in our divisions that season: say so, and where we'll meet them if next season's tables have them
+function _scNone(name, key, y) {
+  if (name === 'Unknown opponent') return '';
+  var nx = lgPreviewYear(), next = nx > y ? _lgXIs().filter(function(x) { return _lgRows(x, nx).some(function(r) { return !r.isHessle && _scClub(r.team) === key; }); }) : [];
+  return '<p class="fx-empty">' + _esc(name) + ' had no team in our divisions in ' + _esc(y) + ', so there’s no league season of theirs to scout.' +
+    (next.length ? ' They’re in with ' + next.map(function(x) { return 'our ' + x + ' XI'; }).join(' and ') + ' in ' + _esc(nx) + '.' : '') + '</p>';
 }
 // "Kirkella 1st XI": the club and its XI, from the table row or, when that hasn't one, the season's file
 function _scTeamLabel(name, s, file) {

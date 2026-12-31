@@ -861,6 +861,8 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .sq-g i[style],.sq-key i[style]{box-shadow:none}.sq-w{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sq-w em{font-style:normal;font-size:.75rem;color:#a8b3bd;white-space:nowrap}.sq-w em i{font:700 1.15rem/1 'Barlow Condensed',sans-serif;color:#e8edf3}
 @media(max-width:1000px){.sq-jobs{columns:2}}
 @media(max-width:720px){.sq-jobs,.sq-when{columns:1}}
+/* Awards for one or two XIs */
+.st-pos-row.n1 .st-pos{max-width:260px}.st-tl-h+.st-tl-r{border-top:0}
 </style>
 </div>
 <script>
@@ -1570,7 +1572,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <header class="pg-head"><h1>Awards</h1><p>Every honour in one place: Man of the Match, Player of the Month, the season awards and WAR, the measure of how many wins each player is worth.</p></header>
 
   <div class="tabs">
-    <button class="tab active" data-t="hub" onclick="showTab('awards','hub',this)">This season</button>
+    <button class="tab active" data-t="hub" onclick="showTab('awards','hub',this)">Season winners</button>
     <button class="tab" data-t="pos" onclick="showTab('awards','pos',this)">Player of the Season</button>
     <button class="tab" data-t="potm" onclick="showTab('awards','potm',this)">Player of the Month</button>
     <button class="tab" data-t="motm" onclick="showTab('awards','motm',this)">Man of the Match</button>
@@ -1588,7 +1590,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
       <div class="table-card">
         <div class="table-header">
           <span class="table-title">Man of the Match</span>
-          <span style="font-size:.75rem;color:var(--muted)">All time</span>
+          <span id="aw-l-motm" style="font-size:.75rem;color:var(--muted)">All time</span>
         </div>
         <div class="table-wrap"><table id="tblMotmLeaderboard"><thead><tr>
           <th onclick="sortTable('tblMotmLeaderboard',0)">Rank</th>
@@ -1600,7 +1602,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
       <div class="table-card">
         <div class="table-header">
           <span class="table-title">Player of the Month</span>
-          <span style="font-size:.75rem;color:var(--muted)">All time</span>
+          <span id="aw-l-potm" style="font-size:.75rem;color:var(--muted)">All time</span>
         </div>
         <div class="table-wrap"><table id="tblPotmLeaderboard"><thead><tr>
           <th onclick="sortTable('tblPotmLeaderboard',0)">Rank</th>
@@ -1612,7 +1614,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
       <div class="table-card">
         <div class="table-header">
           <span class="table-title">Player of the Season</span>
-          <span style="font-size:.75rem;color:var(--muted)">All time, by WAR</span>
+          <span id="aw-l-pos" style="font-size:.75rem;color:var(--muted)">All time, by WAR</span>
         </div>
         <div class="table-wrap"><table id="tblSeasonLeaderboard"><thead><tr>
           <th onclick="sortTable('tblSeasonLeaderboard',0)">Rank</th>
@@ -1670,7 +1672,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
         <div class="chart-wrap" style="height:280px"><canvas id="chartMotmTop"></canvas></div>
       </div>
       <div class="chart-card">
-        <div class="chart-title">MoTM Win Rate (MoTMs ÷ matches played, min 10 matches)</div>
+        <div class="chart-title" id="motm-rate-t">Man of the Match rate</div>
         <div class="chart-wrap" style="height:280px"><canvas id="chartMotmRate"></canvas></div>
       </div>
     </div>
@@ -1722,11 +1724,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
 
   <!-- SEASON AWARDS -->
   <div id="awards-season" class="sub-page">
-  <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px;flex-wrap:wrap;">
-    <span class="filter-label">Season</span>
-    <select id="saYear" onchange="renderSeasonAwards()" style="font-size:1rem;padding:8px 14px;"></select>
-  </div>
-  <div style="font-size:0.82rem;color:var(--muted);margin-bottom:20px">The whole club’s season, every XI combined. A balanced XI by role, not just the top eleven scorers.</div>
+  <div id="sa-note" style="font-size:0.82rem;color:var(--muted);margin-bottom:20px"></div>
 
   <div class="sa-layout">
   <div class="sa-col">
@@ -1754,23 +1752,9 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
     How many extra wins each player has been worth, from batting, bowling and fielding, compared with a stand-in. An XI’s players add up to
     roughly the games it won beyond what a side of stand-ins would have. See <a href="#" onclick="showPage('methodology',null);setTimeout(function(){var t=document.getElementById('meth-war');if(t){t.open=true;}if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},60);return false;" style="color:var(--link)">About &amp; Methodology</a> for the full breakdown.
   </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
-    <div class="filter-group" style="flex:0 0 auto;min-width:140px">
-      <span class="filter-label">Season</span>
-      <select id="warYear" onchange="renderWarLeaderboard()" style="width:100%"><option value="">All Time</option></select>
-    </div>
-    <div class="filter-group" style="flex:0 0 auto;min-width:140px">
-      <span class="filter-label">Team</span>
-      <select id="warTeam" onchange="renderWarLeaderboard()" style="width:100%">
-        <option value="">Both XIs</option>
-        <option value="1st">1st XI</option>
-        <option value="2nd">2nd XI</option>
-      </select>
-    </div>
-  </div>
   <div class="table-card">
     <div class="table-header">
-      <div class="table-title">WAR Rankings</div>
+      <div class="table-title" id="war-title">WAR rankings</div>
     </div>
     <div class="table-wrap">
       <table id="tblWar">
@@ -1812,9 +1796,6 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <div class="table-card">
     <div class="table-header">
       <div class="table-title">50s, 100s &amp; 5-Wicket Hauls</div>
-      <select id="milestoneYear" aria-label="Season" onchange="renderMilestoneTimeline()" style="width:auto">
-        <option value="">All Years</option>
-      </select>
     </div>
     <div id="milestone-timeline" style="max-height:520px;overflow-y:auto;padding:4px 16px 16px"></div>
   </div>
