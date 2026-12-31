@@ -88,7 +88,8 @@ def test_the_plan_from_start_to_finish(browser, site_url):
     assert sorted(picked) == sorted(want) and 1 <= len(picked) <= 3
     if len(picked) == 3:
         assert page.locator("#co .co-pk input:not(:checked):not(:disabled)").count() == 0
-    page.locator("#co .cf-go").click()
+    assert "Start with nets on Sun 24 Jan" in page.locator("#co .cf-go").inner_text()
+    page.locator("#co [data-now]").click()
     P = page.evaluate("() => _coGet('plan')")
     assert P["start"] == "2026-12-07"   # the tests' clock is Wednesday 9 December: that week's Monday
     assert "Week 1 of 12" in page.locator("#co").inner_text()
@@ -113,11 +114,16 @@ def test_calendar_reminders(browser, site_url):
     ics = page.evaluate("() => coIcs({ start: '2026-12-07', focus: ['line', 'defend'] }, 2)")
     assert ics.count("BEGIN:VEVENT") == ics.count("END:VEVENT") == 11
     days = re.findall(r"DTSTART;VALUE=DATE:(\d+)", ics)
-    assert days[0] == "20261214" and days[-1] == "20270222"
+    assert days[0] == "20261214" and days[-1] == "20270228"   # the last weeks have nets, on the Sunday
     assert "SUMMARY:Cricket\\, week 2 of 12: Call the line and Defend 30" in ics and "\n" not in ics.replace("\r\n", "")
     page.evaluate("() => { _coPut('plan', { start: '2026-12-07', focus: ['line'], done: {} }); coOpen('plan'); }")
     with page.expect_download() as d:
         page.locator("#co [data-cal]").click()
+    # a week with nets goes on the Sunday, with the alert at 6 the evening before
+    ics = page.evaluate("() => coIcs({ start: '2027-01-18', focus: ['line', 'defend'] }, 1)")
+    days = re.findall(r"DTSTART;VALUE=DATE:(\d+)", ics)
+    assert days[:2] == ["20270124", "20270131"] and days[8:] == ["20270321", "20270322", "20270329", "20270405"]
+    assert ics.count("TRIGGER:-PT6H") == 9 and ics.count("TRIGGER:PT18H") == 3 and "Nets\\, week 1 of 12" in ics
     assert d.value.suggested_filename == "hessle-winter-plan.ics"
     assert errors == []
 
@@ -127,6 +133,8 @@ def test_team_nets_figures_and_session(browser, site_url):
     page.evaluate("() => coOpen('nets')")
     d = page.evaluate("() => ({ y: _ctSeason(), m: CRICKET_DATA.matches, bowl: CRICKET_DATA.bowling, bat: CRICKET_DATA.batting, t: Object.fromEntries(_ctXIs(_ctSeason()).map(x => [x, ctTeam(x).list.map(l => [l.fix, l.f(x)])])) })")
     assert len(d["t"]) == 3
+    assert page.evaluate("() => ctTeam('all').list.filter(l => l.fix === 'Wides')[0].f(_ctSeason())") == pytest.approx(
+        sum(r["Wides"] or 0 for r in d["bowl"] if r["Date"][:4] == d["y"]) / sum(m["Date"][:4] == d["y"] for m in d["m"]))
     for xi, L in d["t"].items():
         got = dict(L)
         inn = lambda rows: [r for r in rows if r["Team"] == xi and r["Date"][:4] == d["y"]]
@@ -150,7 +158,7 @@ def test_team_nets_figures_and_session(browser, site_url):
     page.evaluate("() => { navigator.share = undefined; window.__t = ''; navigator.clipboard.writeText = t => { window.__t = t; return Promise.resolve(); }; }")
     page.locator("#co [data-send]").click()
     sent = page.evaluate("() => window.__t")
-    assert "nets, 90 minutes" in sent and "Warm up" in sent and not [n for n in names if n in sent]
+    assert "Hessle nets, Sun 24 Jan, 90 minutes" in sent and "Warm up" in sent and not [n for n in names if n in sent]
     assert errors == []
 
 
@@ -178,7 +186,7 @@ def test_match_day_figures(browser, site_url):
                 best = max((r["Wickets"], -r["Runs"]) for r in d["bowl"] if r["Bowler"] == "Joel Connell" and r["Opponent"] == opp)
                 assert f"{best[0]} for {-best[1]} " in line or not re.match(r"\d+ for ", line)
         page.select_option("#coOpp", opp)
-        assert opp.replace(" CC", "") in page.locator("#co .wi-red h2").inner_text()
+        page.wait_for_function("o => document.querySelector('#co .wi-red h2').textContent.includes(o)", arg=opp.replace(" CC", ""), timeout=5000)
     assert checked >= 6
     page.locator("#co [data-scout]").click()
     page.wait_for_function("() => document.querySelector('#page-opponents.active')")
@@ -209,4 +217,33 @@ def test_every_view_fits(browser, site_url, width):
     for i in page.evaluate("() => CO_DRILLS.map(d => d.id)"):
         page.evaluate("i => coOpen('drills', i)", i)
         assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"), i
+    assert errors == []
+
+
+def test_sunday_nets(browser, site_url):
+    page, errors = coaching(browser, site_url, me="Oliver Davison")
+    N = page.evaluate("() => netsAll()")
+    assert N[0] == "2027-01-24" and all(page.evaluate("d => new Date(d + 'T12:00:00').getDay()", d) == 0 for d in N)
+    page.evaluate("() => coOpen('nets')")
+    assert page.locator("#co [data-day]").count() == len(N) and "Sun 24 Jan’s session" in page.locator("#co").inner_text()
+    # every Sunday: the main problem, something for batters and bowlers, and a change from the week before
+    for xi in ("all", "1st", "2nd", "3rd"):
+        W = page.evaluate("x => { const T = ctTeam(x); return netsAll().map((d, i) => ctSession(T, 90, i).map(s => s[3])); }", xi)
+        assert len({w[1] for w in W}) == 1
+        for i, w in enumerate(W):
+            assert len(set(w[1:4])) == 3 and {page.evaluate("i => coDrill(i).skill", x) for x in w[1:4]} == {"bat", "bowl"}, (xi, w)
+            assert not i or w != W[i - 1], (xi, i)
+    page.locator("#co [data-day]").nth(2).click()
+    assert "Sun 07 Feb’s session" in page.locator("#co").inner_text()
+    # the plan waits for nets, and says when
+    page.evaluate("() => coOpen('plan')")
+    page.locator("#co .cf-go").click()
+    assert page.evaluate("() => _coGet('plan').start") == "2027-01-18"
+    text = page.locator("#co").inner_text()
+    assert "Starts 18 Jan 27" in text and "at nets on Sun 24 Jan" in text
+    # Home: only from four weeks before, and never once they're over
+    assert page.evaluate("() => netsHome()") == ""
+    for day, want in (("2026-12-31", "Nets: Sun 24 Jan"), ("2027-01-24", "Nets: today"), ("2027-01-25", "Nets: Sun 31 Jan"), ("2027-03-22", "")):
+        got = page.evaluate("d => { const f = hbToday; hbToday = () => d; try { return netsHome(); } finally { hbToday = f; } }", day)
+        assert (want in got) if want else got == "", day
     assert errors == []

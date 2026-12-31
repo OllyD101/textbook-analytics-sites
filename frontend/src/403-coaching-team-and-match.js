@@ -1,12 +1,13 @@
 // ════ Coaching: Team nets (what each XI needs most, turned into a session) and Match day (tips before a game) ════
-var CT = { xi: '', mins: 90, mxi: '', opp: '' };
+var CT = { xi: 'all', day: '', mins: 90, mxi: '', opp: '' };
 function _ctSeason() { return _latestMatchDate().slice(0, 4); }
 function _ctXIs(y) { return _fxXIs().filter(function(t) { return CRICKET_DATA.matches.filter(function(m) { return m.Team === t && m.Date.slice(0, 4) === y; }).length >= 5; }); }
 // each XI's season: { games, wides, ... }, and the things a net can help with, furthest behind the other XIs first. Team totals only: nobody is named
 function ctTeam(xi) {
-  var y = _ctSeason(), XI = _ctXIs(y), T = {};
+  // 'all' is the whole club, set against its own last two seasons
+  var y = _ctSeason(), club = xi === 'all', XI = club ? [y, String(y - 1), String(y - 2)].filter(function(s) { return _ctXIs(s).length; }) : _ctXIs(y), T = {}; if (club) xi = y;
   XI.forEach(function(t) {
-    var inS = function(r) { return r.Team === t && r.Date.slice(0, 4) === y; }, bat = CRICKET_DATA.batting.filter(function(r) { return inS(r) && r.Dismissal !== 'DNB' && _pf2N(r.Runs); }), out = bat.filter(function(r) { return !wasNotOut(r); }), bowl = CRICKET_DATA.bowling.filter(inS), top = out.filter(function(r) { return r.Pos && r.Pos <= 3; });
+    var inS = function(r) { return club ? r.Date.slice(0, 4) === t : r.Team === t && r.Date.slice(0, 4) === y; }, bat = CRICKET_DATA.batting.filter(function(r) { return inS(r) && r.Dismissal !== 'DNB' && _pf2N(r.Runs); }), out = bat.filter(function(r) { return !wasNotOut(r); }), bowl = CRICKET_DATA.bowling.filter(inS), top = out.filter(function(r) { return r.Pos && r.Pos <= 3; });
     var sum = function(k) { return bowl.reduce(function(s, r) { return s + (+r[k] || 0); }, 0); }, how = function(rx) { return out.filter(function(r) { return rx.test(r.Dismissal || ''); }).length; };
     T[t] = { games: CRICKET_DATA.matches.filter(inS).length, b: bowl.reduce(function(s, r) { return s + oversToBalls(r.Overs || 0); }, 0), wides: sum('Wides'), nbs: sum('No Balls'), runs: sum('Runs'), out: out.length, bowled: how(/^bowled$/i), ro: how(/^run out$/i), lbw: how(/^lbw$/i), top: top.length, early: top.filter(function(r) { return r.Runs < 10; }).length };
   });
@@ -21,32 +22,37 @@ function ctTeam(xi) {
     { z: bin('ro', 'out'), fix: 'Run outs', name: 'Run outs a game', head: _ctN(me.ro, 'run out') + ' in ' + me.games + ' games', f: per('ro'), show: one },
     { z: bin('early', 'top'), fix: 'Early wickets', name: 'Top three out for under 10', head: pc(share('early', 'top')(xi)) + ' of the top three’s wickets fell for under 10', f: share('early', 'top'), show: pc }
   ].sort(function(a, b) { return b.z - a.z; });
-  return { y: y, xis: XI, games: me.games, clear: L[0].z >= 1.5, list: L };
+  return { y: y, me: xi, club: club, xis: XI, games: me.games, clear: L[0].z >= 1.5, list: L };
 }
-// [minutes, name, detail, drill id]: a warm-up, three stations from the biggest problems, and a finish
-function ctSession(T, mins) {
-  var ids = []; T.list.filter(function(x) { return x.z > 0; }).concat([{ fix: 'Defending a score' }], T.list).forEach(function(x) { var d = coFor(x.fix).filter(function(d) { return d.team; })[0]; if (d && ids.indexOf(d) === -1) ids.push(d); });
-  // one for the batters at least, one for the bowlers at least
-  var S = ids.slice(0, 3); ['bowl', 'bat'].forEach(function(k) { if (!S.some(function(d) { return d.skill === k; })) { var d = ids.filter(function(x) { return x.skill === k; })[0]; if (d) S[2] = d; } });
-  var t = mins === 60 ? [5, 20, 15, 15, 5] : [10, 30, 25, 20, 5], w = coDrill(mins === 60 ? 'quick' : 'high');
-  return [[t[0], 'Warm up, then ' + w.name.toLowerCase(), w.team, w.id]].concat(S.map(function(d, i) { return [t[i + 1], d.name, d.team, d.id]; }), [[t[4], 'Finish', 'One over each at a single stump. Losers collect the cones', null]]);
+// [minutes, name, detail, drill id]: a warm-up, three stations and a finish. The biggest problem is worked on every week; the other
+// two stations and the warm-up change with the week, always with something for the batters and something for the bowlers
+function ctSession(T, mins, week) {
+  var w = week || 0, ids = [], add = function(d) { if (d && d.team && ids.indexOf(d) === -1) ids.push(d); };
+  T.list.filter(function(x) { return x.z > 0; }).concat([{ fix: 'Defending a score' }], T.list).forEach(function(x) { add(coFor(x.fix).filter(function(d) { return d.team; })[0]); });
+  CO_DRILLS.forEach(function(d) { if (d.fix.length) add(d); });
+  var top = ids[0], same = ids.filter(function(d) { return d !== top && d.skill === top.skill; }), other = ids.filter(function(d) { return d.skill !== top.skill; });
+  var S = [top, other[w % other.length], w % 2 ? other[(w + 1) % other.length] : same[(w / 2) % same.length]];
+  var t = mins === 60 ? [5, 20, 15, 15, 5] : [10, 30, 25, 20, 5], up = coDrill(w % 2 === (mins === 60 ? 1 : 0) ? 'high' : 'quick');
+  return [[t[0], 'Warm up, then ' + up.name.toLowerCase(), up.team, up.id]].concat(S.map(function(d, i) { return [t[i + 1], d.name, d.team, d.id]; }), [[t[4], 'Finish', 'One over each at a single stump. Losers collect the cones', null]]);
 }
-function _ctText(xi, T, S) { return 'Hessle ' + xi + ' XI nets, ' + CT.mins + ' minutes\n' + S.map(function(s) { return s[0] + ' min: ' + s[1] + ' (' + s[2].charAt(0).toLowerCase() + s[2].slice(1) + ')'; }).join('\n') + '\nWhy: ' + T.list[0].head + ' in ' + T.y + '.\nHow each one works: https://textbookanalytics.co.uk/?page=coaching&view=drills'; }
+function _ctText(T, S, day) { return 'Hessle ' + (T.club ? '' : T.me + ' XI ') + 'nets, ' + (day ? netsDay(day) + ', ' : '') + CT.mins + ' minutes\n' + S.map(function(s) { return s[0] + ' min: ' + s[1] + ' (' + s[2].charAt(0).toLowerCase() + s[2].slice(1) + ')'; }).join('\n') + '\nWhy: ' + T.list[0].head + ' in ' + T.y + '.\nHow each one works: https://textbookanalytics.co.uk/?page=coaching&view=drills'; }
 function _coSeg(items, on, attr, label) { return '<div class="co-seg" role="group" aria-label="' + label + '">' + items.map(function(x) { return '<button type="button" data-' + attr + '="' + _esc(x[0]) + '" aria-pressed="' + (x[0] === on) + '">' + _esc(x[1]) + '</button>'; }).join('') + '</div>'; }
 function _coNets(box) {
   var y = _ctSeason(), XI = _ctXIs(y); if (!XI.length) { box.innerHTML = '<p class="fx-note">There aren’t enough games in ' + y + ' yet. This needs five.</p>'; return; }
-  var xi = XI.indexOf(CT.xi) !== -1 ? CT.xi : XI[0], T = ctTeam(xi), a = T.list[0], S = ctSession(T, CT.mins), mx = Math.max.apply(null, T.xis.map(a.f)) * 1.08 || 1;
+  var pick = XI.indexOf(CT.xi) !== -1 ? CT.xi : 'all', T = ctTeam(pick), xi = T.me, a = T.list[0], left = netsLeft(), day = left.indexOf(CT.day) !== -1 ? CT.day : left[0] || '', S = ctSession(T, CT.mins, Math.max(0, netsAll().indexOf(day))), lab = function(t) { return T.club ? t : t + ' XI'; }, mx = Math.max.apply(null, T.xis.map(a.f)) * 1.08 || 1;
   var others = T.xis.filter(function(t) { return t !== xi; });
-  box.innerHTML = _coSeg(XI.map(function(t) { return [t, t + ' XI']; }), xi, 'xi', 'XI') + '<div class="co-one"><section class="wi-red"><small>' + _esc(xi) + ' XI, ' + T.games + ' games in ' + T.y + '</small><h2>' + _esc(a.head) + '</h2><p>' + (T.clear ? 'That’s where this side is furthest behind the others.' : 'Nothing is far behind the other sides, so this is the one to start with.') + '</p>' +
-    '<div class="wo-bars">' + [xi].concat(others).map(function(t) { return '<div><span>' + _esc(t) + ' XI</span><b>' + a.show(a.f(t)) + (/ in \d+ games$/.test(a.head) ? ' a game' : '') + '</b><i><u class="' + (t === xi ? 'b' : 't') + '" style="width:' + Math.round(100 * a.f(t) / mx) + '%"></u></i></div>'; }).join('') + '</div></section>' +
-    '<section class="st-card"><h3>Also worth a net</h3>' + T.list.slice(1, 3).map(function(x) { return '<div class="cf-li"><b>' + x.show(x.f(xi)) + '</b><span><strong>' + _esc(x.name) + '</strong><small>' + others.map(function(t) { return _esc(t) + ' XI: ' + x.show(x.f(t)); }).join(', ') + '</small></span></div>'; }).join('') + '</section>' +
-    '<section class="st-card"><h3>The session</h3>' + _coSeg([['60', 'An hour'], ['90', '90 minutes']], String(CT.mins), 'mins', 'How long') + S.map(function(s) { return '<' + (s[3] ? 'button type="button" data-drill="' + s[3] + '"' : 'div') + ' class="ct-s' + (s[3] ? ' d' : '') + '"><b>' + s[0] + '</b><i></i><span><strong>' + _esc(s[1]) + '</strong><small>' + _esc(s[2]) + '</small></span></' + (s[3] ? 'button' : 'div') + '>'; }).join('') + '<button type="button" class="cf-go" data-send>' + CF_SHARE + 'Send to the team chat</button></section></div>' +
-    '<p class="wi-note">Team figures only: it never says who. The other XIs play in different divisions, so it’s a guide, not a league table.</p>' + _coYoung() + CO_CARE;
+  box.innerHTML = (left.length ? '<div class="co-ch co-days" role="group" aria-label="Which Sunday">' + left.map(function(d) { return '<button type="button" data-day="' + d + '" aria-pressed="' + (d === day) + '">' + netsDay(d) + '</button>'; }).join('') + '</div>' : '') +
+    _coSeg([['all', 'Everyone']].concat(XI.map(function(t) { return [t, t + ' XI']; })), pick, 'xi', 'Side') + '<div class="co-one"><section class="wi-red"><small>' + (T.club ? 'All three sides' : _esc(lab(xi))) + ', ' + T.games + ' games in ' + T.y + '</small><h2>' + _esc(a.head) + '</h2><p>' + (T.club ? (T.clear ? 'That’s what has slipped most, compared with the last two seasons.' : 'Nothing has slipped much from the last two seasons, so this is the one to start with.') : T.clear ? 'That’s where this side is furthest behind the others.' : 'Nothing is far behind the other sides, so this is the one to start with.') + '</p>' +
+    '<div class="wo-bars">' + [xi].concat(others).map(function(t) { return '<div><span>' + _esc(lab(t)) + '</span><b>' + a.show(a.f(t)) + (/ in \d+ games$/.test(a.head) ? ' a game' : '') + '</b><i><u class="' + (t === xi ? 'b' : 't') + '" style="width:' + Math.round(100 * a.f(t) / mx) + '%"></u></i></div>'; }).join('') + '</div></section>' +
+    '<section class="st-card"><h3>Also worth a net</h3>' + T.list.slice(1, 3).map(function(x) { return '<div class="cf-li"><b>' + x.show(x.f(xi)) + '</b><span><strong>' + _esc(x.name) + '</strong><small>' + others.map(function(t) { return _esc(lab(t)) + ': ' + x.show(x.f(t)); }).join(', ') + '</small></span></div>'; }).join('') + '</section>' +
+    '<section class="st-card"><h3>' + (day ? netsDay(day) + '’s session' : 'The session') + '</h3>' + _coSeg([['60', 'An hour'], ['90', '90 minutes']], String(CT.mins), 'mins', 'How long') + S.map(function(s) { return '<' + (s[3] ? 'button type="button" data-drill="' + s[3] + '"' : 'div') + ' class="ct-s' + (s[3] ? ' d' : '') + '"><b>' + s[0] + '</b><i></i><span><strong>' + _esc(s[1]) + '</strong><small>' + _esc(s[2]) + '</small></span></' + (s[3] ? 'button' : 'div') + '>'; }).join('') + '<button type="button" class="cf-go" data-send>' + CF_SHARE + 'Send to the team chat</button></section></div>' +
+    '<p class="wi-note">Team figures only: it never says who. ' + (T.club ? '' : 'The other XIs play in different divisions, so it’s a guide, not a league table. ') + (left.length > 1 ? 'The main problem is worked on every week, and the rest changes.' : '') + '</p>' + _coYoung() + CO_CARE;
   box.querySelectorAll('[data-xi]').forEach(function(b) { b.onclick = function() { CT.xi = b.dataset.xi; _coNets(box); _coWire(box); }; });
+  box.querySelectorAll('[data-day]').forEach(function(b) { b.onclick = function() { var row = box.querySelector('.co-days').scrollLeft; CT.day = b.dataset.day; _coNets(box); _coWire(box); box.querySelector('.co-days').scrollLeft = row; box.querySelector('[data-day="' + CT.day + '"]').focus({ preventScroll: true }); }; });
   box.querySelectorAll('[data-mins]').forEach(function(b) { b.onclick = function() { CT.mins = +b.dataset.mins; _coNets(box); _coWire(box); }; });
   box.querySelector('[data-send]').onclick = function() {
-    var t = _ctText(xi, T, S), copy = function() { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function() { siteToast('Copied. Paste it into the team chat.'); }, function() { siteToast('Couldn’t copy it on this phone.'); }); };
-    if (navigator.share) navigator.share({ title: 'Hessle ' + xi + ' XI nets', text: t }).catch(function(e) { if (e && e.name !== 'AbortError') copy(); }); else copy();
+    var t = _ctText(T, S, day), copy = function() { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function() { siteToast('Copied. Paste it into the team chat.'); }, function() { siteToast('Couldn’t copy it on this phone.'); }); };
+    if (navigator.share) navigator.share({ title: 'Hessle nets', text: t }).catch(function(e) { if (e && e.name !== 'AbortError') copy(); }); else copy();
   };
 }
 

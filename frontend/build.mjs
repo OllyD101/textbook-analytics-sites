@@ -14,7 +14,7 @@ const files = fs.readdirSync(srcDir).sort();
 // What Home needs goes in the page itself; every other .js file goes in docs/app.js, which follows it (098-two-parts.js). A new file is in
 // the second part unless it's added here. test_two_parts.py says if Home starts needing something from the second part.
 const HOME = new Set(['098', '100', '106', '109', '112', '113', '118', '124', '125', '126', '127', '130', '151', '187', '190', '199', '217', '226', '229', '236', '238',
-  '241', '247', '250', '253', '254', '256', '259', '265', '271', '274', '280', '283', '304', '307', '310', '316', '327', '328', '331', '343', '352', '367', '376', '379', '382']);
+  '241', '247', '250', '253', '254', '256', '259', '265', '271', '274', '280', '283', '304', '307', '310', '311', '316', '327', '328', '331', '343', '352', '367', '376', '379', '382']);
 const inPage = f => !f.endsWith('.js') || HOME.has(f.slice(0, 3));
 const read = f => fs.readFileSync(path.join(srcDir, f), 'utf8');
 const small = (code, options) => transformSync(code, { charset: 'utf8', legalComments: 'none', ...options }).code.trim();
