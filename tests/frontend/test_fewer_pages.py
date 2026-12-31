@@ -100,7 +100,7 @@ def test_one_search(browser, site_url):
     assert page.evaluate(ACTIVE) == "overview"
     assert page.locator("#hbAns [data-v='Joel Connell']").count() >= 1             # a typo still finds him
     page.evaluate("() => { showPage('statquery'); }"); page.wait_for_timeout(500)
-    page.fill("#sqxQ", "Driffield"); page.locator(".sqx-ask button").click(); page.wait_for_timeout(500)
+    page.fill("#sqxQ", "Driffield"); page.locator(".sqx-ask [type=submit]").click(); page.wait_for_timeout(500)
     assert page.evaluate(ACTIVE) == "overview" and "Driffield" in page.inner_text("#hbAns")
     page.evaluate("() => showPage('form')")
     page.evaluate("() => toggleMobileNav()"); page.wait_for_timeout(300)
