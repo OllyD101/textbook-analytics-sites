@@ -40,7 +40,7 @@ function qxEvents(q) {   // "when did Callis last score a fifty", "every hundred
   }
   var tl = ''; if (q.lastN && q.P.length === 1) { var a = qxTally(Object.assign({}, o, { team: true }))[0]; if (a) tl = '<p class="hb-note">' + [a.bi ? a.br + ' runs, average ' + qxShow('avg', a) : '', a.sp ? a.w + ' wickets, average ' + qxShow('bavg', a) : '', a.ct ? qxPlural('ct', a.ct) : ''].filter(Boolean).join(' · ') + '</p>'; }
   var cnt = _qxN(L.length), ppl = new Set(L.map(function(r) { return r.p; })).size;
-  return qxCard({ use: use, title: M.L, scope: o.g.t, say: q.never ? (who ? who + ' has: ' : 'It has happened: ') + cnt + ' ' + (L.length === 1 ? 'time' : 'times') + '.' : '', body: qxTop(cnt, (q.lastN ? 'latest ' + QX_KIND[e.kind] : e.what), (who || ppl + (ppl === 1 ? ' player' : ' players')) + (base > L.length ? ' · from ' + _qxN(base) + ' ' + QX_KIND[e.kind] : ''), q.P.length === 1 ? q.P[0] : '') + tl +
+  return qxCard({ use: use, title: M.L, scope: o.g.t, say: q.never ? (who ? who + ' has: ' : 'It has happened: ') + cnt + ' ' + (L.length === 1 ? 'time' : 'times') + '.' : '', body: qxTop(cnt, (q.lastN ? 'latest ' + QX_KIND[e.kind] : e.what), (who || ppl + (ppl === 1 ? ' player' : ' players')) + (base > L.length ? ' · from ' + _qxN(base) + ' ' + QX_KIND[e.kind] : ''), q.P.length === 1 ? q.P[0] : '') + tl + (q.lastN && q.P.length === 1 ? qxLastGraph(e.kind, L, who) : '') +
     qxMore(L.map(function(r) { return qxLi('', (q.P.length === 1 ? '' : r.p + ' · ') + r.m.t + ' XI ' + qxGameName(r.m), rowT(r), '', '', qxMk(r.m)); }), q.lastN ? Math.min(10, q.lastN.n) : q.top || 5), notes: L.length > 60 ? ['Showing the first 60.'] : [], foot: (q.P.length === 1 ? qxProfileBtn(q.P[0]) : '') + qxFull(q) });
 }
 // "most scores over 30", "most 40s": who has done it most often
@@ -363,7 +363,7 @@ function qxTogether(q) {   // games two players both played in, and how those we
   var g = qxGames(q, 'res'), S = q.P.map(function(p) { return new Set(qxData().play.filter(function(r) { return r.p === p && (!g.f || g.f(r.m)); }).map(function(r) { return r.m.k; })); }), L = qxData().res.filter(function(m) { return S[0].has(m.k) && S[1].has(m.k); }), use = 'P M both recent times ', r = qxTeam(L); if (!L.length) return qxCard({ use: use, scope: g.t, say: qxJoin(q.P) + ' haven’t played in the same game.' });
   return qxCard({ use: use, eye: 'TOGETHER', title: q.P.join(' and '), scope: g.t, say: qxJoin(q.P) + ' have played ' + r.n + (r.n === 1 ? ' game' : ' games') + ' together. Hessle won ' + r.W + ' (' + Math.round(r.p) + '%).', body: qxMore(L.slice().reverse().map(function(m) { return _hbGameRow(m.raw); }), 4) });
 }
-var QX_PLANS = [qxGood, qxNext, qxClubs, qxEver, qxSquad, qxWicketHow, qxAwards, qxLeague, qxDebut, qxWith, qxGoals, qxPairs, qxTogether, qxOuts, qxStreak, qxThem, qxForm, qxCompare, qxMates, qxBestPlayer, qxSafe, qxMostOf, qxCombo, qxEvents, qxSplit, qxTotals, qxLastGame, qxValue, qxRank, qxRecord, qxPlayer];
+var QX_PLANS = [qxGood, qxNext, qxClubs, qxEver, qxSquad, qxWicketHow, qxAwards, qxLeague, qxDebut, qxWith, qxGoals, qxPairs, qxTogether, qxOuts, qxStreak, qxThem, qxForm, qxSplitTwo, qxCompare, qxMates, qxBestPlayer, qxSafe, qxMostOf, qxCombo, qxEvents, qxSplit, qxTotals, qxLastGame, qxValue, qxRank, qxRecord, qxPlayer];
 function qxUnused(q, use) {
   if (use === '*') return []; var u = ' ' + use + ' ';
   return QX_PARTS.filter(function(k) { var v = q[k], set = Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== false && v !== ''; return set && u.indexOf(' ' + k + ' ') === -1; });
@@ -407,13 +407,14 @@ function qxFollows(q) {
   if (q.left.length || q.cant || q.bad) return false; var t = q.raw.trim();
   if (/^(what about|how about|and what about|and how about|what if|and|but|only|just|same|now)\b/.test(t)) return true;
   if (!q.P.length && /\b(he|his|him|she|her)\b/.test(t)) return true;
+  if (q.graph && !q.P.length && !q.M.length && !q.opp.length && !q.xi.length) return true;
   return !q.M.length && !q.P.length && !q.who && !q.we && !q.conds.length && !q.happened && !q.list && !q.next && !q.debut && !q.tab && /^(in|at|v|vs|against|since|for|when|by|with|without|home|away|last|this|before|after|excluding|not|from|on|20\d\d|per|chasing|batting|defending)\b/.test(t) && !q.xi.concat(q.opp).length === !/^(v|vs|against|for)\b/.test(t);
 }
 function qxMerge(a, b) {
   var q = { text: a.text + ' ' + b.text, alts: b.alts.length ? b.alts : a.alts, which: b.which, left: [], notes: [], raw: a.raw + b.raw, said: a.said + b.said }, set = function(v) { return Array.isArray(v) ? v.length : v !== undefined && v !== null && v !== false; };
   QX_CARRY.forEach(function(k) { q[k] = set(b[k]) ? b[k] : a[k]; }); if (set(b.M) && !set(b.conds)) q.conds = []; if (b.xi.length) q.said = q.said.replace(/xi\d/g, '');
   if (set(b.situ) || set(b.bf)) { q.bf = b.bf; q.situ = b.situ; } if (set(b.P) && a.P.length && b.P.length && !b.cmp) q.P = b.P; if (set(b.day) || set(b.years)) { q.recent = b.recent; q.years = b.years; q.day = b.day; }
-  if (b.by && !b.ask) q.ask = null; q.has = function(re) { return re.test(q.said); }; q.merged = true; return q;
+  q.graph = b.graph; if (b.by && !b.ask) q.ask = null; q.has = function(re) { return re.test(q.said); }; q.merged = true; return q;
 }
 function qxAlts(q, src) {   // other people the name could be
   var alt = q.alts.map(function(a) { return a.rest.map(function(p) { return '<button type="button" class="hb-chip" data-which="' + _esc(src.replace(new RegExp('\\b' + qxEsc(a.w) + '\\b', 'i'), p)) + '">' + _esc(p) + '</button>'; }).join(''); }).join('');
@@ -441,7 +442,10 @@ function qxReply(v) {
   if (q.left.length && words <= 3 && !one.typed) { finds = _hbPages(_hbNorm(v)); if (finds) return { ok: true, html: '<div class="hb-card hb-finds"><div class="hb-sec">GO TO</div>' + finds + '</div>' }; }
   if (q.left.length) { finds = _hbFind(v); if (finds && (empty || words <= 3)) return { html: finds }; return { html: qxMissed(q, finds && words <= 4 ? finds : '') }; }
   if (words <= 3 && !q.P.length && !q.opp.length && !q.M.length && !q.tab && !q.lg && !q.next) { finds = _hbPages(_hbNorm(v)); if (finds) return { ok: true, html: '<div class="hb-card hb-finds"><div class="hb-sec">GO TO</div>' + finds + '</div>' }; }
-  var r = qxAnswer(q);
+  // a graph with nothing said to put along the bottom: by season, or by month within one season
+  var auto = q.graph && !q.by && !q.ask && !q.cmpBy && !q.lastN && !q.unit && !q.streak; if (auto) q.by = q.years && q.years.length === 1 ? 'month' : 'season';
+  var r = qxAnswer(q); if (!r && auto) { q.by = null; r = qxAnswer(q); }
+  if (q.graph && r && !r.wait && r.html.indexOf('hb-graph') === -1) read = (read ? read + ' ' : '') + 'There’s no graph for that one. I can draw figures by season, month or batting position, and a player’s last few innings or spells.';
   if (!r) { finds = _hbFind(v); if (finds) return { html: finds }; return { html: qxMissed(q, '') }; }
   if (!r.wait) QX.asked = { t: lv, q: q, prev: prev };
   var top = (base ? '<p class="hb-note hb-follow">Following on from “' + _esc(base.text) + '”. <button type="button" class="hb-chip" data-alone="1">Ask it on its own</button></p>' : '') + (read ? '<p class="hb-note">' + _esc(read) + '</p>' : ''), src = q.typed ? q.text : v;

@@ -151,7 +151,7 @@ function qxSplit(q) {
   if (!best.length) best = rows; if (!M.rate) best = best.filter(function(a) { return qxVal(k, a) !== null && (qxVal(k, a) > 0 || seq || q.cmpBy); }); best = best.filter(function(a) { return a[M.base] > 0; }); if (!best.length) return qxNone(q, o.g, use);
   var who = team ? (q.xi.length ? q.xi[0] + ' XI' : 'Hessle') : q.P[0], a0 = best[0], other = { runs: 'avg', avg: 'runs', wk: 'bavg', bavg: 'wk', econ: 'wk', f50: 'runs', f100: 'runs', sr: 'runs' }[k];
   var sm = function(a) { return qxBase(k, a) + (other && qxVal(other, a) !== null ? ', ' + QX_M[other].n + ' ' + qxShow(other, a) : ''); };
-  var body = (seq ? '' : qxTop(qxShow(k, a0), QX_UNIT[u].l(a0.u), sm(a0), '', who + ' · ' + M.n)) + qxMore((seq ? best : best.slice(1)).map(function(a, i) { return qxLi(seq ? '' : i + 2, QX_UNIT[u].l(a.u), qxShow(k, a), sm(a)); }), seq ? 25 : 5);
+  var body = (seq ? qxSplitGraph(u, best, k, who) : '') + (seq ? '' : qxTop(qxShow(k, a0), QX_UNIT[u].l(a0.u), sm(a0), '', who + ' · ' + M.n)) + qxMore((seq ? best : best.slice(1)).map(function(a, i) { return qxLi(seq ? '' : i + 2, QX_UNIT[u].l(a.u), qxShow(k, a), sm(a)); }), seq ? 25 : 5);
   return qxCard({ use: use, title: M.L, scope: [seq ? who + ' by ' + QX_UNIT[u].n : who, o.g.t, q.min ? 'Minimum ' + q.min.n + ' ' + (q.min.u || 'innings') : ''].filter(Boolean).join(' · '), body: body, notes: qxNotes(q, k), foot: (team ? '' : qxProfileBtn(q.P[0])) });
 }
 // "top scorer each season", "most wickets for each XI": who led each one
@@ -179,7 +179,7 @@ function qxTeamSplit(q, u) {
   if (!rows.length) return qxNone(q, g, use); var val = function(r) { return cnt ? String(r[key]) : tot ? String(Math.round(r.v)) : Math.round(r.p) + '%'; }, r0 = rows[0];
   var cap = cnt ? { W: low ? 'Fewest wins' : 'Most wins', L: low ? 'Fewest defeats' : 'Most defeats', n: 'Most games' }[key] : tot ? 'Average score' : 'Games won';
   return qxCard({ use: use, title: cap + ' by ' + QX_UNIT[u].n, scope: [q.xi.length ? '' : 'Hessle', g.t, min > 1 ? 'Minimum ' + min + ' games' : ''].filter(Boolean).join(' · '),
-    body: (seq ? '' : qxTop(val(r0), QX_UNIT[u].l(r0.u), qxWDL(r0) + ' · ' + r0.n + ' games', '', cap)) + qxMore((seq ? rows : rows.slice(1)).map(function(r, i) { return qxLi(seq ? '' : i + 2, QX_UNIT[u].l(r.u), val(r), qxWDL(r)); }), seq ? 25 : 5),
+    body: (seq ? (function(U, by) { rows.forEach(function(r) { by[r.u] = r; }); return qxGraph(U.map(function(x) { var r = by[x]; return { x: qxGraphX(u, x), v: r ? r.v : null, t: r ? val(r) : '', few: !!r && r.n < 5 }; }), { few: '5 games', label: qxWho(q) + ', ' + cap.toLowerCase() + ' by ' + QX_UNIT[u].n }); })(qxGraphUnits(u, rows.map(function(r) { return r.u; })), {}) : qxTop(val(r0), QX_UNIT[u].l(r0.u), qxWDL(r0) + ' · ' + r0.n + ' games', '', cap)) + qxMore((seq ? rows : rows.slice(1)).map(function(r, i) { return qxLi(seq ? '' : i + 2, QX_UNIT[u].l(r.u), val(r), qxWDL(r)); }), seq ? 25 : 5),
     notes: [q.cmpBy === 'bf' && rows.length > 1 && Math.abs(rows[0].p - rows[1].p) < 8 ? 'That’s close enough to be chance, so there’s no clear reason to prefer one.' : ''], foot: _hbBtn('Team trends', 'page', 'trends') });
 }
 // "record v Driffield", "how many games did we win", "how often do we win when we score 200", "win percentage chasing"
