@@ -12,7 +12,7 @@ def test_the_phone_menu(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     names = page.evaluate("() => [...document.querySelectorAll('#mobileNavDrawer .mobile-nav-item span')].map(s => s.textContent.trim())")
     assert names == ["Home", "Results", "Season", "Watch", "Opponents", "Tables", "League results", "Leaders", "Profiles", "Compare", "Form",
-                     "Batting", "Bowling", "Fielding", "Stat Query", "Trends", "Team Picker", "Club Records", "Awards", "About"]
+                     "Batting", "Bowling", "Fielding", "Stat Query", "Trends", "Team Picker", "Squad Depth", "Club Records", "Awards", "About"]
     assert not errors
 
 

@@ -88,6 +88,6 @@ function _hbPages(t) {
     [/ (league|leagues|tables?|standings|division) /, 'League tables', 'league'], [/ (alerts?|notifications?|notify|bell|reminders?) /, 'Notifications', 'alerts'],
     [/ (privacy|remove me|my name|data protection|gdpr) /, 'Privacy, and how to be removed', 'href:privacy.html'], [/ (about|methodology|how it works|glossary|help) /, 'About the figures', 'methodology'],
     [/ (rain|weather) /, 'Weather', 'weather'], [/ (compare|comparison) /, 'Compare two players', 'compare'], [/ (install|app|home screen) /, 'Notifications and the app', 'alerts'],
-    [/ (fixtures?|calendar) /, 'Add fixtures to your calendar', 'cal'], [/ (team picker|pick a team|best xi) /, 'Team Picker', 'bestxi']];
+    [/ (fixtures?|calendar) /, 'Add fixtures to your calendar', 'cal'], [/ (team picker|pick a team|best xi) /, 'Team Picker', 'bestxi'], [/ (squad|squad depth|depth|cover|who can (?:keep|open|bowl)) /, 'Squad Depth', 'squad']];
   return P.filter(function(p) { return p[0].test(t); }).map(function(p) { return '<button type="button" class="hb-find" data-go="' + (p[2].indexOf('href:') === 0 ? 'href' : p[2] === 'cal' || p[2] === 'alerts' ? p[2] : 'page') + '" data-v="' + _esc(p[2].replace('href:', '')) + '"><span class="hb-ti sm">' + _hbIco(HB_I.arrow) + '</span><span>' + _esc(p[1]) + '</span>' + _hbIco(HB_I.arrow) + '</button>'; }).join('');
 }

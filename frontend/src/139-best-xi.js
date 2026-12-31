@@ -55,11 +55,15 @@ var TP = { xi: '1st', avail: new Set(), availByXI: {}, dropped: new Set(), squad
 var TP_LEVEL = { '1st': 1, '2nd': 0.82, '3rd': 0.68 };
 
 function tpBuildSquad() {
-  var years = [...new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))].sort();
-  var ly = years[years.length - 1], py = years[years.length - 2];
-  TP.years = [py, ly].filter(Boolean);
+  var years = yxYears(); TP.years = [years[1], years[0]].filter(Boolean);
+  TP.squad = tpSquadFor(TP.xi, years[0]);
+  TP.byName = {}; TP.squad.forEach(function(v) { TP.byName[v.name] = v; });
+}
+// Everyone who played in a season or the one before it, with what they do (keeper, bowler, all-rounder, batter). Squad Depth uses it too.
+function tpSquadFor(xi, ly) {
+  var py = yxYears()[yxYears().indexOf(ly) + 1];
   var weight = function(r) { return r.Date.slice(0, 4) === ly ? 1 : r.Date.slice(0, 4) === py ? 0.5 : 0; };
-  var lvl = function(r) { return Math.min(1.15, (TP_LEVEL[r.Team] || 0.6) / (TP_LEVEL[TP.xi] || 1)); };
+  var lvl = function(r) { return Math.min(1.15, (TP_LEVEL[r.Team] || 0.6) / (TP_LEVEL[xi] || 1)); };
   var P = {};
   var get = function(n) { return P[n] || (P[n] = { name: n, dates: {}, xiGames: {}, inns: 0, runs: 0, outs: 0, balls: 0, wkts: 0, conc: 0, ct: 0, kpDates: {}, kept: 0, pos: [], ly: { runs: 0, inns: 0, outs: 0, wkts: 0, conc: 0, balls: 0 } }); };
   var notPlayer = function(n) { return !n || NOT_PLAYERS.has(n); };
@@ -80,8 +84,8 @@ function tpBuildSquad() {
     if (r.Date.slice(0, 4) === ly) { v.ly.wkts += r.Wickets || 0; v.ly.conc += r.Runs || 0; v.ly.balls += b; }
   });
   CRICKET_DATA.fielding.forEach(function(r) { var w = weight(r); if (w && !notPlayer(r.Fielder)) { var v = get(r.Fielder); v.dates[r.Date] = w; v.ct += w; } });
-  CRICKET_DATA.keeping.forEach(function(r) { var w = weight(r); if (w && !notPlayer(r.Keeper)) { var v = get(r.Keeper); v.dates[r.Date] = w; if (!v.kpDates[r.Date]) v.kept += w * (r.Team === TP.xi ? 1 : 0.5); v.kpDates[r.Date] = 1; v.ct += w; } });
-  TP.squad = Object.values(P).map(function(v) {
+  CRICKET_DATA.keeping.forEach(function(r) { var w = weight(r); if (w && !notPlayer(r.Keeper)) { var v = get(r.Keeper); v.dates[r.Date] = w; if (!v.kpDates[r.Date]) v.kept += w * (r.Team === xi ? 1 : 0.5); v.kpDates[r.Date] = 1; v.ct += w; } });
+  return Object.values(P).map(function(v) {
     var g = Object.values(v.dates).reduce(function(a, b) { return a + b; }, 0);
     var shrink = g / (g + 3);                                  // one good game doesn't make a regular
     var perInn = v.inns ? v.runs / v.inns : 0;
@@ -100,10 +104,9 @@ function tpBuildSquad() {
     v.role = v.keeper ? 'wk' : v.play;
     v.lyGames = Object.keys(v.dates).filter(function(d) { return d.slice(0, 4) === ly; }).length;
     v.home = Object.keys(v.xiGames).sort(function(a, b) { return v.xiGames[b] - v.xiGames[a]; })[0] || '';
-    v.forXI = v.xiGames[TP.xi] || 0;
+    v.forXI = v.xiGames[xi] || 0;
     return v;
   }).sort(function(a, b) { return b.forXI - a.forXI || b.lyGames - a.lyGames || a.name.localeCompare(b.name); });
-  TP.byName = {}; TP.squad.forEach(function(v) { TP.byName[v.name] = v; });
 }
 
 function tpLine(v) {   // a short summary of the most recent season

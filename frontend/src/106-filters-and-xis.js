@@ -115,7 +115,6 @@ function initDashboard() {
     if (headerEl) new ResizeObserver(syncHeaderHeight).observe(headerEl);
   }
   const years = [...new Set(CRICKET_DATA.matches.map(r=>r.Date.slice(0,4)))].sort().reverse();
-  document.getElementById('depthYear').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
   // fill each dropdown in one go (adding options one at a time with += re-parsed the whole list every time)
   const _opts = list => list.map(v => `<option value="${_esc(v)}">${_esc(v)}</option>`).join('');
 

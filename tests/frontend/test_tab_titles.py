@@ -6,7 +6,7 @@ def test_each_page_has_its_own_title(browser, site_url):
     page, errors = open_site(browser, site_url)
     assert page.title() == "Hessle CC Stats"
     seen, last = {}, page.title()
-    for n in ("matches", "awards", "records", "compare", "methodology", "bestxi"):
+    for n in ("matches", "awards", "records", "compare", "methodology", "bestxi", "squad"):
         page.evaluate("n => showPage(n)", n); page.wait_for_function("t => document.title !== t", arg=last); seen[n] = last = page.title()
     assert len(set(seen.values())) == len(seen) and all(t.endswith(" · Hessle CC Stats") for t in seen.values()), seen
     page.evaluate("() => goToPlayer('Joel Connell')"); page.wait_for_function("() => document.title === 'Joel Connell · Hessle CC Stats'")

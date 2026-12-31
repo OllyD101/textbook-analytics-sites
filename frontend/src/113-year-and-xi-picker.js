@@ -1,6 +1,6 @@
 // ════ One way to pick a year and an XI ════
 // Every page that takes them shows the same line: the XIs, then a year button that opens a sheet of years. Batting, Bowling, Fielding and
-// the pages under the shared bar (.filters) follow the site's filters (selYears, selTeams); Season and League take one of each and hand
+// the pages under the shared bar (.filters) follow the site's filters (selYears, selTeams); Season, Squad Depth and League take one of each and hand
 // their choice on with yxKeep, so every page keeps the year you pick.
 var YX = { on: null, several: false, y: new Set(), t: new Set() };
 var _YX_DOWN = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
@@ -35,7 +35,7 @@ function yxKeep(y, xi) {
 }
 
 // The shared bar sits under the title of whichever page is open. Home doesn't use the filters, but its search does: so it shows there only while they're on.
-var YX_OWN = ['season', 'league'];
+var YX_OWN = ['season', 'league', 'squad'];
 function yxBar(page) {
   var bar = document.querySelector('.filters'), box = document.getElementById('yxBar'); if (!bar || !box) return;
   if (!page) { var a = document.querySelector('.page.active'); page = a ? a.id.replace('page-', '') : 'overview'; }

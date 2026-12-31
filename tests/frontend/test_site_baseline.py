@@ -23,7 +23,7 @@ BASELINE = HERE / "baseline_pages.json"
 SHOTS = HERE / "_shots"
 
 PAGES = ["overview", "matches", "watch", "league", "season", "opponents", "profiles", "compare", "form",
-         "bestxi", "batting", "bowling", "fielding", "records", "awards", "streaks", "trends",
+         "bestxi", "squad", "batting", "bowling", "fielding", "records", "awards", "streaks", "trends",
          "chasing", "network", "weather", "statquery", "methodology"]
 
 

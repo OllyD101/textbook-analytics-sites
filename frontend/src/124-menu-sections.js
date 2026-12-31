@@ -7,7 +7,7 @@ var NAV_SECTIONS = [
   { k: 'opponents', label: 'Opponents', pages: ['opponents'] },
   { k: 'players', label: 'Players', pages: ['profiles', 'compare', 'form'], names: ['Profiles', 'Compare', 'Form'] },
   { k: 'stats', label: 'Stats', pages: ['batting', 'bowling', 'fielding'], names: ['Batting', 'Bowling', 'Fielding'] },
-  { k: 'team', label: 'Team', pages: ['trends', 'bestxi'], names: ['Trends', 'Team Picker'] },
+  { k: 'team', label: 'Team', pages: ['trends', 'bestxi', 'squad'], names: ['Trends', 'Team Picker', 'Squad Depth'] },
   { k: 'records', label: 'Records', pages: ['records', 'awards'], names: ['Club Records', 'Awards'] },
   { k: 'statquery', label: 'Stat Query', pages: ['statquery'] },
   { k: 'methodology', label: 'About', pages: ['methodology'] }
