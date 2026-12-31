@@ -125,3 +125,9 @@ def test_every_job_that_publishes_names_knows_who_to_leave_out():
     wf = os.path.join(ROOT, ".github", "workflows")
     for f in ("update-data.yml", "update-league.yml", "watch-live.yml", "remove-people.yml", "gameday-alert.yml"):
         assert "HIDDEN_PEOPLE: ${{ secrets.HIDDEN_PEOPLE }}" in open(os.path.join(wf, f), encoding="utf-8").read(), f
+
+
+def test_a_misspelt_name_is_not_taken_for_one_already_gone(tmp_path):
+    root = _copy_of_the_site(tmp_path)
+    r = _hide(root, "Jordann Calliss = Player A\n")
+    assert r.returncode == 1 and "Check the spelling" in r.stdout and "Calliss" not in r.stdout + r.stderr

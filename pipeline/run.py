@@ -184,12 +184,12 @@ HIDDEN = _load_hidden()   # people who asked to be removed (pipeline/manual/PRIV
 
 
 def no_markup(obj):
-    """A copy of obj with < and > taken out of every text, and anyone who asked to be removed replaced. Names come
+    """A copy of obj with < and > taken out of every text, " made curly, and anyone who asked to be removed replaced. Names come
     from Play-Cricket, where any club's scorer can type them, and some older parts of the site show a name as it
-    is: without these two characters it can't become markup there. Real names and results never contain them.
+    is: without these characters it can't become markup, or end the attribute it's in.
     Every file the pipeline publishes goes through here, so a hidden name is gone from all of them."""
     if isinstance(obj, str):
-        s = obj.replace("<", "").replace(">", "") if ("<" in obj or ">" in obj) else obj
+        s = obj.replace("<", "").replace(">", "").replace('"', "\u201d") if ("<" in obj or ">" in obj or '"' in obj) else obj
         for pat, rep, _ in HIDDEN:
             if pat.search(s):
                 s = pat.sub(lambda _: rep, s)
@@ -259,6 +259,46 @@ def blocking_checks(data):
     return errs
 
 
+def accepted_cards():
+    """Games whose scorecard is right although it looks wrong, or that Play-Cricket can't put right: pipeline/manual/accepted_cards.csv."""
+    try:
+        with open(os.path.join(HERE, "manual", "accepted_cards.csv"), encoding="utf-8") as f:
+            return {(r["Date"].strip(), r["XI"].strip()) for r in csv.DictReader(f) if r.get("Date") and r.get("XI")}
+    except FileNotFoundError:
+        return set()
+
+
+def suspect_cards(data, before, touched):
+    """{game: [why]} for the games this run added or changed whose scorecard can't be right, though every part of it can be read:
+    more runs or wickets than the team's, or a card that has come back without the rows it had. (None of the 816 games up to
+    2026 breaks the first three.)"""
+    num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else 0
+    def rows(d, ds):
+        out = {}
+        for r in d.get(ds, []):
+            out.setdefault((r["Date"], r["Team"]), []).append(r)
+        return out
+    bat, bowl, had = rows(data, "batting"), rows(data, "bowling"), {ds: rows(before, ds) for ds in ("batting", "bowling")}
+    out = {}
+    for m in data["matches"]:
+        k = (m["Date"], m["Team"])
+        if k not in touched:
+            continue
+        why, total = [], lambda rs, c: sum(num(r.get(c)) for r in rs)
+        for label, got, most in (("the batters' runs add up to", total(bat.get(k, []), "Runs"), m.get("Runs Scored")),
+                                 ("the bowlers' runs add up to", total(bowl.get(k, []), "Runs"), m.get("Runs Conceded")),
+                                 ("the bowlers' wickets add up to", total(bowl.get(k, []), "Wickets"), m.get("Wickets Taken"))):
+            if isinstance(most, (int, float)) and got > most:
+                why.append(f"{label} {got}, more than the team's {most}")
+        for ds, now in (("batting", bat), ("bowling", bowl)):
+            n, was = len(now.get(k, [])), len(had[ds].get(k, []))
+            if n * 2 < was:
+                why.append(f"the {ds} card has gone from {was} players to {n}")
+        if why:
+            out[k] = why
+    return out
+
+
 def hold_bad_games(data, before, state, state_before, report):
     """One mistyped scorecard mustn't hold up everyone else's results. Any game this run added or changed that fails the checks
     goes back to how it was on the site before (or isn't added yet), and is fetched again on every run until it's put right."""
@@ -268,6 +308,10 @@ def hold_bad_games(data, before, state, state_before, report):
         g = re.search(r"'(\d{4}-\d\d-\d\d)', '([^']+)'", p)
         if g and g.groups() in touched:
             bad.setdefault(g.groups(), []).append(p)
+    accepted = accepted_cards()
+    for k, why in suspect_cards(data, before, touched).items():
+        if k not in accepted:
+            bad.setdefault(k, []).extend(why)
     for k, why in sorted(bad.items()):
         for ds in set(DATASETS) | {"motm"}:
             data[ds] = [r for r in data.get(ds, []) if (r["Date"], r["Team"]) != k] + [r for r in before.get(ds, []) if (r["Date"], r["Team"]) == k]

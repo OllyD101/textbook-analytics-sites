@@ -102,6 +102,13 @@ def left(root, rules):
     return found
 
 
+def never_seen(root, rules):
+    """[person's number] for anyone who isn't on the site under their name or the label shown instead: nearly always a slip in
+    the spelling, which would otherwise look the same as a name already taken off."""
+    text = "".join(_read(p) for p in files(root) if p.endswith(".json"))
+    return [i for i, (pat, label, _) in enumerate(rules, 1) if not pat.search(text) and label not in text]
+
+
 def main():
     root = os.path.dirname(HERE)
     if not HIDDEN:
@@ -109,12 +116,15 @@ def main():
     if "--check" not in sys.argv:
         for i, (changed, photos) in enumerate(sweep(root, HIDDEN), 1):
             print(f"Person {i}: replaced in {changed} file(s)" + (", photo removed" if photos else "") + ("." if changed or photos else " (already gone)."))
+    unknown = never_seen(root, HIDDEN)
+    for i in unknown:
+        print(f"PROBLEM: person {i} isn't on the site under that name or the label given. Check the spelling in HIDDEN_PEOPLE (or take the line out).")
     still = left(root, HIDDEN)
     for i, path in still:
         print(f"PROBLEM: person {i} is still in {path}")
-    if not still:
+    if not still and not unknown:
         print("Checked every published file: none of them is named.")
-    return 1 if still else 0
+    return 1 if still or unknown else 0
 
 
 if __name__ == "__main__":

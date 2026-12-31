@@ -91,7 +91,7 @@ jobs:
           if [ -s pipeline/held.txt ]; then
             { echo "These games are not on the site yet, or still show their earlier version, because the scorecard has a mistake in it:"; echo
               sed 's/^/- /' pipeline/held.txt; echo
-              echo "Every other result went up as usual. Correct the scorecard on Play-Cricket and the next update picks it up. This issue then closes by itself."; } > held.md
+              echo "Every other result went up as usual. Correct the scorecard on Play-Cricket and the next update picks it up. This issue then closes by itself. If the scorecard is right as it is, add the game to pipeline/manual/accepted_cards.csv."; } > held.md
             if [ -n "$open" ]; then gh issue edit "$open" --body-file held.md; else gh issue create --title "$TITLE" --body-file held.md; fi
           elif [ -n "$open" ] && [ -z "$SEASONS" ]; then   # a run for other seasons says nothing about this one
             gh issue close "$open" --comment "All put right."

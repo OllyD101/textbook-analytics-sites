@@ -312,12 +312,15 @@ def add_wincast(r, m, old_wch=None):
 
 
 def previous(keys):
-    """The state each game was last alerted on (to see what's changed since); falls back to the saved score."""
+    """The state each game was last alerted on (to see what's changed since); falls back to the saved score.
+    None when it couldn't be read, which isn't the same as a game nobody has seen yet ({}): alerts then wait for the next check."""
     url, key = (os.environ.get("SUPABASE_URL") or "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_KEY") or ""
     if not url or not key or not keys:
         return {}
+    import time
     flt = "in.(" + ",".join('"' + k.replace('"', "") + '"' for k in keys) + ")"
-    for cols in ("game_key,data,alerted", "game_key,data"):    # the second works before alerts/live_alert_snapshot.sql is run
+    cols = "game_key,data,alerted"
+    for turn in range(3):
         q = urllib.parse.urlencode({"select": cols, "game_key": flt})
         try:
             with urllib.request.urlopen(_rest(url + "/rest/v1/live_scores?" + q, key), timeout=20) as r:
@@ -325,9 +328,18 @@ def previous(keys):
                 _PREV_WCH.update({x["game_key"]: (x.get("data") or {}).get("wch") for x in got})
                 _PREV_DATA.update({x["game_key"]: (x.get("data") or {}) for x in got})
                 return {x["game_key"]: alert_baseline(x) for x in got}
-        except Exception:
-            continue
-    return {}
+        except Exception as e:
+            if getattr(e, "code", None) == 400 and cols != "game_key,data":    # before alerts/live_alert_snapshot.sql is run
+                cols = "game_key,data"
+            else:
+                time.sleep(1)
+    return None
+
+
+def went_blank(old, r):
+    """Play-Cricket sometimes answers with a game's innings missing for a moment. Taking that as the score would wipe the live
+    page, and send every wicket again when the innings came back."""
+    return len((old or {}).get("innings") or []) > len(r.get("innings") or [])
 
 
 def save_alerted(rows):
@@ -433,6 +445,15 @@ def check(client, cfg, day, games, names=None, dry=False):
     if dry:
         print("Live scores: dry run, nothing saved."); return rows, 0
     before = previous([r["key"] for r in rows])
+    unread = before is None
+    before = before or {}
+    blank = [r for r in rows if went_blank(before.get(r["key"]) or _PREV_DATA.get(r["key"]), r)]
+    for r in blank:
+        print(f"  {r['team']} XI: Play-Cricket's reply has lost an innings, so the last score stays up until it's back.")
+        r["status"] = (before.get(r["key"]) or _PREV_DATA.get(r["key"])).get("status") or r["status"]    # the job goes by this for how soon to look again
+    rows = [r for r in rows if r not in blank]
+    if not rows:
+        return blank, 0
     try:   # WinCast (each side's chance of winning) on our live cards: a nice-to-have, never stops the scores
         import wincast
         league_dir = os.path.join(os.path.dirname(HERE), "docs", "league")
@@ -448,6 +469,12 @@ def check(client, cfg, day, games, names=None, dry=False):
             print(f"Live scores: score history not added for {r.get('team')} XI ({e})")
     saved = save(rows)
     print("Live scores: " + saved)
+    if not saved.startswith("couldn't"):    # what's saved now, in case the next check can't read it back
+        _PREV_DATA.update({r["key"]: r for r in rows})
+        _PREV_WCH.update({r["key"]: r.get("wch") for r in rows})
+    if unread:
+        print("Live scores: couldn't read what was last sent, so any alerts wait for the next check.")
+        return rows + blank, 1 if saved.startswith("couldn't") else 0
     advance = []
     try:   # all of today's games share one sending allowance, so this job always finishes inside its 8 minutes
         import notify as _push
@@ -471,7 +498,7 @@ def check(client, cfg, day, games, names=None, dry=False):
             restore_alerted(r["key"], before.get(r["key"]))
             print(f"  {r['team']} XI: alert not delivered, will retry at the next check.")
     save_alerted(advance)
-    return rows, 1 if saved.startswith("couldn't") else 0
+    return rows + blank, 1 if saved.startswith("couldn't") else 0
 
 
 def main():
