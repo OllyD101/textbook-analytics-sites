@@ -745,6 +745,7 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 .ss-hero-b{padding:26px 28px 24px 0;display:flex;flex-direction:column;gap:14px;min-width:0}
 .ss-hero-b h2{margin:0;font-size:2.2rem;line-height:1.05;font-weight:800;letter-spacing:-.02em}
 .ss-k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ss-why{margin:6px 0 0;font-size:.8rem;line-height:1.4;color:#e6c9cc}.ss-why button{background:none;border:0;padding:4px 0;margin:0;min-height:24px;color:#fff;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .ss-sh{display:flex;justify-content:space-between;gap:10px;font-size:.75rem;color:#e6c9cc;margin-top:auto}
 .ss-strip{display:flex;gap:4px}
 .ss-t{flex:1;min-width:0;height:34px;border-radius:6px;border:1px solid;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;padding:0}
@@ -818,6 +819,21 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
   .cx-g{padding:12px 14px 6px}.cx-r{grid-template-columns:1fr 110px 1fr;gap:8px}.cx-bar{display:none}.cx-r>b{font-size:1.2rem}.cx-r>b.on.cx-va{color:#ff8a8e}.cx-r>b.on.cx-vb{color:#8fb6f0}.cx-vb{text-align:right}
   .fx-sp{display:none}
 }
+/* Large text (a phone set to 125-150%): labels with no room to grow stop at a size that fits; club names wrap instead of being cut */
+.tabbar small{font-size:min(.75rem,13.5px);max-height:15px;line-height:1.1}
+@media(max-width:640px){
+  .hd-t b{font-size:min(1.45rem,26px)}.hd-t small{font-size:min(.78rem,13.5px)}
+  .hb-nums{grid-template-columns:repeat(auto-fit,minmax(min(4.45rem,45%),1fr))}
+  .mt-bn,.hb-sl>span:nth-child(2),.op-tile-name,.me-t small{white-space:normal;overflow-wrap:anywhere}
+  .mt-bn{text-align:center}.st-nm small{white-space:normal}
+  .tr-yr{grid-template-columns:minmax(42px,max-content) minmax(0,1fr) minmax(44px,max-content) minmax(44px,max-content)}
+  .ss-why{max-width:62%}
+}
+.lgx-tabs{overflow-x:auto;scrollbar-width:none}.lgx-tabs::-webkit-scrollbar{display:none}.lgx-tabs button{flex:1 0 auto;height:auto;min-height:44px;padding:0 10px;white-space:nowrap;margin-bottom:0}
+.lgt{container-type:inline-size}.lgt-tn>span:last-child{white-space:normal;overflow-wrap:anywhere}
+.lgt-r{grid-template-columns:20px minmax(0,1fr) max(22px,1.35rem) max(22px,1.35rem) 74px max(36px,2.2rem)}
+.lgt.nf .lgt-r{grid-template-columns:22px minmax(0,1fr) max(28px,1.5rem) max(28px,1.5rem) max(42px,2.4rem)}
+@container (max-width:18.5rem){.lgt .lgt-r{grid-template-columns:max(20px,1.1rem) minmax(0,1fr) 1.35rem 1.35rem 2.3rem}.lgt-r .lgt-fh,.lgt-r .lgt-f{display:none}}   /* no room for the last five: names matter more */
 </style>
 </div>
 <script>
@@ -1504,7 +1520,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <p id="meth-updated" class="ab-up"></p>
   <p class="meth-privacy"><a href="privacy.html">Privacy</a>: what the site publishes, what it keeps about visitors, and how to be removed.</p>
   <section class="ab-card"><h2>Where the numbers come from</h2><p>Everything comes from the scorecards our scorers put on Play-Cricket. The site collects them by itself and works everything out again after each weekend.</p><p>It covers league games for all three XIs since <span data-first-season>the start of the records</span>. Cup games, T20s and friendlies are left out, so your figures here can be lower than on Play-Cricket.</p></section>
-  <section class="ab-card" id="meth-gaps"><h2>What’s missing</h2><p>Older seasons have holes in them, and career totals and all-time records are lower because of it.</p><ul><li><strong>No scorecard:</strong> some games, most of them before 2009 or in 2016, only have a result. They count in team results but add no runs, wickets or catches.</li><li><strong>Abandoned games:</strong> they count as games played, but the runs and wickets made in them don’t count. The League pages do include them.</li><li><strong>Balls faced:</strong> hardly recorded before 2017. Strike rates only use innings where they were.</li><li><strong>Partnerships:</strong> only from scorecards that show when each wicket fell, mostly 2017 onwards.</li><li><strong>Dropped catches and fielding positions:</strong> never recorded.</li></ul><div id="meth-gap-table"></div></section>
+  <section class="ab-card" id="meth-gaps"><h2>What’s missing</h2><p>Older seasons have holes in them, and career totals and all-time records are lower because of it.</p><ul><li><strong>No scorecard:</strong> some games, most of them before 2009 or in 2016, only have a result. They count in team results but add no runs, wickets or catches.</li><li><strong>Abandoned games:</strong> they count as games played, but the runs and wickets made in them don’t count. The League pages do include them.</li><li><strong>Balls faced:</strong> hardly recorded before 2017. Strike rates only use innings where they were.</li><li><strong>Partnerships:</strong> only from scorecards that show when each wicket fell, mostly 2017 onwards.</li><li><strong>Fours and sixes:</strong> <span id="meth-gap-fs"></span></li><li><strong>Conceded games:</strong> when either side gave a game up without playing, it isn’t in our results here. The League pages do count it, so a table can show more games than our record.</li><li><strong>Dropped catches and fielding positions:</strong> never recorded.</li></ul><div id="meth-gap-table"></div></section>
   <section class="ab-card"><h2>Man of the Match and Player of the Month</h2><p>Every Man of the Match and Player of the Month, in every season, comes from the <strong>match ratings</strong> out of 10 that each Match Centre shows. The rating starts from 5.5 and adds points for:</p><ul><li><strong>Batting:</strong> a point for every run, 10 more for a fifty, and a bonus or penalty for scoring faster or slower than a strike rate of 75.</li><li><strong>Bowling:</strong> 22 for each wicket, 15 more for five or more, less a penalty for going above 4.5 an over.</li><li><strong>Fielding:</strong> 8 for each catch, stumping or run-out, including the wicketkeeper&rsquo;s.</li></ul><p>Each point is worth 0.04 of a rating. Above 9 the scale eases off, so only exceptional games get close to 10. <strong>Man of the Match</strong> is the top-rated Hessle player in the game (ties go to most wickets, then most runs). <strong>Player of the Month</strong> is the best average rating across all XIs in a month, from two games or more, decided three days after the month ends.</p><p>Awards are worked out again each time the data updates, so they always match the ratings on the site. Older games with no scorecard to rate keep the award they already had.</p><p>Captains can still overrule either award if a performance the scorecard can&rsquo;t show deserves it.</p>
   </section>
   <section class="ab-card"><h2>Player of the Season</h2><p>Each XI’s Player of the Season has the highest <strong>WAR</strong>: an estimate of how many extra wins a player gave the team, from their batting, bowling and fielding together, compared with a stand-in the club could always find.</p><p>To win it, a player must have been in at least half of that XI’s games. For older seasons that means the games with a scorecard or a team sheet.</p><p>In years when balls faced weren’t written down, they’re estimated from the length of the innings and the runs each batter made.</p></section>
@@ -1758,6 +1774,7 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <div id="partnership-records" style="display:none">
     <div class="section-header">Record partnership for each wicket</div>
     <div class="table-card"><div class="table-wrap"><table id="tblPartnershipRecords"><thead><tr><th>Wicket</th><th>Runs</th><th>Partnership</th><th>Game</th></tr></thead><tbody></tbody></table></div></div>
+    <p class="tr-note" id="pship-cover"></p>
   </div>
 
   <div id="recent-records-section" style="display:none">

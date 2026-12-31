@@ -54,7 +54,7 @@ function renderOppTeam() {
     ['Highest total', hiUs && hiUs['Runs Scored'], hiThem && hiThem['Runs Conceded'], hiUs && hiUs['Runs Scored'], hiThem && hiThem['Runs Conceded'], hiUs && _shortDate(hiUs.Date), hiThem && _shortDate(hiThem.Date)]];
   if (detail && biT) h2h.push(['Best innings', biU ? biU.Runs + (_fxNotOut(biU) ? '*' : '') : '–', biT.Runs + (/not out/i.test(biT.Dismissal || '') ? '*' : ''), biU ? biU.Runs : 0, biT.Runs, biU && biU.Batter, biT.Batter]);
   if (detail && bwT) h2h.push(['Best bowling', bwU ? bwU.Wickets + '-' + bwU.Runs : '–', bwT.Wickets + '-' + (bwT.Runs || 0), bwU ? bwU.Wickets : 0, bwT.Wickets, bwU && bwU.Bowler, bwT.Bowler]);
-  if (detail && ob.length) h2h.push(['Fifties', ub.filter(function(x) { return x.Runs >= 50; }).length, ob.filter(function(x) { return x.Runs >= 50; }).length, ub.filter(function(x) { return x.Runs >= 50; }).length, ob.filter(function(x) { return x.Runs >= 50; }).length]);
+  if (detail && ob.length) h2h.push(['50+ scores', ub.filter(function(x) { return x.Runs >= 50; }).length, ob.filter(function(x) { return x.Runs >= 50; }).length, ub.filter(function(x) { return x.Runs >= 50; }).length, ob.filter(function(x) { return x.Runs >= 50; }).length]);
   var bar = function(v, t) { return Math.round(100 * (v || 0) / ((t || 0) || 1)); };
   var sb = '<section class="op-sb"><div class="op-sb-head"><div class="op-sb-side op-sb-us"><div><b>Hessle</b><small>' + _esc((typeof teamFilterLabel === 'function' && teamFilterLabel()) || 'all XIs') + '</small></div><img src="logo.png" alt="Hessle CC"></div>' +
     '<div class="op-sb-mid"><small>HEAD TO HEAD</small><b>' + r.n + ' games</b><span>since ' + _shortDate(first) + (r.D ? ' · ' + drawnText(ms) : '') + '</span></div>' +

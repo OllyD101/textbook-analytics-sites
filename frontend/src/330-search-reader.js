@@ -21,6 +21,12 @@ var QX_CANT = [
   [/\bfastest (ball|bowlers?|bowling|delivery)\b|\bmph\b|\bbowling speed\b/, 'I can’t tell: bowling speeds aren’t recorded.'],
   [/\b(youngest|oldest|how old|birthday|date of birth|age of|teenagers?|born)\b/, 'I can’t tell: the scorecards don’t give anyone’s age.'],
   [/\b(left|right) ?(hand|arm)(ed|ers?)?\b|\blefties\b|\b(spin|spinners?|seam|seamers?|pace|leg ?spin|off ?spin|swing|yorkers?|bouncers?|googl(y|ies))\b/, 'I can’t tell: the scorecards don’t say how anyone bats or bowls.'],
+  [/\b(?:open(?:s|ed|ing)?|take|takes|took|given|gets?|share[sd]?) the (?:bowling|new ball)\b|\bopening bowlers?\b|\bbowl(?:s|ed)? (?:the )?(?:first|last|1st|final) over\b|\bbowling partnerships?\b|\bbowl(?:s|ed|ing)? (?:together|in tandem)\b/, 'I can’t tell: the scorecards don’t say who bowled when, or who bowled with whom.'],
+  [/\bwinning runs?\b|\blast (?:ball|over) (?:finish|win|victory|thriller)(?:e?s)?\b/, 'I can’t tell: the scorecards don’t say how the last over went.'],
+  [/\bconceded (?:games?|match(?:es)?)\b|\b(?:games?|match(?:es)?) (?:\w+ ){0,3}(?:been )?conceded\b|\b(?:conceded|forfeited) (?:a|the|any) (?:games?|match(?:es)?)\b|\bforfeit(?:s|ed)?\b/, 'I can’t tell: games a side conceded before play aren’t in these records.'],
+  [/\b(?:who|whos) (?:is |are |will be )?(?:playing|in the (?:team|side|squad)|picked|selected) (?:on |this |for )*(?:saturday|sunday|weekend|next|tomorrow|today)\b|\bteam ?sheets?\b/, 'I can’t tell: teams aren’t on this site before a game. They’re on the scorecard afterwards.'],
+  [/\bwhat time (?:do|does|is|are|will)\b|\b(?:start|starting) times?\b/, 'I can’t tell you here. The Fixtures page has the games, with start times when the league gives them.'],
+  [/\bwhere (?:do|does) (?:we|hessle|the club|you) play\b/, 'That isn’t on this site. Hessle CC’s own pages have where the ground is and who to contact.'],
   [/\b(captain|captains|captained|captaincy|skipper|skippers|vice captain)\b/, 'I can’t tell: the site doesn’t have a record of who was captain.'],
   [/\b(umpires?|crowd|attendance|teas?|beers?|pub|nationality|height|weight|wife|girlfriend|job|phone|address|salary|married)\b/, 'That isn’t on the scorecards, so I can’t tell you.'],
   [/\b(training|nets night|how (do|can) i join|join the club|membership|subs cost|sign up to play|trial)\b/, 'That isn’t something the scorecards cover. The best people to ask are the club, through Hessle CC’s own pages.'],
@@ -32,6 +38,23 @@ function qxNorm(s) {
     .replace(/'s\b/g, '').replace(/s'(?=\s|$)/g, 's').replace(/'/g, '').replace(/(\d)\s*-\s*(\d)/g, '$1~$2').replace(/\b(\d)-(?=[a-z])/g, '$1 ').replace(/-/g, ' ').replace(/~/g, '-')
     .replace(/[^a-z0-9+/&\- ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
 }
+// the way people type it, put the way the rest of search expects. Before anything else is read
+var QX_SAID = [
+  [/^ (how many )?(games |matches |innings |spells )?since (?:our|his|the|my) last /, function(m, a, b) { return ' how many ' + (b || 'games ') + 'since '; }],
+  [/\byrs?\b/g, function(m) { return m === 'yr' ? 'year' : 'years'; }], [/\bhigh scores?\b/g, 'highest score'], [/\b(fastest|quickest) (?:(50|fifty|half century)|(?:100|hundred|ton|century))s?\b/g, function(m, a, b) { return 'fastest ' + (b ? 'fifties' : 'hundreds'); }],
+  [/\b(a|an|his|our|my|last) (?:50|fifty)\b(?! (?:games?|innings|matches|runs|spells|appearances|wickets|catches|partnership|stand|plus|or))/g, '$1 fifties'], [/\b(a|an|his|our|my|last) (?:100|hundred|ton)\b(?! (?:games?|innings|matches|runs|spells|appearances|wickets|catches|partnership|stand|plus|or))/g, '$1 hundreds'],
+  [/ (last fifties|last hundreds) $/, ' when did he $1 '],
+  [/\b(?:what|which) position (?:are|is|were|was|did|do|will) (the (?:1|2|3)(?:st|nd|rd)?s?|the (?:first|second|third)s|we|hessle)(?: (?:in|finish|finished|come|came))?\b/g, 'where are $1 in the league table'],
+  [/\b(?:team|club|side|opponent)s? (?:that )?(?:we|weve|we have|hessle) (?:have )?(beat|beaten|lost to) (?:the )?most(?: often)?\b/g, function(m, a) { return 'which opponent have we ' + (a === 'beat' ? 'beaten' : a) + ' most'; }],
+  [/\bscored (?:the )?most (?=for |in |against |v |at |on |this |last |when |$)/g, 'scored most runs '], [/\b(?:gets?|got|getting|is|been) out (lbw|bowled|caught|stumped) (?:the )?most\b/g, 'been out $1 most'],
+  [/^ how often (?:is|does|has|did|was) (.+?) (?:get |got |been |gets )?(?:out )?(bowled|caught|lbw|stumped) $/, ' how many times has $1 been $2 '],
+  // "top scorer for Cottingham": their players, which is what they've done in games against us
+  [/\b((?:top|best|leading|highest|most) (?:run )?(?:scorers?|wicket ?takers?|batters?|batsm[ae]n|bowlers?|runs|wickets))( (?:for|at|from|in) (?!the |our |us |we |hessle|1st|2nd|3rd|all|any|a |each|every|this|last|20|january|april|may|june|july|august|september|home|away|wins?|defeats?|losses)[a-z ]+?)(?= (?:in |since |this |last )*(?:20\d\d|season|year)| $)/, function(m, a, b) { return qxIsClub(b) ? a + ' against us' + b.replace(/ (?:for|at|from|in) /, ' for ') : m; }],
+  [/^ ([a-z ]+?) ((?:top|best|leading|highest|most) (?:run )?(?:scorers?|wicket ?takers?|batters?|batsm[ae]n|bowlers?|runs|wickets))(?= )/, function(m, a, b) { return qxIsClub(a) ? ' ' + b + ' against us for ' + a : m; }],
+  [/^ who (?:plays|played|has played) for ([a-z ]+?) $/, function(m, a) { return qxIsClub(a) ? ' most runs against us for ' + a + ' ' : m; }]
+];
+function qxIsClub(t) { var w = ' ' + qxNorm(t).trim() + ' '; return qxNames().clubs.some(function(c) { return c.k && w === ' ' + c.k + ' ' || w === ' ' + c.f + ' ' || w === ' ' + c.k + ' town ' || w.replace(/ (?:for|at|from|in) /, ' ') === ' ' + c.k + ' ' || w.replace(/ (?:for|at|from|in) /, ' ') === ' ' + c.f + ' ' || w.replace(/ (?:for|at|from|in) /, ' ') === ' ' + c.k + ' town '; }); }
+function qxSaid(v) { var s = qxNorm(v); QX_SAID.forEach(function(r) { s = s.replace(r[0], r[1]); }); return s.replace(/\s+/g, ' '); }
 // different ways of saying one thing, brought to one spelling first
 var QX_SAME = [
   [/\bnewland cc yorks\b/, 'newland'], [/\b(?:average )?runs per wicket\b/g, 'bowling average'], [/\b(?:scores?|scored|scoring) (?:runs )?(?:the )?(?:quickest|fastest)\b|\b(?:fastest|quickest) (?:run )?(?:scorers?|batters?|batsm[ae]n)\b/g, 'best strike rate'], [/\bslowest (?:run )?(?:scorers?|batters?|batsm[ae]n)\b|\bscores? (?:the )?slowest\b/g, 'worst strike rate'], [/\b(?:takes?|taken|gets?) wickets (?:the )?(?:quickest|fastest)\b/g, 'best bowling strike rate'],
@@ -74,6 +97,25 @@ function qxNames() {
 }
 // one of these is clearly who's meant: far more games than the next
 function qxClear(list) { var g = qxData().games; return list.length === 1 || g[list[0]] >= 4 * g[list[1]]; }
+// short names and long ones for the same first name
+var QX_NICK = ['steve steven stephen ste stevie', 'matt matthew matty mat', 'chris christopher', 'andy andrew drew', 'dave david davey', 'mike michael mick mikey', 'tom thomas tommy', 'dan daniel danny', 'ben benjamin benji', 'joe joseph joey', 'sam samuel sammy', 'rob robert bob robbie bobby bert', 'jim james jamie jimmy', 'tony anthony ant',
+  'nick nicholas nicky', 'alex alexander al', 'will william bill billy', 'ed edward eddie ted', 'greg gregory gregg', 'phil philip phillip', 'pete peter', 'jon jonathan jonny john johnny jonathon', 'gaz gary gareth garry', 'ollie oliver olly', 'jake jacob', 'josh joshua', 'tim timothy', 'rich richard rick ricky', 'ken kenneth kenny', 'pat patrick paddy',
+  'charlie charles', 'luke lucas', 'harry henry', 'lewis louis lou', 'stu stuart stewart', 'kev kevin', 'baz barry', 'daz darren', 'jase jason jay', 'zak zach zachary', 'nath nathan', 'geoff jeff geoffrey jeffrey', 'ron ronald ronnie', 'ray raymond', 'len leonard', 'fred frederick freddie', 'max maxwell', 'mo mohammad mohammed muhammad'].map(function(x) { return x.split(' '); });
+function qxSameFirst(a, b) { return a === b || QX_NICK.some(function(g) { return g.indexOf(a) !== -1 && g.indexOf(b) !== -1; }); }
+// "steve cooper", "chris inglis": a first name (or a short form of it) and a surname are one person, never two
+function qxReadPairs(T, q) {
+  var N = qxNames(), W = T.t.split(' ');
+  for (var i = 0; i + 1 < W.length; i++) {
+    var a = W[i], b = W[i + 1], poss = !N.sur[b] && /s$/.test(b) && N.sur[b.slice(0, -1)]; if (poss) b = b.slice(0, -1);
+    if (a.length < 2 || !N.sur[b] || /^(and|or|v)$/.test(a) || !(N.fst[a] || QX_NICK.some(function(g) { return g.indexOf(a) !== -1; }))) continue;
+    if (/^(will|mark|bill|may|drew|al|rich)$/.test(a) && !N.sur[b].some(function(p) { return qxSameFirst(a, qxNorm(p).trim().split(' ')[0]); })) continue;
+    var L = N.sur[b].filter(function(p) { return qxSameFirst(a, qxNorm(p).trim().split(' ')[0]); }), at = T.t.indexOf(' ' + a + ' ' + W[i + 1] + ' ');
+    if (!L.length) { if (qxNames().clubs.some(function(c) { return (' ' + c.f + ' ').indexOf(' ' + b + ' ') !== -1; })) continue; q.which = q.which || { label: 'Which ' + b.charAt(0).toUpperCase() + b.slice(1) + '?', options: N.sur[b].slice(0, 6), replace: a + ' ' + b }; W[i] = W[i + 1] = ''; continue; }
+    if (!qxClear(L) && !(QX.pick && L.indexOf(QX.pick[b]) !== -1)) { q.which = q.which || { label: 'Which ' + b.charAt(0).toUpperCase() + b.slice(1) + '?', options: L.slice(0, 6), replace: a + ' ' + b }; W[i] = W[i + 1] = ''; continue; }
+    var p = QX.pick && L.indexOf(QX.pick[b]) !== -1 ? QX.pick[b] : L[0]; if (W[i - 1] === 'excluding') { q.notP.push(p); W[i - 1] = ''; } else q.P.push([at, p]); W[i] = W[i + 1] = ''; i++;
+  }
+  T.t = W.join(' ').replace(/\s+/g, ' '); if (T.t[0] !== ' ') T.t = ' ' + T.t; if (T.t.slice(-1) !== ' ') T.t += ' ';
+}
 function qxReadPlayers(T, q) {
   var N = qxNames(), words;
   Object.keys(N.full).sort(function(a, b) { return b.length - a.length; }).forEach(function(k) { if (k.indexOf(' ') > 0 && T.t.indexOf(' ' + k + 's ') !== -1) T.t = T.t.replace(' ' + k + 's ', ' ' + k + ' '); if (k.indexOf(' ') > 0 && T.t.indexOf(' ' + k + ' ') !== -1) { if (T.t.indexOf(' excluding ' + k + ' ') !== -1) { q.notP.push(N.full[k]); T.t = T.t.replace(' excluding ' + k + ' ', ' '); return; } q.P.push([T.t.indexOf(' ' + k + ' '), N.full[k]]); T.t = T.t.replace(' ' + k + ' ', ' \u00a7' + ' '.repeat(k.length) + ' '); } });
@@ -82,6 +124,7 @@ function qxReadPlayers(T, q) {
     if (qxClear(list) || QX.pick && list.indexOf(QX.pick[w]) !== -1) { var p = QX.pick && list.indexOf(QX.pick[w]) !== -1 ? QX.pick[w] : list[0]; if (list.length > 1) q.alts.push({ w: w, pick: p, rest: list.filter(function(x) { return x !== p; }).slice(0, 3) }); return p; }
     q.which = q.which || { label: 'Which ' + word + '?', options: list.slice(0, 6), replace: w }; return null;
   };
+  qxReadPairs(T, q);
   words = T.t.split(' ');
   for (var i = 0; i < words.length; i++) {
     var w = words[i], list = N.sur[w], prev = words[i - 1] || ''; if (!w || w.length < 3) continue;
@@ -92,7 +135,7 @@ function qxReadPlayers(T, q) {
       if (prev.length === 1 && prev !== 'v' && prev !== 'a') { var ini = list.filter(function(p) { return p[0].toLowerCase() === prev; }); if (ini.length) { list = ini; words[i - 1] = ''; } }
       var p1 = pick(list, w, i); words[i] = '\u00a7'; if (p1 && prev === 'excluding') { q.notP.push(p1); words[i - 1] = ''; continue; } if (p1) q.P.push([T.t.indexOf(w), p1]); continue;
     }
-    var fl = N.fst[w]; if (!fl || QX_FILL.has(w) || /^(drew|will|rich|may|rob|miles|berry|southern)$/.test(w) || (w === 'mark' && /^(run|runs|wicket|wickets|the|\d+)$/.test(prev))) continue;
+    var fl = N.fst[w] || (w.length > 3 && /s$/.test(w) && N.fst[w.slice(0, -1)] && N.fst[w = w.slice(0, -1)]); if (!fl || QX_FILL.has(w) || /^(drew|will|rich|may|rob|miles|berry|southern)$/.test(w) || (w === 'mark' && /^(run|runs|wicket|wickets|the|\d+)$/.test(prev))) continue;
     var p2 = pick(fl, w, i); words[i] = '\u00a7'; if (p2 && prev === 'excluding') { q.notP.push(p2); words[i - 1] = ''; continue; } if (p2) q.P.push([T.t.indexOf(w), p2]);
   }
   T.t = words.join(' ').replace(/\u00a7/g, ' ').replace(/\s+/g, ' ');
@@ -110,7 +153,7 @@ function qxReadClubs(T, q) {
   // the first word on its own, when only one club has it ("v hutton", "beverley")
   T.t.split(' ').forEach(function(w, i, a) {
     if (w.length < 4 || QX_FILL.has(w) || QX_UNITWORD.test(w)) return; var L = C.filter(function(c) { return c.k.split(' ')[0] === w; }), v = a[i - 1] === 'v';
-    if (!L.length || (!v && (qxNames().sur[w] || qxNames().fst[w])) || /^(north|south|east|hill|park|town|old)$/.test(w) && L.length === 0) return;
+    if (!L.length || (!v && (qxNames().sur[w] || qxNames().fst[w])) || /^(north|south|east|hill|park|town|old)$/.test(w) && L.length === 0) { if (!L.length && w.length > 4 && !/^(north|south|east|west|hill|park|town|cricket)$/.test(w)) { var E1 = C.filter(function(c) { return c.k.split(' ').slice(1).indexOf(w) !== -1; }); if (E1.length === 1 && !qxNames().sur[w] && !qxNames().fst[w]) hit(new RegExp(' (?:v |at |away at |away to )?' + w + '(?= )'), E1[0].o); } return; }
     if (L.length === 1) hit(new RegExp(' (?:v |at |away at |away to )?' + w + '(?= )'), L[0].o);
     else if (!q.which) { q.which = { label: 'Which ' + w.charAt(0).toUpperCase() + w.slice(1) + '?', options: L.map(function(x) { return x.o; }), replace: w }; T.t = T.t.replace(' ' + w + ' ', ' '); }
   });
@@ -214,13 +257,13 @@ function qxReadConds(T, q) {
   // "more than 100 games", "1000 runs", "50+ wickets", "5 or more catches"
   while ((m = T.take(new RegExp('\\b(?:' + op + ' )?(\\d+)(\\+| or more| plus)?(?: or fewer| or less)? (?:first class )?(' + W + ')\\b(?! (?:average|economy))')))) add(QX_CW[m[4]], m[3] ? '>=' : m[1] ? qxOp(m[1]) : 'n', m[2]);
   // scores on their own: "scores over 80", "80+", "out for 99", "score of 0", "scored 150"
-  if ((m = T.take(new RegExp('\\b(?:(?:individual )?(?:scores?|innings|knock)|scored|scoring|made|hit|out|getsout|getout)(?: of| for| on)*(?: a)? (?:' + op + ' )?(\\d+)(\\+| or more| plus| or over)?(?: runs)?\\b')))) add('runs', m[3] ? '>=' : m[1] ? qxOp(m[1]) : /\bout\b|getsout|getout| of | on /.test(m[0]) || +m[2] % 5 ? '=' : '>=', m[2]), q.score = true;
+  if ((m = T.take(new RegExp('\\b(?:(?:individual )?(?:scores?|innings|knock)|scored|scoring|made|hit|out|getsout|getout)(?: of| for| on)*(?: a)? (?:' + op + ' )?(\\d+)(\\+| or more| plus| or over)?(?: runs)?\\b')))) add('runs', m[3] ? '>=' : m[1] ? qxOp(m[1]) : /\bout\b|getsout|getout| of | on /.test(m[0]) || +m[2] % 5 || !+m[2] ? '=' : '>=', m[2]), q.score = true;
   while ((m = T.take(/\b(\d+)(\+| plus| or more)(?= )/))) { add('?', '>=', m[1]); }
   if ((m = T.take(new RegExp('\\b' + QX_MORE + ' (\\d+)\\b')))) add('?', '>', m[1]); if ((m = T.take(new RegExp('\\b' + QX_LESS + ' (\\d+)\\b')))) add('?', '<', m[1]);
 }
 function qxRead(text, prev) {
   var q = { text: text, notP: [], P: [], alts: [], which: null, opp: [], xi: [], years: null, months: [], dow: [], M: [], conds: [], left: [], notes: [], rank: null };
-  var T = { t: qxNorm(text), take: function(re) { var m = T.t.match(re); if (m) T.t = (T.t.slice(0, m.index) + ' ' + T.t.slice(m.index + m[0].length)).replace(/\s+/g, ' '); return m; } };
+  var T = { t: qxSaid(text), take: function(re) { var m = T.t.match(re); if (m) T.t = (T.t.slice(0, m.index) + ' ' + T.t.slice(m.index + m[0].length)).replace(/\s+/g, ' '); return m; } };
   if (T.t[0] !== ' ') T.t = ' ' + T.t; q.raw = T.t;
   QX_CANT.some(function(c) { if (c[0].test(T.t)) { q.cant = c[1]; return true; } return false; }); if (q.cant) return q;
   // small words for numbers, leaving "one of", "no one"

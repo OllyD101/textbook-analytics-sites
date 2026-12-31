@@ -224,12 +224,12 @@ function _pf2Stats(p) {
     return '<div class="pf2-srow"><span>' + label + '</span><b>' + val + '</b>' + chip + bar + '</div>'; };
   var Rk = function(f, q, low) { return _pf2Rank(p, f, q, low); }, Pc = function(f, q, low) { return _pf2Pct(p, f, q, low); };
   var bat = row('Innings', a.inn) + row('Runs', _pf2Fmt(a.runs), Rk(function(x) { return x.runs || null; }), Pc(function(x) { return x.runs; })) +
-    row('Average', a.avg != null ? a.avg.toFixed(1) : '–', Rk(function(x) { return x.inn >= 20 ? x.avg : null; }), Pc(function(x) { return x.inn >= 10 ? x.avg : null; })) +
+    row('Average', a.avg != null ? a.avg.toFixed(1) : '–', Rk(function(x) { return x.inn >= 20 ? x.avg : null; }), Pc(function(x) { return x.inn >= 20 ? x.avg : null; })) +
     row('Highest', a.inn ? a.hs + (a.hsNo ? '*' : '') : '–', Rk(function(x) { return x.inn ? x.hs : null; })) + row('Hundreds', a.h100, a.h100 ? Rk(function(x) { return x.h100 || null; }) : null) +
     row('Fifties', a.h50, a.h50 ? Rk(function(x) { return x.h50 || null; }) : null) + row('Sixes', a.s6, a.s6 ? Rk(function(x) { return x.s6 || null; }) : null, a.s6 ? Pc(function(x) { return x.s6; }) : null) +
     row('Fours', a.f4, a.f4 ? Rk(function(x) { return x.f4 || null; }) : null) + row('Ducks', a.ducks);
   var bowl = a.balls ? row('Wickets', a.wk, a.wk ? Rk(function(x) { return x.wk || null; }) : null, Pc(function(x) { return x.wk; })) +
-    row('Average', a.bavg != null ? a.bavg.toFixed(1) : '–', Rk(function(x) { return x.wk >= 20 ? x.bavg : null; }, null, true), Pc(function(x) { return x.wk >= 10 ? x.bavg : null; }, null, true)) +
+    row('Average', a.bavg != null ? a.bavg.toFixed(1) : '–', Rk(function(x) { return x.wk >= 20 ? x.bavg : null; }, null, true), Pc(function(x) { return x.wk >= 20 ? x.bavg : null; }, null, true)) +
     row('Economy', a.econ != null ? a.econ.toFixed(2) : '–', null, Pc(function(x) { return x.balls >= 120 ? x.econ : null; }, null, true)) + row('Overs', Math.floor(a.balls / 6) + (a.balls % 6 ? '.' + a.balls % 6 : '')) +
     row('Best', a.bestW >= 0 ? a.bestW + '-' + a.bestR : '–') + row('Five-fors', a.w5, a.w5 ? Rk(function(x) { return x.w5 || null; }) : null) + row('3+ wickets', a.w3, a.w3 ? Rk(function(x) { return x.w3 || null; }) : null) + row('Maidens', a.md, a.md ? Rk(function(x) { return x.md || null; }) : null) : '<p class="pf2-note">Hasn’t bowled' + (career ? '' : ' in this period') + '.</p>';
   var rs = _pf2MyRatings(p).filter(function(x) { return !sc.keys || sc.keys.has(x.m.Date + '|' + x.m.Team); }), ra = rs.length ? rs.reduce(function(t, x) { return t + x.r; }, 0) / rs.length : null;
@@ -245,7 +245,7 @@ function _pf2Stats(p) {
   var splits = sp.map(function(s) { return '<div class="pf2-split">' + cell(s[0], mk(s[2])) + cell(s[1], mk(s[3])) + '</div>'; }).join('');
   var posK = Object.keys(a.pos).sort(function(x, y) { return a.pos[y] - a.pos[x]; }).slice(0, 5), pmax = posK.length ? a.pos[posK[0]] : 1;
   var pos = posK.map(function(k) { return '<div class="pf2-pos"><span>No. ' + k + '</span><i><u style="width:' + Math.round(100 * a.pos[k] / pmax) + '%"></u></i><em>' + a.pos[k] + ' inns</em></div>'; }).join('');
-  return '<div class="pf2-cols"><div class="pf2-col">' + _pf2Card('Batting', bat, career ? '<small>rank among all club players</small>' : '<small>' + _esc(sc.label) + '</small>') + _pf2Card('Bowling', bowl) + _pf2Card('Fielding &amp; impact', fld) + '</div>' +
+  return '<div class="pf2-cols"><div class="pf2-col">' + _pf2Card('Batting', bat, career ? '<small>rank among all club players</small>' : '<small>' + _esc(sc.label) + '</small>') + _pf2Card('Bowling', bowl) + _pf2Card('Fielding &amp; impact', fld) + (career ? '<p class="pf2-note"># is his place among everyone who has done it. Top % is against players with 20 or more games, and uses the rate per game for catches and Man of the Match.</p>' : '') + '</div>' +
     '<div class="pf2-col">' + _pf2Card('Splits', splits) + (pos ? _pf2Card('Where he bats', pos) : '') + (a.out ? _pf2Card('How he gets out', _pf2Donut(a.how)) : '') + '</div></div>' + _pf2Gaps(gk);
 }
 // games this player is down as playing whose runs and wickets aren't counted: abandoned, or no scorecard

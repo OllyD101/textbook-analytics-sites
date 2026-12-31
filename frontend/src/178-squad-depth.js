@@ -225,7 +225,7 @@ function renderSquadDepth() {
         const appsLeft = document.createElement('span');
         appsLeft.textContent = p.apps+' app'+(p.apps!==1?'s':'');
         const appsRight = document.createElement('span');
-        appsRight.textContent = p.appPct+'% availability';
+        appsRight.textContent = p.appPct+'% of games';
         appsRow.appendChild(appsLeft);
         appsRow.appendChild(appsRight);
         card.appendChild(appsRow);

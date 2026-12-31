@@ -131,7 +131,7 @@ function _hbNear(text, types) {   // every word typed has to be close to a word 
 
 // the × in a question box: empties it, takes the answer away and leaves you ready to type
 var SEARCH_X = '<button type="button" class="q-x" onclick="searchClear(this)" aria-label="Clear the search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-function searchClear(b) { var i = b.parentNode.querySelector('input'); i.value = ''; if (i.id === 'hbQ') { clearTimeout(HB.t); hbAnswer(); } i.focus(); }
+function searchClear(b) { var i = b.parentNode.querySelector('input'); i.value = ''; if (typeof QX !== 'undefined') QX.asked = null; if (i.id === 'hbQ') { clearTimeout(HB.t); hbAnswer(); } i.focus(); }
 // Enter: the answer is already on screen, so put the keyboard away; a name or a page opens
 function hbGo() {
   var b = document.getElementById('hbQ'); if (!b || !b.value.trim()) return;

@@ -5,7 +5,7 @@ function _trRec(list) { var w = 0, l = 0; list.forEach(function(m) { if (m.Resul
 // is a's win rate really above b's? 1 yes, -1 the other way, 0 too close to call, null not enough games
 function _trEdge(a, b) {
   if (a.n < 10 || b.n < 10) return null;
-  var d = 100 * a.w / a.n - 100 * b.w / b.n, need = Math.max(3, 100 * Math.sqrt(0.25 / a.n + 0.25 / b.n));
+  var d = 100 * a.w / a.n - 100 * b.w / b.n, p = (a.w + b.w) / (a.n + b.n), need = Math.max(3, 196 * Math.sqrt(p * (1 - p) * (1 / a.n + 1 / b.n)));   // a gap chance alone would give less than 1 time in 20
   return d >= need ? 1 : d <= -need ? -1 : 0;
 }
 function _trEye(what, n) { return _esc((what + ' · ' + n + ' game' + (n === 1 ? '' : 's') + ' · ' + (yearFilterLabel() || 'since ' + firstSeason()) + (teamFilterLabel() ? ' · ' + teamFilterLabel() : '')).toUpperCase()); }
@@ -60,8 +60,8 @@ function trTossFront(m) {
   var el = document.getElementById('tr-bf'); if (!el) return; TR.draw.bf = function() { trTossFront(m); };
   var isF = function(r) { return r['Bat/Field First'] === 'Field'; }, isB = function(r) { return r['Bat/Field First'] === 'Bat'; };
   var F = m.filter(isF), B = m.filter(isB), f = _trRec(F), b = _trRec(B), e = _trEdge(f, b), rows = _trSeasons(m, isF, isB);
-  var h = e === null ? 'Not enough games to call it' : e > 0 ? 'Win the toss, field first' : e < 0 ? 'Win the toss, bat first' : 'The toss hardly matters';
-  var p = e === null ? _TR_FEW : e > 0 ? 'We win more when we field first.' + _trHeld(rows, 1) : e < 0 ? 'We win more when we bat first.' + _trHeld(rows, -1) : 'There’s too little between batting first and fielding first to call it.';
+  var h = e === null ? 'Not enough games to call it' : e > 0 ? 'Win the toss, field first' : e < 0 ? 'Win the toss, bat first' : 'No clear edge at the toss';
+  var p = e === null ? _TR_FEW : e > 0 ? 'We win more when we field first.' + _trHeld(rows, 1) : e < 0 ? 'We win more when we bat first.' + _trHeld(rows, -1) : 'We’ve won ' + (f.p >= b.p ? 'a little more fielding first, but the gap is' : 'a little more batting first, but the gap is') + ' small enough to be chance.';
   var ha = m.filter(function(r) { return r['Home/Away'] === 'Home'; }), aw = m.filter(function(r) { return r['Home/Away'] === 'Away'; }), cl = _trClose(m);
   el.innerHTML = _trHero(_trEye('The toss', f.n + b.n), h, p, [['Fielding first', f.p + '%', _trWon(f)], ['Batting first', b.p + '%', _trWon(b)]]) +
     '<div class="tr-grid"><div>' + _trCard('Season by season', 'win percentage', _trYears('bf', rows, 'Fielding first', 'Batting first', _trPct, _trMax(rows))) + '</div><div>' + _trScores('When we bat first', B, 'When we chase', F) +
@@ -182,7 +182,7 @@ function wxFront(G) {
   var D = WX.day, me = '' + D.t + D.r + D.w, L = days[me] || [], r = _trRec(L), few = r.n < 15, up = r.p >= avg.p + 5, down = r.p <= avg.p - 5;
   var row = function(k, name) { return '<div class="wx-pick" role="group" aria-label="' + name + '"><span>' + name + '</span><div>' + WX_DAY[k].map(function(c, i) { return '<button type="button" data-day="' + k + '" data-i="' + i + '" aria-pressed="' + (D[k] === i) + '">' + c[2] + '<small>' + c[3] + '</small></button>'; }).join('') + '</div></div>'; };
   var B = L.filter(function(m) { return m['Bat/Field First'] === 'Bat'; }), F = L.filter(function(m) { return m['Bat/Field First'] === 'Field'; }), b = _trRec(B), f = _trRec(F);
-  var enough = b.n >= 20 && f.n >= 20, call = enough && Math.abs(b.p - f.p) >= 10 ? (b.p > f.p ? 'bat' : 'field') : '';
+  var enough = b.n >= 20 && f.n >= 20, e = enough ? _trEdge(b, f) : 0, call = e > 0 ? 'bat' : e < 0 ? 'field' : '';
   var first = L.map(function(m) { return m['Bat/Field First'] === 'Bat' ? m['Runs Scored'] : m['Runs Conceded']; }).filter(_fxNum), par = first.length >= 5 ? Math.round(first.reduce(function(s, v) { return s + v; }, 0) / first.length) : '–';
   WX.say = r.n ? (few ? 'Too few games to say' : up ? 'Our kind of day' : down ? 'We’ve struggled in this' : 'About our usual') : 'We’ve never played in this';
   var rec = 'Won ' + r.w + ', lost ' + r.l + ' of ' + r.n + ' game' + (r.n === 1 ? '' : 's');
@@ -201,10 +201,10 @@ function wxRest(G) {
   var kinds = list.length > 2 ? _trCard('Every kind of day', 'win percentage, games', list.map(function(x) {
     return '<button type="button" class="wx-kind' + (x.k === me ? ' on' : '') + '" data-kind="' + x.k + '"><span>' + _wxDayName(x.k) + '</span><span class="wx-kb" aria-hidden="true"><i style="width:' + Math.round(100 * x.r.p / max) + '%"></i><s style="left:' + (100 * avg.p / max).toFixed(1) + '%"></s></span><b>' + x.r.p + '%</b><small>' + x.r.n + '<span class="sr-only"> games</span></small></button>';
   }).join('') + '<p class="tr-note">Kinds of day we’ve played in at least 20 times. The line is our ' + avg.p + '% average.</p>') : '';
-  // the wind: the one thing in the weather that makes a real difference to us
+  // the wind: the biggest gap in the weather, from few games
   var W = WX_BUCKETS.w.cuts.map(function(c, i) { return _trRec(G.filter(function(x) { return _wxBucket('w', x.w.w) === i; }).map(function(x) { return x.m; })); }), g = W[3], bad = g.n >= 15 && g.p <= avg.p - 8;
   var lab = ['Under 15', '15 to 24', '25 to 34', '35 and up'];
-  var wind = _trCard(bad ? 'A gale is the one that beats us' : 'What the wind does', 'top wind, km/h', '<p class="wx-lead-p">' + (bad ? 'When the wind gets to 35 km/h we’ve won just ' + g.w + ' of ' + g.n + '. Our average is ' + avg.p + '%.' : 'How often we win as it picks up.') + '</p>' +
+  var wind = _trCard(bad ? 'We win less in a gale' : 'What the wind does', 'top wind, km/h', '<p class="wx-lead-p">' + (bad ? 'When the wind gets to 35 km/h we’ve won just ' + g.w + ' of ' + g.n + '. Our average is ' + avg.p + '%. That’s ' + g.n + ' games, so some of it could be chance.' : 'How often we win as it picks up.') + '</p>' +
     '<div class="tr-bars wind"><s style="bottom:' + (45 + avg.p * 1.4).toFixed(0) + 'px"></s>' + W.map(function(r, i) { return '<div class="tr-bar ' + (i === 3 && bad ? 'bad' : r.n < 10 ? 'few' : 'mid') + '"><b>' + (r.n ? r.p + '%' : '–') + '</b><i style="height:' + Math.max(3, Math.round(r.p * 1.4)) + 'px"></i><span>' + lab[i] + '<small>' + r.n + '</small></span></div>'; }).join('') + '</div><p class="tr-note">Win percentage. The dashed line is our average, and the small number is games played.</p>');
   return '<button type="button" class="tr-all wx-players">How each player goes in this weather</button><div class="tr-grid even"><div>' + kinds + '</div><div>' + wind + '</div></div>';
 }

@@ -45,7 +45,7 @@ function stLB(cat, key, yr, team, min) {
       x.runs += ru; if (!_ST_NO.test(r.Dismissal || '')) x.outs++;
       if (realBalls(r)) { x.sr = (x.sr || 0) + ru; x.balls += r.Balls; x.bi = (x.bi || 0) + 1; }
       if (key === 'sixes') x.v += r['6s'] || 0;
-      if (key === 'fifties' && ru >= 50) x.v++;
+      if (key === 'fifties' && ru >= 50 && ru < 100 || key === 'fiftyplus' && ru >= 50) x.v++;   // a fifty is 50 to 99 wherever it says "Fifties"
       if (key === 'hundreds' && ru >= 100) x.v++;
       if (key === 'highscore' && (ru > x.v || (ru === x.v && _ST_NO.test(r.Dismissal || '')))) { x.v = ru; x.no = _ST_NO.test(r.Dismissal || ''); }
     } else if (cat === 'bowling') {
@@ -146,7 +146,7 @@ function renderStBat() {
     _stCard('High score', stLB('batting', 'highscore', yr, t), 'inns', _stSQjs('batting', 'highscore')),
     _stCard('Sixes', stLB('batting', 'sixes', yr, t), 'inns', _stSQjs('batting', 'sixes')),
     _stCard('Strike rate', stLB('batting', 'sr', yr, t, mn), 'inns with balls recorded', _stSQjs('batting', 'sr', mn)),
-    _stCard('50+ scores', stLB('batting', 'fifties', yr, t), 'inns', _stSQjs('batting', 'fifties')),
+    _stCard('50+ scores', stLB('batting', 'fiftyplus', yr, t), 'inns', _stSQjs('batting', 'fifties')),
     _stCard('Most runs', runs, 'inns', _stSQjs('batting', 'runs'))].join('');
   var inns = _stRows('batting', yr, t).filter(function(r) { return (r.Runs || 0) >= (yr ? 100 : 0); }).sort(function(p, q) { return (q.Runs || 0) - (p.Runs || 0) || (p.Date < q.Date ? -1 : 1); });
   var tons = inns.filter(function(r) { return r.Runs >= 100; });
@@ -327,7 +327,7 @@ function renderStRecords() {
   var mm = {}; (D.motm || []).forEach(function(r) { if (r.MOTM && !NOT_PLAYERS.has(r.MOTM)) mm[r.MOTM] = (mm[r.MOTM] || 0) + 1; });
   var mt = Object.keys(mm).sort(function(p, q) { return mm[q] - mm[p]; })[0];
   if (mt) ind.push(_stRecCard('Most Man of the Match', mm[mt], mt, 'all time', mt, '', 0, _stProf(mt)));
-  el.innerHTML = band + '<div class="st-sec"><h2>Team</h2></div><div class="st-grid3">' + team + '</div><div class="st-sec"><h2>Individual</h2>' + _stLink('Ask a record question', 'stSQ(\'batting\',\'highscore\',\'\',\'\')') + '</div><div class="st-grid4">' + ind.join('') + '</div>';
+  el.innerHTML = band + '<div class="st-sec"><h2>Team</h2></div><div class="st-grid3">' + team + '</div><div class="st-sec"><h2>Individual</h2>' + _stLink('Ask a record question', 'stSQ(\'batting\',\'highscore\',\'\',\'\')') + '</div><div class="st-grid4">' + ind.join('') + '</div><p class="tr-note">Partnerships are ' + _standsCover().replace('From', 'from') + '. ' + boundaryNote() + gapLink() + '</p>';
 }
 
 // ── Awards: the season's winners, every Player of the Season, and the Player of the Month calendar

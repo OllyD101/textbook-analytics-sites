@@ -117,14 +117,14 @@ function initDashboard() {
   const years = [...new Set(CRICKET_DATA.matches.map(r=>r.Date.slice(0,4)))].sort().reverse();
   document.getElementById('depthYear').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
   // fill each dropdown in one go (adding options one at a time with += re-parsed the whole list every time)
-  const _opts = list => list.map(v => `<option value="${v}">${v}</option>`).join('');
+  const _opts = list => list.map(v => `<option value="${_esc(v)}">${_esc(v)}</option>`).join('');
 
   const batters = [...new Set(CRICKET_DATA.batting.map(r=>r.Batter))].filter(Boolean).sort();
   const bowlers = [...new Set(CRICKET_DATA.bowling.map(r=>r.Bowler))].filter(Boolean).sort();
 
-  var _dlb=document.getElementById('dl_batters');if(_dlb)_dlb.innerHTML=batters.map(b=>`<option value="${b}">`).join('');
-  var _dlw=document.getElementById('dl_bowlers');if(_dlw)_dlw.innerHTML=bowlers.map(b=>`<option value="${b}">`).join('');
-  var _dle=document.getElementById('dl_batters_entry');if(_dle)_dle.innerHTML=batters.map(b=>`<option value="${b}">`).join('');
+  var _dlb=document.getElementById('dl_batters');if(_dlb)_dlb.innerHTML=batters.map(b=>`<option value="${_esc(b)}">`).join('');
+  var _dlw=document.getElementById('dl_bowlers');if(_dlw)_dlw.innerHTML=bowlers.map(b=>`<option value="${_esc(b)}">`).join('');
+  var _dle=document.getElementById('dl_batters_entry');if(_dle)_dle.innerHTML=batters.map(b=>`<option value="${_esc(b)}">`).join('');
 
   const allPlayers = clubPlayers();
   // the profile picker lists every player
