@@ -120,8 +120,10 @@ function sdIndex() {
   SD._ix = ix; SD._ixKey = key; return ix;
 }
 function rsKeySafe() { return (typeof selYears !== 'undefined' ? [...selYears].sort().join(',') : '') + '|' + (typeof selTeams !== 'undefined' ? [...selTeams].sort().join(',') : ''); }
-function sdIsRecent(r) { return sdIndex().recent.has(r.Date.slice(0, 4)); }
-function sdRecentLabel() { return [...sdIndex().recent].join(' & '); }
+// What the figures are set against: the last two seasons, or every season when a year is picked (whose rows aren't in the filtered list)
+function sdIsRecent(r) { return !selYears.size && sdIndex().recent.has(r.Date.slice(0, 4)); }
+function sdRecentLabel() { return selYears.size ? 'every season' : [...sdIndex().recent].join(' & '); }
+function sdRecentOf(rows, ds, keep) { return selYears.size ? (CRICKET_DATA[ds] || []).filter(function(r) { return teamInFilter(r.Team) && keep(r); }) : rows.filter(sdIsRecent); }
 function sdCmp(v, base, better, dp, unit) {   // "+3.2 vs club" style comparison, coloured by whether it's better
   if (v === null || base === null || isNaN(v) || isNaN(base)) return '';
   var d = v - base, tiny = Math.abs(d) < 0.5 * Math.pow(10, -(dp || 0)), good = better > 0 ? d > 0 : d < 0;
@@ -137,11 +139,11 @@ function renderBatPartnerships() {
   var el = document.getElementById('bat-partners-content'); if (!el) return;
   if (!sdHasDetail()) { el.innerHTML = SD_EMPTY; return; }
   var q = (document.getElementById('bpSearch') || {}).value || '', cur = sdCurrent(), onlyCur = SD.current.partners;
-  var all = sdRows('partnerships').filter(function(r) { return !NOT_PLAYERS.has(r.Batter1) && !NOT_PLAYERS.has(r.Batter2); });
+  var real = function(r) { return !NOT_PLAYERS.has(r.Batter1) && !NOT_PLAYERS.has(r.Batter2); }, all = sdRows('partnerships').filter(real);
   var ps = onlyCur ? all.filter(function(r) { return cur.has(r.Batter1) && cur.has(r.Batter2); }) : all;
   if (q) ps = ps.filter(function(r) { return (r.Batter1 + ' ' + r.Batter2).toLowerCase().indexOf(q.toLowerCase()) >= 0; });
   var avgOf = function(rows) { var done = rows.filter(function(r) { return !r.Unbroken; }).length; return done ? rows.reduce(function(a, r) { return a + r.Runs; }, 0) / done : null; };
-  var clubAvg = avgOf(all), recentAvg = avgOf(all.filter(sdIsRecent));
+  var clubAvg = avgOf(all), past = sdRecentOf(all, 'partnerships', real), recentAvg = avgOf(past);
   var stand = function(r) { return r.Runs + (r.Unbroken ? '*' : ''); };
   var pairs = {};
   ps.forEach(function(r) {
@@ -156,7 +158,7 @@ function renderBatPartnerships() {
   for (var w = 1; w <= 10; w++) {
     var rw = ps.filter(function(r) { return r.Wicket === w; }); if (!rw.length) continue;
     var aw = all.filter(function(r) { return r.Wicket === w; });
-    byW.push({ w: w, n: rw.length, rec: rw.slice().sort(function(a, b) { return b.Runs - a.Runs; })[0], avg: avgOf(rw), recent: avgOf(aw.filter(sdIsRecent)), allAvg: avgOf(aw), fifty: rw.filter(function(r) { return r.Runs >= 50; }).length });
+    byW.push({ w: w, n: rw.length, rec: rw.slice().sort(function(a, b) { return b.Runs - a.Runs; })[0], avg: avgOf(rw), recent: avgOf(past.filter(function(r) { return r.Wicket === w; })), allAvg: avgOf(aw), fifty: rw.filter(function(r) { return r.Runs >= 50; }).length });
   }
   var weakest = byW.filter(function(x) { return x.w <= 6 && x.n >= 10; }).sort(function(a, b) { return (a.avg || 0) - (b.avg || 0); })[0];
   var tiles = sdTiles([
@@ -202,8 +204,8 @@ function renderBatDismissals() {
   if (who && batters.indexOf(who) < 0) who = '';
   var mine = who ? pool.filter(function(r) { return r.Batter === who; }) : pool;
   var mix = function(rows) { var h = {}; rows.forEach(function(r) { h[r.How] = (h[r.How] || 0) + 1; }); return h; };
-  var how = mix(mine), clubHow = mix(all), recentHow = mix(mine.filter(sdIsRecent));
-  var tot = mine.length, clubTot = all.length, recTot = mine.filter(sdIsRecent).length;
+  var how = mix(mine), clubHow = mix(all), late = who ? [] : sdRecentOf(mine, 'dismissals', function(r) { return !NOT_PLAYERS.has(r.Batter) && (!onlyCur || cur.has(r.Batter)); }), recentHow = mix(late);
+  var tot = mine.length, clubTot = all.length, recTot = late.length;
   // head-to-head for each opposition bowler: games he bowled when this batter (or any of ours) batted, and wickets
   var foes = {};
   mine.filter(function(r) { return r.Bowler; }).forEach(function(r) {
@@ -258,7 +260,7 @@ function renderBowlVictims() {
   var el = document.getElementById('bowl-victims-content'); if (!el) return;
   if (!sdHasDetail()) { el.innerHTML = SD_EMPTY; return; }
   var ix = sdIndex(), who = (document.getElementById('bvWho') || {}).value || '', cur = sdCurrent(), onlyCur = SD.current.victims, topOnly = SD.topOnly;
-  var allOb = sdRows('opp_batting').filter(function(r) { return r.Bowler && !NOT_PLAYERS.has(r.Bowler) && r.Dismissal !== 'Run Out'; });
+  var ours = function(r) { return r.Bowler && !NOT_PLAYERS.has(r.Bowler) && r.Dismissal !== 'Run Out'; }, allOb = sdRows('opp_batting').filter(ours), late = sdRecentOf(allOb, 'opp_batting', ours);
   var ob = onlyCur ? allOb.filter(function(r) { return cur.has(r.Bowler); }) : allOb;
   var top = function(r) { return typeof r.Pos === 'number' && r.Pos <= 4; };
   var bowlers = [...new Set(ob.map(function(r) { return r.Bowler; }))].sort();
@@ -282,7 +284,7 @@ function renderBowlVictims() {
     el.innerHTML = '<div class="sd-tools">' + picker + chips + '</div>' + sdTiles([
         names[0] && [by[names[0]].n, topOnly ? 'Most top-order wickets' : 'Most wickets', sdLink(names[0])],
         !topOnly && mostTop && [by[mostTop].top, 'Most top-order wickets', sdLink(mostTop) + ' \u00b7 batting 1\u20134'],
-        [sdF(clubTopPct, 0) + '%', 'Club top-order share', 'of all our wickets \u00b7 ' + sdRecentLabel() + ': ' + sdF(allOb.filter(sdIsRecent).length ? 100 * allOb.filter(sdIsRecent).filter(top).length / allOb.filter(sdIsRecent).length : null, 0) + '%'],
+        [sdF(clubTopPct, 0) + '%', 'Club top-order share', 'of all our wickets \u00b7 ' + sdRecentLabel() + ': ' + sdF(late.length ? 100 * late.filter(top).length / late.length : null, 0) + '%'],
         [sdF(clubVR), 'Runs per victim', 'what batters had made when we got them out \u00b7 lower is better']
       ]) + sdPanel('Our bowlers\u2019 wickets', '<i class="sd-dot"></i> top order (1\u20134) <i class="sd-dot rest"></i> the rest \u00b7 green/red = better/worse than the club \u00b7 pick a bowler for his victims', rows || '<p class="sd-none">No bowler with 5+ wickets here.</p>');
     return;
@@ -335,8 +337,8 @@ function renderOppPlayers() {
   var batAgg = function(rows) { var runs = 0, outs = 0; rows.forEach(function(r) { runs += r.Runs || 0; if (!wasNotOut(r)) outs++; }); return { runs: runs, outs: outs, avg: sdAvg(runs, outs), inns: rows.length }; };
   var bowlAgg = function(rows) { var b = 0, r = 0, w = 0; rows.forEach(function(x) { b += oversToBalls(x.Overs || 0); r += x.Runs || 0; w += x.Wickets || 0; }); return { w: w, avg: w ? r / w : null, econ: b ? r / (b / 6) : null }; };
   var oppBat = ob.filter(function(r) { return r.Opponent === opp; }), oppBowl = ow.filter(function(r) { return r.Opponent === opp; });
-  var allB = batAgg(ob), clubB = batAgg(oppBat), recB = batAgg(oppBat.filter(sdIsRecent));
-  var allW = bowlAgg(ow), clubW = bowlAgg(oppBowl), recW = bowlAgg(oppBowl.filter(sdIsRecent));
+  var allB = batAgg(ob), clubB = batAgg(oppBat), mineOf = function(r) { return r.Opponent === opp; }, recB = batAgg(sdRecentOf(oppBat, 'opp_batting', mineOf));
+  var allW = bowlAgg(ow), clubW = bowlAgg(oppBowl), recW = bowlAgg(sdRecentOf(oppBowl, 'opp_bowling', mineOf));
   var bat = {}, bwl = {};
   oppBat.forEach(function(r) { var k = sdOppKey(r.BatterId, r.Batter, r.Opponent); (bat[k] = bat[k] || []).push(r); });
   oppBowl.forEach(function(r) { var k = sdOppKey(r.BowlerId, r.Bowler, r.Opponent); (bwl[k] = bwl[k] || []).push(r); });
@@ -402,7 +404,8 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') sdOpp
 
 // ---------- Player profile: partners and rivals
 // Stands are worked out from the fall of wickets, which fewer than half the scorecards have
-function _standsCover() {
-  var g = {}; (CRICKET_DATA.partnerships || []).forEach(function(r) { g[r.Date + '|' + r.Team] = 1; });
-  return 'From the ' + Object.keys(g).length + ' of ' + CRICKET_DATA.matches.length + ' games whose scorecards show when each wicket fell';
+function _standsCover(all) {   // all: whatever is picked above (Stat Query and search have their own seasons)
+  var In = all ? function(l) { return l; } : getFiltered;
+  var g = {}; In(CRICKET_DATA.partnerships || []).forEach(function(r) { g[r.Date + '|' + r.Team] = 1; });
+  return 'From the ' + Object.keys(g).length + ' of ' + In(CRICKET_DATA.matches).length + ' games whose scorecards show when each wicket fell';
 }

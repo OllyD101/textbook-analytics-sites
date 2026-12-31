@@ -1,6 +1,6 @@
 // ════ Opponents: a crest grid of every club, and a scouting report for each ════
 var OP = { q: '', sort: 'played', sel: null, all: false };
-function _opGames(name) { return getFiltered(CRICKET_DATA.matches).filter(function(m) { return /^[WLDT]$/.test(m.Result || '') && (!name || m.Opponent === name); }).sort(function(a, b) { return a.Date < b.Date ? -1 : a.Date > b.Date ? 1 : XI_ORDER.indexOf(a.Team) - XI_ORDER.indexOf(b.Team); }); }
+function _opGames(name) { return getFiltered(CRICKET_DATA.matches).filter(function(m) { return /^[WLDT]$/.test(m.Result || '') && (name ? m.Opponent === name : m.Opponent !== 'Unknown opponent'); }).sort(function(a, b) { return a.Date < b.Date ? -1 : a.Date > b.Date ? 1 : XI_ORDER.indexOf(a.Team) - XI_ORDER.indexOf(b.Team); }); }
 function _opRec(ms) { var r = { n: ms.length, W: 0, L: 0, D: 0 }; ms.forEach(function(m) { if (m.Result === 'W') r.W++; else if (m.Result === 'L') r.L++; else r.D++; }); r.pct = r.n ? Math.round(100 * r.W / r.n) : 0; return r; }
 function _opDot(res) { return '<span class="op-dot op-' + res + '" title="' + ({ W: 'Won', L: 'Lost', D: 'Drawn', T: 'Tied' })[res] + '"></span>'; }
 function _opCrest(n) { return crestHTML(n, 'op-crest') || '<span class="op-crest op-ini" aria-hidden="true">' + _esc(n.replace(/\s+(CC|C\.C\.)$/i, '').split(/\s+/).slice(0, 2).map(function(w) { return w[0]; }).join('').toUpperCase()) + '</span>'; }
@@ -39,7 +39,9 @@ function _opScore(r, w) { return _fxNum(r) ? r + (w < 10 ? '/' + w : '') : '–'
 function renderOppTeam() {
   var name = OP.sel, ms = _opGames(name), el = document.getElementById('op-detail');
   var back = '<a href="#" class="op-back">‹ All opponents</a>';
-  if (!ms.length) { el.innerHTML = back + '<p class="fx-empty">No games against ' + _esc(name) + ' with these filters.</p><div id="op-league"></div>'; scoutLeague(name, document.getElementById('op-league')); el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); OP.sel = null; renderOpponents(); }; return; }
+  if (!ms.length) {
+    var ever = CRICKET_DATA.matches.some(function(m) { return m.Opponent === name; });
+    el.innerHTML = back + '<header class="op-mast">' + _opCrest(name) + '<div class="op-mast-t"><small>Scouting report</small><h1>' + _esc(name) + '</h1></div></header><p class="fx-empty">' + (ever ? 'We’ve no games against them ' + _esc(yxIn()) + '. <button type="button" class="wx-chip" onclick="setFilters([], [])">Show every season</button>' : 'We’ve no games against them on record.') + '</p><div id="op-league"></div>'; scoutLeague(name, document.getElementById('op-league')); el.querySelector('.op-back').onclick = function(e) { e.preventDefault(); OP.sel = null; renderOpponents(); }; return; }
   var r = _opRec(ms), first = ms[0].Date, last = ms[ms.length - 1], keys = {}; ms.forEach(function(m) { keys[m.Date + '|' + m.Team] = 1; });
   var avg = function(f) { var v = ms.map(function(m) { return m[f]; }).filter(_fxNum); return v.length ? Math.round(v.reduce(function(a, b) { return a + b; }, 0) / v.length) : null; };
   var lastTxt = (last.Result === 'W' ? 'won' : last.Result === 'L' ? 'lost' : isTie(last) ? 'tied' : 'drawn') + (_mcMargin(last) ? ' ' + _mcMargin(last) : '');
@@ -94,16 +96,18 @@ function renderOppTeam() {
   var runs = Object.keys(bat).sort(function(x, y) { return bat[y].runs - bat[x].runs; }).slice(0, 4).map(function(p) { var o = bat[p]; return li(p, o.runs, 'runs', o.inn + ' inns · avg ' + (o.out ? (o.runs / o.out).toFixed(1) : '–') + ' · HS ' + o.hs, 1); }).join('');
   var wk = Object.keys(bowl).filter(function(p) { return bowl[p].wk; }).sort(function(x, y) { return bowl[y].wk - bowl[x].wk || bowl[x].runs - bowl[y].runs; }).slice(0, 4).map(function(p) { var o = bowl[p]; return li(p, o.wk, 'wkts', o.g + ' games · avg ' + (o.runs / o.wk).toFixed(1), 1); }).join('');
   var dz = '';
+  // the last three seasons we met them (in what's picked), so it's players who might still be there
+  var from = String(+last.Date.slice(0, 4) - 2), dzYrs = Y.filter(function(y) { return y >= from; });
   if (detail) {
-    var tb = {}, tw = {};
-    ob.forEach(function(x) { if (!_fxNum(x.Runs)) return; var o = tb[x.Batter] = tb[x.Batter] || { runs: 0, inn: 0, hs: 0 }; o.runs += x.Runs; o.inn++; o.hs = Math.max(o.hs, x.Runs); });
-    ow.forEach(function(x) { if (!_fxNum(x.Wickets)) return; var o = tw[x.Bowler] = tw[x.Bowler] || { wk: 0, runs: 0, g: 0 }; o.wk += x.Wickets; o.runs += x.Runs || 0; o.g++; });
+    var tb = {}, tw = {}, late = function(x) { return x.Date.slice(0, 4) >= from; };
+    ob.filter(late).forEach(function(x) { if (!_fxNum(x.Runs)) return; var o = tb[x.Batter] = tb[x.Batter] || { runs: 0, inn: 0, hs: 0 }; o.runs += x.Runs; o.inn++; o.hs = Math.max(o.hs, x.Runs); });
+    ow.filter(late).forEach(function(x) { if (!_fxNum(x.Wickets)) return; var o = tw[x.Bowler] = tw[x.Bowler] || { wk: 0, runs: 0, g: 0 }; o.wk += x.Wickets; o.runs += x.Runs || 0; o.g++; });
     var tB = Object.keys(tb).sort(function(x, y) { return tb[y].runs - tb[x].runs; }).slice(0, 2).map(function(p) { return { p: p, s: tb[p].runs, html: li(p, tb[p].runs, 'runs', tb[p].inn + ' inns · HS ' + tb[p].hs) }; });
     var tW = Object.keys(tw).filter(function(p) { return tw[p].wk; }).sort(function(x, y) { return tw[y].wk - tw[x].wk; }).slice(0, 2).map(function(p) { return { html: li(p, tw[p].wk, 'wkts', tw[p].g + ' games · avg ' + (tw[p].runs / tw[p].wk).toFixed(1)) }; });
     dz = tB.concat(tW).map(function(x) { return x.html; }).join('');
   }
   var leaders = '<div class="op-three"><div class="op-card"><h3>Our runs</h3>' + (runs || '<p class="fx-empty">None yet.</p>') + '</div><div class="op-card"><h3>Our wickets</h3>' + (wk || '<p class="fx-empty">None yet.</p>') + '</div>' +
-    '<div class="op-card op-danger"><h3>Their danger men</h3>' + (dz || '<p class="fx-empty">Loading their scorecards…</p>') + '</div></div>';
+    '<div class="op-card op-danger"><h3>Their danger men <small>against us, ' + dzYrs[0] + (dzYrs.length > 1 ? '–' + dzYrs[dzYrs.length - 1].slice(2) : '') + '</small></h3>' + (dz || '<p class="fx-empty">' + (detail ? 'No scorecards of theirs on record.' : 'Loading their scorecards…') + '</p>') + '</div></div>';
   // ── every meeting
   var mo = {}; (CRICKET_DATA.motm || []).forEach(function(x) { mo[x.Date + '|' + x.Team] = x.MOTM; });
   var rev = ms.slice().reverse(), shown = OP.all ? rev : rev.slice(0, 8);

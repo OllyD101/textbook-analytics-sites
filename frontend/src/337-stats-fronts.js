@@ -1,6 +1,5 @@
 // ════ Batting, Bowling and Fielding front pages, the Records book and the Awards tabs ════
 // Each stats page opens with its own season / XI switch, a hero for the leader and leaderboards that open in Stat Query.
-var ST = { awY: '' };
 var _ST_NO = /^(not out|retired not out)$/i;
 function _stSeason() { return _hbSeason(); }
 // The front's season / XI switches are the site's Year / Team filters, so the whole page (front and full tables) follows one setting.
@@ -84,11 +83,11 @@ function stLB(cat, key, yr, team, min) {
   return out;
 }
 function stSQ(cat, m, yr, team, min) {
-  if (yr === '*') yr = ''; if (team === '*') team = '';
+  var ys = yr === '*' ? [...selYears].sort() : [yr, yr]; if (team === '*') team = '';   // several seasons: first to last
   showPage('statquery', document.querySelector('.nav-btn[onclick*="\'statquery\'"]'));
   try { askInit(); } catch (e) {}
   SQX.stack = []; sqReset();
-  _sqxApply({ 'sq-category': cat, 'sq-view': 'leaderboard', 'sq-measure': m, 'sq-groupby': 'player', 'sq-team': team || '', 'sq-yearfrom': yr || '', 'sq-yearto': yr || '', 'sq-min': min || '' });
+  _sqxApply({ 'sq-category': cat, 'sq-view': 'leaderboard', 'sq-measure': m, 'sq-groupby': 'player', 'sq-team': team || '', 'sq-yearfrom': ys[0] || '', 'sq-yearto': ys[ys.length - 1] || '', 'sq-min': min || '' });
   _sqxRun(); window.scrollTo(0, 0);
 }
 function _stLink(t, js) { return '<button type="button" class="st-link" onclick="' + js + '">' + t + _stIco(_ST_ARROW, 13) + '</button>'; }
@@ -273,18 +272,18 @@ function _stRecCard(cat, val, who, detail, face, opp, gold, js) {
 function _stRankLbl(rk, rec, word) { return rk.rank === 1 ? (rk.joint ? 'Equals the club record ' : 'Club record ') + rec : (rk.joint ? 'Joint ' : '') + _stOrd(rk.rank) + '-' + word; }
 function renderStRecords() {
   var el = document.getElementById('st-rec'); if (!el) return;
-  var yr = _stSeason(), D = CRICKET_DATA, cards = [];
+  var yr = yxSeason(), D = CRICKET_DATA, cards = [], lab = yxLabel(), fy = _stYr(), ft = _stT();   // the records in what's picked above; the top band is that season's place on the all-time lists
   // 1) set or climbed this season
   var bat = _stRows('batting', '', ''), cmpBat = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); }, rankBat = _stRanker(bat, cmpBat);
-  bat.filter(function(r) { return String(r.Date).slice(0, 4) === yr; }).forEach(function(r) {
+  bat.filter(function(r) { return String(r.Date).slice(0, 4) === yr && teamInFilter(r.Team); }).forEach(function(r) {
     var rk = rankBat(r); if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'score', 'highest score ever'), r.Runs + (_ST_NO.test(r.Dismissal || '') ? '*' : ''), r.Batter, r.Team + ' XI v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter, r.Opponent, 1, _stMC(r))]);
   });
   var bwl = _stRows('bowling', '', ''), cmpBwl = function(p, q) { return (q.Wickets || 0) - (p.Wickets || 0) || (p.Runs || 0) - (q.Runs || 0); }, rankBwl = _stRanker(bwl, cmpBwl);
-  bwl.filter(function(r) { return String(r.Date).slice(0, 4) === yr; }).forEach(function(r) {
+  bwl.filter(function(r) { return String(r.Date).slice(0, 4) === yr && teamInFilter(r.Team); }).forEach(function(r) {
     var rk = rankBwl(r); if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'figures', 'best figures ever'), r.Wickets + '/' + r.Runs, r.Bowler, r.Team + ' XI v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Bowler, r.Opponent, 1, _stMC(r))]);
   });
   var pts = (D.partnerships || []), cmpPt = function(p, q) { return (q.Runs || 0) - (p.Runs || 0); }, rankPt = _stRanker(pts, cmpPt);
-  pts.filter(function(r) { return String(r.Date).slice(0, 4) === yr; }).forEach(function(r) {
+  pts.filter(function(r) { return String(r.Date).slice(0, 4) === yr && teamInFilter(r.Team); }).forEach(function(r) {
     var rk = rankPt(r); if (rk.rank <= 5) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'stand', 'highest stand on record'), r.Runs + (r.Unbroken ? '*' : ''), r.Batter1 + ' & ' + r.Batter2, _stOrd(r.Wicket) + ' wicket · v ' + _esc(_stShort(r.Opponent)) + ' · ' + _shortDate(r.Date), r.Batter1, r.Opponent, 1, _stMC(r))]);
   });
   [['batting', 'Runs', 'runs'], ['bowling', 'Wickets', 'wickets']].forEach(function(c) {
@@ -292,15 +291,15 @@ function renderStRecords() {
     _stRows(c[0], '', '').forEach(function(r) { var k = r[nf] + '|' + String(r.Date).slice(0, 4); s[k] = (s[k] || 0) + (r[c[1]] || 0); });
     var all = Object.keys(s).map(function(k) { return { k: k, v: s[k] }; }), cmp = function(p, q) { return q.v - p.v; };
     var rankAll = _stRanker(all, cmp);
-    all.filter(function(x) { return x.k.split('|')[1] === yr; }).forEach(function(x) {
+    if (!selTeams.size) all.filter(function(x) { return x.k.split('|')[1] === yr; }).forEach(function(x) {
       var rk = rankAll(x), n = x.k.split('|')[0];
       if (rk.rank <= 10) cards.push([rk.rank, _stRecCard(_stRankLbl(rk, 'for ' + c[2] + ' in a season', 'most ' + c[2] + ' in a season'), _stNum(x.v), n, yr + ' season', n, '', 1, _stProf(n))]);
     });
   });
   cards.sort(function(p, q) { return p[0] - q[0]; });
-  var band = cards.length ? '<section class="st-band"><div class="st-band-h"><span class="st-eye">ON THE ALL-TIME LISTS IN ' + yr + '</span><small>Performances from this season in the club’s top ten</small></div><div class="st-grid3">' + cards.slice(0, 6).map(function(c) { return c[1]; }).join('') + '</div></section>' : '';
+  var band = cards.length ? '<section class="st-band"><div class="st-band-h"><span class="st-eye">ON THE ALL-TIME LISTS IN ' + yr + '</span><small>' + (selTeams.size ? 'The ' + teamFilterLabel() + '’s performances' : 'Performances') + ' from ' + yr + ' in the club’s top ten</small></div><div class="st-grid3">' + cards.slice(0, 6).map(function(c) { return c[1]; }).join('') + '</div></section>' : '';
   // 2) team records
-  var ms = D.matches.filter(function(m) { return typeof m['Runs Scored'] === 'number'; });
+  var ms = getFiltered(D.matches).filter(function(m) { return typeof m['Runs Scored'] === 'number'; });
   var hi = ms.slice().sort(function(p, q) { return q['Runs Scored'] - p['Runs Scored']; })[0];
   var lo = ms.filter(function(m) { return m['Wickets Lost'] === 10; }).sort(function(p, q) { return p['Runs Scored'] - q['Runs Scored']; })[0];
   var wins = ms.filter(function(m) { return m.Result === 'W' && m['Bat/Field First'] === 'Bat' && typeof m['Runs Conceded'] === 'number'; }).sort(function(p, q) { return (q['Runs Scored'] - q['Runs Conceded']) - (p['Runs Scored'] - p['Runs Conceded']); })[0];
@@ -309,25 +308,25 @@ function renderStRecords() {
     wins && _stRecCard('Biggest win', (wins['Runs Scored'] - wins['Runs Conceded']) + ' runs', 'Hessle ' + wins.Team + ' XI', 'v ' + _esc(_stShort(wins.Opponent)) + ' · ' + _shortDate(wins.Date), '', wins.Opponent, 0, mjs(wins)),
     lo && _stRecCard('Lowest all-out total', lo['Runs Scored'], 'Hessle ' + lo.Team + ' XI', 'v ' + _esc(_stShort(lo.Opponent)) + ' · ' + _shortDate(lo.Date), '', lo.Opponent, 0, mjs(lo))].filter(Boolean).join('');
   // 3) individual records
-  var ind = [], top = function(cat, k, min) { return stLB(cat, k, '', '', min)[0]; };
-  var hsr = bat.slice().sort(cmpBat)[0], bbr = bwl.slice().sort(cmpBwl)[0];
+  var ind = [], top = function(cat, k, min) { return stLB(cat, k, fy, ft, min)[0]; };
+  var hsr = getFiltered(bat).sort(cmpBat)[0], bbr = getFiltered(bwl).sort(cmpBwl)[0];
   if (hsr) ind.push(_stRecCard('Highest score', hsr.Runs + (_ST_NO.test(hsr.Dismissal || '') ? '*' : ''), hsr.Batter, hsr.Team + ' XI v ' + _esc(_stShort(hsr.Opponent)) + ' · ' + _shortDate(hsr.Date), hsr.Batter, hsr.Opponent, 0, _stMC(hsr)));
   if (bbr) ind.push(_stRecCard('Best bowling', bbr.Wickets + '/' + bbr.Runs, bbr.Bowler, bbr.Team + ' XI v ' + _esc(_stShort(bbr.Opponent)) + ' · ' + _shortDate(bbr.Date), bbr.Bowler, bbr.Opponent, 0, _stMC(bbr)));
   var add = function(lbl, cat, k, unit) { var r = top(cat, k); if (r) ind.push(_stRecCard(lbl, r.d, r.name, 'in ' + r.c + ' ' + unit, r.name, '', 0, _stProf(r.name))); };
   add('Most runs', 'batting', 'runs', 'innings'); add('Most wickets', 'bowling', 'wickets', 'games');
   [['batting', 'Runs', 'Most runs in a season', 'innings'], ['bowling', 'Wickets', 'Most wickets in a season', 'games']].forEach(function(c) {
     var nf = c[0] === 'batting' ? 'Batter' : 'Bowler', s = {}, g = {};
-    _stRows(c[0], '', '').forEach(function(r) { var k = r[nf] + '|' + String(r.Date).slice(0, 4); s[k] = (s[k] || 0) + (r[c[1]] || 0); g[k] = (g[k] || 0) + 1; });
+    _stRows(c[0], fy, ft).forEach(function(r) { var k = r[nf] + '|' + String(r.Date).slice(0, 4); s[k] = (s[k] || 0) + (r[c[1]] || 0); g[k] = (g[k] || 0) + 1; });
     var k = Object.keys(s).sort(function(p, q) { return s[q] - s[p]; })[0]; if (!k) return;
     var n = k.split('|')[0]; ind.push(_stRecCard(c[2], _stNum(s[k]), n, k.split('|')[1] + ' · ' + g[k] + ' ' + c[3], n, '', 0, _stProf(n)));
   });
-  var bp = pts.slice().sort(cmpPt)[0];
+  var bp = getFiltered(pts).sort(cmpPt)[0];
   if (bp) ind.push(_stRecCard('Highest partnership', bp.Runs + (bp.Unbroken ? '*' : ''), bp.Batter1 + ' & ' + bp.Batter2, _stOrd(bp.Wicket) + ' wicket · ' + bp.Team + ' XI v ' + _esc(_stShort(bp.Opponent)) + ' · ' + String(bp.Date).slice(0, 4), bp.Batter1, bp.Opponent, 0, _stMC(bp)));
   add('Most catches', 'fielding', 'catches', 'games'); add('Most hundreds', 'batting', 'hundreds', 'innings'); add('Most sixes', 'batting', 'sixes', 'innings'); add('Most five-fors', 'bowling', 'fivewkts', 'games');
-  var mm = {}; (D.motm || []).forEach(function(r) { if (r.MOTM && !NOT_PLAYERS.has(r.MOTM)) mm[r.MOTM] = (mm[r.MOTM] || 0) + 1; });
+  var mm = {}; getFiltered(D.motm || []).forEach(function(r) { if (r.MOTM && !NOT_PLAYERS.has(r.MOTM)) mm[r.MOTM] = (mm[r.MOTM] || 0) + 1; });
   var mt = Object.keys(mm).sort(function(p, q) { return mm[q] - mm[p]; })[0];
-  if (mt) ind.push(_stRecCard('Most Man of the Match', mm[mt], mt, 'all time', mt, '', 0, _stProf(mt)));
-  el.innerHTML = band + '<div class="st-sec"><h2>Team</h2></div><div class="st-grid3">' + team + '</div><div class="st-sec"><h2>Individual</h2>' + _stLink('Ask a record question', 'stSQ(\'batting\',\'highscore\',\'\',\'\')') + '</div><div class="st-grid4">' + ind.join('') + '</div><p class="tr-note">Partnerships are ' + _standsCover().replace('From', 'from') + '. ' + boundaryNote() + gapLink() + '</p>';
+  if (mt) ind.push(_stRecCard('Most Man of the Match', mm[mt], mt, lab || 'all time', mt, '', 0, _stProf(mt)));
+  el.innerHTML = band + (!team && !ind.length ? '<div class="st-none big">No scorecards ' + _esc(yxIn()) + ' to take records from.</div>' : '') + '<div class="st-sec"><h2>Team' + (lab ? ' · ' + _esc(lab) : '') + '</h2></div><div class="st-grid3">' + team + '</div><div class="st-sec"><h2>Individual' + (lab ? ' · ' + _esc(lab) : '') + '</h2>' + _stLink('Ask a record question', _stSQjs('batting', 'highscore')) + '</div><div class="st-grid4">' + ind.join('') + '</div><p class="tr-note">Partnerships are ' + _standsCover().replace('From', 'from') + '. ' + boundaryNote() + gapLink() + '</p>';
 }
 
 // ── Awards: the season's winners, every Player of the Season, and the Player of the Month calendar
@@ -341,14 +340,11 @@ function _stLine(n, yr) {   // what a player did in a season, in a few words
   if (out.length === 2 && runs > wk * 20) out.reverse();
   return out.join(' · ');
 }
-function stAwY(y) { ST.awY = y; renderStAwards(); }
 function renderStAwards() {
   var hub = document.getElementById('awards-hub'); if (!hub) return;
   var pos = _stPOS(), years = Object.keys(pos).sort().reverse(), D = CRICKET_DATA;
-  var yr = ST.awY || years[0] || _stSeason();
-  var yrs = years.slice(0, 3).map(function(y) { return [y, y]; });
-  var sel = '<select class="st-sel" aria-label="Season" onchange="stAwY(this.value)">' + years.map(function(y) { return '<option' + (y === yr ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
-  var pc = ['1st', '2nd', '3rd'].map(function(x) {
+  var yr = yxSeason(), xis = ['1st', '2nd', '3rd'].filter(teamInFilter);
+  var pc = xis.map(function(x) {
     var n = (pos[yr] || {})[x];
     if (!n) return '<div class="st-pos x' + x + ' none"><span class="st-xi x' + x + '">' + x + ' XI</span><small>No award</small></div>';
     var p = photoFor(n);
@@ -358,37 +354,38 @@ function renderStAwards() {
   (D.potm || []).forEach(function(r) { (r.months || []).forEach(function(m) { if (m.split(' ')[1] === yr) potm.push([_ST_MON.indexOf(m.split(' ')[0]), m, r.player]); }); });
   potm.sort(function(p, q) { return p[0] - q[0]; });
   var mm = {}, mmA = {};
-  (D.motm || []).forEach(function(r) { if (!r.MOTM || NOT_PLAYERS.has(r.MOTM)) return; mmA[r.MOTM] = (mmA[r.MOTM] || 0) + 1; if (String(r.Date).slice(0, 4) === yr) mm[r.MOTM] = (mm[r.MOTM] || 0) + 1; });
+  (D.motm || []).forEach(function(r) { if (!r.MOTM || NOT_PLAYERS.has(r.MOTM) || !teamInFilter(r.Team)) return; mmA[r.MOTM] = (mmA[r.MOTM] || 0) + 1; if (String(r.Date).slice(0, 4) === yr) mm[r.MOTM] = (mm[r.MOTM] || 0) + 1; });
   var lb = function(o) { return Object.keys(o).map(function(n) { return { name: n, v: o[n], d: o[n], c: 0 }; }).sort(function(p, q) { return q.v - p.v; }); };
-  hub.innerHTML = gapNote([yr]) + '<section class="st-hero st-aw"><div class="st-aw-h"><div><div class="st-eye">PLAYERS OF THE SEASON · ' + yr + '</div><h2>One for each XI</h2></div>' + sel + '</div><div class="st-pos-row">' + pc + '</div></section>' +
+  hub.innerHTML = gapNote([yr], [...selTeams]) + (selYears.size > 1 ? '<p class="tr-note">One season at a time here: ' + yr + ' is the latest you picked.</p>' : '') + '<section class="st-hero st-aw"><div class="st-aw-h"><div><div class="st-eye">PLAYERS OF THE SEASON · ' + yr + '</div><h2>' + (xis.length > 1 ? 'One for each XI' : xis[0] ? 'The ' + xis[0] + ' XI’s best' : 'No award') + '</h2></div></div><div class="st-pos-row n' + xis.length + '">' + pc + '</div></section>' +
     (potm.length ? '<div class="st-sec"><h2>Player of the Month · ' + yr + '</h2>' + _stLink('Every month', 'stAwTab(\'potm\')') + '</div><div class="st-potm">' + potm.map(function(p) {
       return '<button type="button" class="st-potm-c" onclick="stAwTab(\'potm\');stPotm(' + _jsArg(p[1]) + ')"><b>' + p[1].split(' ')[0].toUpperCase() + '</b>' + _stFace(p[2], 'lg') + '<span>' + _esc(p[2]) + '</span></button>'; }).join('') + '</div>' : '') +
-    '<div class="st-grid2">' + _stCard('Man of the Match · ' + yr, lb(mm), '', 'stAwTab(\'motm\')', 6, 'Every Man of the Match') + _stCard('Man of the Match · all time', lb(mmA), '', 'stAwTab(\'leaderboard\')', 6, 'Full leaderboard') + '</div>';
+    '<div class="st-grid2">' + _stCard('Man of the Match · ' + yr + (selTeams.size ? ', ' + teamFilterLabel() : ''), lb(mm), '', 'stAwTab(\'motm\')', 6, 'Every Man of the Match') + _stCard('Man of the Match · all time' + (selTeams.size ? ', ' + teamFilterLabel() : ''), lb(mmA), '', 'stAwTab(\'leaderboard\')', 6, 'Full leaderboard') + '</div>';
   renderStPOS(pos, years); renderStPotmCal();
 }
 function stPotm(k) { openPotmDetail(k); var d = document.getElementById('potm-detail-panel'); if (d) setTimeout(function() { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
 function stAwTab(t) { var b = document.querySelector('#page-awards .tab[data-t="' + t + '"]'); showTab('awards', t, b); window.scrollTo(0, 0); }
 function renderStPOS(pos, years) {
   var el = document.getElementById('awards-pos'); if (!el) return;
-  pos = pos || _stPOS(); years = years || Object.keys(pos).sort().reverse();
-  var cnt = {}; Object.keys(pos).forEach(function(y) { Object.keys(pos[y]).forEach(function(x) { var n = pos[y][x]; cnt[n] = (cnt[n] || 0) + 1; }); });
+  pos = pos || _stPOS(); years = (years || Object.keys(pos).sort().reverse()).filter(yearInFilter);
+  var xis = ['1st', '2nd', '3rd'].filter(teamInFilter), cols = xis.length < 3 ? ' style="grid-template-columns:52px repeat(' + xis.length + ',minmax(0,1fr))"' : '';
+  var cnt = {}; years.forEach(function(y) { Object.keys(pos[y]).filter(teamInFilter).forEach(function(x) { var n = pos[y][x]; cnt[n] = (cnt[n] || 0) + 1; }); });
   var cov = seasonCover(), thin = function(y) { return cov[y] && cov[y].cards < cov[y].n / 2; };
   var rows = years.map(function(y) {
-    return '<div class="st-tl-r"><b class="st-tl-y">' + y + (thin(y) ? '<sup>†</sup>' : '') + '</b>' + ['1st', '2nd', '3rd'].map(function(x) {
+    return '<div class="st-tl-r"' + cols + '><b class="st-tl-y">' + y + (thin(y) ? '<sup>†</sup>' : '') + '</b>' + xis.map(function(x) {
       var n = pos[y][x]; return n ? '<button type="button" class="st-tl-c' + (cnt[n] > 1 ? ' rep' : '') + '" onclick="' + _stProf(n) + '">' + _stFace(n, 'x' + x) + '<span>' + _esc(n) + '</span></button>' : '<span class="st-tl-none">No award</span>';
     }).join('') + '</div>';
   }).join('');
   var most = Object.keys(cnt).map(function(n) { return { name: n, v: cnt[n], d: cnt[n], c: 0 }; }).sort(function(p, q) { return q.v - p.v || (p.name < q.name ? -1 : 1); });
-  el.innerHTML = '<div class="st-tl-wrap"><section class="st-card st-tl"><div class="st-tl-r st-tl-h"><small>Season</small><span class="st-xi x1st">1st XI</span><span class="st-xi x2nd">2nd XI</span><span class="st-xi x3rd">3rd XI</span></div>' + rows + '</section>' +
-    _stCard('Most wins', most, '', '', 8) + '</div>' +
+  el.innerHTML = '<div class="st-tl-wrap"><section class="st-card st-tl"><div class="st-tl-r st-tl-h"' + cols + '><small>Season</small>' + xis.map(function(x) { return '<span class="st-xi x' + x + '">' + x + ' XI</span>'; }).join('') + '</div>' + rows + '</section>' +
+    (years.length > 1 ? _stCard('Most wins', most, '', '', 8) : '') + '</div>' +
     '<p class="gap-note">Highest WAR for each XI, among players in at least half its games. Where balls faced weren’t recorded, they’re estimated.' + (years.some(thin) ? ' † Fewer than half that season’s games have a scorecard.' : '') + gapLink() + '</p>';
 }
 function renderStPotmCal() {
   var el = document.getElementById('awards-potmcal'); if (!el) return;
   var who = {}, ms = {}, ys = {};
-  (CRICKET_DATA.potm || []).forEach(function(r) { (r.months || []).forEach(function(m) { var p = m.split(' '); who[m] = r.player; ms[_ST_MON.indexOf(p[0])] = 1; ys[p[1]] = 1; }); });
+  (CRICKET_DATA.potm || []).forEach(function(r) { (r.months || []).forEach(function(m) { var p = m.split(' '); if (!yearInFilter(p[1])) return; who[m] = r.player; ms[_ST_MON.indexOf(p[0])] = 1; ys[p[1]] = 1; }); });
   var mons = Object.keys(ms).map(Number).sort(function(a, b) { return a - b; }), yrs = Object.keys(ys).sort().reverse();
-  var top = (CRICKET_DATA.potm || []).slice().sort(function(p, q) { return q.wins - p.wins; }), pal = ['#e5484d', '#5b93e8', '#e3b341', '#3fb06a', '#b07ad6'], col = {};
+  var top = (CRICKET_DATA.potm || []).map(function(r) { return { player: r.player, wins: (r.months || []).filter(function(m) { return yearInFilter(m.slice(-4)); }).length }; }).filter(function(r) { return r.wins; }).sort(function(p, q) { return q.wins - p.wins; }), pal = ['#e5484d', '#5b93e8', '#e3b341', '#3fb06a', '#b07ad6'], col = {};
   top.slice(0, 5).forEach(function(r, i) { col[r.player] = pal[i]; });
   var cols = 'grid-template-columns:52px repeat(' + mons.length + ',minmax(0,1fr))';
   var g = '<div class="st-cal-r st-cal-h" style="' + cols + '"><span></span>' + mons.map(function(m) { return '<span>' + _ST_MON[m] + '</span>'; }).join('') + '</div>' + yrs.map(function(y) {
@@ -398,7 +395,8 @@ function renderStPotmCal() {
     }).join('') + '</div>';
   }).join('');
   var lead = top.slice(0, 8).map(function(r, i) { return '<button type="button" class="st-row' + (i ? '' : ' top') + meCls(r.player) + '" onclick="' + _stProf(r.player) + '"><span class="st-dot" style="background:' + (col[r.player] || '#30363d') + '"></span>' + _stFace(r.player) + '<span class="st-nm"><b>' + _esc(r.player) + meTag(r.player) + '</b></span><b class="st-v">' + r.wins + '</b></button>'; }).join('');
-  el.innerHTML = '<div class="st-tl-wrap"><section class="st-card st-cal"><div class="st-cal-scroll">' + g + '</div><small class="st-cal-n">Tap a month for that month’s numbers</small></section><section class="st-card"><h3>Most Player of the Month awards</h3>' + lead + '</section></div>';
+  if (!yrs.length) { el.innerHTML = '<div class="st-none big">No Player of the Month for ' + _esc(yearFilterLabel()) + '.</div>'; return; }
+  el.innerHTML = '<div class="st-tl-wrap"><section class="st-card st-cal"><div class="st-cal-scroll">' + g + '</div><small class="st-cal-n">Tap a month for that month’s numbers' + (selTeams.size ? '. One award for the whole club, so every XI is in it' : '') + '</small></section><section class="st-card"><h3>Most Player of the Month awards</h3>' + lead + '</section></div>';
 }
 
 

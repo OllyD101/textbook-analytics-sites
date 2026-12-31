@@ -12,6 +12,10 @@ function yxPicker(o) {
   return '<div class="yx ' + (o.cls || '') + '"><div class="yx-xi" role="group" aria-label="XI">' + (o.all ? b('', 'All', !o.xi.length) : '') + o.xis.map(function(x) { return b(x, x, o.xi.indexOf(x) !== -1); }).join('') + '</div>' +
     '<button type="button" class="yx-y" aria-haspopup="dialog" aria-label="Year: ' + _esc(o.label) + '" data-y="' + _esc(o.y) + '" data-years="' + _esc(o.years.join(',')) + '" data-set="' + o.setY + '"' + (o.all ? ' data-all="1"' : '') + ' onclick="yxOpen(this)"><span>' + _esc(o.label) + '</span>' + _YX_DOWN + '</button></div>';
 }
+// what's picked, in words ('' when nothing is), and the one season for pages that only make sense a season at a time
+function yxLabel() { return [yearFilterLabel(), teamFilterLabel()].filter(Boolean).join(' · '); }
+function yxIn() { return [selYears.size ? 'in ' + yearFilterLabel() : '', selTeams.size ? 'for the ' + teamFilterLabel() : ''].filter(Boolean).join(' '); }   // the same, inside a sentence
+function yxSeason() { return [...selYears].sort().pop() || yxYears()[0]; }
 function yxSitePicker() { return yxPicker({ xis: TEAMS, xi: [...selTeams], all: true, years: yxYears(), y: filterYear, label: yearFilterLabel() || 'All years', setXi: 'yxSetXi', setY: 'yxSetY' }); }
 function yxSetXi(v) { setFilters(null, v ? [v] : []); _yxFocus('.yx-xi .on'); }
 function yxSetY(v) { setFilters(v ? [v] : [], null); }
@@ -42,8 +46,7 @@ function yxBar(page) {
   var pg = document.getElementById('page-' + page), head = pg && pg.querySelector('.pg-head');
   if (head) { if (head.nextElementSibling !== bar) head.after(bar); } else if (pg && pg.firstElementChild !== bar) pg.prepend(bar);
   box.innerHTML = yxSitePicker();
-  if (page === 'awards') _awardsFilters();
-  else bar.style.display = FILTERLESS_PAGES.indexOf(page) !== -1 || (page === 'overview' && !selYears.size && !selTeams.size) ? 'none' : '';
+  bar.style.display = FILTERLESS_PAGES.indexOf(page) !== -1 || (page === 'overview' && !selYears.size && !selTeams.size) ? 'none' : '';
   // nothing to show (a link to a year we didn't play, or an XI that hadn't started): say so, with a way out
   var ng = document.getElementById('noGames');
   if (ng) {

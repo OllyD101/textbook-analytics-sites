@@ -24,7 +24,7 @@ var PAGE_RENDERERS = {
   awards: ['renderStAwards', 'renderAwards'],
   league: ['renderLg'],
   records: ['renderStRecords', 'renderRecords', 'renderPartnershipRecords', 'renderMilestoneTimeline'],
-  statquery: ['askInit']
+  statquery: ['askInit', 'sqxFollow']
 };
 // Charts on a page's hidden tabs: built just after the page appears, so what you see first isn't held up
 // (Records' recently-broken list sits far down the page and is the slowest part to work out)

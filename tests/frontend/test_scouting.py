@@ -34,7 +34,7 @@ def test_no_section_for_a_club_outside_our_divisions(browser, site_url):
     serve_league(page)
     page.evaluate("() => openOppDetail('Hull Zingari')")
     page.wait_for_timeout(800)
-    assert page.inner_text("#op-league").strip() == ""
+    assert page.locator("#op-league .sc-xi").count() == 0 and "no team in our divisions" in page.inner_text("#op-league")
     assert errors == []
 
 
@@ -95,7 +95,7 @@ def test_quick_switch_keeps_the_last_club(browser, site_url):
     serve_league(page, delay={"2026-1st.json": 600})
     page.evaluate("() => { openOppDetail('Cottingham CC'); openOppDetail('Hull Zingari'); }")
     page.wait_for_timeout(1500)
-    assert page.inner_text("#op-league").strip() == ""
+    assert page.locator("#op-league .sc-xi").count() == 0 and "no team in our divisions" in page.inner_text("#op-league")
     assert errors == []
 
 

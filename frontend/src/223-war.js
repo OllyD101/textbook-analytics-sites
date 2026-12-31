@@ -69,10 +69,11 @@ function computeWarForScope(year, team) {
   return _warScopes[k] = { perPlayer: out, games: games, RPW: RPW };
 }
 
-// The leaderboard for a season and XI, or all of either: seasons and XIs are always worked out one at a time and added up.
+// The leaderboard for a season and XI, several (a list), or all of either ('' or an empty list): seasons and XIs are always worked out one at a time and added up.
 function computeWarLeaderboard(yearFilter, teamFilter) {
-  var RPW = getWarRPW(), sum = {}, years = yearFilter ? [yearFilter] : [...new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))];
-  years.forEach(function(y) { (teamFilter ? [teamFilter] : TEAMS).forEach(function(t) {
+  var ys = [].concat(yearFilter || []), ts = [].concat(teamFilter || []);
+  var RPW = getWarRPW(), sum = {}, years = ys.length ? ys : [...new Set(CRICKET_DATA.matches.map(function(m) { return m.Date.slice(0, 4); }))];
+  years.forEach(function(y) { (ts.length ? ts : TEAMS).forEach(function(t) {
     var per = computeWarForScope(y, t).perPlayer;
     Object.keys(per).forEach(function(p) { var s = sum[p] = sum[p] || { player: p, bRAR: 0, bwRAR: 0, fRAR: 0 }; s.bRAR += per[p].bRAR; s.bwRAR += per[p].bwRAR; s.fRAR += per[p].fRAR; });
   }); });
@@ -110,21 +111,9 @@ function getPlayerOfSeasonWins() {
   return wins;
 }
 
-function populateWarYears() {
-  var sel = document.getElementById('warYear');
-  if (!sel || sel.options.length > 1) return; // already populated
-  var years = [...new Set(CRICKET_DATA.matches.map(function(m){return m.Date.slice(0,4);}))].sort().reverse();
-  years.forEach(function(y) {
-    sel.innerHTML += '<option value="' + y + '">' + y + '</option>';
-  });
-}
-
 function renderWarLeaderboard() {
-  populateWarYears();
-  var yearFilter = document.getElementById('warYear').value;
-  var teamFilter = document.getElementById('warTeam').value;
-  var result = computeWarLeaderboard(yearFilter, teamFilter);
-
+  var result = computeWarLeaderboard([...selYears], [...selTeams]), title = document.getElementById('war-title');
+  if (title) title.textContent = 'WAR rankings · ' + (yxLabel() || 'all time');
   var tbody = document.getElementById('war-tbody');
   if (tbody) {
     tbody.innerHTML = result.rows.map(function(r, i) {

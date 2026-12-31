@@ -2,7 +2,7 @@
 // NAVIGATION
 // ============================================================
 // Pages that don't use the Year/Team filters (they show the picker themselves, or don't take a year) — the shared bar (yxBar) hides there
-var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'squad', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','weather','network','streaks'];
+var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'squad', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','network'];
 var OLD_PAGES = { seasonawards: ['awards', 'season'], warleaderboard: ['awards', 'war'] };   // pages that are now a tab of another; old links still work
 
 // "Page shown": anything that must happen whenever a page opens registers here, in the file it belongs to, and is told the
@@ -35,17 +35,10 @@ function showTab(page, tab, btn) {
   if(btn) btn.classList.add('active');
   // On mobile, scroll tabs into view
   if(btn && window.innerWidth <= 768) btn.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
-  if (page === 'awards') _awardsFilters();
   _tellAll(_tabShown, [page, tab]);
 }
 // A link to a tab that sits in a folded section opens the section
 onTabShown(function(page, tab) { var el = document.getElementById(page + '-' + tab), d = el && el.closest('details'); if (d) d.open = true; });
-// Season Awards and WAR have their own season pickers, so the Years/Team bar hides on those tabs
-function _awardsFilters() {
-  var act = document.querySelector('#page-awards .sub-page.active'), fb = document.querySelector('.filters'); if (!act || !fb) return;
-  fb.style.display = /^awards-(season|war)$/.test(act.id) ? 'none' : ''; syncHeaderHeight();
-}
-
 // Close the phone menu on Escape, for keyboard users
 document.addEventListener('keydown', function(e){
   if (e.key !== 'Escape') return;

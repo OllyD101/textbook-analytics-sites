@@ -5,7 +5,6 @@ var _REC_SORTED = new WeakMap();   // records page: date-sorted copies of each l
 // ============================================================
 // MILESTONE TIMELINE — 50s, 100s, 5-wicket hauls, chronological
 // ============================================================
-var _milestoneYearsPopulated = false;
 
 function renderMilestoneTimeline() {
   var container = document.getElementById('milestone-timeline');
@@ -35,18 +34,7 @@ function renderMilestoneTimeline() {
     });
   });
 
-  // Populate the year dropdown once (distinct years across all milestones, newest first)
-  var yearSel = document.getElementById('milestoneYear');
-  if (yearSel && (!_milestoneYearsPopulated || yearSel.options.length < 2)) {   // again after the page was cleared (_pageForget)
-    var years = Array.from(new Set(milestones.map(function(m) { return m.date.slice(0, 4); }))).sort().reverse();
-    years.forEach(function(y) {
-      yearSel.innerHTML += '<option value="' + y + '">' + y + '</option>';
-    });
-    _milestoneYearsPopulated = true;
-  }
-
-  var filterYear = yearSel ? yearSel.value : '';
-  if (filterYear) milestones = milestones.filter(function(m) { return m.date.slice(0, 4) === filterYear; });
+  milestones = milestones.filter(function(m) { return yearInFilter(m.date.slice(0, 4)) && teamInFilter(m.team); });
 
   // Most recent first
   milestones.sort(function(a, b) { return b.date.localeCompare(a.date) || (b.sortVal - a.sortVal); });
@@ -93,6 +81,7 @@ function renderRecentRecords() {
   var section = document.getElementById('recent-records-section');
   var grid = document.getElementById('recent-records-grid');
   if (!section || !grid) return;
+  if (!yearInFilter(yxYears()[0])) { section.style.display = 'none'; return; }   // looking at an older season
 
   var WINDOW_DAYS = 90;
   var today = new Date();
