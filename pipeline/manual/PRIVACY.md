@@ -2,6 +2,8 @@
 
 The public promise is `docs/privacy.html`. This is how the club keeps it.
 
+Requests come to textbookanalytics@outlook.co.uk (on the privacy page) or through a committee member. Reply within a month: that's the legal limit.
+
 ## Someone asks to be taken off the site
 
 1. On GitHub: **Settings > Secrets and variables > Actions > HIDDEN_PEOPLE** (New repository secret the first time).
