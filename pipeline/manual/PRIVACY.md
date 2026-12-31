@@ -9,10 +9,11 @@ The public promise is `docs/privacy.html`. This is how the club keeps it.
    your own copy somewhere private and paste the whole list in each time. Never put a name in a file here: this project is public.
 2. **Actions > Remove people from the site > Run workflow.** It replaces the name in every published file, deletes their
    photo, then reads everything again and turns red if the name is left anywhere. The log says "Person 1", never a name.
+   It also turns red if a name was never on the site, which usually means a slip in the spelling.
    It also runs by itself early each morning.
 3. Full names only, in any mix of capitals. Initials ("S Example") or another spelling need their own line with the
    same label. Without a label they become "Name withheld 1", "Name withheld 2" and so on in list order.
-4. If they've been in the fantasy game: fill in the two names in `fantasy/rename_player.sql` and run it in Supabase
+4. If they've ever played, they'll be in the fantasy game or on a card: fill in the two names in `fantasy/rename_player.sql` and run it in Supabase
    (don't save the filled-in copy here).
 5. Their scorecards are still on Play-Cricket. If they want those changed too, the club asks Play-Cricket.
 6. Older copies of the files stay in this project's public history, and the test files under `tests/` hold real

@@ -37,6 +37,8 @@ class PlayCricketClient:
                 req = urllib.request.Request(url, headers={"User-Agent": "HessleCC-stats-pipeline"})
                 with urllib.request.urlopen(req, timeout=60) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
+                if not isinstance(data, dict):    # "null" or "[]" where the answer should be: as good as no reply
+                    raise ValueError("not a Play-Cricket reply")
                 time.sleep(self.pause)  # be gentle with Play-Cricket
                 return data
             except urllib.error.HTTPError as e:
@@ -52,27 +54,27 @@ class PlayCricketClient:
         raise PlayCricketError(f"{endpoint} failed after {self.retries} attempts: {type(last).__name__}{code}")
 
     def matches(self, site_id, season, from_entry_date=None):
-        return self._get("matches.json", site_id=site_id, season=season, from_entry_date=from_entry_date).get("matches", [])
+        return (self._get("matches.json", site_id=site_id, season=season, from_entry_date=from_entry_date).get("matches") or [])
 
     def match_detail(self, match_id):
-        md = self._get("match_detail.json", match_id=match_id).get("match_details", [])
+        md = (self._get("match_detail.json", match_id=match_id).get("match_details") or [])
         return md[0] if md else None
 
     def league_table(self, division_id):
-        lt = self._get("league_table.json", division_id=division_id).get("league_table", [])
+        lt = (self._get("league_table.json", division_id=division_id).get("league_table") or [])
         return lt[0] if lt else None
 
     def result_summary(self, site_id, season, division_id):
         """Every game with a result in one division (asked of the league's own site)."""
-        return self._get("result_summary.json", site_id=site_id, season=season, division_id=division_id).get("result_summary", [])
+        return (self._get("result_summary.json", site_id=site_id, season=season, division_id=division_id).get("result_summary") or [])
 
     def competitions(self, league_id, season):
         """The league's divisions for a season: [{id, name}]."""
-        return self._get("competitions.json", league_id=league_id, season=season, competition_type="divisions").get("competitions", [])
+        return (self._get("competitions.json", league_id=league_id, season=season, competition_type="divisions").get("competitions") or [])
 
     def competition_teams(self, division_id):
         """The teams in one division: [{club_name, team_name, ...}]."""
-        return self._get("competition_teams.json", id=division_id).get("competition_teams", [])
+        return (self._get("competition_teams.json", id=division_id).get("competition_teams") or [])
 
 
 class FixtureClient:

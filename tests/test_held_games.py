@@ -45,7 +45,19 @@ def bad_overs(m): m["innings"][0]["overs"] = "38.7"
 def unreadable(m): m["innings"] = [5, 5]
 
 
-@pytest.mark.parametrize("spoil", [bad_overs, unreadable])
+def ours(m):
+    """Hessle's innings, and the other side's."""
+    home = "Hessle" in m["home_club_name"]
+    us = m["home_team_id"] if home else m["away_team_id"]
+    mine = next(i for i in m["innings"] if i["team_batting_id"] == us)
+    return mine, next(i for i in m["innings"] if i is not mine)
+
+
+def too_many_runs(m): next(b for b in ours(m)[0]["bat"] if b["runs"] not in ("", None))["runs"] = "500"      # tidy, readable and impossible
+def too_many_wickets(m): ours(m)[1]["bowl"][0]["wickets"] = "11"
+
+
+@pytest.mark.parametrize("spoil", [bad_overs, unreadable, too_many_runs, too_many_wickets])
 def test_the_rest_go_up_and_the_bad_one_follows_when_fixed(tmp, spoil):
     f = match_file(tmp, "1st XI"); good = open(f).read()
     change(f, spoil)
@@ -78,6 +90,33 @@ def test_a_game_already_on_the_site_keeps_its_good_version(tmp):
     assert held(tmp)
     assert [r for r in data(tmp)["batting"] if r["Date"] == DAY and r["Team"] == "1st"] == want and want
     assert [r for r in data(tmp)["motm"] if r["Date"] == DAY and r["Team"] == "1st"] == motm
+
+
+def play_cricket_says_it_changed(tmp):
+    for lp in glob.glob(os.path.join(tmp, "tests", "fixtures", "matches_*.json")):
+        d = json.load(open(lp))
+        for m in d["matches"]:
+            if m["match_date"] == "25/04/2026":
+                m["last_updated"] = "26/04/2026"
+        json.dump(d, open(lp, "w"))
+
+
+def test_a_card_that_comes_back_without_its_batters_does_not_wipe_them(tmp):
+    run(tmp)
+    rows = lambda: [r for r in data(tmp)["batting"] if r["Date"] == DAY and r["Team"] == "1st"]
+    want = rows(); assert len(want) >= 8
+    change(match_file(tmp, "1st XI"), lambda m: (ours(m)[0].update(bat=[]), m.update(last_updated="26/04/2026")))
+    play_cricket_says_it_changed(tmp)
+    run(tmp)
+    assert rows() == want and "batting card has gone from" in held(tmp)
+
+
+def test_an_odd_card_someone_has_checked_goes_up(tmp):
+    change(match_file(tmp, "1st XI"), too_many_runs)
+    with open(os.path.join(tmp, "pipeline", "manual", "accepted_cards.csv"), "a") as f:
+        f.write(f"{DAY},1st,checked against the book\n")
+    run(tmp)
+    assert "1st" in games(tmp) and held(tmp) == ""
 
 
 def test_a_problem_already_on_the_site_still_stops_the_update(tmp):

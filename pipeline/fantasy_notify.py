@@ -77,6 +77,16 @@ def deadline_message(gw_no, when, saved):
     return title, body
 
 
+def _all(path):
+    """Every row of an answer: Supabase hands out at most 1,000 at a time. The path has to say its order."""
+    out = []
+    while True:
+        got = _supabase("GET", f"{path}&limit=1000&offset={len(out)}") or []
+        out += got
+        if len(got) < 1000:
+            return out
+
+
 def deadline(now=None, test=False):
     now = now or datetime.now(timezone.utc)
     gws = _supabase("GET", "fantasy_gameweeks?select=gw,season,deadline&order=gw") or []
@@ -88,7 +98,7 @@ def deadline(now=None, test=False):
         return print(f"Next deadline {nxt['deadline']} is {left} away" + (" (already reminded)" if left <= WINDOW else "") + ": nothing to send.")
     if not test and not _games_that_weekend(nxt["gw"]):
         return print(f"No Hessle games in the week of {nxt['gw']}: nothing to send.")
-    teams = _supabase("GET", f"fantasy_entries?select=user_id,gw&gw=lte.{nxt['gw']}&gw=gte.{nxt['season']}-01-01&order=gw.desc") or []
+    teams = _all(f"fantasy_entries?select=user_id,gw&gw=lte.{nxt['gw']}&gw=gte.{nxt['season']}-01-01&order=gw.desc,user_id")
     saved, ever = {r["user_id"] for r in teams if r["gw"] == nxt["gw"]}, {r["user_id"] for r in teams}
     no, when = _gw_number(gws, nxt["gw"]), _deadline_text(nxt["deadline"])
 
@@ -154,7 +164,7 @@ def roundup(today=None, test=False):
         return print("No finished gameweek with points yet: nothing to send.")
     if not test and _sent(g["gw"], "roundup"):
         return print(f"Gameweek {g['gw']} round-up already sent.")
-    scores = _supabase("GET", f"fantasy_gw_scores?select=user_id,gw,points&season=eq.{g['season']}") or []
+    scores = _all(f"fantasy_gw_scores?select=user_id,gw,points&season=eq.{g['season']}&order=gw,user_id")
     top = _supabase("GET", f"fantasy_points?select=player,points&gw=eq.{g['gw']}&order=points.desc&limit=1") or []
     build, _ = roundup_messages(scores, g["gw"], _gw_number(gws, g["gw"]), (top[0]["player"], top[0]["points"]) if top else None)
     msg = push_all("", "", _url("?view=points"), tag="hessle-fantasy", build=build)

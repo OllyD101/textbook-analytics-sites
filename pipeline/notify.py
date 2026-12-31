@@ -133,8 +133,16 @@ def send_gameday(today=None):
     opener = not any(g["date"] < today and g["date"].year == today.year for g in allg)
     site = (os.environ.get("SITE_URL") or "./").strip()
     known = known_opponents()
-    print("Match day: " + push_all(None, None, site, tag="hessle-gameday",
-                                    build=lambda p: gameday_for(p, games, site, known, opener)))
+    import time
+    for turn in range(3):    # it only goes out once a day, so a send that reached nobody is tried again there and then
+        msg = push_all(None, None, site, tag="hessle-gameday", build=lambda p: gameday_for(p, games, site, known, opener))
+        print("Match day: " + msg)
+        if delivered(msg):
+            return
+        if turn < 2:
+            time.sleep(60)
+    print("::error::This morning's match-day notification reached nobody.")
+    sys.exit(1)    # the job turns red, and GitHub emails about it
 
 
 # ── Club news: a one-off message Olly writes (Actions > Send club news), for the off season as much as the season ──

@@ -4,9 +4,9 @@ Once switched on, the dashboard updates itself. GitHub checks Play-Cricket every
 
 ## How it works
 
-1. `pipeline/run.py` asks Play-Cricket which Hessle matches are new or changed (1st and 2nd XI only).
+1. `pipeline/run.py` asks Play-Cricket which Hessle matches are new or changed (all three XIs).
 2. It downloads each scorecard and converts it into the dashboard's format, calculated exactly as the existing data is.
-3. It runs the same safety checks as the Data Quality page. **If anything is impossible (for example 7 balls in an over), it publishes nothing** and the job fails, which makes GitHub email you.
+3. It runs the same safety checks as the Data Quality page. **A new scorecard that can't be right is held back** (7 balls in an over, batters adding up to more than the total, a card that has lost its players) and everything else goes up. A GitHub issue says which game and why. If something already on the site is impossible, nothing is published and the job fails, which makes GitHub email you.
 4. It updates `docs/data.json` and `docs/league.json`, and the site refreshes.
 
 Every update is a commit, so the full history is kept and any change can be undone.
@@ -24,16 +24,11 @@ Everything happens in the GitHub repository, under **Settings → Secrets and va
 
 ## After each match
 
-- **Nothing**, for the scorecard.
-- **Man of the Match** isn't on Play-Cricket scorecards. Add a line to `pipeline/manual/motm.csv`. You can do this on the GitHub website using the pencil icon:
-  `2027-05-08,1st XI,Jordan Callis`
-- **Player of the Month**: add a line to `pipeline/manual/potm.csv`, e.g. `May 2027,Jordan Callis`.
-
-The report lists any match still missing a Man of the Match, so nothing gets forgotten.
+Nothing. The scorecard, Man of the Match and Player of the Month all sort themselves out. To change an award, see the captain's override below.
 
 ## Man of the Match and Player of the Month
 
-- **From 2027** the automation awards both by **Match Value** (see `pipeline/awards.py`; settings under `awards` in `pipeline/config.json`, wicket value 15). Man of the Match is worked out once each scorecard is in; Player of the Month once the month is over (plus 3 days for late scorecards). Every award is then **frozen**: a later scorecard correction never changes a winner.
+- The automation awards both by the **match ratings** shown on the site (`pipeline/ratings.py`; `method` under `awards` in `pipeline/config.json`). Man of the Match is worked out once each scorecard is in; Player of the Month once the month is over (plus 3 days for late scorecards). Every award is then **frozen**: a later scorecard correction never changes a winner.
 - **Before 2027** awards are never touched by the automation.
 - **Captain's override:** add a line to `pipeline/manual/motm.csv` (`2027-05-08,1st XI,Jordan Callis`) or `pipeline/manual/potm.csv` (`May 2027,Jordan Callis`). It replaces the automatic award.
 - **Adding older seasons (2017 and before) from the spreadsheets:** after importing the matches, run
@@ -60,8 +55,8 @@ GitHub emails the repository owner. Open the run in the **Actions** tab; the rep
 | Player / opponent name not seen before | Add it to `pipeline/aliases.json` if it's an existing player or club |
 | Unrecognised dismissal code 'xyz' | Add it to `HOW_OUT` at the top of `pipeline/transform.py` |
 | Batters' runs + extras don't equal the total | The scorecard on Play-Cricket needs correcting by the scorer. The next run picks up the fix |
-| Held back until the scorecard is put right | One game's card has a mistake (e.g. 38.7 overs). Every other result went up. Correct it on Play-Cricket and the next update adds it; a GitHub issue says which game and closes itself |
-| Blocking problem | Something already on the site doesn't add up, so nothing was published. Ask Claude to look at the report |
+| Held back until the scorecard is put right | One game's card has a mistake (e.g. 38.7 overs, or a batter with more runs than the team). Every other result went up. Correct it on Play-Cricket and the next update adds it; a GitHub issue says which game and closes itself. If the card is right as it is, add the game to `pipeline/manual/accepted_cards.csv` (`2027-05-08,1st,checked in the book`) |
+| Blocking problem | Something already on the site doesn't add up, so nothing was published. The report names the game. Run `python pipeline/check_data.py` for more, and correct the scorecard on Play-Cricket, or undo the commit that brought it in |
 
 ## Good to know
 
@@ -86,7 +81,7 @@ Months before 2027 kept their original winner (1st and 2nd XI only). When 3rd XI
 
 Each Play-Cricket scorecard also gives the opposition's batting and bowling, who dismissed each Hessle batter, and the fall of wickets. The automation keeps these as `opp_batting`, `opp_bowling`, `dismissals` and `partnerships` in `docs/data.json` (partnerships are worked out from the fall of wickets and the batting order, and only kept when they add up to the team total). They feed Batting → Partnerships and How We Get Out, Bowling → Wickets & Victims, Opponents → Opposition players, and "Partners and rivals" on player profiles.
 
-The first publish after this change fetches every match in the chosen seasons once more to fill the detail in, without changing anything already on the site (the report counts these as "Full scorecard detail added"). If a scorecard's fall of wickets uses field names the automation doesn't know, the report says so: tell Claude.
+The first publish after this change fetches every match in the chosen seasons once more to fill the detail in, without changing anything already on the site (the report counts these as "Full scorecard detail added"). If a scorecard's fall of wickets uses field names the automation doesn't know, the report says so: add them to `pipeline/transform.py`.
 
 ## When Play-Cricket is wrong: keep_site.csv
 
@@ -182,7 +177,7 @@ The bell is on the home page, the Watch page and at the top of the phone menu ("
 **Match day:** every morning April to September (07:41 UK), `.github/workflows/gameday-alert.yml` looks for today's
 games in `docs/fixtures.csv` and sends "Match day: 1st XI v Kirkella CC · Home, 1pm start" to the people following
 that XI, linking to the opponent's page (their scouting report). Several games make one notification with a line
-each, and the first game of a season says "Season starts today". Add a `Time` column (24-hour, like `13:00`) to the
+each. If it reaches nobody it's tried twice more, then the job turns red and GitHub emails you. The first game of a season says "Season starts today". Add a `Time` column (24-hour, like `13:00`) to the
 fixtures file for start times; with no fixtures for today, nothing is sent.
 
 **Club news:** Actions > "Send club news" > Run workflow, with a title, a message and the page it opens (like

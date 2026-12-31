@@ -4,6 +4,7 @@ Skipped where Postgres isn't installed (GitHub's runners have it).
     python3 -m pytest tests/test_database_rules.py -q
 """
 import glob
+import json
 import os
 import pathlib
 import re
@@ -38,7 +39,7 @@ def db():
         r = subprocess.run([*as_pg, os.path.join(BIN, "psql"), "-h", d, "-U", "postgres", "-qAtX", "-v", "ON_ERROR_STOP=1"], input=text, capture_output=True, text=True, cwd=d)
         return r.stdout.strip() if r.returncode == 0 else "ERROR " + r.stderr.strip()
     assert sql(SUPABASE) == ""
-    for f in ("alerts/push_setup.sql", "fantasy/supabase_setup.sql", "fantasy/cards_setup.sql", "fantasy/cards_admin.sql"):
+    for f in ("alerts/push_setup.sql", "fantasy/supabase_setup.sql", "fantasy/cards_setup.sql", "fantasy/cards_admin.sql", "fantasy/fantasy_delete_account.sql"):
         for _ in range(2):   # "safe to run more than once"
             out = sql((ROOT / f).read_text(encoding="utf-8"))
             assert not out.startswith("ERROR"), (f, out)
@@ -88,7 +89,10 @@ def test_renaming_a_removed_player_reaches_every_table(db):
       insert into fantasy_player_overrides (player, position) values ('Sam Example', 'AR');
       insert into fantasy_managers (user_id, team_name, manager_name) values ('{u}', 'Team', 'Me');
       insert into fantasy_entries (user_id, gw, players, bench, captain, vice) values ('{u}', '2026-05-02', '{{Sam Example,Ann Other}}', '{{}}', 'Sam Example', 'Ann Other');
-      alter table fantasy_entries enable trigger user;""")
+      alter table fantasy_entries enable trigger user;
+      insert into cards_collections (user_id, display_name, me, have) values ('{u}', 'Me', 'Sam Example', '{{"P:Sam Example": 2, "P:Player A": 1, "S:Sam Example:2026": 1, "P:Sam Examples": 4, "X:e1:Ann Other&Sam Example:lab": 1, "L:Ann Other": 1}}');
+      insert into cards_gifts (user_id, card_id, note) values ('{u}', 'L:Sam Example', 'Well played Sam Example');
+      insert into cards_jokes (title, line, p1, p2) values ('A JOKE', 'Sam Example again.', 'Ann Other', 'Sam Example');""")
     assert ready == "", ready
     f = (ROOT / "fantasy" / "rename_player.sql").read_text(encoding="utf-8")
     assert "Nobody by that name" in db(f)                                   # not filled in: nothing happens
@@ -97,6 +101,9 @@ def test_renaming_a_removed_player_reaches_every_table(db):
               "union all select row_to_json(p) from fantasy_price_history p union all select row_to_json(p) from fantasy_player_overrides p union all select row_to_json(p) from fantasy_entries p) x")
     assert "Sam Example" not in dump and dump.count("Player A") >= 5, dump
     assert db("select points from fantasy_points where player = 'Player A'") == "40"
+    cards = db("select string_agg(t::text, '|') from (select row_to_json(c) t from cards_collections c union all select row_to_json(g) from cards_gifts g union all select row_to_json(j) from cards_jokes j) x")
+    assert "Sam Example" not in cards.replace("Sam Examples", "") and '"me":"Player A"' in cards, cards
+    assert json.loads(db(f"select have from cards_collections where user_id = '{u}'")) == {"L:Ann Other": 1, "P:Player A": 3, "P:Sam Examples": 4, "S:Player A:2026": 1, "X:e1:Ann Other&Player A:lab": 1}
     assert db("select tgenabled from pg_trigger where tgname = 'fantasy_check_entry'") == "O"   # the deadline rules are back on
 
 
@@ -191,3 +198,112 @@ def test_fantasy_deadline_budget_and_whose_team_it_is(db, people):
     db("update fantasy_gameweeks set deadline = now() - interval '1 minute' where gw = '2026-01-10'")
     assert people(BOB, "select count(*) from fantasy_entries") == "1"
     assert "locked" in people(ANN, "update fantasy_entries set captain = 'Q2' where gw = '2026-01-10'")
+
+
+# ---- what a team scores and what its changes cost
+def test_deleting_an_account_takes_its_alerts_with_it(db):
+    u = "00000000-0000-0000-0000-0000000000d1"
+    db(f"insert into auth.users values ('{u}', 'd@x'); insert into fantasy_managers (user_id, team_name, manager_name) values ('{u}', 'Gone', 'Me'); "
+       f"insert into push_subscriptions (endpoint, p256dh, auth, prefs) values ('{GOOD}d1', 'k', 'a', '{{\"fantasy_user\": \"{u}\"}}'), ('{GOOD}d2', 'k', 'a', '{{}}')")
+    assert db(f"set request.jwt.claim.sub = '{u}'; set request.jwt.claim.role = 'authenticated'; set role authenticated; select fantasy_delete_my_account()") == ""
+    assert db(f"select (select count(*) from auth.users where id = '{u}') + (select count(*) from fantasy_managers where user_id = '{u}')") == "0"
+    assert db(f"select endpoint from push_subscriptions where endpoint in ('{GOOD}d1', '{GOOD}d2')") == GOOD + "d2"
+
+
+def test_a_gift_is_claimed_only_for_yourself(db, people):
+    gift = db("insert into cards_gifts (packs) values (2) returning id")
+    claim = lambda who, owner: people(who, f"insert into cards_gift_claims (gift_id, user_id) values ({gift}, '{owner}')")
+    assert "row-level security" in claim(ANN, BOB) and claim(ANN, ANN) == ""
+
+
+POS = ["BAT"] * 4 + ["BOWL"] * 4 + ["AR"] * 2 + ["WK"] + ["BAT", "BOWL", "AR"]
+GWS = ("2025-05-03", "2025-05-10", "2025-05-17")
+
+
+@pytest.fixture
+def league(db, people):
+    """Three weeks of a season, the first two played. Everyone in the starting team is Z0-Z10 and the subs Z11-Z13."""
+    out = db("delete from fantasy_entries; delete from fantasy_points; delete from fantasy_gameweeks; delete from fantasy_managers; "
+             f"insert into fantasy_gameweeks (gw, season, deadline) values ('{GWS[0]}', 2025, now() + interval '1 day'), ('{GWS[1]}', 2025, now() + interval '8 days'), ('{GWS[2]}', 2025, now() + interval '15 days');"
+             + "".join(f"insert into fantasy_players (name, position, price, active, start_price) values ('Z{i}', '{x}', 5, true, 5) on conflict do nothing;" for i, x in enumerate(POS + POS))
+             + f"insert into fantasy_managers (user_id, team_name, manager_name) values ('{ANN}', 'Team', 'Me')")
+    assert out == "", out
+
+    class L:
+        play = staticmethod(lambda n: db(f"update fantasy_gameweeks set deadline = now() - interval '1 minute' where gw = '{GWS[n]}'"))
+        scores = staticmethod(lambda n, pts: db("insert into fantasy_points (player, gw, points) values " + ", ".join(f"('Z{p}', '{GWS[n]}', {v})" for p, v in pts.items())))
+        total = staticmethod(lambda n: db(f"select points || '|' || coalesce(doubled, '-') || '|' || hit from fantasy_gw_scores where gw = '{GWS[n]}'"))
+
+        @staticmethod
+        def pick(n, eleven=range(11), bench=(11, 12, 13), chip=None, wildcard=False, captain=0, vice=1):
+            arr = lambda xs: "'{" + ",".join(f"Z{i}" for i in xs) + "}'"
+            return people(ANN, f"insert into fantasy_entries (user_id, gw, players, bench, captain, vice, chip, wildcard, transfers, hit) values ('{ANN}', '{GWS[n]}', {arr(eleven)}, "
+                               f"{arr(bench)}, 'Z{captain}', 'Z{vice}', {repr(chip) if chip else 'null'}, {str(wildcard).lower()}, 0, 0)")
+    return L
+
+
+ALL = {i: 10 for i in range(11)}
+
+
+@pytest.mark.parametrize("what, extra, want", [
+    ("captain doubles", {}, "120|Z0|0"),
+    ("triple captain", {"chip": "triple"}, "130|Z0|0"),
+    ("bench boost counts all 14", {"chip": "bench"}, "141|Z0|0"),
+])
+def test_what_a_team_scores(league, what, extra, want):
+    assert league.pick(0, **extra) == ""
+    league.play(0); league.scores(0, {**ALL, 11: 7, 12: 7, 13: 7})
+    assert league.total(0) == want, what
+
+
+def test_the_vice_captain_steps_in_and_so_do_the_subs(league):
+    """Z0 (captain, a batter) and Z4 (a bowler) miss out: the first sub who bats and the first who bowls come in, never another position."""
+    assert league.pick(0) == ""
+    league.play(0); league.scores(0, {**{i: 10 for i in range(11) if i not in (0, 4)}, 1: 20, 11: 3, 13: 50})
+    # nine starters: 8 x 10 + 20, the vice doubled (+20), Z11 for Z0 (+3); no bowler on the bench played, so nobody for Z4
+    assert league.total(0) == "123|Z1|0"
+
+
+def test_the_first_sub_who_fits_comes_in_first(league):
+    assert league.pick(0, bench=(14, 11, 13)) == ""          # two batters on the bench, Z14 first
+    league.play(0); league.scores(0, {**{i: 10 for i in range(1, 11)}, 14: 3, 11: 30})
+    assert league.total(0) == "113|Z1|0"
+
+
+def test_two_free_changes_then_four_points_each(league, db):
+    assert league.pick(0) == ""
+    league.play(0); league.scores(0, ALL)
+    three = [14, 15, 16, *range(3, 11)]      # three new batters
+    assert league.pick(1, three, captain=3, vice=4) == ""
+    assert db(f"select transfers, hit from fantasy_entries where gw = '{GWS[1]}'") == "3|4"
+    league.play(1); league.scores(1, {i: 10 for i in three})
+    assert league.total(1) == "116|Z3|4"
+    league.play(2); league.scores(2, {i: 10 for i in three})      # nothing changed: the team carries on, the cost doesn't
+    assert league.total(2) == "120|Z3|0"
+
+
+def test_two_changes_are_free_and_a_wildcard_makes_them_all_free(league, db):
+    assert league.pick(0) == ""
+    league.play(0)
+    assert league.pick(1, [14, 15, *range(2, 11)], captain=3, vice=4) == ""
+    assert db(f"select transfers, hit from fantasy_entries where gw = '{GWS[1]}'") == "2|0"
+    db(f"delete from fantasy_entries where gw = '{GWS[1]}'")
+    assert league.pick(1, [14, 15, 16, 17, *range(4, 11)], captain=4, vice=5, wildcard=True) == ""
+    assert db(f"select transfers, hit from fantasy_entries where gw = '{GWS[1]}'") == "4|0"
+    league.play(1)
+    assert "already used your wildcard" in league.pick(2, wildcard=True)
+
+
+def test_each_chip_once_a_season_and_one_at_a_time(league):
+    assert league.pick(0, chip="triple") == ""
+    league.play(0)
+    assert "already used Triple Captain" in league.pick(1, chip="triple")
+    assert "Only one chip" in league.pick(1, chip="bench", wildcard=True)
+    assert league.pick(1, chip="bench") == ""
+
+
+def test_a_chip_lasts_one_week(league):
+    assert league.pick(0, chip="triple") == ""
+    for n in (0, 1):
+        league.play(n); league.scores(n, ALL)
+    assert league.total(0) == "130|Z0|0" and league.total(1) == "120|Z0|0"

@@ -1,5 +1,5 @@
 """Names come from Play-Cricket, where any club's scorer can type them. Nothing the site shows may carry markup:
-the pipeline drops < and > from every text it writes, so an older page that shows a name as it is can't be made
+the pipeline drops < and > from every text it writes and makes " curly, so an older page that shows a name as it is can't be made
 to run code. (Real names and results never contain them.)"""
 import json, os, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline"))
@@ -13,7 +13,7 @@ def test_written_data_has_no_markup():
         run.write_json(p, obj)
         back = json.load(open(p, encoding="utf-8"))
     assert back["batting"][0]["Batter"] == "img src=x onerror=alert(1)Smith"
-    assert back["batting"][0]["Opponent"] == "O'Neill \"Jr\" & Sons"          # apostrophes, quotes and & stay
+    assert back["batting"][0]["Opponent"] == "O'Neill \u201dJr\u201d & Sons"    # a straight " could end the attribute a name is shown in; ' and & stay
     assert back["batting"][0]["Runs"] == 5 and back["n"] == [1, "abc"]
     assert obj["batting"][0]["Batter"].startswith("<img")                       # the caller's data is left alone
 
