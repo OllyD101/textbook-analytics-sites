@@ -3,6 +3,7 @@
     python tests/make_fixtures.py tests/baseline_data.json tests/fixtures   # once
     python tests/test_pipeline.py
 """
+import atexit
 import hashlib
 import json
 import os
@@ -27,6 +28,7 @@ BASELINE = os.path.join(REPO, "tests", "baseline_data.json")   # fixed test data
 def sandbox(method=None):
     """A throwaway copy of the repo. method="match_value" switches awards back to the older Match Value rules."""
     tmp = tempfile.mkdtemp()
+    atexit.register(shutil.rmtree, tmp, True)   # each is a full copy of the site: gone when the tests finish
     for d in ("docs", "pipeline", "tests"):
         shutil.copytree(os.path.join(REPO, d), os.path.join(tmp, d), ignore=shutil.ignore_patterns("state.json", "last_report.md", "__pycache__"))
     shutil.copy(BASELINE, os.path.join(tmp, "docs", "data.json"))

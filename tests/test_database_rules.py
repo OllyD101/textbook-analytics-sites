@@ -76,6 +76,10 @@ def test_a_flood_of_sign_ups_is_stopped_and_the_phones_already_there_still_work(
     assert db(sub(GOOD + "mine"), "anon") == "" and db(f"select fails from push_subscriptions where endpoint = '{GOOD}mine'") == "0"
     db("update push_subscriptions set created_at = now() - interval '2 hours'")
     assert db(sub(GOOD + "new"), "anon") == ""
+    db(f"insert into push_subscriptions (endpoint, p256dh, auth, created_at) select '{GOOD}g' || i, 'k', 'a', now() - interval '1 day' from generate_series(1, 4699) i")
+    assert db("select count(*) from push_subscriptions") == "5000" and "too many sign-ups" in db(sub(GOOD + "newer"), "anon")   # 5,000 in all
+    assert db(sub(GOOD + "mine"), "anon") == ""
+    db("delete from push_subscriptions")
 
 
 def test_renaming_a_removed_player_reaches_every_table(db):
