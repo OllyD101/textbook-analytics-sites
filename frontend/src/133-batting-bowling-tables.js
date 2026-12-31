@@ -27,21 +27,22 @@ function renderBatInnings() {
   </tr>`));
 }
 
+// how the wickets fell, as a ring with its key
+function _howRing(n) { const t=Object.values(n).reduce((a,v)=>a+v,0); return t?sdRing(n,t):'<div class="st-none">No wickets for these filters.</div>'; }
 function renderBatCharts() {
   const rows=getFiltered(CRICKET_DATA.batting), stats=computeBatStats(rows);
   const top10runs=[...stats].sort((a,b)=>b.runs-a.runs).slice(0,10);
-  makeChart('chartBatRuns',{type:'bar',data:{labels:chartNames(top10runs.map(p=>p.name)),datasets:[{label:'Runs',data:top10runs.map(p=>p.runs),backgroundColor:LEADER_COLORS}]},options:hBarOpts()});
+  makeChart('chartBatRuns',{data:{labels:chartNames(top10runs.map(p=>p.name)),datasets:[{label:'Runs',data:top10runs.map(p=>p.runs),backgroundColor:LEADER_COLORS}]}});
   const qual=stats.filter(s=>s.inn>=10&&s.avg!=='-'&&s.avg!=='NO');
   const clubRuns=stats.reduce((a,v)=>a+v.runs,0), clubOuts=stats.reduce((a,v)=>a+(v.inn-v.notOuts),0);
   const clubSrRuns=stats.reduce((a,v)=>a+v.srRuns,0), clubBalls=stats.reduce((a,v)=>a+v.balls,0);
   const clubAvg=clubOuts?clubRuns/clubOuts:null, clubSR=clubBalls?clubSrRuns/clubBalls*100:null;
-  makeChart('chartBatAvg',{type:'bar',data:{labels:chartNames(qual.sort((a,b)=>b.avg-a.avg).slice(0,10).map(p=>p.name)),datasets:[{label:'Average',data:qual.slice(0,10).map(p=>parseFloat(p.avg)),backgroundColor:'#58a6ff'}]},options:withRefLine(hBarOpts(),clubAvg,clubAvg?'Club '+clubAvg.toFixed(1):'')});
+  makeChart('chartBatAvg',{data:{labels:chartNames(qual.sort((a,b)=>b.avg-a.avg).slice(0,10).map(p=>p.name)),datasets:[{label:'Average',data:qual.slice(0,10).map(p=>parseFloat(p.avg)),backgroundColor:'#58a6ff'}]},options:{refLine:{value:clubAvg,label:clubAvg?'Club '+clubAvg.toFixed(1):''}}});
   const dism={};
-  rows.forEach(r=>{const d=(r.Dismissal||'').trim();dism[d]=(dism[d]||0)+1;});
-  delete dism[''];
-  makeChart('chartDismissals',{type:'doughnut',data:{labels:Object.keys(dism),datasets:[{data:Object.values(dism),backgroundColor:COLORS,borderColor:'#161b22',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8b949e',font:{size:11}}}}}});
+  rows.forEach(r=>{const d=(r.Dismissal||'').trim();if(d&&!/not out|retired|^dnb$|absent/i.test(d))dism[d]=(dism[d]||0)+1;});
+  document.getElementById('batRing').innerHTML=_howRing(dism);
   const topSR=qual.sort((a,b)=>b.sr-a.sr).slice(0,10);
-  makeChart('chartBatSR',{type:'bar',data:{labels:chartNames(topSR.map(p=>p.name)),datasets:[{label:'SR',data:topSR.map(p=>parseFloat(p.sr)),backgroundColor:'#f0a500'}]},options:withRefLine(hBarOpts(),clubSR,clubSR?'Club '+clubSR.toFixed(1):'')});
+  makeChart('chartBatSR',{data:{labels:chartNames(topSR.map(p=>p.name)),datasets:[{label:'SR',data:topSR.map(p=>parseFloat(p.sr)),backgroundColor:'#f0a500'}]},options:{refLine:{value:clubSR,label:clubSR?'Club '+clubSR.toFixed(1):''}}});
 }
 
 // ============================================================
@@ -74,17 +75,16 @@ function renderBowlSpells() {
 function renderBowlCharts() {
   const rows=getFiltered(CRICKET_DATA.bowling), stats=computeBowlStats(rows);
   const top10w=[...stats].sort((a,b)=>b.wickets-a.wickets).slice(0,10);
-  makeChart('chartBowlWkts',{type:'bar',data:{labels:chartNames(top10w.map(p=>p.name)),datasets:[{label:'Wickets',data:top10w.map(p=>p.wickets),backgroundColor:LEADER_COLORS}]},options:hBarOpts()});
+  makeChart('chartBowlWkts',{data:{labels:chartNames(top10w.map(p=>p.name)),datasets:[{label:'Wickets',data:top10w.map(p=>p.wickets),backgroundColor:LEADER_COLORS}]}});
   const qualAvg=stats.filter(s=>s.wickets>=10&&s.avg!=='-').sort((a,b)=>a.avg-b.avg).slice(0,10);
   const cRuns=stats.reduce((a,v)=>a+v.runs,0), cW=stats.reduce((a,v)=>a+v.wickets,0), cB=stats.reduce((a,v)=>a+v.ballsBowled,0);
   const clubBowlAvg=cW?cRuns/cW:null, clubEcon=cB?cRuns/(cB/6):null;
-  makeChart('chartBowlAvg',{type:'bar',data:{labels:chartNames(qualAvg.map(p=>p.name)),datasets:[{label:'Average',data:qualAvg.map(p=>parseFloat(p.avg)),backgroundColor:'#58a6ff'}]},options:withRefLine(hBarOpts(),clubBowlAvg,clubBowlAvg?'Club '+clubBowlAvg.toFixed(1):'')});
+  makeChart('chartBowlAvg',{data:{labels:chartNames(qualAvg.map(p=>p.name)),datasets:[{label:'Average',data:qualAvg.map(p=>parseFloat(p.avg)),backgroundColor:'#58a6ff'}]},options:{refLine:{value:clubBowlAvg,label:clubBowlAvg?'Club '+clubBowlAvg.toFixed(1):''}}});
   const qualEcon=stats.filter(s=>s.overs>=20&&s.econ!=='-').sort((a,b)=>a.econ-b.econ).slice(0,10);
-  makeChart('chartBowlEcon',{type:'bar',data:{labels:chartNames(qualEcon.map(p=>p.name)),datasets:[{label:'Economy',data:qualEcon.map(p=>parseFloat(p.econ)),backgroundColor:'#3fb950'}]},options:withRefLine(hBarOpts(),clubEcon,clubEcon?'Club '+clubEcon.toFixed(2):'')});
+  makeChart('chartBowlEcon',{data:{labels:chartNames(qualEcon.map(p=>p.name)),datasets:[{label:'Economy',data:qualEcon.map(p=>parseFloat(p.econ)),backgroundColor:'#3fb950'}]},options:{refLine:{value:clubEcon,label:clubEcon?'Club '+clubEcon.toFixed(2):''}}});
   // how our wickets came: every opposition batter out (from the full scorecards), the same style as Batting's chart
   const outs={};
   getFiltered(CRICKET_DATA.opp_batting||[]).forEach(r=>{const d=(r.Dismissal||'').trim();if(!d||/not out|retired|^dnb$|absent/i.test(d))return;outs[d]=(outs[d]||0)+1;});
-  const dk=Object.keys(outs).sort((a,b)=>outs[b]-outs[a]);
-  makeChart('chartBowlDismissals',{type:'doughnut',data:{labels:dk,datasets:[{data:dk.map(k=>outs[k]),backgroundColor:COLORS,borderColor:'#161b22',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8b949e',font:{size:11}}}}}});
+  document.getElementById('bowlRing').innerHTML=_howRing(outs);
 }
 

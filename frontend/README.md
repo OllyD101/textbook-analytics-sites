@@ -31,7 +31,7 @@ It's built in two parts so a first visit is quick: `docs/index.html` has what Ho
 | Opponents and scouting | `opponents`, `opponent-detail`, `scouting`, `scouting-depth`, `club-crests` |
 | Weather, club network | `weather`, `club-network` |
 | Alerts | `result-alerts`, `alert-choices` |
-| Tables and charts everywhere | `long-tables`, `table-sort-and-search`, `table-and-chart-layout`, `charts`, `chart-theme`, `chart-labels`, `folded-charts` |
+| Tables and charts everywhere | `bar-lists` (every bar chart, drawn as rows with faces), `long-tables`, `table-sort-and-search`, `table-and-chart-layout`, `charts`, `chart-theme`, `chart-labels`, `folded-charts` |
 | Phone touches | `phone-dates-and-tables`, `phone-filters-and-intros`, `install-nudge`, `keyboard-scroll-areas`, `dialog-focus` |
 
 ## When a page opens

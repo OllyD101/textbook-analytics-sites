@@ -4,31 +4,31 @@
   "buttons": 415,
   "canvases": 0,
   "chars": 986,
-  "elements": 1899,
+  "elements": 1954,
   "sha1": "0a2d722851f6"
  },
  "batting": {
   "active": true,
-  "buttons": 111,
-  "canvases": 6,
+  "buttons": 152,
+  "canvases": 5,
   "chars": 2396,
-  "elements": 14079,
+  "elements": 14608,
   "sha1": "0e1ec9b787ff"
  },
  "bestxi": {
   "active": true,
   "buttons": 22,
   "canvases": 0,
-  "chars": 5935,
-  "elements": 629,
-  "sha1": "321c0c17be09"
+  "chars": 6010,
+  "elements": 766,
+  "sha1": "6a9f161583cd"
  },
  "bowling": {
   "active": true,
-  "buttons": 119,
-  "canvases": 10,
+  "buttons": 189,
+  "canvases": 9,
   "chars": 2359,
-  "elements": 7727,
+  "elements": 8760,
   "sha1": "22bc2cfeb38d"
  },
  "chasing": {
@@ -36,7 +36,7 @@
   "buttons": 104,
   "canvases": 4,
   "chars": 1367,
-  "elements": 9485,
+  "elements": 9705,
   "sha1": "5710d11378f8"
  },
  "compare": {
@@ -49,10 +49,10 @@
  },
  "fielding": {
   "active": true,
-  "buttons": 67,
+  "buttons": 87,
   "canvases": 2,
   "chars": 1820,
-  "elements": 2075,
+  "elements": 2426,
   "sha1": "3bcf24a25aa2"
  },
  "form": {
@@ -60,7 +60,7 @@
   "buttons": 520,
   "canvases": 0,
   "chars": 1763,
-  "elements": 1608,
+  "elements": 1713,
   "sha1": "834a4c7ac427"
  },
  "league": {
@@ -91,9 +91,9 @@
   "active": true,
   "buttons": 11,
   "canvases": 0,
-  "chars": 1305,
-  "elements": 1699,
-  "sha1": "f0d0e156cc03"
+  "chars": 1311,
+  "elements": 1747,
+  "sha1": "a5a07075435a"
  },
  "opponents": {
   "active": true,
@@ -115,16 +115,16 @@
   "active": true,
   "buttons": 62,
   "canvases": 0,
-  "chars": 5222,
-  "elements": 760,
-  "sha1": "23ee4876de73"
+  "chars": 5206,
+  "elements": 759,
+  "sha1": "c0d01a36ab83"
  },
  "records": {
   "active": true,
-  "buttons": 533,
+  "buttons": 548,
   "canvases": 0,
   "chars": 1928,
-  "elements": 5424,
+  "elements": 7011,
   "sha1": "7db45dbe7323"
  },
  "season": {
@@ -155,16 +155,16 @@
   "active": true,
   "buttons": 58,
   "canvases": 0,
-  "chars": 2840,
-  "elements": 392,
-  "sha1": "20e01071405b"
+  "chars": 2938,
+  "elements": 502,
+  "sha1": "49fccbe0094c"
  },
  "trends": {
   "active": true,
-  "buttons": 60,
+  "buttons": 67,
   "canvases": 10,
   "chars": 1078,
-  "elements": 2392,
+  "elements": 4060,
   "sha1": "45d37e98e545"
  },
  "watch": {

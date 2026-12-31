@@ -83,10 +83,3 @@ def test_a_good_signal_shows_the_newest_first_time(browser, site):
 def test_it_opens_with_no_signal(browser, site):
     ctx = _first(browser, site); ctx.set_offline(True); site["root"].joinpath("data.json").unlink()
     p = _visit(ctx, site); assert p.evaluate("() => CRICKET_DATA.matches.length > 500"); ctx.close()
-
-
-def test_charts_are_drawn_when_their_code_arrives(browser, site):
-    ctx = browser.new_context(); p = _visit(ctx, site)
-    assert p.evaluate("() => typeof Chart") == "undefined"   # Home doesn't wait for it
-    p.evaluate("() => { const c = document.createElement('canvas'); c.id = 'zz'; document.body.appendChild(c); makeChart('zz', {type: 'bar', data: {labels: ['a'], datasets: [{data: [1]}]}}); }")
-    p.wait_for_function("() => typeof Chart !== 'undefined' && !!Chart.getChart('zz')"); ctx.close()

@@ -35,28 +35,20 @@ function renderBatByPosition() {
   const posLabels=Array.from({length:11},(_,i)=>i+1);
   const allByPos={};
   rows.forEach(r=>{const p=Math.round(r.Pos);if(!allByPos[p])allByPos[p]={runs:0,inn:0,ducks:0,notout:0};allByPos[p].runs+=r.Runs;allByPos[p].inn++;if(r.Runs===0&&!['not out','retired not out'].includes((r.Dismissal||'').toLowerCase()))allByPos[p].ducks++;});
-  makeChart('chartPosAvg',{type:'bar',data:{labels:posLabels.map(p=>'#'+p),datasets:[{label:'Avg Runs',data:posLabels.map(p=>allByPos[p]&&allByPos[p].inn>0?(allByPos[p].runs/allByPos[p].inn).toFixed(1):0),backgroundColor:'#c5202f'}]},options:{...chartOpts({plugins:{legend:{display:false}},onClick:function(evt,elements){
+  makeChart('chartPosAvg',{data:{labels:posLabels.map(p=>'No. '+p),datasets:[{label:'Avg Runs',data:posLabels.map(p=>allByPos[p]&&allByPos[p].inn>0?(allByPos[p].runs/allByPos[p].inn).toFixed(1):0),backgroundColor:'#c5202f'}]},options:{onClick:function(evt,elements){
     if(!elements||!elements.length) return;
     var pos = posLabels[elements[0].index];
     applyPosBatFilter(pos);
-  }}),scales:{x:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}},y:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}}}}});
-  makeChart('chartPosDuck',{type:'bar',data:{labels:posLabels.map(p=>'#'+p),datasets:[{label:'Duck %',data:posLabels.map(p=>allByPos[p]&&allByPos[p].inn>0?Math.round(allByPos[p].ducks/allByPos[p].inn*100):0),backgroundColor:'#f85149aa'}]},options:{...chartOpts({plugins:{legend:{display:false}}}),scales:{x:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}},y:{max:100,ticks:{color:'#8b949e',callback:v=>v+'%'},grid:{color:'#21262d'}}}}});
+  }}});
+  makeChart('chartPosDuck',{data:{labels:posLabels.map(p=>'No. '+p),datasets:[{label:'Duck %',data:posLabels.map(p=>allByPos[p]&&allByPos[p].inn>0?Math.round(allByPos[p].ducks/allByPos[p].inn*100):0),backgroundColor:'#f85149aa'}]}});
 
   renderPosBatTable();
   updatePosBarHighlight();
 }
 
-// All bars full colour; once a position is clicked, it stays bright and the rest fade (both position charts)
+// once a position is tapped, the others fade (both position charts)
 function updatePosBarHighlight() {
-  ['chartPosAvg', 'chartPosDuck'].forEach(function(id) {
-    var ch = chartInstances[id]; if (!ch) return;
-    var ds = ch.data.datasets[0];
-    if (!ds._solid) { var c = Array.isArray(ds.backgroundColor) ? ds.backgroundColor[0] : ds.backgroundColor; ds._solid = /^#[0-9a-f]{6}/i.test(c) ? c.slice(0, 7) : c; }
-    ds.backgroundColor = ch.data.labels.map(function(l, i) {
-      return (_posBatFilter === null || _posBatFilter === i + 1) ? ds._solid : _rgba(ds._solid, 0.25);
-    });
-    ch.update('none');
-  });
+  document.querySelectorAll('#batting-positions .cb-r').forEach(r=>r.classList.toggle('off',_posBatFilter!==null&&+r.dataset.i+1!==_posBatFilter));
 }
 
 function renderPosBatTable() {
@@ -64,7 +56,7 @@ function renderPosBatTable() {
   if (_posBatFilter !== null) tableRows = tableRows.filter(function(r){ return r.pos === _posBatFilter; });
   tableRows.sort((a,b)=>a.pos-b.pos||(parseFloat(b.avg)-parseFloat(a.avg)));
   document.querySelector('#tblPosBat tbody').innerHTML=tableRows.map(r=>`<tr>
-    <td><strong>#${r.pos}</strong></td><td>${r.pl}</td><td>${r.inn}</td>
+    <td>${r.pos}</td><td>${sdLink(r.pl)}</td><td>${r.inn}</td>
     <td class="highlight">${r.runs}</td><td>${r.avg}</td><td>${r.hs}</td><td>${r.fifties}</td>
     <td>${r.ducks}</td><td class="${r.duckPct>20?'text-red':''}">${r.duckPct}%</td>
     <td class="${r.twentyPct>=40?'text-green':''}">${r.twentyPct}%</td>
@@ -73,7 +65,7 @@ function renderPosBatTable() {
   var label = document.getElementById('posBatFilterLabel');
   if (_posBatFilter !== null) {
     bar.style.display = 'flex';
-    label.textContent = '#' + _posBatFilter;
+    label.textContent =  _posBatFilter;
   } else {
     bar.style.display = 'none';
   }

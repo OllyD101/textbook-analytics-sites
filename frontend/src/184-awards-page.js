@@ -98,47 +98,11 @@ function renderPotmCards() {
   var potm = awPotm();
   // ── Player of the Month tab — cards with clickable month buttons (using data attributes) ──
   var cardsContainer = document.getElementById('potm-cards');
-  cardsContainer.innerHTML = '';
   cardsContainer.classList.remove('open');
-  potm.forEach(function(r) {
-    var card = document.createElement('div');
-    card.className = 'table-card';
-    card.style.cssText = 'padding:18px';
-
-    var header = document.createElement('div');
-    header.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px';
-    var nameEl = document.createElement('div');
-    nameEl.style.cssText = "font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;color:var(--text)";
-    nameEl.textContent = r.player;
-    var countEl = document.createElement('span');
-    countEl.style.cssText = "font-family:'Barlow Condensed',sans-serif;font-size:1.8rem;color:var(--purple)";
-    countEl.textContent = r.wins;
-    header.appendChild(nameEl);
-    header.appendChild(countEl);
-    card.appendChild(header);
-
-    var hint = document.createElement('div');
-    hint.style.cssText = 'font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px';
-    hint.textContent = 'Click a month to see stats';
-    card.appendChild(hint);
-
-    var monthsWrap = document.createElement('div');
-    monthsWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
-
-    r.months.forEach(function(m) {
-      var btn = document.createElement('button');
-      btn.style.cssText = 'font-size:.75rem;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:3px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;transition:all 0.15s';
-      btn.textContent = m;
-      btn.dataset.month = m;
-      btn.addEventListener('mouseover', function(){ this.style.borderColor='var(--accent)'; this.style.color='var(--text)'; });
-      btn.addEventListener('mouseout',  function(){ this.style.borderColor='var(--border)'; this.style.color='var(--muted)'; });
-      btn.addEventListener('click',     function(){ openPotmDetail(this.dataset.month); });
-      monthsWrap.appendChild(btn);
-    });
-
-    card.appendChild(monthsWrap);
-    cardsContainer.appendChild(card);
-  });
+  cardsContainer.innerHTML = potm.map(function(r) {
+    return '<section class="table-card st-card pm-c' + meCls(r.player) + '"><div class="pm-h">' + _stFace(r.player) + '<b>' + sdLink(r.player) + meTag(r.player) + '</b><b class="st-v">' + r.wins + '</b></div><div class="pm-m">' +
+      r.months.map(function(m) { return '<button type="button" onclick="openPotmDetail(\'' + _stQ(m) + '\')">' + _esc(m) + '</button>'; }).join('') + '</div></section>';
+  }).join('');
   // the first six; the rest behind a button (43 cards was 11 screens on a phone, and the calendar above has them all)
   if (potm.length > 6) {
     var more = document.createElement('button');
@@ -168,17 +132,17 @@ function openPotmDetail(monthStr) {
     if(r.months.indexOf(monthStr)>=0) winner=r.player;
   });
 
-  document.getElementById('potm-detail-title').textContent = monthStr + (winner?' — PotM: '+winner:'');
+  document.getElementById('potm-detail-title').textContent = monthStr + (winner?': '+winner:'');
 
   var matchCount = new Set(batRows.map(function(r){return r.Date+'|'+r.Team+'|'+r.Opponent;})).size;
   var totalRuns  = batRows.reduce(function(s,r){return s+(r.Runs||0);},0);
   var totalWkts  = bowlRows.reduce(function(s,r){return s+(r.Wickets||0);},0);
 
   document.getElementById('potm-detail-kpis').innerHTML =
-    '<div class="kpi"><div class="kpi-val">'+matchCount+'</div><div class="kpi-label">Matches</div></div>' +
-    '<div class="kpi green"><div class="kpi-val">'+totalRuns+'</div><div class="kpi-label">Runs Scored</div></div>' +
-    '<div class="kpi blue"><div class="kpi-val">'+totalWkts+'</div><div class="kpi-label">Wickets Taken</div></div>' +
-    (winner?'<div class="kpi purple"><div class="kpi-val" style="font-size:0.9rem;padding-top:10px">'+winner+'</div><div class="kpi-label">PotM Winner</div></div>':'');
+    '<div class="kpi"><div class="kpi-val">'+matchCount+'</div><div class="kpi-label">Games</div></div>' +
+    '<div class="kpi green"><div class="kpi-val">'+totalRuns+'</div><div class="kpi-label">Runs</div></div>' +
+    '<div class="kpi blue"><div class="kpi-val">'+totalWkts+'</div><div class="kpi-label">Wickets</div></div>' +
+    '';
 
   var batByPlayer = {};
   batRows.forEach(function(r){
@@ -196,7 +160,7 @@ function openPotmDetail(monthStr) {
   document.querySelector('#potm-detail-bat tbody').innerHTML = batStats.map(function(r){
     var isW=r.player===winner;
     return '<tr'+(isW?' class="row-highlight-purple"':'')+'>' +
-      '<td><strong>'+r.player+'</strong>'+(isW?' <span class="badge badge-motm">PotM</span>':'')+'</td>' +
+      '<td>'+sdLink(r.player)+(isW?' <span class="badge badge-motm">★</span>':'')+'</td>' +
       '<td>'+r.inn+'</td><td class="highlight">'+r.runs+'</td><td>'+r.avg+'</td><td>'+r.hs+'</td></tr>';
   }).join('');
 
@@ -218,7 +182,7 @@ function openPotmDetail(monthStr) {
   document.querySelector('#potm-detail-bowl tbody').innerHTML = bowlStats.map(function(r){
     var isW=r.player===winner;
     return '<tr'+(isW?' class="row-highlight-purple"':'')+'>' +
-      '<td><strong>'+r.player+'</strong>'+(isW?' <span class="badge badge-motm">PotM</span>':'')+'</td>' +
+      '<td>'+sdLink(r.player)+(isW?' <span class="badge badge-motm">★</span>':'')+'</td>' +
       '<td class="highlight">'+r.wkts+'</td><td>'+r.overs+'</td><td>'+r.avg+'</td><td>'+r.econ+'</td></tr>';
   }).join('');
 

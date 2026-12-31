@@ -26,10 +26,10 @@ function renderWinSpells() {
   econData.sort((a,b)=>parseFloat(a.winEcon)-parseFloat(b.winEcon));
   const top10=econData.slice(0,10);
 
-  makeChart('chartBowlWinEcon',{type:'bar',data:{labels:chartNames(top10.map(d=>d.b)),datasets:[
+  makeChart('chartBowlWinEcon',{data:{labels:chartNames(top10.map(d=>d.b)),datasets:[
     {label:'Economy (Wins)',data:top10.map(d=>parseFloat(d.winEcon)),backgroundColor:'#3fb950'},
     {label:'Economy (Losses)',data:top10.map(d=>parseFloat(d.lossEcon)),backgroundColor:'#f85149aa'}
-  ]},options:chartOpts()});
+  ]}});
 
   // Wickets in wins vs losses
   const wktsData=bowlers.map(b=>{
@@ -39,15 +39,15 @@ function renderWinSpells() {
     return {b,wm,lm,tot:bw.length+bl.length};
   }).filter(d=>d.tot>=5).sort((a,b)=>b.wm-a.wm).slice(0,10);
 
-  makeChart('chartBowlWinWkts',{type:'bar',data:{labels:chartNames(wktsData.map(d=>d.b)),datasets:[
+  makeChart('chartBowlWinWkts',{data:{labels:chartNames(wktsData.map(d=>d.b)),datasets:[
     {label:'Avg Wkts/Match (Wins)',data:wktsData.map(d=>d.wm.toFixed(2)),backgroundColor:'#3fb950'},
     {label:'Avg Wkts/Match (Losses)',data:wktsData.map(d=>d.lm.toFixed(2)),backgroundColor:'#f85149aa'}
-  ]},options:chartOpts()});
+  ]}});
 
   // Best spells in wins
   const winSpells=wins.filter(r=>(r.Wickets||0)>=2).sort((a,b)=>(b.Wickets||0)-(a.Wickets||0)||(a.Runs||0)-(b.Runs||0)).slice(0,20);
   document.querySelector('#tblWinSpells tbody').innerHTML=winSpells.map(r=>`<tr>
-    <td>${r.Date}</td><td><strong>${r.Bowler}</strong></td><td>${r.Opponent}</td>
+    <td>${r.Date}</td><td>${sdLink(r.Bowler)}</td><td>${r.Opponent}</td>
     <td>${r.Overs}</td><td class="highlight">${r.Wickets}</td><td>${r.Runs}</td>
     <td>${typeof r.Economy==='number'?r.Economy.toFixed(2):'-'}</td>
     <td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td>
@@ -81,8 +81,8 @@ function renderBowlPartnerships() {
   const pairList=Object.values(pairs).filter(p=>p.matches>=3).map(p=>({...p,winPct:Math.round(p.wins/p.matches*100),avgWkts:(p.wkts/p.matches).toFixed(1)})).sort((a,b)=>b.wkts-a.wkts);
   const top10=pairList.slice(0,10), top10win=[...pairList].sort((a,b)=>b.winPct-a.winPct).slice(0,10);
 
-  makeChart('chartBowlPairs',{type:'bar',data:{labels:top10.map(p=>p.pair.split(' & ').map(n=>chartName(n)).join(' & ')),datasets:[{label:'Combined Wickets',data:top10.map(p=>p.wkts),backgroundColor:LEADER_COLORS}]},options:{...hBarOpts()}});
-  makeChart('chartBowlPairsWin',{type:'bar',data:{labels:top10win.map(p=>p.pair.split(' & ').map(n=>chartName(n)).join(' & ')),datasets:[{label:'Win %',data:top10win.map(p=>p.winPct),backgroundColor:top10win.map(p=>p.winPct>=50?'#3fb950':'#f85149aa')}]},options:{...hBarOpts({scales:{x:{max:100,ticks:{color:'#8b949e',callback:v=>v+'%'},grid:{color:'#21262d'}},y:{ticks:{color:'#e6edf3',font:{size:11}},grid:{color:'#21262d'}}}})}});
+  makeChart('chartBowlPairs',{data:{labels:top10.map(p=>p.pair.split(' & ').map(n=>chartName(n)).join(' & ')),datasets:[{label:'Combined Wickets',data:top10.map(p=>p.wkts),backgroundColor:LEADER_COLORS}]}});
+  makeChart('chartBowlPairsWin',{data:{labels:top10win.map(p=>p.pair.split(' & ').map(n=>chartName(n)).join(' & ')),datasets:[{label:'Win %',data:top10win.map(p=>p.winPct),backgroundColor:top10win.map(p=>p.winPct>=50?'#3fb950':'#f85149aa')}]}});
 
   document.querySelector('#tblBowlPairs tbody').innerHTML=pairList.slice(0,30).map(p=>`<tr>
     <td><strong>${p.pair}</strong></td><td>${p.matches}</td>

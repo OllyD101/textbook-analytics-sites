@@ -8,7 +8,6 @@
   },
   "devDependencies": {
     "axe-core": "^4.10.2",
-    "chart.js": "4.4.1",
     "esbuild": "0.28.2"
   }
 }

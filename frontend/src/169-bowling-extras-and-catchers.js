@@ -14,12 +14,12 @@ function renderBowlExtras() {
   }).filter(d=>d.trueOvers>=20).sort((a,b)=>parseFloat(a.widePO)-parseFloat(b.widePO));
 
   const top10w=data.slice(0,10), top10nb=[...data].sort((a,b)=>parseFloat(a.nbPO)-parseFloat(b.nbPO)).slice(0,10);
-  makeChart('chartWides',{type:'bar',data:{labels:chartNames(top10w.map(d=>d.b)),datasets:[{label:'Wides/Over',data:top10w.map(d=>parseFloat(d.widePO)),backgroundColor:themeColor('--accent2')}]},options:{...hBarOpts()}});
-  makeChart('chartNoBalls',{type:'bar',data:{labels:chartNames(top10nb.map(d=>d.b)),datasets:[{label:'No Balls/Over',data:top10nb.map(d=>parseFloat(d.nbPO)),backgroundColor:themeColor('--red')}]},options:{...hBarOpts()}});
+  makeChart('chartWides',{data:{labels:chartNames(top10w.map(d=>d.b)),datasets:[{label:'Wides/Over',data:top10w.map(d=>parseFloat(d.widePO)),backgroundColor:themeColor('--accent2')}]}});
+  makeChart('chartNoBalls',{data:{labels:chartNames(top10nb.map(d=>d.b)),datasets:[{label:'No Balls/Over',data:top10nb.map(d=>parseFloat(d.nbPO)),backgroundColor:themeColor('--red')}]}});
 
   const sorted=[...data].sort((a,b)=>parseFloat(b.totalPO)-parseFloat(a.totalPO));
   document.querySelector('#tblExtras tbody').innerHTML=sorted.map(d=>`<tr>
-    <td><strong>${d.b}</strong></td><td>${d.overs}</td>
+    <td>${sdLink(d.b)}</td><td>${d.overs}</td>
     <td>${d.wides}</td><td>${d.widePO}</td>
     <td>${d.nb}</td><td>${d.nbPO}</td>
     <td class="${d.total>0?'text-red':''}">${d.total}</td>
@@ -33,7 +33,7 @@ function renderBowlExtras() {
 function renderBowlerFielderPartnerships() {
   const {pairs,cb}=_fldPairs();
   document.querySelector('#tblBowlField tbody').innerHTML=pairs.concat(cb).sort((a,b)=>b.v-a.v).slice(0,20).map(p=>`<tr>
-    <td><strong>${p.bowler}</strong></td><td>${p.name===p.bowler?'Caught and bowled':'<strong>'+p.name+'</strong>'}</td>
+    <td>${sdLink(p.bowler)}</td><td>${p.name===p.bowler?'Caught and bowled':sdLink(p.name)}</td>
     <td class="highlight">${p.v}</td>
   </tr>`).join('');
 }

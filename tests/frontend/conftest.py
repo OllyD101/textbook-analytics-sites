@@ -1,9 +1,8 @@
 """Shared set-up for the front-end tests: serve docs/ locally and open it in headless Chromium.
 
-The clock is frozen, every outside request is blocked (Chart.js is served from node_modules), and the data files
+The clock is frozen, every outside request is blocked, and the data files
 (docs/*.json, docs/league/*.json) come from a frozen snapshot, frozen-data.tar.xz: so the same code always produces
 the same page, and a results update doesn't break open pull requests. freeze_data.py takes a new snapshot.
-Run `npm install` once first, for Chart.js.
 """
 import atexit
 import functools
@@ -22,7 +21,6 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
-CHART_JS = ROOT / "node_modules" / "chart.js" / "dist" / "chart.umd.js"
 FROZEN_NOW = "2026-12-09T12:00:00"
 
 
@@ -89,7 +87,6 @@ def _close_contexts(browser):
 def open_site(browser, url, width=1280, height=900, storage=None, touch=False, init=None, data=None):
     """Returns (page, errors). errors collects uncaught exceptions and console errors from our own code."""
     # storage: a dict put in localStorage before the page loads (a returning visitor, saved settings)
-    assert CHART_JS.exists(), "Run `npm install` first (Chart.js is needed so the page works offline)."
     # touch: a touch screen (pointer: coarse); init: a script run before the page's own (e.g. pretend it's the home-screen app)
     # data: changes each data file on its way to the page, data(path, what's in it) -> the new contents
     ctx = browser.new_context(viewport={"width": width, "height": height}, service_workers="block", has_touch=touch, is_mobile=touch)
@@ -111,8 +108,6 @@ def open_site(browser, url, width=1280, height=900, storage=None, touch=False, i
                 import json
                 return r.fulfill(body=json.dumps(data(rel, json.loads(data_file(rel).read_text(encoding="utf-8")))), content_type="application/json")
             return r.continue_()
-        if "Chart.js" in u or "chart.js" in u.lower():
-            return r.fulfill(path=str(CHART_JS), content_type="application/javascript")
         return r.abort()
 
     page.route("**/*", route)

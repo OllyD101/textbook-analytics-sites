@@ -36,44 +36,6 @@ function sdLink(name) { return NOT_PLAYERS.has(name) ? _esc(name) : '<a href="#"
 
 function sdOpts(names, sel, allLabel) { return '<option value="">' + allLabel + '</option>' + names.map(function(n) { return '<option' + (n === sel ? ' selected' : '') + '>' + _esc(n) + '</option>'; }).join(''); }
 
-// ---- highlight tiles at the top of Batting, Bowling and Fielding (follow the Years and Team filters)
-function pageTileScope() { return [yearFilterLabel() || 'all years', teamFilterLabel() || 'all XIs'].join(' \u00b7 '); }
-function renderBatTiles() {
-  var el = document.getElementById('bat-tiles'); if (!el) return;
-  var st = computeBatStats(getFiltered(CRICKET_DATA.batting)).filter(function(v) { return v.inn > 0; });
-  if (!st.length) { el.innerHTML = ''; return; }
-  var by = function(f) { return st.slice().sort(f)[0]; };
-  var minInn = st.some(function(v) { return v.inn >= 10; }) ? 10 : 3;
-  var runs = by(function(a, b) { return b.runs - a.runs; });
-  var avgPool = st.filter(function(v) { return v.inn >= minInn && !isNaN(parseFloat(v.avg)); });
-  var avg = avgPool.sort(function(a, b) { return parseFloat(b.avg) - parseFloat(a.avg); })[0];
-  var srPool = st.filter(function(v) { return v.srInn >= minInn && v.balls > 0; });
-  var sr = srPool.sort(function(a, b) { return parseFloat(b.sr) - parseFloat(a.sr); })[0];
-  var six = by(function(a, b) { return b.sixes - a.sixes; });
-  el.innerHTML = sdTiles([
-    [runs.runs, 'Most runs', sdLink(runs.name) + ' \u00b7 ' + runs.inn + ' innings \u00b7 avg ' + runs.avg],
-    avg && [avg.avg, 'Best average', sdLink(avg.name) + ' \u00b7 ' + avg.runs + ' runs \u00b7 ' + minInn + '+ innings'],
-    sr && [sr.sr, 'Fastest scorer (strike rate)', sdLink(sr.name) + ' \u00b7 ' + minInn + '+ innings with balls recorded'],
-    six && six.sixes && [six.sixes, 'Most sixes', sdLink(six.name) + ' \u00b7 ' + six.fours + ' fours']
-  ]) + '<p class="pg-scope">Leaders for ' + pageTileScope() + '</p>';
-}
-function renderBowlTiles() {
-  var el = document.getElementById('bowl-tiles'); if (!el) return;
-  var rows = getFiltered(CRICKET_DATA.bowling), st = computeBowlStats(rows).filter(function(v) { return v.ballsBowled > 0; });
-  if (!st.length) { el.innerHTML = ''; return; }
-  var wk = st.slice().sort(function(a, b) { return b.wickets - a.wickets; })[0];
-  var minW = st.some(function(v) { return v.wickets >= 15; }) ? 15 : 5, minB = st.some(function(v) { return v.ballsBowled >= 180; }) ? 180 : 36;
-  var avg = st.filter(function(v) { return v.wickets >= minW; }).sort(function(a, b) { return parseFloat(a.avg) - parseFloat(b.avg); })[0];
-  var eco = st.filter(function(v) { return v.ballsBowled >= minB; }).sort(function(a, b) { return parseFloat(a.econ) - parseFloat(b.econ); })[0];
-  var bf = rows.filter(function(r) { return (r.Wickets || 0) > 0; }).sort(function(a, b) { return b.Wickets - a.Wickets || (a.Runs || 0) - (b.Runs || 0); })[0];
-  el.innerHTML = sdTiles([
-    [wk.wickets, 'Most wickets', sdLink(wk.name) + ' \u00b7 avg ' + wk.avg + ' \u00b7 econ ' + wk.econ],
-    avg && [avg.avg, 'Best average', sdLink(avg.name) + ' \u00b7 ' + avg.wickets + ' wickets \u00b7 ' + minW + '+ wickets'],
-    eco && [eco.econ, 'Best economy', sdLink(eco.name) + ' \u00b7 ' + eco.overs + ' overs \u00b7 ' + (minB / 6) + '+ overs'],
-    bf && [bf.Wickets + '/' + (bf.Runs || 0), 'Best figures', sdLink(bf.Bowler) + ' \u00b7 v ' + _esc(bf.Opponent) + ', ' + _shortDate(bf.Date)]
-  ]) + '<p class="pg-scope">Leaders for ' + pageTileScope() + '</p>';
-}
-
 // ---------- shared pieces for the scorecard views
 var SD_HOW_COL = { 'Caught': 'var(--accent2)', 'Ct & B': 'var(--blue)', 'Bowled': 'var(--accent)', 'LBW': 'var(--green)', 'Stumped': 'var(--gold)', 'Run Out': '#b58cf0', 'Hit Wicket': '#e3b341' };
 var SD = { current: { partners: false, dismissals: false, victims: false }, topOnly: false };
@@ -92,8 +54,8 @@ function sdBarRow(opts) {   // a row with a bar; opts: badge, title, sub, value,
   var w = opts.max > 0 ? Math.max(3, Math.round(100 * opts.value / opts.max)) : 0;
   var click = opts.game ? ' role="button" tabindex="0" title="Open the scorecard" onclick="openMatchDetail(\'' + opts.game.Date + '\',' + _esc(JSON.stringify(opts.game.Opponent)) + ',\'' + opts.game.Team + '\')" onkeydown="if(event.key===\'Enter\')this.click()"' : '';
   return '<div class="sd-row' + (opts.game ? ' sd-click' : '') + '"' + click + '>' + (opts.badge !== undefined ? '<span class="sd-badge">' + opts.badge + '</span>' : '') +
-    '<div class="sd-row-main"><div class="sd-row-t">' + opts.title + '</div>' + (opts.sub ? '<div class="sd-row-s">' + opts.sub + '</div>' : '') + '</div>' +
-    '<div class="sd-track"><span class="sd-fill' + (opts.cls ? ' ' + opts.cls : '') + '" style="width:' + w + '%"></span><b>' + opts.label + '</b></div></div>';
+    '<div class="sd-row-main"><div class="sd-row-h"><span class="sd-row-t">' + opts.title + '</span><b class="st-v">' + opts.label + '</b></div>' +
+    '<div class="sd-bar"><i class="' + (opts.cls || '') + '" style="width:' + w + '%"></i></div>' + (opts.sub ? '<div class="sd-row-s">' + opts.sub + '</div>' : '') + '</div></div>';
 }
 function sdPanel(title, sub, inner, extra) { return '<section class="sd-panel' + (extra ? ' ' + extra : '') + '"><div class="sd-panel-h"><h3>' + title + '</h3>' + (sub ? '<span class="sd-sub">' + sub + '</span>' : '') + '</div>' + inner + '</section>'; }
 function sdRing(counts, total) {   // a ring chart of how dismissals came, with its key
@@ -239,7 +201,7 @@ function renderBatDismissals() {
     var h2h = f.games ? '<div class="sd-h2h"><span><b>' + f.games + '</b> games</span><span><b>' + f.outs + '</b> ' + (who ? 'out' : 'wickets') + '</span><span><b>' + sdF(f.rate, 2) + '</b> per game</span>' +
       (who && f.avgIn !== null ? '<span>avg <b>' + sdF(f.avgIn) + '</b> in them ' + sdCmp(f.avgIn, myRpi, 1, 1) + '</span>' : '') + '</div>' : '';
     return '<div class="sd-foe' + (f.rate >= 0.5 && f.games >= 2 ? ' hot' : '') + '"><div class="sd-foe-n">' + f.outs + '<small>' + (who ? 'times' : 'wickets') + '</small></div><div class="sd-foe-main"><div class="sd-foe-name">' + sdOppName(f.k) + '</div><div class="sd-sub">' + _esc(ix.oppClub[f.k] || '') + ' \u00b7 last ' + _shortDate(f.last.Date) + '</div>' + h2h +
-      (who ? '' : '<div class="sd-chips-s">' + vic.slice(0, 4).map(function(v) { return '<span>' + _esc(v) + (f.victims[v] > 1 ? ' \u00d7' + f.victims[v] : '') + '</span>'; }).join('') + (vic.length > 4 ? '<span>+' + (vic.length - 4) + '</span>' : '') + '</div>') + '</div></div>';
+      (who ? '' : '<div class="sd-sub">' + vic.slice(0, 4).map(function(v) { return _esc(v) + (f.victims[v] > 1 ? ' \u00d7' + f.victims[v] : ''); }).join(', ') + (vic.length > 4 ? ' and ' + (vic.length - 4) + ' more' : '') + '</div>') + '</div></div>';
   };
   var ringCmp = '<table class="sd-mini"><thead><tr><th>How</th><th>' + (who ? _esc(who.split(' ')[0]) : 'All') + '</th><th>' + (who ? 'Club' : sdRecentLabel()) + '</th></tr></thead><tbody>' +
     Object.keys(how).sort(function(a, b) { return how[b] - how[a]; }).map(function(k) {
@@ -278,8 +240,7 @@ function renderBowlVictims() {
     var max = names.length ? by[names[0]].n : 1, mostTop = names.slice().sort(function(a, b) { return by[b].top - by[a].top; })[0];
     var rows = names.slice(0, 20).map(function(n) {
       var b = by[n], w1 = Math.max(2, Math.round(100 * b.top / max)), w2 = Math.round(100 * (b.n - b.top) / max), g = Object.keys(ix.ourBowl[n] || {}).length;
-      return '<div class="sd-row"><div class="sd-row-main"><div class="sd-row-t">' + sdLink(n) + '</div><div class="sd-row-s">' + (g ? sdF(b.n / g, 2) + ' a game \u00b7 ' : '') + Math.round(100 * b.top / b.n) + '% top order ' + sdCmp(100 * b.top / b.n, clubTopPct, 1, 0, ' pts') + ' \u00b7 victims made ' + sdF(b.runs / b.n) + ' ' + sdCmp(b.runs / b.n, clubVR, -1, 1) + (b.rec ? ' \u00b7 ' + b.rec + ' in ' + sdRecentLabel() : '') + '</div></div>' +
-        '<div class="sd-track sd-stack"><span class="sd-fill" style="width:' + w1 + '%"></span><span class="sd-fill rest" style="left:' + w1 + '%;width:' + w2 + '%"></span><b>' + b.n + '</b></div></div>';
+      return '<div class="sd-row">' + _stFace(n) + '<div class="sd-row-main"><div class="sd-row-h"><span class="sd-row-t">' + sdLink(n) + '</span><b class="st-v">' + b.n + '</b></div><div class="sd-bar"><i style="width:' + w1 + '%"></i><i class="rest" style="width:' + w2 + '%"></i></div><div class="sd-row-s">' + (g ? sdF(b.n / g, 2) + ' a game \u00b7 ' : '') + Math.round(100 * b.top / b.n) + '% top order ' + sdCmp(100 * b.top / b.n, clubTopPct, 1, 0, ' pts') + ' \u00b7 victims made ' + sdF(b.runs / b.n) + ' ' + sdCmp(b.runs / b.n, clubVR, -1, 1) + (b.rec ? ' \u00b7 ' + b.rec + ' in ' + sdRecentLabel() : '') + '</div></div></div>';
     }).join('');
     el.innerHTML = '<div class="sd-tools">' + picker + chips + '</div>' + sdTiles([
         names[0] && [by[names[0]].n, topOnly ? 'Most top-order wickets' : 'Most wickets', sdLink(names[0])],

@@ -1,5 +1,5 @@
 // ── Table readability: number columns right-aligned with even-width digits,
-// "Show more" for tables marked data-limit, and on phones the player-name
+// "Show more" for tables marked data-limit, faces, and on phones the player-name
 // column stays in place while scrolling sideways. Runs after any re-render.
 var NUM_CELL = /^[+\-\u2212]?[\d,]*\.?\d+[*%]?$|^\d+\/\d+$|^[\-\u2013\u2014]$/;
 // ── Chart grids: choose the number of columns that leaves no empty slots
@@ -30,6 +30,19 @@ function layoutChartGrids() {
         .sort(function(a, b) { return a.o - b.o || a.i - b.i; }).pop().k;
       last.style.setProperty('grid-column', 'span ' + (bestEmpty + 1), 'important');
     }
+  });
+}
+
+// A face beside each player's name in the full tables, like the leaderboards. Initials come from CSS (data-i), so sorting and
+// searching still read the name alone. Only rows on show: a hidden row gets his when "Show more" reaches it.
+function tblFaces(t) {
+  if (!t.closest('.tr-more, .awards-tables')) return;
+  t.querySelectorAll('tbody a.sdl').forEach(function(a) {
+    var td = a.closest('td'); if (!td || td.querySelector('.tf') || td.parentNode.style.display === 'none') return;
+    var n = a.firstChild ? a.firstChild.textContent : '', p = photoFor(n), f = document.createElement('span');
+    f.className = 'tf'; f.setAttribute('aria-hidden', 'true');
+    if (p) f.innerHTML = '<img src="' + p + '" alt="" loading="lazy">'; else f.dataset.i = n.split(/\s+/).slice(0, 2).map(function(w) { return w[0] || ''; }).join('').toUpperCase();
+    a.parentNode.insertBefore(f, a);
   });
 }
 
@@ -65,24 +78,7 @@ function polishTables() {
       if (head && head.cells[c2]) head.cells[c2].classList.toggle('num', !!isNum[c2]);
       rows.forEach(function(r) { if (r.cells[c2]) r.cells[c2].classList.toggle('num', !!isNum[c2]); });
     }
-    // faint bar behind the key (highlighted) column, in the colour of what it measures
-    var hiCol = -1;
-    for (var hc = 0; hc < cols; hc++) {
-      var hits = sample.filter(function(r) { return r.cells[hc] && r.cells[hc].classList.contains('highlight'); }).length;
-      if (isNum[hc] && hits >= Math.max(2, sample.length * 0.6)) { hiCol = hc; break; }
-    }
-    rows.forEach(function(r) { if (r.cells[hiCol]) r.cells[hiCol].style.backgroundImage = ''; });
-    if (hiCol >= 0 && rows.length >= 4) {
-      var htxt = head && head.cells[hiCol] ? head.cells[hiCol].textContent : '';
-      var role = chartRole(htxt) || chartRole((t.closest('.table-card') || {}).textContent && (t.closest('.table-card').querySelector('.table-title') || {}).textContent) || 'club';
-      var colHex = (CLUB_COL[role] || CLUB_COL.club)[0];
-      var vals = rows.map(function(r) { return parseFloat(((r.cells[hiCol] || {}).textContent || '').replace(/[^0-9.\-]/g, '')) || 0; });
-      var max = Math.max.apply(null, vals.map(Math.abs).concat([0]));
-      if (max > 0) rows.forEach(function(r, i) {
-        var pct = Math.max(0, Math.min(100, Math.abs(vals[i]) / max * 100));
-        if (r.cells[hiCol]) { var _cs = r.cells[hiCol].style; _cs.backgroundImage = 'linear-gradient(to left, ' + _rgba(colHex, 0.7) + ' ' + pct + '%, transparent ' + pct + '%)'; _cs.backgroundSize = '100% 3px'; _cs.backgroundPosition = 'bottom'; _cs.backgroundRepeat = 'no-repeat'; }
-      });
-    }
+    tblFaces(t);
     // phones: keep the name column (first non-number column, plus a rank column before it) in view
     var nameCol = isNum[0] ? 1 : 0;
     var all = Array.prototype.slice.call(t.rows);

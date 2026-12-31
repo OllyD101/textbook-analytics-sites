@@ -17,7 +17,7 @@ def test_only_the_first_rows_are_drawn_until_needed(browser, site_url):
         total = page.evaluate("(k) => getFiltered(CRICKET_DATA[k]).length", key)
         assert total > 1000 and _rows(page, tid) == 200
         # the button still counts every row, drawn or not
-        assert f"of {total - 25} remaining" in page.inner_text(f"#{tid} .show-more-btn")
+        assert f"({total - 25:,} left)" in page.inner_text(f"#{tid} .show-more-btn")
     assert not errors
 
 

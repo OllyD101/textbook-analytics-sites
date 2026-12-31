@@ -32,23 +32,19 @@ function renderDefending() {
   _defBandData = bandData;
   trRunsFront('def', bandData, won, lost);
 
-  makeChart('chartDefWR',{type:'bar',data:{
+  makeChart('chartDefWR',{data:{
     labels:bandData.map(b=>b.label),
     datasets:[{label:'Win %',data:bandData.map(b=>b.wp),
       backgroundColor:bandData.map(b=>b.wp>=60?'#3fb950':b.wp>=40?'#f0a500':'#f85149')}]
-  },options:{...chartOpts({plugins:{legend:{display:false}}}),
-    scales:{x:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}},
-            y:{max:100,ticks:{color:'#8b949e',callback:v=>v+'%'},grid:{color:'#21262d'}}}}});
+  }});
 
-  makeChart('chartDefPlayed',{type:'bar',data:{
+  makeChart('chartDefPlayed',{data:{
     labels:bandData.map(b=>b.label),
     datasets:[
       {label:'Won', data:bandData.map(b=>b.won),  backgroundColor:'#3fb950'},
       {label:'Lost',data:bandData.map(b=>b.lost), backgroundColor:'#f85149'},
     ]
-  },options:{...chartOpts(),
-    scales:{x:{stacked:true,ticks:{color:'#8b949e'},grid:{color:'#21262d'}},
-            y:{stacked:true,ticks:{color:'#8b949e'},grid:{color:'#21262d'}}}}});
+  },options:{stacked:true}});
 
   document.querySelector('#tblDefBands tbody').innerHTML = bandData.map((b,i)=>`<tr class="clickable-row" onclick="openDefBand(${i})" title="Click to see games">
     <td><strong>${b.label}</strong></td>

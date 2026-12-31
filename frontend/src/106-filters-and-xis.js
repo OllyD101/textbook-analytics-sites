@@ -14,8 +14,6 @@ function teamFilterLabel() {   // '' (all), '1st XI', '1st & 3rd XI'
   var t = [...selTeams].sort(function(a, b) { return XI_ORDER.indexOf(a) - XI_ORDER.indexOf(b); });
   return !t.length ? '' : t.join(' & ') + ' XI';
 }
-let chartInstances = {};
-const COLORS = ['#c8202f','#3d7fe0','#2fa35a','#dfe5ee','#8db8f2','#e8666f','#7fd6a0','#9aa4b2','#1f4f99','#8a1520'];
 // Ranked single-series bars (top scorers, wicket takers, MoTM...): the leader stands out,
 // the rest share one quieter tone, rather than every bar getting an unrelated colour.
 const LEADER_COLORS = ['#f0a500'].concat(Array(29).fill('rgba(240,165,0,0.38)'));
@@ -104,7 +102,6 @@ function initDashboard() {
   try {
   normaliseCricketData();
   computeTeams(); extendXiSelects();
-  initTheme();
   syncHeaderHeight();
   // Re-measure on resize (orientation change, keyboard show/hide, font
   // loading finishing late, etc.) so the filter bar's sticky offset never

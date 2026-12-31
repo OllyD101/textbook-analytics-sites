@@ -3,14 +3,14 @@
 //    It comes in two parts (docs/app.js?v=...), saved together.
 //  - Its data files: the newest, unless the signal is slow. After WAIT the saved copy is used and the check carries on.
 //    When a check finds something newer than what was shown, the page is told (frontend/src/256-result-alerts.js).
-//  - Fonts, icons and the chart code hardly ever change: the saved copy, checked a little later.
+//  - Fonts and icons hardly ever change: the saved copy, checked a little later.
 //  - Everything else (live scores, photos, Fantasy, Cards): the network first, the saved copy with no signal.
 // Nothing from Supabase (teams, points, the league) is ever saved: that's always live.
 const CACHE = 'hessle-v4';   // a new name clears the old store
 const MAX_FILES = 400;       // about twice what the site has; past it the oldest go first (never the CORE files)
 const WAIT = 700;            // milliseconds
 const DATA = ['data.json', 'data-detail.json', 'league.json', 'players/index.json'];
-const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/fonts.css', 'fonts/inter-latin-wght-normal.woff2', 'fonts/barlow-condensed-latin-800-normal.woff2', 'vendor/chart-4.4.1.umd.js', 'data.json', 'league.json', 'players/index.json'];
+const CORE = ['index.html', 'fantasy.html', 'logo.png', 'manifest.webmanifest', 'dashboard.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'fonts/fonts.css', 'fonts/inter-latin-wght-normal.woff2', 'fonts/barlow-condensed-latin-800-normal.woff2', 'data.json', 'league.json', 'players/index.json'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(f => c.add(f).catch(() => {}))).then(() => c.match(new URL('index.html', self.location.origin + '/').href)).then(page => page && page.text().then(t => withApp(c, t)))).catch(() => {}));

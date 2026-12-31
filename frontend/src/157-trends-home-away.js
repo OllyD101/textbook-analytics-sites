@@ -11,16 +11,16 @@ function renderHomeAway() {
   const years = [...new Set(m.map(r=>r.Date.slice(0,4)))].sort();
 
   // Win rate by season
-  makeChart('chartHA1',{type:'bar',data:{labels:years,datasets:[
-    {label:'Home Win%',data:years.map(y=>{const h=home.filter(r=>r.Date.slice(0,4)===y);return h.length?Math.round(h.filter(r=>r.Result==='W').length/h.length*100):0;}),backgroundColor:'#3fb950'},
-    {label:'Away Win%',data:years.map(y=>{const a=away.filter(r=>r.Date.slice(0,4)===y);return a.length?Math.round(a.filter(r=>r.Result==='W').length/a.length*100):0;}),backgroundColor:'#58a6ff'}
-  ]},options:{...chartOpts(),scales:{x:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}},y:{max:100,ticks:{color:'#8b949e',callback:v=>v+'%'},grid:{color:'#21262d'}}}}});
+  makeChart('chartHA1',{data:{labels:years,datasets:[
+    {label:'Home Win%',data:years.map(y=>{const h=home.filter(r=>r.Date.slice(0,4)===y);return h.length?Math.round(h.filter(r=>r.Result==='W').length/h.length*100):null;}),backgroundColor:'#3fb950'},
+    {label:'Away Win%',data:years.map(y=>{const a=away.filter(r=>r.Date.slice(0,4)===y);return a.length?Math.round(a.filter(r=>r.Result==='W').length/a.length*100):null;}),backgroundColor:'#58a6ff'}
+  ]}});
 
   // Avg scored by season
-  makeChart('chartHA2',{type:'bar',data:{labels:years,datasets:[
+  makeChart('chartHA2',{data:{labels:years,datasets:[
     {label:'Home Avg Scored',data:years.map(y=>{const h=home.filter(r=>r.Date.slice(0,4)===y);return h.length?Math.round(h.reduce((s,r)=>s+(r['Runs Scored']||0),0)/h.length):0;}),backgroundColor:'#3fb950'},
     {label:'Away Avg Scored',data:years.map(y=>{const a=away.filter(r=>r.Date.slice(0,4)===y);return a.length?Math.round(a.reduce((s,r)=>s+(r['Runs Scored']||0),0)/a.length):0;}),backgroundColor:'#58a6ff'}
-  ]},options:chartOpts()});
+  ]}});
 
   // Batting position avg — home vs away
   const homeDates = new Set(home.map(r=>r.Date+'|'+r.Team+'|'+r.Opponent));
@@ -34,17 +34,14 @@ function renderHomeAway() {
       if(!byPos[p]) byPos[p]={runs:0,inn:0};
       byPos[p].runs+=r.Runs; byPos[p].inn++;
     });
-    return Array.from({length:11},(_,i)=>i+1).map(p=>byPos[p]&&byPos[p].inn>0?+(byPos[p].runs/byPos[p].inn).toFixed(1):0);
+    return Array.from({length:11},(_,i)=>i+1).map(p=>byPos[p]&&byPos[p].inn>0?+(byPos[p].runs/byPos[p].inn).toFixed(1):null);
   }
 
-  const posLabels = Array.from({length:11},(_,i)=>'#'+(i+1));
-  const posOptsHA = {...chartOpts({plugins:{legend:{display:false}}}),
-    scales:{x:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}},y:{ticks:{color:'#8b949e'},grid:{color:'#21262d'},title:{display:true,text:'Avg Runs',color:'#8b949e',font:{size:10}}}}};
-
-  makeChart('chartHAPos1',{type:'bar',data:{labels:posLabels,datasets:[
+  const posLabels = Array.from({length:11},(_,i)=>'No. '+(i+1));
+  makeChart('chartHAPos1',{data:{labels:posLabels,datasets:[
     {label:'Home',data:posAvgHA(homeDates),backgroundColor:'#3fb950'},
     {label:'Away',data:posAvgHA(awayDates),backgroundColor:'#58a6ff'}
-  ]},options:{...posOptsHA,plugins:{legend:{labels:{color:'#8b949e',font:{size:11}}}}}});
+  ]}});
 
   // Season table
   const tbody = document.querySelector('#tblHA tbody');

@@ -34,27 +34,23 @@ function renderChasing() {
   }).filter(b=>b.played>0);
 
   // Win rate chart
-  makeChart('chartChaseWR',{type:'bar',data:{
+  makeChart('chartChaseWR',{data:{
     labels:bandData.map(b=>b.label),
     datasets:[{
       label:'Win %',
       data:bandData.map(b=>b.wp),
       backgroundColor:bandData.map(b=>b.wp>=60?'#3fb950':b.wp>=40?'#f0a500':'#f85149'),
     }]
-  },options:{...chartOpts({plugins:{legend:{display:false}}}),
-    scales:{x:{ticks:{color:'#8b949e'},grid:{color:'#21262d'}},
-            y:{max:100,ticks:{color:'#8b949e',callback:v=>v+'%'},grid:{color:'#21262d'}}}}});
+  }});
 
   // Matches played chart — stacked wins/losses
-  makeChart('chartChasePlayed',{type:'bar',data:{
+  makeChart('chartChasePlayed',{data:{
     labels:bandData.map(b=>b.label),
     datasets:[
       {label:'Won', data:bandData.map(b=>b.won),  backgroundColor:'#3fb950'},
       {label:'Lost',data:bandData.map(b=>b.lost), backgroundColor:'#f85149'},
     ]
-  },options:{...chartOpts(),
-    scales:{x:{stacked:true,ticks:{color:'#8b949e'},grid:{color:'#21262d'}},
-            y:{stacked:true,ticks:{color:'#8b949e'},grid:{color:'#21262d'}}}}});
+  },options:{stacked:true}});
 
   // Band table
   _chaseBandData = bandData;

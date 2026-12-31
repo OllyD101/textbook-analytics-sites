@@ -722,10 +722,6 @@ tbody tr:hover,tbody tr:nth-child(even):hover{background:var(--surface2);}
   .table-wrap:has(> table > tbody > tr:nth-child(26)){max-height:78vh;overflow:auto;}
   .table-wrap thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 var(--border);}
 }
-#tblBatStats tbody tr:nth-child(-n+3) td:first-child::before,#tblBowlStats tbody tr:nth-child(-n+3) td:first-child::before,#tblFielding tbody tr:nth-child(-n+3) td:first-child::before,#tblKeeping tbody tr:nth-child(-n+3) td:first-child::before,#tblMotmLeaderboard tbody tr:nth-child(-n+3) td:first-child::before,#tblPotmLeaderboard tbody tr:nth-child(-n+3) td:first-child::before,#tblSeasonLeaderboard tbody tr:nth-child(-n+3) td:first-child::before,#tblWar tbody tr:nth-child(-n+3) td:first-child::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px;}
-#tblBatStats tbody tr:nth-child(1) td:first-child::before,#tblBowlStats tbody tr:nth-child(1) td:first-child::before,#tblFielding tbody tr:nth-child(1) td:first-child::before,#tblKeeping tbody tr:nth-child(1) td:first-child::before,#tblMotmLeaderboard tbody tr:nth-child(1) td:first-child::before,#tblPotmLeaderboard tbody tr:nth-child(1) td:first-child::before,#tblSeasonLeaderboard tbody tr:nth-child(1) td:first-child::before,#tblWar tbody tr:nth-child(1) td:first-child::before{background:#e3b341;box-shadow:0 0 0 2px rgba(227,179,65,0.25);}
-#tblBatStats tbody tr:nth-child(2) td:first-child::before,#tblBowlStats tbody tr:nth-child(2) td:first-child::before,#tblFielding tbody tr:nth-child(2) td:first-child::before,#tblKeeping tbody tr:nth-child(2) td:first-child::before,#tblMotmLeaderboard tbody tr:nth-child(2) td:first-child::before,#tblPotmLeaderboard tbody tr:nth-child(2) td:first-child::before,#tblSeasonLeaderboard tbody tr:nth-child(2) td:first-child::before,#tblWar tbody tr:nth-child(2) td:first-child::before{background:#c0c6cf;box-shadow:0 0 0 2px rgba(192,198,207,0.22);}
-#tblBatStats tbody tr:nth-child(3) td:first-child::before,#tblBowlStats tbody tr:nth-child(3) td:first-child::before,#tblFielding tbody tr:nth-child(3) td:first-child::before,#tblKeeping tbody tr:nth-child(3) td:first-child::before,#tblMotmLeaderboard tbody tr:nth-child(3) td:first-child::before,#tblPotmLeaderboard tbody tr:nth-child(3) td:first-child::before,#tblSeasonLeaderboard tbody tr:nth-child(3) td:first-child::before,#tblWar tbody tr:nth-child(3) td:first-child::before{background:#c98a5b;box-shadow:0 0 0 2px rgba(201,138,91,0.22);}
 @media(max-width:768px){.th-b{width:calc(100% + 20px);margin:-8px -10px;padding:8px 10px;}thead th{font-size:.75rem;padding:8px 10px;}td{padding:8px 10px;}}
 
 /* ---- Stat Query: ask a question */
@@ -803,11 +799,10 @@ tbody td{padding:9px 14px;font-variant-numeric:tabular-nums;}
   .rail-host.active:has(> .chart-fold[open]) > .pg-head,.rail-host.active:has(> .chart-fold[open]) > header,.rail-host.active:has(> .chart-fold[open]) > .tabs,
   .rail-host.active:has(> .chart-fold[open]) > .kpi-row:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #ov-live:not(.chart-fold ~ *),.rail-host.active:has(> .chart-fold[open]) > #ov-scores:not(.chart-fold ~ *){grid-column:1 / -1;}
   .rail-host.active > .chart-fold[open]{grid-column:2;grid-row:span 40;position:sticky;top:calc(var(--header-height,64px) + 12px);max-height:calc(100vh - var(--header-height,64px) - 24px);overflow-y:auto;scrollbar-width:thin;margin-bottom:20px;}
-  .rail-host.active > .chart-fold[open]>summary{display:flex;width:100%;border:0;padding:4px 2px 6px;min-height:0;margin-bottom:6px;font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+  .rail-host.active > .chart-fold[open]>summary{display:flex;width:100%;border:0;padding:4px 2px 6px;min-height:0;margin-bottom:6px;font-size:0.78rem;color:var(--muted);}
   .rail-host.active > .chart-fold[open] .charts-grid{grid-template-columns:1fr !important;gap:12px;}
   .rail-host.active > .chart-fold[open] .chart-card{grid-column:auto !important;padding:14px 14px 10px;}
   .rail-host.active > .chart-fold[open] .chart-title{font-size:0.84rem !important;margin-bottom:8px;}
-  .rail-host.active > .chart-fold[open] .chart-wrap{height:190px !important;}
 }
 @media(max-width:768px){
   body{font-size:14px;}
