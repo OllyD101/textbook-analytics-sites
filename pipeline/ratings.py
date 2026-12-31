@@ -23,6 +23,14 @@ def _did_bat(r):
     return bool(r.get("Dismissal")) and r.get("Dismissal") not in ("DNB", "Absent", "-") and _num(r.get("Runs"))
 
 
+def true_overs(o):
+    """6.3 is six overs and three balls: 6.5 overs, not 6.3."""
+    if not _num(o):
+        return 0
+    whole = int(o)
+    return whole + round((o - whole) * 10) / 6
+
+
 def rating(score):
     r = 5.5 + 0.04 * score
     if r > 9:
@@ -54,7 +62,7 @@ def game_ratings(g):
     for r in g["bowling"]:
         if r.get("Bowler") in NOT_PLAYERS:
             continue
-        p = get(r["Bowler"]); p["w"] = r["Wickets"] if _num(r.get("Wickets")) else 0; p["r"] = r["Runs"] if _num(r.get("Runs")) else 0; p["o"] = r["Overs"] if _num(r.get("Overs")) else 0; p["played"] = True
+        p = get(r["Bowler"]); p["w"] = r["Wickets"] if _num(r.get("Wickets")) else 0; p["r"] = r["Runs"] if _num(r.get("Runs")) else 0; p["o"] = true_overs(r.get("Overs")); p["played"] = True
     for r in g["fielding"]:
         f, dis = r.get("Fielder"), (r.get("Dismissal") or "").lower()
         if not f or f in NOT_PLAYERS:

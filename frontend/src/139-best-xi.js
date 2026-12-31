@@ -16,7 +16,7 @@ function computeImpact(player, batRows, bowlRows, fldRows, kpRows, motmList, mat
   // Bowling impact
   const wkts = bowlRows.reduce((s,r)=>s+(r.Wickets||0),0);
   const bowlRuns = bowlRows.reduce((s,r)=>s+(r.Runs||0),0);
-  const bowlOvers = bowlRows.reduce((s,r)=>s+(r.Overs||0),0);
+  const bowlOvers = bowlRows.reduce((s,r)=>s+oversToBalls(r.Overs)/6,0);
   const bowlAvg = wkts>0 ? bowlRuns/wkts : 999;
   const econ = bowlOvers>0 ? bowlRuns/bowlOvers : 10;
   const fiveWkts = bowlRows.filter(r=>(r.Wickets||0)>=5).length;

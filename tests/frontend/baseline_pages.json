@@ -21,7 +21,7 @@
   "canvases": 0,
   "chars": 7649,
   "elements": 936,
-  "sha1": "e161186ff3e3"
+  "sha1": "c614a86aa055"
  },
  "bowling": {
   "active": true,
@@ -91,9 +91,9 @@
   "active": true,
   "buttons": 11,
   "canvases": 0,
-  "chars": 1372,
-  "elements": 1685,
-  "sha1": "0ae11cf9bedd"
+  "chars": 1305,
+  "elements": 1699,
+  "sha1": "f0d0e156cc03"
  },
  "opponents": {
   "active": true,
@@ -141,7 +141,7 @@
   "canvases": 0,
   "chars": 1930,
   "elements": 1224,
-  "sha1": "2a813cf660f8"
+  "sha1": "4060050e3fef"
  },
  "streaks": {
   "active": true,
@@ -156,7 +156,7 @@
   "buttons": 59,
   "canvases": 10,
   "chars": 1066,
-  "elements": 2402,
+  "elements": 2391,
   "sha1": "349aa4b4a9a0"
  },
  "watch": {

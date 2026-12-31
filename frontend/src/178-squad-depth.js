@@ -48,7 +48,7 @@ function renderSquadDepth() {
     if(!players[key]) players[key]={name:r.Bowler,team:r.Team,batDates:new Set(),bowlDates:new Set(),positions:[],runs:0,batInns:0,notOuts:0,wickets:0,bowlOvers:0,bowlRuns:0};
     players[key].bowlDates.add(r.Date); // unique dates for availability
     players[key].wickets+=(r.Wickets||0);
-    players[key].bowlOvers+=(r.Overs||0);
+    players[key].bowlOvers+=oversToBalls(r.Overs)/6;
     players[key].bowlRuns+=(r.Runs||0);
   });
 

@@ -138,7 +138,7 @@ function _pf2Grid(C, el, sel) {
 function pf2Render() {
   var sel = document.getElementById('profileSelect'), el = document.getElementById('profile-content'); if (!sel || !el) return;
   var p = sel.value, C = _pf2Cache();
-  try { updateURL({ page: 'profiles', player: p || null }); } catch (e) {}
+  try { updateURL({ page: 'profiles', player: p || null, ptab: p && PF2.tab !== 'profile' ? PF2.tab : null, with: p && PF2.tab === 'compare' && PF2.player === p ? PF2.cmp : null }); } catch (e) {}
   if (!p || !C.all[p]) { _pf2Grid(C, el, sel); return; }
   PF2G.miss = '';
   if (PF2.player !== p) { PF2.player = p; PF2.cmp = null; PF2.mSeason = 'all'; PF2.mXI = 'all'; PF2.mRes = 'all'; PF2.mShown = 20; }
@@ -289,12 +289,13 @@ function _pf2Career(p) {
   var bR = best(function(x) { return x.s.runs; }), bW = best(function(x) { return x.s.wk; }), bT = best(function(x) { return x.r || 0; });
   var tl = '<div class="pf2-tl">' + ev.map(function(e) { return '<div><i></i><b>' + e[0].slice(0, 4) + '</b><span>' + _esc(e[1]) + '</span>' + (e[2] ? '<small>' + _esc(e[2]) + '</small>' : '') + '</div>'; }).join('') + '</div>';
   // rating by season (inline chart)
-  var rs = seasons.filter(function(x) { return x.r != null; }), W = 640, H = 190, pad = 28, chart = '';
+  var rs = seasons.filter(function(x) { return x.r != null; }), W = window.innerWidth < 700 ? Math.max(260, window.innerWidth - 60) : 640, H = 190, pad = W < 640 ? 18 : 28, chart = '';   // drawn at the size it shows, so its lettering stays readable
   if (rs.length >= 2) {
-    var X = function(i) { return pad + i * (W - 2 * pad) / (rs.length - 1); }, Y = function(r) { return H - 24 - (Math.max(5, Math.min(9.5, r)) - 5) / 4.5 * (H - 50); };
+    var gapN = Math.ceil(27 / ((W - 2 * pad) / (rs.length - 1))), lab = function(i) { return (rs.length - 1 - i) % gapN === 0; };   // no room for every season: every second or third, counting back from the latest
+    var X = function(i) { return pad + i * (W - 2 * pad) / (rs.length - 1); }, Y = function(r) { return H - 38 - (Math.max(5, Math.min(9.5, r)) - 5) / 4.5 * (H - 64); };
     chart = '<svg class="pf2-line" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Average rating by season">' + (C.clubR ? '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + Y(C.clubR).toFixed(1) + '" y2="' + Y(C.clubR).toFixed(1) + '" stroke="#6e7681" stroke-dasharray="4 4"/><text x="' + (W - pad) + '" y="' + (Y(C.clubR) + 14).toFixed(1) + '" text-anchor="end" class="pf2-dl">club average ' + C.clubR.toFixed(1) + '</text>' : '') +
       '<polyline points="' + rs.map(function(x, i) { return X(i).toFixed(1) + ',' + Y(x.r).toFixed(1); }).join(' ') + '" fill="none" stroke="#e6edf3" stroke-width="2"/>' +
-      rs.map(function(x, i) { return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x.r).toFixed(1) + '" r="4.5" fill="' + ratingCol(x.r)[0] + '" stroke="#161b22" stroke-width="2"/><text x="' + X(i).toFixed(1) + '" y="' + (Y(x.r) - 10).toFixed(1) + '" text-anchor="middle" class="pf2-cv">' + x.r.toFixed(1) + '</text><text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="pf2-dl">’' + x.y.slice(2) + '</text>'; }).join('') + '</svg>';
+      rs.map(function(x, i) { return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x.r).toFixed(1) + '" r="4.5" fill="' + ratingCol(x.r)[0] + '" stroke="#161b22" stroke-width="2"/>' + (!lab(i) ? '' : '<text x="' + X(i).toFixed(1) + '" y="' + (Y(x.r) + (i && i < rs.length - 1 && rs[i - 1].r > x.r && rs[i + 1].r > x.r ? 19 : -10)).toFixed(1) + '" text-anchor="middle" class="pf2-cv">' + x.r.toFixed(1) + '</text><text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="pf2-dl">’' + x.y.slice(2) + '</text>'); }).join('') + '</svg>';
   }
   var glance = [['Seasons', years.length + ' (' + years[0] + (years.length > 1 ? '–' + years[years.length - 1] : '') + ')'], ['Best season, runs', _pf2Fmt(bR.s.runs) + ' in ' + bR.y], bW.s.wk ? ['Best season, wickets', bW.s.wk + ' in ' + bW.y] : null, bT.r ? ['Best season, rating', bT.r.toFixed(1) + ' in ' + bT.y] : null, ['XIs played for', Array.from(new Set(keys.map(function(k) { return k.split('|')[1]; }))).sort(function(a, b) { return XI_ORDER.indexOf(a) - XI_ORDER.indexOf(b); }).join(', ')]].filter(Boolean);
   var tbl = '<div class="table-wrap"><table class="pf2-tbl m-cards"><thead><tr><th>Season</th><th class="num">Games</th><th class="num">Runs</th><th class="num">Avg</th><th>Best innings</th><th class="num">Wkts</th><th class="num">Avg</th><th>Best bowling</th><th>Awards</th><th class="num">Rating</th></tr></thead><tbody>' +

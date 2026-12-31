@@ -93,6 +93,7 @@ function _closeMargin(r) {
   if (r.Result !== 'W' && r.Result !== 'L') return null;
   var bat = r['Bat/Field First'] === 'Bat', s = r['Runs Scored'] || 0, c = r['Runs Conceded'] || 0, runs = bat === (r.Result === 'W');
   var n = runs ? (bat ? s - c : c - s) : 10 - ((bat ? r['Wickets Taken'] : r['Wickets Lost']) || 0);
+  if (n < 1) return null;   // a win with fewer runs on the card (Roos, 2006): no margin to go on
   return { margin: n, marginLabel: n + (runs ? ' run' : ' wicket') + (n !== 1 ? 's' : ''), hesslesBatFirst: bat, isClose: n <= (runs ? 20 : 2) };
 }
 function _trClose(m) {
@@ -103,7 +104,7 @@ function _trClose(m) {
 function trCloseFront(close, other) {
   var el = document.getElementById('tr-close'); if (!el) return;
   var c = _trRec(close), o = _trRec(other), e = _trEdge(c, o);
-  var top = close.filter(function(m) { return m.margin >= 0; }).sort(function(a, b) { return a.margin - b.margin || (/run/.test(a.marginLabel) ? 0 : 1) - (/run/.test(b.marginLabel) ? 0 : 1) || (a.Date < b.Date ? 1 : -1); }).slice(0, 6);
+  var top = close.sort(function(a, b) { return a.margin - b.margin || (/run/.test(a.marginLabel) ? 0 : 1) - (/run/.test(b.marginLabel) ? 0 : 1) || (a.Date < b.Date ? 1 : -1); }).slice(0, 6);
   el.innerHTML = _trHero(_trEye('Close games', c.n), e === null ? 'Not enough games to call it' : e > 0 ? 'We hold our nerve' : e < 0 ? 'The tight ones get away from us' : 'Close or not, we win about as often',
       e === null ? _TR_FEW : 'Close means decided by 20 runs or fewer, or by 2 wickets or fewer.', [['In close games', c.p + '%', _trWon(c)], ['In the rest', o.p + '%', _trWon(o)]]) +
     (top.length ? _trCard('Closest of all', 'our total', top.map(function(m) { return _trGame(m, m['Runs Scored'], _trTop(m)); }).join(''), 'tr-list') : '');

@@ -81,10 +81,8 @@ function renderDefending() {
   // Best defences — won, lowest total defended first (defending a small score is the achievement)
   const bestDef = [...won].sort((a,b)=>(a['Runs Scored']||0)-(b['Runs Scored']||0));
   document.querySelector('#tblBestDef tbody').innerHTML = bestDef.map(r=>{
-    const margin = (r['Runs Scored']||0)-(r['Runs Conceded']||0);
-    const wktsLeft = 10-(r['Wickets Taken']||0);
     const motm = getMOTM(r.Date,r.Opponent,r.Team);
-    const marginLabel = wktsLeft>0 ? `Won by ${wktsLeft} wkt${wktsLeft!==1?'s':''}` : `Won by ${margin} run${margin!==1?'s':''}`;
+    const marginLabel = resultText(r);
     return `<tr>
       <td>${r.Date}</td>
       <td><span class="badge badge-${xiClass(r.Team)}">${r.Team} XI</span></td>

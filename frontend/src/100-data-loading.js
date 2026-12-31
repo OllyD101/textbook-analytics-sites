@@ -27,6 +27,8 @@ async function _loadCricketData() {
     for (const grp in raw) {
       raw[grp] = raw[grp].map(_expand);
     }
+    // someone who never came out to bat (absent) has no innings, so no duck
+    raw.batting.forEach(function(r) { if (/^absent/i.test(r.Dismissal || '')) { r.Dismissal = 'DNB'; r.Runs = null; } });
     // Placeholder names ("Unsure" = a player the scorecard doesn't name) aren't a person, so they're left out of
     // every player stat, leaderboard, record and game. Team totals and match scorecards still use every row (_all).
     raw._all = { batting: raw.batting, bowling: raw.bowling, fielding: raw.fielding, keeping: raw.keeping };

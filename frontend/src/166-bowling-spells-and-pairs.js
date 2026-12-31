@@ -20,7 +20,7 @@ function renderWinSpells() {
   const econData=[];
   bowlers.forEach(b=>{
     const bw=wins.filter(r=>r.Bowler===b), bl=losses.filter(r=>r.Bowler===b);
-    const wo=bw.reduce((s,r)=>s+(r.Overs||0),0), lo=bl.reduce((s,r)=>s+(r.Overs||0),0);
+    const wo=bw.reduce((s,r)=>s+oversToBalls(r.Overs)/6,0), lo=bl.reduce((s,r)=>s+oversToBalls(r.Overs)/6,0);
     if(wo>=5&&lo>=5) econData.push({b,winEcon:(bw.reduce((s,r)=>s+(r.Runs||0),0)/wo).toFixed(2),lossEcon:(bl.reduce((s,r)=>s+(r.Runs||0),0)/lo).toFixed(2)});
   });
   econData.sort((a,b)=>parseFloat(a.winEcon)-parseFloat(b.winEcon));

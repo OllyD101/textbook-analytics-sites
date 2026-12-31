@@ -56,7 +56,8 @@ follow is left to the rest of search. `test_search_recall.py` checks it.
 
 Everyday phrases ("high score", "this yr") are turned into plain ones by `QX_SAID`, and short first names are in `QX_NICK`, both in
 `search-reader`. `search-team-answers` has the team's own totals, "do we win more when …" (it says when a gap could be chance), players at
-other clubs in our divisions, and the seasons with no fours and sixes. `test_search_plain.py` checks them.
+other clubs in our divisions, the seasons with no fours and sixes, and `qxPhrase`: questions read whole (net run rate, slowest fifty, first
+seasons, the last toss, another club's points). `test_search_plain.py` checks them.
 
 `search-graphs` draws the bars above an answer by season, month or batting position, and above a player's last few innings or spells. Asked
 for a graph it can't draw, search says so and still answers. `test_search_graphs.py` checks the bars against the scorecards.

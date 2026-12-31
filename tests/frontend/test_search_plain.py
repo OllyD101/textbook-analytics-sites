@@ -88,3 +88,36 @@ def test_a_miss_offers_questions_about_who_it_did_understand(page):
 def test_seasons_without_fours_and_sixes_are_worked_out_from_the_data(page):
     g = page.evaluate("boundaryGaps()")
     assert g["none"] == ["2014", "2015", "2016"] and "2012" in g["part"] and "2026" not in g["part"], g
+
+
+@pytest.mark.parametrize("q,want", [
+    ("100 partnerships this season", "100+ Stands"), ("who's out of form", "Form"), ("who's close to 1000 runs", "to go"), ("how many players used this season", "different players"),
+    ("lowest all out total", "Lowest all-out totals"), ("slowest fifty", "Slowest-scoring innings of 50 or more"), ("most runs in debut season", "In a player’s first season"),
+    ("who won the toss last game", "The toss, last time out"), ("what division are the 3rds in", "Sunday Humber Division 2"), ("best win percentage", "Minimum 15 games")])
+def test_questions_the_review_found_it_missed(page, q, want):
+    r = ask(page, q)
+    assert r["ok"] and want in r["t"], r
+
+
+def test_another_club_in_the_table(page):
+    row = page.evaluate("_lgRows('1st', _lgCur()).find(r => /cottingham/i.test(r.team || r.short))")
+    assert f"{row['pts']} points" in ask(page, "how many points did cottingham get")["t"]
+    assert "Swanland" in ask(page, "where did swanland finish")["t"]
+
+
+def test_first_season_runs(page):
+    top = page.evaluate("""() => { const first = {}, sum = {}; qxData().play.forEach(r => { if (!first[r.p] || r.m.y < first[r.p]) first[r.p] = r.m.y; });
+        CRICKET_DATA.batting.forEach(r => { const y = r.Date.slice(0, 4); if (first[r.Batter] === y && y > '2006') sum[r.Batter] = (sum[r.Batter] || 0) + (r.Runs || 0); }); return Object.entries(sum).sort((a, b) => b[1] - a[1])[0]; }""")
+    t = ask(page, "most runs in debut season")["t"]
+    assert top[0] in t and f"{top[1]}" in t.split(top[0])[0]
+
+
+def test_net_run_rate_is_the_one_on_trends(page):
+    page.evaluate("setFilters(['2026'], ['1st'])")
+    page.evaluate("showPage('trends')")
+    page.wait_for_selector("#tr-nrr .st-kpi", state="attached")
+    front = page.evaluate("document.querySelector('#tr-nrr').textContent")
+    page.evaluate("setFilters([], [])")
+    t = ask(page, "1sts net run rate 2026")["t"]
+    fig = next(w for w in t.replace("runs", " ").split() if w[0] in "+−" and w[1].isdigit())
+    assert fig in front, (fig, front[:300])
