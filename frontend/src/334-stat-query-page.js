@@ -129,7 +129,7 @@ function _sqxHero() {
   var first = firstSeason();
   return '<section class="sqx-hero"><div class="sqx-hero-l"><p class="sqx-eye">Stat Query' + (first ? ' · league games since ' + first : '') + '</p><p class="sqx-hero-t">Ask the numbers</p></div>' +
     '<div class="sqx-hero-r"><form class="sqx-ask" onsubmit="sqxAsk(event)" role="search"><label for="sqxQ" class="sr-only">Ask a question</label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
-    '<input id="sqxQ" type="search" autocomplete="off" placeholder="Try &quot;most sixes since 2020&quot;" value="' + _esc(SQX.asked) + '"><button type="submit">Ask</button></form>' +
+    '<input id="sqxQ" type="search" autocomplete="off" placeholder="Try &quot;most sixes since 2020&quot;" value="' + _esc(SQX.asked) + '">' + SEARCH_X + '<button type="submit">Ask</button></form>' +
     (SQX.asked ? '' : '<div class="sqx-tries">' + SQX_TRY.map(function(q) { return '<button type="button" class="sqx-try" data-try="' + _esc(q) + '">' + _esc(q.charAt(0).toUpperCase() + q.slice(1)) + '</button>'; }).join('') + '</div>') +
     '</div></section>';
 }
