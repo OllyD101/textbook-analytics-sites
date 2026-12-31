@@ -119,7 +119,7 @@ var QX_M = {
   avg: { n: 'batting average', L: 'Batting Average', c: 'Batting', g: function(a) { return a.bo ? a.br / a.bo : null; }, f: _qxOne, rate: 'bi', base: 'bi' },
   sr: { n: 'strike rate', L: 'Strike Rate', c: 'Batting', g: function(a) { return a.rb ? 100 * a.rr / a.rb : null; }, f: _qxOne, rate: 'ri', base: 'ri', rw: 'innings with balls recorded' },
   hs: { n: 'highest score', L: 'Highest Score', c: 'Batting', g: function(a) { return a.hs ? a.hs.runs + (a.hs.out ? 0 : 0.5) : null; }, f: function(v) { return Math.floor(v) + (v % 1 ? '*' : ''); }, base: 'bi', gm: function(a) { return a.hs.m; } },
-  f50: { n: 'scores of 50 or more', one: 'score of 50 or more', L: 'Fifties (50+)', c: 'Batting', g: function(a) { return a.f50; }, base: 'bi', inn: 'bat', test: function(r) { return r.runs >= 50; } },
+  f50: { n: 'scores of 50 or more', one: 'score of 50 or more', L: 'Scores of 50 or more', c: 'Batting', g: function(a) { return a.f50; }, base: 'bi', inn: 'bat', test: function(r) { return r.runs >= 50; } },
   f100: { n: 'hundreds', one: 'hundred', L: 'Hundreds (100+)', c: 'Batting', g: function(a) { return a.f100; }, base: 'bi', inn: 'bat', test: function(r) { return r.runs >= 100; } },
   f30: { n: 'scores of 30 or more', one: 'score of 30 or more', L: 'Scores of 30+', c: 'Batting', g: function(a) { return a.f30; }, base: 'bi', inn: 'bat', test: function(r) { return r.runs >= 30; } },
   n90: { n: 'scores in the nineties', one: 'score in the nineties', L: 'Nineties', c: 'Batting', g: function(a) { return a.n90; }, base: 'bi', inn: 'bat', test: function(r) { return r.runs >= 90 && r.runs < 100; } },

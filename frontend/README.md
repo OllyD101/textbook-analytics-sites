@@ -10,12 +10,12 @@ It's built in two parts so a first visit is quick: `docs/index.html` has what Ho
 | Looking for | Files |
 |---|---|
 | Page layout and styles | `010-styles.css`, `020-body.html` (its styles come later, so they win) |
-| What's missing (no scorecard, abandoned) and the notes that say so | `whats-missing` (`gapNote`, `seasonCover`) |
+| What's missing (no scorecard, abandoned) and the notes that say so | `whats-missing` (`gapNote`, `seasonCover`, `boundaryNote` for fours and sixes) |
 | Each XI's colour, and the colours for ratings out of 10 | `XI_COL`, `ratingCol` in `filters-and-xis` |
 | Games and catches: the one count every page uses | `games-played` (`gamesByPlayer`), `getSqFieldingRows` in `stat-query-sums` |
 | Loading data, filters, building pages | `data-loading`, `filters-and-xis`, `page-building` |
 | Moving between pages | `page-switching`, `menu-sections`, `addresses-and-back`, `phone-menu`, `phone-bar`, `phone-bar-lens`, `edge-swipe` |
-| Search: the numbers, reading the question, the answers | `search-numbers`, `search-reader`, `search-replies`, `search-replies-more`, `search-recall`, `search-graphs` |
+| Search: the numbers, reading the question, the answers | `search-numbers`, `search-reader`, `search-replies`, `search-replies-more`, `search-recall`, `search-graphs`, `search-team-answers` |
 | The top bar | `top-bar` |
 | Search: the box, names and pages, shared cards | `search`, `header-search`, `home`, `home-search-answers` |
 | Stat Query | `ask-a-question`, `stat-query-sums`, `stat-query-page` |
@@ -53,6 +53,10 @@ is never answered. To add a measure, add it to `QX_M` and its words to `QX_WORDS
 `qxRecall` (`search-recall`) goes first. It takes questions about when: last time, first time, how many games since, have we ever, how many
 times, the only one to, how old is the record, on this day. Something new to put a date on goes in `QXR_EVENTS`. Anything it doesn't
 follow is left to the rest of search. `test_search_recall.py` checks it.
+
+Everyday phrases ("high score", "this yr") are turned into plain ones by `QX_SAID`, and short first names are in `QX_NICK`, both in
+`search-reader`. `search-team-answers` has the team's own totals, "do we win more when …" (it says when a gap could be chance), players at
+other clubs in our divisions, and the seasons with no fours and sixes. `test_search_plain.py` checks them.
 
 `search-graphs` draws the bars above an answer by season, month or batting position, and above a player's last few innings or spells. Asked
 for a graph it can't draw, search says so and still answers. `test_search_graphs.py` checks the bars against the scorecards.

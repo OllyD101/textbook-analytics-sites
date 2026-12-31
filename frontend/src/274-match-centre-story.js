@@ -170,6 +170,6 @@ function _mcRunsBar(label, rows, total, us) {
     var pc = 100 * r.Runs / total;
     return '<span style="width:' + pc + '%;background:' + cols[i % cols.length] + '" title="' + _esc(r.Batter) + ' ' + r.Runs + '">' + (pc >= 9 ? _esc(r.Batter.split(' ').slice(-1)[0]) + ' ' + r.Runs : '') + '</span>';
   }).join('') + (extras ? '<span style="width:' + (100 * extras / total) + '%;background:#56606e" title="Extras ' + extras + '">' + (100 * extras / total >= 9 ? 'Extras ' + extras : '') + '</span>' : '');
-  return '<div class="mcx-bar-l"><b>' + label + '</b><span>' + total + '</span></div><div class="mcx-bar" role="img" aria-label="' + _esc(label) + ': ' + segs.map(function(r) { return r.Batter + ' ' + r.Runs; }).join(', ') + (extras ? ', extras ' + extras : '') + '">' + html + '</div>';
+  return '<div class="mcx-bar-l"><b>' + label + '</b><span>' + total + '</span></div><div class="mcx-bar" role="img" aria-label="' + label + ': ' + segs.map(function(r) { return _esc(r.Batter) + ' ' + r.Runs; }).join(', ') + (extras ? ', extras ' + extras : '') + '">' + html + '</div>';
 }
 

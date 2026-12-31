@@ -5,8 +5,8 @@ function qxRowTxt(kind, r) { return kind === 'bat' ? r.runs + (r.out ? '' : '*')
 function qxEvent(q) {
   var c = q.conds.length === 1 ? q.conds[0] : null, k = qxMetric(q), M;
   if (c) {
-    var ck = c.k === '?' ? k || 'runs' : c.k; if (ck === 'gm' || ck === 'bi' || /avg|sr|econ/.test(ck)) return null; if (ck === 'hs') ck = 'runs'; M = QX_M[ck]; if (!M || !M.inn) return null;
-    if (ck === 'f50' || ck === 'f100') return null; var op = c.op === 'n' ? '>=' : c.op, v = function(r) { return ck === 'runs' ? r.runs : ck === 'wk' ? r.w : r[M.v]; }; if (M.inn === 'fld' || M.inn === 'play') return null;
+    var c0 = c.op === 'n' && c.n === 0; var ck = c.k === '?' ? k || 'runs' : c.k; if (ck === 'gm' || ck === 'bi' || /avg|sr|econ/.test(ck)) return null; if (ck === 'hs') ck = 'runs'; M = QX_M[ck]; if (!M || !M.inn) return null;
+    if (ck === 'f50' || ck === 'f100') return null; var op = c0 ? '=' : c.op === 'n' ? '>=' : c.op, v = function(r) { return ck === 'runs' ? r.runs : ck === 'wk' ? r.w : r[M.v]; }; if (M.inn === 'fld' || M.inn === 'play') return null;
     return { kind: M.inn, k: ck, test: function(r) { return qxHas(op, v(r), c.n, c.n2) && !(ck === 'runs' && op === '=' && !c.n && !r.out) && (ck !== 'runs' || op !== '=' || !/out|dismiss/.test(q.said) || r.out); }, what: (ck === 'runs' ? 'innings of ' + qxOpWords({ op: op, n: c.n, n2: c.n2 }) : 'spells with ' + qxOpWords({ op: op, n: c.n, n2: c.n2 }) + ' wickets').replace(/^spells with (.*) wickets$/, ck === 'wk' ? 'spells with $1 wickets' : (M.inn === 'bat' ? 'innings' : 'spells') + ' with $1 ' + M.n), one: ck === 'runs' ? 'innings of ' + qxOpWords({ op: op, n: c.n, n2: c.n2 }) : '' };
   }
   if (q.conds.length) return null;
@@ -54,7 +54,7 @@ function qxLastGame(q) {   // the team's games by date: "when did we last beat D
   if (!(q.when || q.askWhen || q.lastN && q.lastN.u === 'play' && !q.res || q.recent || q.recentMonth || q.day || q.happened || q.list && q.res) && !(q.opp.length && (q.months.length || q.years) && !q.res && !q.has(/record|played|winrate/))) return null;
   if (!q.when && !q.day && !q.recent && !q.recentMonth && !q.happened && !q.askWhen && !q.months.length && !q.list && !q.lastN) return null; if (!q.opp.length && !q.xi.length && !q.res && !q.recent && !q.day && !q.recentMonth && !q.when && !q.months.length && !q.years && !q.lastN) return null;
   if (q.happened && !q.when && !q.day && !q.recent && !q.months.length && !q.recentMonth && !(q.opp.length && q.years && q.xi.length)) return null;
-  if (q.happened && q.lastN && !q.lastN.said) q.lastN.said = true; var g = qxGames(q), use = 'when recent recentMonth res tgt own allout list lastN margin ', L = (q.res === 'A' ? qxData().list : qxData().list).filter(function(m) { return (!g.f || g.f(m)) && (q.res === 'A' || !m.off || q.day || q.opp.length && !q.when); }); L.sort(function(a, b) { return q.when === 'first' ? a.i - b.i : b.i - a.i; });
+  if (q.happened && q.lastN && !q.lastN.said) q.lastN.said = true; var did = q.recent && q.res && q.res !== 'A' && /^ (?:did|have|has) /.test(q.raw), g = qxGames(q, did ? 'res' : ''), use = 'when recent recentMonth res tgt own allout list lastN margin ', L = (q.res === 'A' ? qxData().list : qxData().list).filter(function(m) { return (!g.f || g.f(m)) && (q.res === 'A' || !m.off || q.day || q.opp.length && !q.when); }); L.sort(function(a, b) { return q.when === 'first' ? a.i - b.i : b.i - a.i; });
   if (q.lastN) L = L.slice(0, q.lastN.n); QX.hit = { L: L.map(function(m) { return { m: m }; }) };
   if (!L.length) { var near = q.day ? 'No Hessle game on that date.' : ''; return qxCard({ use: use, scope: g.t, say: near || 'No games on record for that.', foot: _hbBtn('All matches', 'page', 'matches') }); }
   var m = L[0], single = q.when && !q.lastN || L.length === 1;
@@ -143,11 +143,11 @@ function qxCombo(q) {
   else if (two.length > 1 && !q.sup) return null; if (q.sup && C.length && q.M.some(function(k) { return QX_M[k] && !C.some(function(c) { return c.k === k; }); })) return null;
   if (q.howmany && !C.length) { var g1 = qxGames(q), S = new Set(); qxData().play.forEach(function(r) { if (!g1.f || g1.f(r.m)) S.add(r.p); }); if (q.M.length) return null; return qxCard({ use: use, title: 'Players used', scope: g1.t, body: qxTop(S.size, 'different players', 'on a scorecard or team sheet'), foot: '' }); }
   if (!C.length || (C.length === 1 && !(q.who || q.howmany || q.never || game && q.P.length)) || (game && C.length < 2 && q.M.length)) return null;
-  C = C.map(function(c) { return { k: c.k === '?' ? (qxMetric(q) || 'runs') : c.k, op: c.op === 'n' ? '>=' : c.op, n: c.n, n2: c.n2 }; });
+  C = C.map(function(c) { return { k: c.k === '?' ? (qxMetric(q) || 'runs') : c.k, op: c.op === 'n' ? (c.n === 0 ? '=' : '>=') : c.op, n: c.n, n2: c.n2 }; });
   if (C.length === 1 && (C[0].k === 'runs' && C[0].n <= 201 && !/\bwith\b|career|players? who have|1000/.test(q.said) || C[0].k === 'wk' && C[0].n <= 9 && !/career/.test(q.said)) && !q.unit) game = true;   // "who has scored 150", "who has taken 7 wickets"
   if (C.some(function(c) { return !QX_M[c.k]; })) return null;
   var o = qxOpts(q, { unit: game ? 'game' : q.unit, only: q.P.length ? new Set(q.P) : null, rate: C.some(function(c) { return QX_M[c.k].rates; }) }), rate = C.some(function(c) { return QX_M[c.k].rate; });
-  var L = qxTally(o).filter(function(a) { return C.every(function(c) { var v = qxVal(c.k, a); return q.never && c.n === 1 ? !v : qxHas(c.op, c.k === 'hs' && v ? Math.floor(v) : v, c.n, c.n2) && (!QX_M[c.k].rate || a[QX_M[c.k].rate] >= (q.min ? q.min.n : 10)); }) && (!q.never || a.bi + a.sp >= 20); });
+  var L = qxTally(o).filter(function(a) { return C.every(function(c) { var v = qxVal(c.k, a), B = QX_M[c.k].base; if (!v && !q.never && (B === 'bi' || B === 'sp') && !a[B]) return false; /* no runs is not a nought when he didn’t bat */ return q.never && c.n === 1 ? !v : qxHas(c.op, c.k === 'hs' && v ? Math.floor(v) : v, c.n, c.n2) && (!QX_M[c.k].rate || a[QX_M[c.k].rate] >= (q.min ? q.min.n : 10)); }) && (!q.never || a.bi + a.sp >= 20); });
   L.sort(function(a, b) { return game ? qxVal(C[0].k, b) - qxVal(C[0].k, a) || b.m.i - a.m.i : (QX_M[C[0].k].low ? 1 : -1) * (qxVal(C[0].k, a) - qxVal(C[0].k, b)) || b.g - a.g; }); if (q.never) L.sort(function(a, b) { return b.g - a.g; });
   var words = qxJoin(C.map(function(c) { return q.never && c.n === 1 ? 'without a ' + (QX_M[c.k].one || QX_M[c.k].n) : (c.n === 1 && c.op === '>=' && QX_M[c.k].one) ? (/^[aeiou]/.test(QX_M[c.k].one) ? 'an ' : 'a ') + QX_M[c.k].one : (QX_M[c.k].rate ? QX_M[c.k].n + ' ' : '') + (QX_M[c.k].rate ? { '>': 'over ', '<': 'under ' }[c.op] ? { '>': 'over ', '<': 'under ' }[c.op] + c.n : qxOpWords(c) : qxOpWords(c)) + (QX_M[c.k].rate ? '' : ' ' + (c.n === 1 && QX_M[c.k].one && c.op !== '>' ? QX_M[c.k].one : QX_M[c.k].n)); })), ppl = new Set(L.map(function(a) { return a.p; })).size, uw = game ? ' in the same game' : q.unit ? ' in a ' + QX_UNIT[q.unit].n : '';
   if (game && C.length === 1) uw = ' in a game';
@@ -363,7 +363,7 @@ function qxTogether(q) {   // games two players both played in, and how those we
   var g = qxGames(q, 'res'), S = q.P.map(function(p) { return new Set(qxData().play.filter(function(r) { return r.p === p && (!g.f || g.f(r.m)); }).map(function(r) { return r.m.k; })); }), L = qxData().res.filter(function(m) { return S[0].has(m.k) && S[1].has(m.k); }), use = 'P M both recent times ', r = qxTeam(L); if (!L.length) return qxCard({ use: use, scope: g.t, say: qxJoin(q.P) + ' haven’t played in the same game.' });
   return qxCard({ use: use, eye: 'TOGETHER', title: q.P.join(' and '), scope: g.t, say: qxJoin(q.P) + ' have played ' + r.n + (r.n === 1 ? ' game' : ' games') + ' together. Hessle won ' + r.W + ' (' + Math.round(r.p) + '%).', body: qxMore(L.slice().reverse().map(function(m) { return _hbGameRow(m.raw); }), 4) });
 }
-var QX_PLANS = [qxGood, qxNext, qxClubs, qxEver, qxSquad, qxWicketHow, qxAwards, qxLeague, qxDebut, qxWith, qxGoals, qxPairs, qxTogether, qxOuts, qxStreak, qxThem, qxForm, qxSplitTwo, qxCompare, qxMates, qxBestPlayer, qxSafe, qxMostOf, qxCombo, qxEvents, qxSplit, qxTotals, qxLastGame, qxValue, qxRank, qxRecord, qxPlayer];
+var QX_PLANS = [qxNoBounds, qxTeamSum, qxGood, qxNext, qxClubs, qxEver, qxSquad, qxWicketHow, qxAwards, qxLeague, qxDebut, qxWith, qxGoals, qxPairs, qxTogether, qxOuts, qxStreak, qxThem, qxForm, qxSplitTwo, qxCompare, qxMates, qxBestPlayer, qxSafe, qxMostOf, qxCombo, qxEvents, qxSplit, qxTotals, qxLastGame, qxValue, qxRank, qxRecord, qxPlayer];
 function qxUnused(q, use) {
   if (use === '*') return []; var u = ' ' + use + ' ';
   return QX_PARTS.filter(function(k) { var v = q[k], set = Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== false && v !== ''; return set && u.indexOf(' ' + k + ' ') === -1; });
@@ -436,10 +436,12 @@ function qxReply(v) {
   var prev = !A ? null : lv.indexOf(A.t) === 0 || A.t.indexOf(lv) === 0 ? A.prev : { t: A.t, q: A.q };
   if (prev && (qxFollows(q) || prev.q.cmp && (q.batish || q.bowlish) && !q.left.length && words0 < 4 && !q.M.length && !q.P.length)) base = prev.q;
   var one = q; if (base) q = qxMerge(base, q);
+  if (q.which && q.left.length === 1 && !q.P.length && q.which.replace && q.which.replace.indexOf(' ') === -1) { var lw = qxLeaguePlayer(Object.assign({}, q, { which: null, left: [q.which.replace, q.left[0]] })); if (lw) return { ok: !lw.wait, wait: lw.wait, q: q, html: lw.html }; }
   if (q.which) return { html: _hbWhich(q.which, q.typed ? q.text : v) };
   var finds = '', words = lv.split(/\s+/).length, empty = !q.P.length && !q.opp.length && !q.M.length && !q.conds.length && !q.xi.length && !q.years;
   if (q.bad) return { html: '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">NOT SURE</span></div><p class="hb-note">' + _esc(q.bad) + '</p></div>' };
   if (q.left.length && words <= 3 && !one.typed) { finds = _hbPages(_hbNorm(v)); if (finds) return { ok: true, html: '<div class="hb-card hb-finds"><div class="hb-sec">GO TO</div>' + finds + '</div>' }; }
+  if (q.left.length && !(q.years && q.years.indexOf(_lgCur()) === -1)) { var lp = null; try { lp = qxLeaguePlayer(q); } catch (e) { console.error('search: qxLeaguePlayer', e); } if (lp) return { ok: !lp.wait, wait: lp.wait, q: q, html: lp.html }; }
   if (q.left.length) { finds = _hbFind(v); if (finds && (empty || words <= 3)) return { html: finds }; return { html: qxMissed(q, finds && words <= 4 ? finds : '') }; }
   if (words <= 3 && !q.P.length && !q.opp.length && !q.M.length && !q.tab && !q.lg && !q.next) { finds = _hbPages(_hbNorm(v)); if (finds) return { ok: true, html: '<div class="hb-card hb-finds"><div class="hb-sec">GO TO</div>' + finds + '</div>' }; }
   // a graph with nothing said to put along the bottom: by season, or by month within one season
@@ -454,9 +456,14 @@ function qxReply(v) {
   return { ok: !r.wait, wait: r.wait, q: q, html: top + r.html + (r.wait ? '' : qxAlts(q, src)) + finds + qxSite(q) };
 }
 var QX_TRY = ['Most wickets in August', 'Callis last 5 innings', 'Best average chasing over 150', 'Who have we lost to most', 'Compare Callis and Connell', 'Highest partnership v Driffield'];
-function qxTry() { return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">TRY ASKING</span></div><div class="hb-chipline">' + QX_TRY.map(function(t) { return '<button type="button" class="hb-chip" data-which="' + t + '">' + t + '</button>'; }).join('') + '</div></div>'; }
+// after a miss: questions about whoever or whatever it did understand
+function qxTryFor(q) {
+  var p = q && q.P[0], c = q && q.opp[0] && qxShort(q.opp[0]); if (p) return ['When did ' + p + ' last score a fifty', p + ' runs by season', p + ' last 5 innings', 'Best bowling by ' + p];
+  return c ? ['Record v ' + c, 'Last time we beat ' + c, 'Highest score v ' + c, 'Top scorer for ' + c] : QX_TRY;
+}
+function qxTry(q) { var L = qxTryFor(q); return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">TRY ASKING</span></div><div class="hb-chipline">' + L.map(function(t) { return '<button type="button" class="hb-chip" data-which="' + _esc(t) + '">' + _esc(t) + '</button>'; }).join('') + '</div></div>'; }
 function qxMissed(q, finds) {   // what it understood, and what it didn't: never an answer to half the question
   var g = qxGames(q), got = [].concat(q.P, q.M.map(function(k) { return QX_M[k] ? QX_M[k].n : k === 'pair' ? 'partnerships' : ''; }), g.w).filter(Boolean);
   return '<div class="hb-card"><div class="hb-card-h"><span class="hb-eye2">NOT SURE</span></div>' + (q.left.length ? '<p class="hb-note">I didn’t understand: ' + q.left.map(function(w) { return '<b>' + _esc(w) + '</b>'; }).join(', ') + '. So I haven’t answered, rather than guess.</p>' : '<p class="hb-note">I understood the words but can’t answer that question, so I haven’t answered rather than guess.</p>') +
-    (got.length ? '<p class="hb-note">I did get: ' + _esc(qxJoin(got)) + '.</p>' : '') + '</div>' + (finds || qxTry());
+    (got.length ? '<p class="hb-note">I did get: ' + _esc(qxJoin(got)) + '.</p>' : '') + '</div>' + (finds || qxTry(q));
 }

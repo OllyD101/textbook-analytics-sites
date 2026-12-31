@@ -69,7 +69,7 @@ async function makeProfileCard(player) {
     ctx.fillStyle = '#e8edf3'; _fit(ctx, t[0], 260, '600 {s}px "Barlow Condensed", sans-serif', 104); ctx.fillText(t[0], x + 26, y + 118);
     ctx.fillStyle = '#8a96a6'; ctx.font = '500 30px Inter, sans-serif'; ctx.fillText(t[1], x + 26, y + 168);
   });
-  ctx.fillStyle = '#8fb7f0'; ctx.font = '600 36px Inter, sans-serif'; ctx.fillText(ct + ' catches · ' + (function(n) { return n + (n === 1 ? ' fifty' : ' fifties'); })(inns.filter(function(r) { return r.Runs >= 50; }).length) + ' · ' + (function(n) { return n + ' five-for' + (n === 1 ? '' : 's'); })(bowl.filter(function(r) { return r.Wickets >= 5; }).length), 70, 1080);
+  ctx.fillStyle = '#8fb7f0'; ctx.font = '600 36px Inter, sans-serif'; ctx.fillText(ct + ' catches · ' + (function(n) { return n + (n === 1 ? ' fifty' : ' fifties'); })(inns.filter(function(r) { return r.Runs >= 50 && r.Runs < 100; }).length) + ' · ' + (function(n) { return n + ' five-for' + (n === 1 ? '' : 's'); })(bowl.filter(function(r) { return r.Wickets >= 5; }).length), 70, 1080);
   await _cardFooter(c, ctx);
   return c;
 }

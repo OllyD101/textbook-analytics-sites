@@ -65,7 +65,7 @@ function renderMilestoneTimeline() {
       '<div style="flex-shrink:0;width:3px;align-self:stretch;border-radius:2px;background:' + typeColor[m.type] + '"></div>' +
       '<div style="flex:1;min-width:0">' +
         '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
-          '<a class="player-link" href="#" data-player="' + m.player + '" style="color:var(--text);font-weight:600;text-decoration:none;font-size:0.88rem">' + m.player + '</a>' +
+          '<a class="player-link" href="#" data-player="' + _esc(m.player) + '" style="color:var(--text);font-weight:600;text-decoration:none;font-size:0.88rem">' + _esc(m.player) + '</a>' +
           '<span class="badge badge-' + xiClass(m.team) + '" style="font-size:.75rem">' + m.team + '</span>' +
           '<span style="font-size:.75rem;color:' + typeColor[m.type] + ';font-weight:600">' + m.label + '</span>' +
         '</div>' +
@@ -223,7 +223,7 @@ function renderRecentRecords() {
   // (e.g. "Home, 1st Innings") variants automatically — matching every
   // breakdown the Stat Query tool itself supports, not just the headline total.
   addCumulative('Most Career Runs', bat, function(r) { return r.Runs; }, function(r) { return r.Batter; });
-  addCumulative('Most Fifties', bat, function(r) { return r.Runs >= 50 ? 1 : 0; }, function(r) { return r.Batter; });
+  addCumulative('Most Fifties', bat, function(r) { return r.Runs >= 50 && r.Runs < 100 ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Hundreds', bat, function(r) { return r.Runs >= 100 ? 1 : 0; }, function(r) { return r.Batter; });
   addCumulative('Most Sixes (career)', bat, function(r) { return r['6s'] || 0; }, function(r) { return r.Batter; });
   addCumulative('Most Fours (career)', bat, function(r) { return r['4s'] || 0; }, function(r) { return r.Batter; });
@@ -581,6 +581,7 @@ function renderPartnershipRecords() {
     rows.push('<tr style="cursor:pointer" title="Open the scorecard" onclick="openMatchDetail(\'' + b.Date + '\',' + _esc(JSON.stringify(b.Opponent)) + ',\'' + b.Team + '\')"><td>' + ord(w) + '</td><td><b>' + b.Runs + (b.Unbroken ? '*' : '') + '</b></td><td>' + _esc(b.Batter1) + ' &amp; ' + _esc(b.Batter2) + '</td><td>' + _shortDate(b.Date) + ' \u00b7 ' + b.Team + ' XI v ' + _esc(b.Opponent) + '</td></tr>');
   }
   document.querySelector('#tblPartnershipRecords tbody').innerHTML = rows.join('');
+  document.getElementById('pship-cover').textContent = _standsCover() + ', mostly 2017 onwards.';
   box.style.display = '';
 }
 
@@ -592,7 +593,7 @@ const RQ_MEASURES = {
     {key:'matches', label:'Matches Played', agg:'games', leaderboardOnly:true},
     {key:'avg', label:'Batting Average', agg:'battingavg', needsMin:true},
     {key:'sr', label:'Strike Rate', agg:'strikerate', needsMin:true},
-    {key:'fifties', label:'Fifties (50+)', agg:'threshold', field:'Runs', min:50},
+    {key:'fifties', label:'Scores of 50 or more', agg:'threshold', field:'Runs', min:50},
     {key:'hundreds', label:'Hundreds (100+)', agg:'threshold', field:'Runs', min:100},
     {key:'ducks', label:'Ducks (0 runs, out)', agg:'duck'},
     // realBalls: only innings with a real ball count take part (most scorecards before 2021 don't have one)

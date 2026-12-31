@@ -65,7 +65,7 @@ function qxCard(o) {
 function qxNone(q, g, use, what) { return qxCard({ use: use, scope: g.t, say: 'Nothing on record for that' + (what ? ': ' + what : '') + '.', foot: '' }); }
 function qxProfileBtn(p) { return _hbBtn('Open profile', 'profile', p); }
 var QX_CITE = 'Balls faced are only fully recorded from 2025 (most innings from 2021), so this covers the innings that have them.';
-function qxNotes(q, k) { return [QX_M[k] && (QX_M[k].balls || QX_M[k].base === 'ri') ? QX_CITE : '', q.wx ? 'The weather is known for games from 2011.' : '']; }
+function qxNotes(q, k) { return [QX_M[k] && (QX_M[k].balls || QX_M[k].base === 'ri') ? QX_CITE : '', q.wx ? 'The weather is known for games from 2011.' : '', ['f4', 'f6', 'bd', 'bdr'].indexOf(k) !== -1 ? boundaryNote(q.years) : '', k === 'f50' ? 'Hundreds are counted too.' : '']; }
 // ---- 1. a measure for one player, one team, or ranked
 function qxMetric(q) { return q.M.filter(function(k) { return QX_M[k]; })[0]; }
 function qxGuess(q) {   // nothing said about what to count
@@ -75,7 +75,7 @@ function qxGuess(q) {   // nothing said about what to count
 var QX_USE1 = 'notP conds pos lastN firstN min unit nth top low M P res tgt own recent recentMonth list ';
 function qxFloor(q, k, rows, U) {   // the least anyone needs for an average to count: what was asked for, or 10, eased when nobody has that many
   var M = QX_M[k], b = { overs: ['b', 6, 'overs'], wickets: ['w', 1, 'wickets'], runs: ['br', 1, 'runs'], games: ['g', 1, 'games'], matches: ['g', 1, 'games'], balls: ['rb', 1, 'balls'], innings: ['bi', 1, 'innings'], spells: ['sp', 1, 'spells'] };
-  if (q.min) { var u = b[q.min.u] || [M.base, 1, QX_BASE[M.base][1]]; return { t: 'Minimum ' + q.min.n + ' ' + u[2], rows: rows.filter(function(a) { return a[u[0]] >= q.min.n * u[1] && qxVal(k, a) !== null; }) }; }
+  if (q.min) { var u = q.min.u === 'innings' && M.base === 'ri' ? ['ri', 1, 'innings with balls recorded'] : b[q.min.u] || [M.base, 1, QX_BASE[M.base][1]]; return { t: 'Minimum ' + q.min.n + ' ' + u[2], rows: rows.filter(function(a) { return a[u[0]] >= q.min.n * u[1] && qxVal(k, a) !== null; }) }; }
   if (!M.rate && !q.low) return { t: '', rows: rows };
   var base = M.rate || M.base, steps = U ? [5, 3, 1] : [10, 5, 3, 1], got = null;
   steps.some(function(n) { var r = rows.filter(function(a) { return a[base] >= n && qxVal(k, a) !== null; }); if (r.length >= (n > 1 ? 3 : 0)) { got = { t: n > 1 ? 'Minimum ' + n + ' ' + (M.rw || QX_BASE[base][1]) : '', rows: r }; return true; } return false; });
@@ -208,7 +208,7 @@ function qxTotals(q) {   // the team's scores: highest, lowest, average, defende
     return qxCard({ use: use, eye: 'RESULTS', scope: g5.t, body: qxTop(H.length, (H.length === 1 ? { W: 'win', L: 'defeat' }[q.mr] || 'game' : lb) + ' by ' + qxOpWords(q.mg) + ' ' + (q.mg.u === 'r' ? q.mg.n === 1 ? 'run' : 'runs' : q.mg.n === 1 ? 'wicket' : 'wickets'), '') + qxMore(H.map(function(m) { return _hbGameRow(m.raw); }), 5), foot: _hbBtn('All matches', 'page', 'matches') });
   }
   if (/conceded by a bowler/.test(s)) return null;
-  var team = q.tot || q.margin || q.xi.length || /\b(?:totals?|team score|we|our|hessle)\b/.test(s), g, L, kind = '', lab = '', val, d = qxData(), avgs = /\baverage\b/.test(s) && (/\b(?:average (?:\w+ )?(?:\w+ )?(?:scores?|totals?)|average batting first|average chasing)\b/.test(s) || q.tot || (q.we && !q.who && /\bscore\b/.test(s))) && !/\b(?:batting|bowling) average\b/.test(s);
+  var team = q.tot || q.margin || q.xi.length || /\b(?:totals?|team score|we|our|hessle)\b/.test(s), g, L, kind = '', lab = '', val, d = qxData(), avgs = /\baverage\b/.test(s) && (/\b(?:average (?:\w+ )?(?:\w+ )?(?:scores?|totals?)|average batting first|average chasing)\b/.test(s) || q.tot || (q.we && !q.who && /\bscore\b/.test(s))) && !/\b(?:batting|bowling) average\b/.test(s) && !(q.sup && !q.we && !/\bscores?\b|\btotals?\b|\bteam\b/.test(s));   // "best average chasing" is a player's
   if (avgs && !q.who) { g = qxGames(q); L = d.res.filter(function(m) { return !g.f || g.f(m); }); if (!L.length) return qxNone(q, g, use); var conc = /\b(?:concede|conceded|against us|v us|average opponent)\b/.test(s), mean = function(a) { return a.length ? Math.round(a.reduce(function(x, m) { return x + (conc ? m.rc : m.rs); }, 0) / a.length) : '–'; };
     var parts = q.situ || q.bf !== undefined ? [[q.situ === 'chase' || q.bf === false ? 'Chasing' : 'Batting first', L]] : [['Batting first', L.filter(function(m) { return m.bf; })], ['Chasing', L.filter(function(m) { return !m.bf; })]];
     return qxCard({ use: use, title: 'Average team score', scope: g.t, body: parts.map(function(x) { return qxTop(mean(x[1]), conc ? 'against us when we’re ' + (x[0] === 'Chasing' ? 'chasing' : 'batting first') : x[0], x[1].length + ' games'); }).join(''), foot: _hbBtn('Team trends', 'page', 'trends') }); }
@@ -216,7 +216,7 @@ function qxTotals(q) {   // the team's scores: highest, lowest, average, defende
   if (q.who && !q.margin) return null;
   var W = /\b(?:win|wins|won|victory|victories)\b/.test(s), Ls = /\b(?:defeat|defeats|loss|losses|lose|lost|beating|hammering|thrashing)\b/.test(s);
   var big = q.sup || q.low, mr = function(m) { return m.res === 'W' ? (m.bf ? m.rs - m.rc : null) : m.res === 'L' ? (!m.bf ? m.rc - m.rs : null) : null; };
-  if (q.margin || (big && (W || Ls) && q.M.indexOf('hs') === -1 && !/\b(?:scores?|totals?) in (?:wins|defeats)\b/.test(s) && !/winrate|how many|\b(?:most|games|opponent)\b/.test(s) && !q.streak)) {
+  if (q.margin || (big && (W || Ls) && q.M.indexOf('hs') === -1 && q.M.indexOf('avg') === -1 && !/\b(?:scores?|totals?) in (?:wins|defeats)\b/.test(s) && !/winrate|how many|\b(?:most|games|opponent)\b/.test(s) && !q.streak)) {
     g = qxGames(q, 'res'); var close = q.margin && /closest|narrowest|tightest|closely|close/.test(s); L = d.res.filter(function(m) { return (!g.f || g.f(m)) && (close ? W || Ls ? m.res === (W ? 'W' : 'L') : m.res === 'W' || m.res === 'L' || m.res === 'T' : m.res === (Ls ? 'L' : 'W')); });
     var wk = function(m) { return m.res === 'W' && !m.bf ? 10 - m.wl : m.res === 'L' && m.bf ? 10 - m.wt : null; };
     if (close) { L = L.filter(function(m) { var r = mr(m), w = wk(m); return m.res === 'T' || (r !== null && r >= 0) || (w !== null && w > 0); }); var sc = function(m) { return m.res === 'T' ? 0 : mr(m) !== null ? mr(m) : wk(m) * 5; }; L.sort(function(a, b) { return sc(a) - sc(b) || (a.d < b.d ? 1 : -1); }); lab = 'Closest ' + (W ? 'wins' : Ls ? 'defeats' : 'games'); }

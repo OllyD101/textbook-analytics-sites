@@ -90,7 +90,7 @@ function _mcHero(m, d, v) {
       (d.motm ? '<span class="mc2-motm">&#9733; Man of the Match <b>' + sdLink(d.motm) + '</b>' + (motmP && motmP.o ? ' ' + motmP.w + '/' + motmP.r : motmP && motmP.runs ? ' ' + motmP.runs + (motmP.out ? '' : '*') : '') + '</span>' : '') +
       '<span class="mc2-acts"><button type="button" class="mc2-b" onclick="shareMatchCard()">Share</button><button type="button" class="mc2-b ghost" onclick="copyShareLink()">Copy link</button>' +
       (v ? '<button type="button" class="mc2-b ghost" onclick="mcTab(\'watch\')">&#9654; Watch the stream</button>' : '') + '</span></div></div></section>' +
-    '<nav class="mc2-tabs" role="tablist" aria-label="Match sections"><div class="mc2-hin mc2-tabin">' + tabs + '</div></nav>';
+    '<nav class="mc2-tabs"><div class="mc2-hin mc2-tabin" role="tablist" aria-label="Match sections">' + tabs + '</div></nav>';
 }
 function _mcSummary(m, d) {
   var perf = _mcPerformers(m, d), opp = _esc(m.Opponent);

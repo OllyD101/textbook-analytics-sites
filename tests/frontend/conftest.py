@@ -86,11 +86,12 @@ def _close_contexts(browser):
                 ctx.close()
 
 
-def open_site(browser, url, width=1280, height=900, storage=None, touch=False, init=None):
+def open_site(browser, url, width=1280, height=900, storage=None, touch=False, init=None, data=None):
     """Returns (page, errors). errors collects uncaught exceptions and console errors from our own code."""
     # storage: a dict put in localStorage before the page loads (a returning visitor, saved settings)
     assert CHART_JS.exists(), "Run `npm install` first (Chart.js is needed so the page works offline)."
     # touch: a touch screen (pointer: coarse); init: a script run before the page's own (e.g. pretend it's the home-screen app)
+    # data: changes each data file on its way to the page, data(path, what's in it) -> the new contents
     ctx = browser.new_context(viewport={"width": width, "height": height}, service_workers="block", has_touch=touch, is_mobile=touch)
     if init:
         ctx.add_init_script(init)
@@ -105,6 +106,10 @@ def open_site(browser, url, width=1280, height=900, storage=None, touch=False, i
     def route(r):
         u = r.request.url
         if u.startswith(url):
+            rel = u[len(url):].split("?")[0].lstrip("/")
+            if data and rel.endswith(".json") and data_file(rel).exists():
+                import json
+                return r.fulfill(body=json.dumps(data(rel, json.loads(data_file(rel).read_text(encoding="utf-8")))), content_type="application/json")
             return r.continue_()
         if "Chart.js" in u or "chart.js" in u.lower():
             return r.fulfill(path=str(CHART_JS), content_type="application/javascript")

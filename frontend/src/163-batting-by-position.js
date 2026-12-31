@@ -15,7 +15,7 @@ function renderBatByPosition() {
     const v=posPlayer[p][pl];
     v.runs+=r.Runs; v.inn++; v.hs=Math.max(v.hs,r.Runs);
     if(r.Runs===0&&!['not out','retired not out'].includes((r.Dismissal||'').toLowerCase())) v.ducks++;
-    if(r.Runs>=50) v.fifties++;
+    if(r.Runs>=50&&r.Runs<100) v.fifties++;
   });
 
   const tableRows=[];

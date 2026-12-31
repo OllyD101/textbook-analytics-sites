@@ -299,7 +299,7 @@ function renderSeasonAwards() {
                       'Best Economy Rate': 'bowling', 'Fielder of the Season': 'fielding'};
     return '<div class="sa-card lb-clickable" data-chart-role="' + (AWARD_ROLE[a.label] || 'club') + '" role="button" tabindex="0" title="View top 10" onclick="openSeasonAwardBoard(' + idx + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openSeasonAwardBoard(' + idx + ');}"><div class="sa-card-top"><div class="sa-card-label">' + (SHORT[a.label] || a.label) + '</div>' +
       '<button onclick="event.stopPropagation();shareSeasonAward(' + idx + ')" title="Share as image">Share</button></div>' +
-      '<div class="sa-card-who" title="' + who + '">' + who + '</div>' +
+      '<div class="sa-card-who" title="' + _esc(who) + '">' + _esc(who) + '</div>' +
       '<div class="sa-card-val">' + val + '</div>' +
       (det ? '<div class="sa-card-detail">' + det + '</div>' : '') + '</div>';
   }

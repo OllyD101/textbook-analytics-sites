@@ -5,12 +5,14 @@
 // read as usual (club, XI, ground, season), and a word nobody understood still means no answer.
 var QXR_FEAT = '(?:(half centur(?:y|ies)|fift(?:y|ies)|50s?|hundreds?|centur(?:y|ies)|tons?|100s?)|(?:(?:5|five) ?(?:wickets?(?: hauls?)?|fers?|fors?)|fivefors?|fifers?))';
 function _qxrNorm(v) {
-  return qxNorm(v).replace(/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\b(?! ?fors?\b| ?fers?\b)/g, function(w) { return QX_NUM[w]; })
+  return qxSaid(v).replace(/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty)\b(?! ?fors?\b| ?fers?\b)/g, function(w) { return QX_NUM[w]; })
     .replace(/\bv(?:s|ersus)?\b/g, 'against').replace(/\b(?:ive|weve|hes|theyve) /g, function(m) { return { 'ive ': 'i ', 'weve ': 'we ', 'hes ': 'he ', 'theyve ': 'they ' }[m]; });
 }
 // how it's asked: { mode, core, unit }
 function _qxrFrame(s) {
   var m;
+  // "team scores over 300", "times we've scored 250+": more than anyone has made alone, or said to be the team's
+  if ((m = s.match(/^ (?:how many |the |our |all |list |show me |number of |times |hessle )*(?:(?:we|weve|hessle) (?:have )?)?(team |our )?(?:totals?|scor(?:es?|ed|ing))(?: of)? (?:over |more than |above |at least )?(\d{3})(?:\+| or more| plus)?(?= )/)) && (m[1] || +m[2] > 201 || / (?:we|weve|our|hessle|team|totals?) /.test(s))) return { mode: 'times', core: s };
   if ((m = s.match(/\b(?:on )?(?:this day|todays? date)(?: in (?:the )?(?:history|past))?\b|\btoday in history\b/))) return { mode: 'day', core: s.replace(m[0], ' ') };
   if ((m = s.match(/^ (?:how old is|how long (?:has|have|had)|how long ago was|when was|when were|how many years (?:has|old is)) (?:the |our |hessles? |his |their )*(?:club )?(?:record|best|highest) ?(.*?)(?: (?:stood|stand|lasted|been standing|been (?:the|a) record|set|record|old))+(?: for| at)? $/)) && /record|stood|stand|set|old/.test(s)) return { mode: 'record', core: ' ' + m[1] + ' ' };
   if ((m = s.match(/^ how old (?:is|are) (?:the |our )?(?:club )?(.*?) ?records? ?(?:for )?(.*) $/))) return { mode: 'record', core: ' ' + m[1] + ' ' + m[2] + ' ' };
@@ -31,6 +33,12 @@ function _qxrRows(q, rows) { var g = qxGames(q); return rows.filter(function(r) 
 var _QXR_OP = '(?:(under|less than|fewer than|below|over|more than|above|at least) )?';
 // what happened: [words, function(match, q) → { L: rows with a game (oldest first), what: 'won by …', use, txt(row) }]. q is the rest of the question.
 var QXR_EVENTS = [
+  // "we scored 300", "won scoring under 100", "team totals over 250": the team's score, not anyone's innings
+  [new RegExp('\\b(?:we |hessle |team |our )?(?:with |when |after |by |despite )?(?:only )?(?:a )?(?:totals?|scor(?:es?|ed|ing)|made|making)(?: of)? ' + _QXR_OP + '(\\d{2,3})(\\+| or more| plus)?\\b(?! (?:runs? each|wickets))'), function(x, q) {
+    var n = +x[2], team = n > 201 || / (?:we|weve|hessle|team|our|total|totals) /.test(q.rawCore) && !(n < 100 && !q.res && !/under|less|fewer|below/.test(x[1] || '')); if (!team || q.P.length || / (?:who|player|players|anyone|someone|anybody|individual|against us|innings) /.test(q.rawCore + q.text.toLowerCase() + ' ')) return null;
+    var c = _qxrNum(x[3] ? 'at least' : x[1], n, '>=');
+    return { L: _qxrGames(q, function(m) { return m.rs !== null && qxHas(c.op, m.rs, c.n); }), use: 'res score conds ', what: (q.res === 'W' ? 'won with ' : q.res === 'L' ? 'lost with ' : 'scored ') + qxOpWords(c) };
+  }],
   // "won five in a row", "went three games without losing"
   [new RegExp('\\b(won|win|lost|lose)(?: at least)? (\\d+)(?: or more)?(?: games?| match(?:es)?| times)?(?: in a row| on the (?:trot|bounce|spin)| straight(?: games| matches)?| consecutive(?:ly)?(?: games| matches)?| running| in succession| back to back)'), function(x, q) {
     var res = /^w/.test(x[1]) ? 'W' : 'L', n = +x[2], g = qxGames(q), out = [];
@@ -122,12 +130,13 @@ function _qxrDay(q) {
 }
 // The answer, or null to leave the question to the rest of search
 function qxRecall(v) {
-  var s = _qxrNorm(v), F = _qxrFrame(s), m, r = null; if (!F) return null;
+  var s = _qxrNorm(v), mw = QX_CANT.some(function(c) { return c[0].test(s); }) ? null : qxMoreWins(s); if (mw) return mw; var F = _qxrFrame(s), m, r = null; if (!F) return null;
   // "has he ever …" is about whoever was asked about before, which the rest of search knows
   if (/ (?:he|his|him|she|her) /.test(s)) return null;
   if (F.mode !== 'record' && QX_CANT.some(function(c) { return c[0].test(s); })) return null;
   var read = function(t) { var q = qxRead(t); q.rawCore = ' ' + F.core.trim() + ' '; q.text = v; return q; }, bad = function(q, use) { return q.left.length || q.bad || q.which || q.cant || qxUnused(q, use || '').length; }, done = function(r, q) { return { r: r, q: q }; };
   if (/\bby an innings\b/.test(s)) { var qi = qxRead('last win'); return done(qxCard({ use: '*', eye: 'NOT RECORDED', say: 'Our games are one innings a side, so nobody wins or loses by an innings.' }), qi); }
+  if (F.mode === 'day' && new RegExp('\\b(?:' + QX_MON + ')\\b').test(F.core)) return null;
   if (F.mode === 'day') { var qd = read(F.core.replace(/\bwhat (?:happened|did we do)\b|\bhappened\b/g, ' ')); return bad(qd, '') ? null : done(_qxrDay(qd), qd); }
   if (F.mode === 'record') { var qr = read(F.core.replace(/\b(?:highest|best|biggest|lowest|top|record|individual|largest|team|score|scores|total|totals|innings|runs|partnership|stand|bowling|figures|win|victory|winning margin|batting|wickets?)\b/g, ' ')); if (bad(qr, 'P ')) return null; r = _qxrRecord(qr, s); return r ? done(r, qr) : null; }
   if (/\b(?:promot\w*|relegat\w*|(?:went|gone|moved|go) (?:up|down))\b/.test(F.core) && F.mode !== 'times') { var ql = read(F.core.replace(/\b(?:got |get |were |was |been )?(?:promot\w*|relegat\w*|(?:went|gone|moved|go) (?:up|down))(?: a division| a league)?\b/g, ' ')); if (bad(ql, '')) return null; r = _qxrMove(ql, F.core); return r ? done(r, ql) : null; }

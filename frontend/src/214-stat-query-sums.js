@@ -5,7 +5,7 @@ function sqPopulateOpponents() {
   const sel = document.getElementById('sq-opponent');
   if (!sel) return;
   sel.innerHTML = '<option value="">Any opponent</option>' +
-    [...opps].sort().map(o => `<option value="${o}">${o}</option>`).join('');
+    [...opps].sort().map(o => `<option value="${_esc(o)}">${_esc(o)}</option>`).join('');
   const dl = document.getElementById('sq-players');
   if (dl) dl.innerHTML = sqAllPlayers().map(n => `<option value="${_esc(n)}">`).join('');
 }

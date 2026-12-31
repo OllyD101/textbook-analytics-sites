@@ -62,7 +62,7 @@ function renderAwards() {
     var rate = lbEntry ? lbEntry.rate : '—';
     return '<tr>' +
       '<td><strong>' + medal + (i+1) + '</strong></td>' +
-      '<td><strong><a class="player-link" data-player="' + r[0] + '" href="#" style="color:inherit;text-decoration:none">' + r[0] + '</a></strong></td>' +
+      '<td><strong><a class="player-link" data-player="' + _esc(r[0]) + '" href="#" style="color:inherit;text-decoration:none">' + _esc(r[0]) + '</a></strong></td>' +
       '<td class="highlight" style="color:var(--red-text)">' + r[1] + '</td>' +
       '<td style="color:var(--muted)">' + rate + '%</td>' +
     '</tr>';
@@ -81,7 +81,7 @@ function renderAwards() {
     }).join(' ');
     return '<tr>' +
       '<td><strong>' + medal + (i+1) + '</strong></td>' +
-      '<td><strong><a class="player-link" data-player="' + r.player + '" href="#" style="color:inherit;text-decoration:none">' + r.player + '</a></strong></td>' +
+      '<td><strong><a class="player-link" data-player="' + _esc(r.player) + '" href="#" style="color:inherit;text-decoration:none">' + _esc(r.player) + '</a></strong></td>' +
       '<td class="highlight" style="color:var(--purple)">' + r.wins + '</td>' +
       '<td style="font-size:0.75rem;color:var(--muted);max-width:220px;white-space:normal;line-height:1.6">' + monthsHTML + '</td>' +
     '</tr>';
@@ -196,7 +196,7 @@ function renderAwards() {
       }).join(' ');
       return '<tr>' +
         '<td><strong>' + medal + (i+1) + '</strong></td>' +
-        '<td><strong><a class="player-link" data-player="' + r[0] + '" href="#" style="color:inherit;text-decoration:none">' + r[0] + '</a></strong></td>' +
+        '<td><strong><a class="player-link" data-player="' + _esc(r[0]) + '" href="#" style="color:inherit;text-decoration:none">' + _esc(r[0]) + '</a></strong></td>' +
         '<td class="highlight" style="color:var(--gold)">' + r[1].length + '</td>' +
         '<td style="font-size:0.75rem;color:var(--muted);max-width:220px;white-space:normal;line-height:1.6">' + seasonsHTML + '</td>' +
       '</tr>';

@@ -92,7 +92,7 @@ function renderSs() {
     }
     var ph = photoFor(pos);
     hero = '<section class="ss-hero"><button type="button" class="ss-hero-p" onclick="' + _stProf(pos) + '" aria-label="' + _esc(pos) + '’s profile">' + (ph ? '<img src="' + ph + '" alt="">' : _stFace(pos, 'xl')) + '</button>' +
-      '<div class="ss-hero-b"><div class="st-eye">' + xi.toUpperCase() + ' XI PLAYER OF THE SEASON · ' + y + '</div><h2>' + head + '</h2><div class="st-kpis ss-k4">' + k + '</div>' +
+      '<div class="ss-hero-b"><div class="st-eye">' + xi.toUpperCase() + ' XI PLAYER OF THE SEASON · ' + y + '</div><h2>' + head + '</h2><p class="ss-why">Picked by <button type="button" onclick="showPage(\'methodology\')">WAR</button>: batting, bowling and fielding together, not just the most runs or wickets.</p><div class="st-kpis ss-k4">' + k + '</div>' +
       '<div class="ss-sh"><span>The team’s season · ' + recTxt + '</span><span>' + _ssMon(ms[0].Date) + ' → ' + _ssMon(ms[ms.length - 1].Date) + '</span></div>' + strip + '</div></section>';
   } else {
     var hiM = ms.slice().sort(function(a, b) { return (b['Runs Scored'] || 0) - (a['Runs Scored'] || 0); })[0];

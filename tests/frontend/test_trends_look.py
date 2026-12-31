@@ -22,7 +22,7 @@ def test_the_toss_headline_matches_the_games(browser, site_url):
     _show(page, "trends")
     f, b = page.evaluate("() => ['Field', 'Bat'].map(k => { const a = %s.filter(m => m['Bat/Field First'] === k); return [Math.round(100 * a.filter(m => m.Result === 'W').length / a.length), a.length]; })" % M)
     t = page.inner_text("#tr-bf .tr-hero")
-    assert "Win the toss, field first" in t and f"{f[0]}%" in t and f"{b[0]}%" in t
+    assert "No clear edge at the toss" in t and f"{f[0]}%" in t and f"{b[0]}%" in t
     assert page.locator("#tr-bf .tr-yr").count() == 8
     page.locator("#tr-bf .tr-all").click()
     assert page.locator("#tr-bf .tr-yr").count() == 21
@@ -35,7 +35,7 @@ def test_the_toss_headline_matches_the_games(browser, site_url):
 def test_the_headline_never_says_more_than_the_numbers(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     got = page.evaluate("""() => { const r = (w, n) => ({ w, n, p: Math.round(100 * w / n) });
-        return [_trEdge(r(193, 449), r(140, 367)), _trEdge(r(140, 367), r(193, 449)), _trEdge(r(11, 25), r(10, 25)), _trEdge(r(8, 9), r(1, 50))]; }""")
+        return [_trEdge(r(240, 449), r(140, 367)), _trEdge(r(140, 367), r(240, 449)), _trEdge(r(193, 449), r(140, 367)), _trEdge(r(8, 9), r(1, 50))]; }""")
     assert got == [1, -1, 0, None]
     assert not errors
 
