@@ -49,7 +49,9 @@ def db():
 
 
 GOOD = "https://fcm.googleapis.com/fcm/send/"
-sub = lambda e: f"select push_subscribe('{e}', 'k', 'a')"
+KEY, AUTH = "B" + "x" * 86, "y" * 22
+sub = lambda e: f"select push_subscribe('{e}', '{KEY}', '{AUTH}')"
+frm = lambda ip, e, head="cf-connecting-ip": f"set request.headers = '{json.dumps({head: ip})}'; set role anon; {sub(e)}"
 
 
 def test_a_visitor_can_add_a_phone_but_not_any_address(db):
@@ -67,18 +69,77 @@ def test_a_visitor_cannot_read_or_change_the_list(db):
             assert "permission denied" in db(q, role), (role, q)
 
 
-def test_a_flood_of_sign_ups_is_stopped_and_the_phones_already_there_still_work(db):
+def test_keys_no_browser_makes_are_turned_away(db):
+    for k, a in (("k", AUTH), (KEY, "a"), ("A" + KEY[1:], AUTH), (KEY + "xx", AUTH), (KEY[:-1] + "!", AUTH)):
+        assert "not a push address" in db(f"select push_subscribe('{GOOD}bad', '{k}', '{a}')", "anon"), (k, a)
+    assert db(f"select push_subscribe('{GOOD}pad', '{KEY}=', '{AUTH}==')", "anon") == ""
+
+
+def test_one_connection_can_only_add_so_many(db):
     db("delete from push_subscriptions")
-    assert db(sub(GOOD + "mine"), "anon") == ""
-    db(f"insert into push_subscriptions (endpoint, p256dh, auth) select '{GOOD}f' || i, 'k', 'a' from generate_series(1, 299) i")
-    assert "too many sign-ups" in db(sub(GOOD + "new"), "anon")
-    db(f"update push_subscriptions set fails = 3 where endpoint = '{GOOD}mine'")
-    assert db(sub(GOOD + "mine"), "anon") == "" and db(f"select fails from push_subscriptions where endpoint = '{GOOD}mine'") == "0"
-    db("update push_subscriptions set created_at = now() - interval '2 hours'")
-    assert db(sub(GOOD + "new"), "anon") == ""
-    db(f"insert into push_subscriptions (endpoint, p256dh, auth, created_at) select '{GOOD}g' || i, 'k', 'a', now() - interval '1 day' from generate_series(1, 4699) i")
-    assert db("select count(*) from push_subscriptions") == "5000" and "too many sign-ups" in db(sub(GOOD + "newer"), "anon")   # 5,000 in all
-    assert db(sub(GOOD + "mine"), "anon") == ""
+    for i in range(60):
+        assert db(frm("203.0.113.7", f"{GOOD}c{i}")) == "", i
+    assert "too many sign-ups" in db(frm("203.0.113.7", GOOD + "c60"))
+    assert db(frm("203.0.113.7", GOOD + "c3")) == ""                                     # a phone already on the list is never turned away
+    assert db(frm("198.51.100.4", GOOD + "other")) == ""                                 # nor is anyone else
+    assert db("select count(distinct src) from push_subscriptions") == "2"
+    assert "203.0" not in db("select string_agg(src, ' ') from push_subscriptions")      # scrambled, never the address
+    db("update push_subscriptions set ok_at = now(), src = null")                        # once they've had a notification they don't count
+    assert db(frm("203.0.113.7", GOOD + "c61")) == ""
+
+
+def test_which_connection_it_was(db):
+    src = lambda h: db(f"set request.headers = '{json.dumps(h)}'; select push_source()")
+    a = src({"cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "1.2.3.4"})
+    assert len(a) == 24 and a == src({"cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "9.9.9.9"})   # what a visitor writes in the other is ignored
+    assert src({"x-forwarded-for": "203.0.113.7, 10.0.0.1"}) == a
+    assert src({"cf-connecting-ip": "2001:db8:1:2:aaaa::1"}) == src({"cf-connecting-ip": "2001:db8:1:2:bbbb::9"}) != src({"cf-connecting-ip": "2001:db8:1:3::1"})
+    assert src({}) == src({"x-forwarded-for": "rubbish"}) == "" and db("select push_source()") == ""
+    for role in ("anon", "authenticated"):
+        assert "permission denied" in db("select push_source()", role) and "permission denied" in db("select * from push_salt", role)
+
+
+def test_a_flood_never_locks_real_phones_out(db):
+    db("delete from push_subscriptions")
+    db(f"insert into push_subscriptions (endpoint, p256dh, auth, ok_at) select '{GOOD}real' || i, 'k', 'a', now() from generate_series(1, 400) i")
+    assert db(frm("198.51.100.4", GOOD + "early")) == ""
+    db(f"insert into push_subscriptions (endpoint, p256dh, auth, src) select '{GOOD}f' || i, 'k', 'a', 'flood' from generate_series(1, 2999) i")
+    for i in range(5):
+        assert db(frm("198.51.100.9", f"{GOOD}late{i}")) == ""
+    left = lambda like: db(f"select count(*) from push_subscriptions where endpoint like '{GOOD}{like}%'")
+    assert [left(x) for x in ("real", "early", "late", "f")] == ["400", "1", "5", "2994"]   # room came from the flood, not from anyone else
+    # a flood that hides where it comes from: nobody's refused, and a phone that has had a notification still keeps its place
+    db(f"update push_subscriptions set src = md5(endpoint) where src = 'flood'")
+    for i in range(5):
+        assert db(frm(f"192.0.2.{i}", f"{GOOD}later{i}")) == ""
+    assert left("real") == "400" and left("later") == "5" and db("select count(*) from push_subscriptions where ok_at is null") == "3000"
+    db("delete from push_subscriptions")
+
+
+def test_only_the_owner_ties_a_phone_to_a_fantasy_team(db):
+    me, them = "00000000-0000-0000-0000-0000000000e1", "00000000-0000-0000-0000-0000000000e2"
+    db(f"insert into auth.users values ('{me}', 'm@x'), ('{them}', 't@x')")
+    e = GOOD + "fan"; assert db(sub(e), "anon") == ""
+    say = lambda who, on=True, as_=None: db((f"set request.jwt.claim.sub = '{as_}'; set role authenticated; " if as_ else "set role anon; ")
+                                           + f"select push_set_prefs('{e}', '{json.dumps({'xis': ['1st'], 'fantasy': on, 'fantasy_user': who, 'junk': 1})}')")
+    tied = lambda: db(f"select fantasy_user from push_subscriptions where endpoint = '{e}'")
+    assert say(them) == "" and tied() == ""                       # not signed in: the reminder is on, but tied to nobody
+    assert say(them, as_=me) == "" and tied() == ""               # signed in as someone else
+    assert say(me, as_=me) == "" and tied() == me
+    assert say(them) == "" and tied() == me                       # the stats site saves its choices without signing in: the tie stays
+    assert json.loads(db(f"select prefs from push_subscriptions where endpoint = '{e}'")) == {"xis": ["1st"], "fantasy": True}
+    assert say(None, on=False) == "" and tied() == ""             # reminders off: forgotten
+    say(me, as_=me); db(f"delete from auth.users where id = '{me}'")
+    assert db(f"select count(*) from push_subscriptions where endpoint = '{e}'") == "0"
+
+
+def test_phones_signed_up_before_the_change_keep_their_place(db):
+    db("delete from push_subscriptions; alter table push_subscriptions drop column ok_at")
+    db(f"insert into push_subscriptions (endpoint, p256dh, auth) values ('{GOOD}old', 'k', 'a')")
+    text = (ROOT / "alerts/push_setup.sql").read_text(encoding="utf-8")
+    assert db(text) == "" and db("select count(ok_at) from push_subscriptions") == "1"
+    assert db(sub(GOOD + "new"), "anon") == "" and db(text) == ""                         # run again: a new phone still has to prove itself
+    assert db("select count(ok_at) || '/' || count(*) from push_subscriptions") == "1/2"
     db("delete from push_subscriptions")
 
 

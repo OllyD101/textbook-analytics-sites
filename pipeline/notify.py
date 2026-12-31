@@ -15,6 +15,7 @@ import os
 import re
 import sys
 import urllib.request
+from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -60,6 +61,8 @@ def prefs_of(sub):
     p = dict(DEFAULT_PREFS)
     if isinstance(sub.get("prefs"), dict):
         p.update({k: v for k, v in sub["prefs"].items() if k in DEFAULT_PREFS})
+    if "fantasy_user" in sub:   # whose team: only what its signed-in owner set, never what the phone says (push_set_prefs)
+        p["fantasy_user"] = sub["fantasy_user"]
     return p
 
 
@@ -143,6 +146,23 @@ def send_gameday(today=None):
             time.sleep(60)
     print("::error::This morning's match-day notification reached nobody.")
     sys.exit(1)    # the job turns red, and GitHub emails about it
+
+
+# ── Made-up sign-ups: a new phone keeps its place on the list once a notification has reached it. Normally the first alert it
+# gets does that. When an unusual number are waiting, send each of them one "you're signed up": real phones get it, and made-up ones
+# come off the list. .github/workflows/check-signups.yml runs this three times a day; nearly always there's nothing to do.
+def check_new():
+    cols = "endpoint,p256dh,auth,prefs,ok_at"
+    try:
+        n = sum(1 for s in all_subscriptions(cols) if not s["ok_at"])
+    except Exception as e:
+        print("New sign-ups: " + ("alerts/push_setup.sql needs running again in Supabase." if getattr(e, "code", None) == 400 else f"couldn't read the list ({e}).")); return
+    if n <= CHECK_OVER:
+        print(f"New sign-ups: {n} waiting for their first notification. Nothing unusual."); return
+    site = (os.environ.get("SITE_URL") or "./").strip()
+    build = lambda p: (("Fantasy reminders are on", "We'll message this phone before each deadline.") if p.get("fantasy") and not p.get("xis")
+                       else ("Hessle CC alerts are on", "This phone is signed up. Change what you get from the bell on the site."))
+    print(f"New sign-ups: {n} waiting. " + push_all(None, None, site, tag="hessle-signed-up", build=build, only=lambda s: "ok_at" in s and not s["ok_at"]))
 
 
 # ── Club news: a one-off message Olly writes (Actions > Send club news), for the off season as much as the season ──
@@ -265,6 +285,8 @@ def main():
         send_gameday(date.fromisoformat(d) if d else None); return
     if "--news" in sys.argv:
         send_news(); return
+    if "--check-new" in sys.argv:
+        check_new(); return
     if "--test-kind" in sys.argv:
         what = sys.argv[sys.argv.index("--test-kind") + 1]
         send_test(what, respect="--everyone" not in sys.argv); return
@@ -333,6 +355,8 @@ def delivered(msg):
 PUSH_SERVICES = re.compile(r"https://(fcm\.googleapis\.com|android\.googleapis\.com|jmt17\.google\.com|([a-z0-9-]+\.)*push\.apple\.com"
                            r"|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)/")
 MAX_FAILS = 5        # sends failed in a row before an address comes off the list
+REFUSED = (400, 401, 403)   # the push service says that address isn't one of ours (404 and 410: it's gone)
+CHECK_OVER = 200     # this many phones that have never had a notification looks like made-up sign-ups: see check_new
 PAGE = 1000          # Supabase hands out at most 1,000 rows per request: read the list a page at a time
 WORKERS = 24         # sends at once
 SEND_TIMEOUT_S = 8   # one phone's push service
@@ -350,9 +374,25 @@ def all_subscriptions(cols):
         off += PAGE
 
 
-def push_all(title, body, url, tag="hessle-results", build=None):
+def _real_key(s):
+    """Could a browser have made this phone's key? Most random ones aren't a point on the curve, so nothing could ever be sent."""
+    import base64
+    try:
+        from cryptography.hazmat.primitives.asymmetric import ec
+    except ImportError:
+        return True
+    try:
+        raw = str(s["p256dh"]).replace("+", "-").replace("/", "_").rstrip("=")
+        ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)))
+        return True
+    except ValueError:
+        return False
+
+
+def push_all(title, body, url, tag="hessle-results", build=None, only=None):
     """Send a notification to everyone on the alerts list who wants it. Returns a one-line summary; never raises.
     build(prefs) -> (title, body) or (title, body, link) or None tailors it to each person's choices; without it everyone gets title/body.
+    only(row) -> which phones to consider at all. A phone's first notification proves it's real (ok_at); a made-up one is cleared off.
     Sends go out side by side, and a run that would take too long stops in time and says how many it didn't reach."""
     if not all((os.environ.get(k) or "").strip() for k in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "VAPID_PRIVATE_KEY")):
         return "not set up yet - nothing sent."
@@ -360,20 +400,19 @@ def push_all(title, body, url, tag="hessle-results", build=None):
         from pywebpush import webpush, WebPushException
     except ImportError:
         return "pywebpush isn't installed - nothing sent."
-    try:
+    # the newest columns first; an alerts/push_setup.sql that hasn't been run again lacks some of them (Supabase says 400)
+    for cols in ("endpoint,p256dh,auth,prefs,fails,ok_at,fantasy_user", "endpoint,p256dh,auth,prefs,fails", "endpoint,p256dh,auth,prefs", "endpoint,p256dh,auth"):
         try:
-            subs = all_subscriptions("endpoint,p256dh,auth,prefs,fails")
-        except Exception as e:   # no fails column yet (an old alerts/push_setup.sql)
-            if getattr(e, "code", None) != 400:
-                raise
-            subs = all_subscriptions("endpoint,p256dh,auth,prefs")
-    except Exception as e:
-        if getattr(e, "code", None) != 400:   # a passing fault: don't guess, or people get alerts they turned off
-            return f"couldn't read the sign-up list ({e})."
-        try:   # no prefs column yet (an old alerts/push_setup.sql): everyone gets the defaults
-            subs = all_subscriptions("endpoint,p256dh,auth")
+            subs = all_subscriptions(cols)
+            break
         except Exception as e:
-            return f"couldn't read the sign-up list ({e}). Has alerts/push_setup.sql been run?"
+            why = e
+            if getattr(e, "code", None) != 400:   # a passing fault: don't guess, or people get alerts they turned off
+                return f"couldn't read the sign-up list ({e})."
+    else:
+        return f"couldn't read the sign-up list ({why}). Has alerts/push_setup.sql been run?"
+    if only:
+        subs = [s for s in subs if only(s)]
     build = build or (lambda p: (title, body))
     site = (os.environ.get("SITE_URL") or "").strip()
     from urllib.parse import urlparse
@@ -385,7 +424,8 @@ def push_all(title, body, url, tag="hessle-results", build=None):
     subs = [s for s in subs if PUSH_SERVICES.match(s["endpoint"])]
     if strangers:   # said out loud, in case a real service is missing from the list
         print(f"Skipped addresses that aren't a known notification service: {', '.join(strangers[:5])}" + (f" and {len(strangers) - 5} more" if len(strangers) > 5 else ""))
-    for s in sorted(subs, key=lambda s: s.get("fails") or 0):   # addresses that keep failing go last, so they can't hold the others up
+    # phones that have had one before go first, and addresses that keep failing last, so made-up ones can't hold the others up
+    for s in sorted(subs, key=lambda s: ("ok_at" in s and not s["ok_at"], s.get("fails") or 0)):
         msg = build(prefs_of(s))
         if not msg:
             skipped += 1
@@ -393,8 +433,12 @@ def push_all(title, body, url, tag="hessle-results", build=None):
         last = msg
         jobs.append((s, json.dumps({"title": msg[0], "body": msg[1], "url": msg[2] if len(msg) > 2 else url, "tag": tag})))
 
+    new = lambda s: "ok_at" in s and not s["ok_at"]   # hasn't had a notification yet
+
     def one(job):
         s, payload = job
+        if new(s) and not _real_key(s):
+            return "made up", ""
         try:
             webpush(subscription_info={"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}},
                     data=payload, vapid_private_key=key, vapid_claims={"sub": contact}, ttl=12 * 3600,
@@ -408,22 +452,25 @@ def push_all(title, body, url, tag="hessle-results", build=None):
                 except Exception:
                     pass
                 return "gone", ""
-            return "failed", f"{code}: {str(e)[:160]}"
+            return "refused" if code in REFUSED else "failed", f"{code}: {str(e)[:160]}"
         except Exception as e:
             return "failed", str(e)[:160]
 
     def remember(s, what):
-        """Count failures in a row, and drop an address after MAX_FAILS of them."""
-        n = (s.get("fails") or 0) + 1 if what == "failed" else 0
+        """Count failures in a row, and drop an address after MAX_FAILS of them: at once when it has never worked and is refused."""
+        n = (s.get("fails") or 0) + 1 if what != "sent" else 0
         at = "push_subscriptions?endpoint=eq." + urllib.request.quote(s["endpoint"], safe="")
+        row = {"fails": n}
+        if what == "sent" and new(s):   # it reached a real phone: its place is safe, and where it signed up from is forgotten
+            row.update(ok_at=datetime.now(timezone.utc).isoformat(), src=None)
         try:
-            _supabase("DELETE", at) if n >= MAX_FAILS else _supabase("PATCH", at, {"fails": n})
+            _supabase("DELETE", at) if n >= MAX_FAILS or what == "made up" or (what == "refused" and new(s)) else _supabase("PATCH", at, row)
         except Exception:
             pass
 
     import concurrent.futures as cf
     import time as _time
-    counts, t0 = {"sent": 0, "gone": 0, "failed": 0}, _time.monotonic()
+    counts, t0 = {"sent": 0, "gone": 0, "failed": 0, "refused": 0, "made up": 0}, _time.monotonic()
     pool = cf.ThreadPoolExecutor(max_workers=WORKERS)
     done, left, todo = {}, 0, list(range(len(jobs)))
     try:
@@ -431,7 +478,7 @@ def push_all(title, body, url, tag="hessle-results", build=None):
             futs = {pool.submit(one, jobs[i]): i for i in todo}
             for f in cf.as_completed(futs, timeout=max(0.01, SEND_BUDGET_S - (_time.monotonic() - t0))):
                 done[futs[f]] = f.result()
-            todo = [i for i, (what, _) in done.items() if what == "failed"]
+            todo = [i for i, (what, _) in done.items() if what == "failed" or (what == "refused" and not new(jobs[i][0]))]
             if not todo:
                 break
     except cf.TimeoutError:
@@ -441,13 +488,26 @@ def push_all(title, body, url, tag="hessle-results", build=None):
     why = [err for _, err in done.values() if err]
     for what, _ in done.values():
         counts[what] += 1
-    if counts["sent"] > counts["failed"]:   # when most sends fail it's the service or our key, not the phones
-        changed = [(jobs[i][0], what) for i, (what, _) in done.items() if "fails" in jobs[i][0] and (what == "failed" or (what == "sent" and jobs[i][0]["fails"]))]
+    # Tidy the list, but only when it's the phones at fault and not the service or our key. A refusal of a phone that has never worked
+    # counts once anything got through, and a key no browser could make counts always; the rest go by the phones known to be real, so a flood of made-up ones can't hide them.
+    known = [what for i, (what, _) in done.items() if not new(jobs[i][0])] or [what for what, _ in done.values()]
+    working = known.count("sent") > known.count("failed") + known.count("refused")
+    made_up = {i for i, (what, _) in done.items() if what == "made up" or (what == "refused" and new(jobs[i][0]) and counts["sent"])}
+    changed = []
+    for i, (what, _) in done.items():
+        sub = jobs[i][0]
+        if "fails" not in sub or what == "gone":
+            continue
+        if (what == "sent" and (sub["fails"] or new(sub))) or i in made_up or (what != "sent" and working and not (what == "refused" and new(sub))):
+            changed.append((sub, what))
+    if changed:
         with cf.ThreadPoolExecutor(max_workers=8) as tidy:
             list(tidy.map(lambda x: remember(*x), changed))
+    counts["failed"] += counts["refused"] + counts["made up"] - len(made_up)
     sent, gone, failed = counts["sent"], counts["gone"], counts["failed"]
     return (f"sent to {sent} of {len(subs)} subscriber(s)" + (f" ({skipped} chose not to get this)" if skipped else "")
             + (f", removed {gone} no longer in use" if gone else "")
+            + (f", cleared {len(made_up)} that were never real phones" if made_up else "")
             + (f", {failed} failed ({why[0]})" if failed else "")
             + (f", ran out of time with {left} not reached" if left else "")
             + ". Message: " + str(last[0]) + " / " + str(last[1] or "").replace("\n", " / "))

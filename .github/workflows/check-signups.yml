@@ -1,0 +1,35 @@
+name: Check new sign-ups
+
+# Anyone can call the notification sign-up, so the list could be filled with made-up phones. This looks three times a day, in
+# waking hours. Nearly always it says "nothing unusual" and stops. If more than 200 phones have never had a notification, it sends
+# each one "you're signed up": real phones get it, and made-up ones come off the list (pipeline/notify.py check_new).
+on:
+  schedule:
+    - cron: "26 9,13,18 * * *"
+  workflow_dispatch:
+
+# this workflow only reads the repo: its GitHub token can't change anything
+permissions:
+  contents: read
+
+concurrency:
+  group: check-signups
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          pip install --quiet pywebpush==2.0.3 || true
+          python pipeline/notify.py --check-new

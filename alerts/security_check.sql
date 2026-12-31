@@ -6,6 +6,7 @@
 -- What it should show, once push_setup.sql and live_scores_setup.sql have been run:
 --   * row_security_on = true on every table
 --   * push_subscriptions: every anon_* and signed_in_* column false
+--   * push_salt: every anon_* and signed_in_* column false, and nobody can run push_source
 --   * live_scores: anon_read true, every other anon_* and signed_in_* false; one policy, "anyone can read live scores"
 --   * the third result: push_subscribe, push_set_prefs, push_unsubscribe are "security definer" and anon can run them;
 --     fantasy_delete_my_account is too, but only for signed-in players (anon_can_run false)
@@ -39,3 +40,9 @@ select p.proname                                             as function_name,
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
 order by 1;
+
+-- The sign-up list in numbers. "waiting" phones haven't had a notification yet; "with_a_connection" should go up when a new phone
+-- signs up (if it stays 0, the database can't see which connection a sign-up came from, and only the 3,000 limit applies).
+select count(*) as phones, count(ok_at) as reached, count(*) - count(ok_at) as waiting, count(src) as with_a_connection,
+       count(fantasy_user) as tied_to_a_fantasy_team
+from public.push_subscriptions;
