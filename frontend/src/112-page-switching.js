@@ -2,7 +2,7 @@
 // NAVIGATION
 // ============================================================
 // Pages that don't use the Year/Team filters (they show the picker themselves, or don't take a year) — the shared bar (yxBar) hides there
-var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'squad', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','network'];
+var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'squad', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','network','numbers','claims','workon'];
 var OLD_PAGES = { seasonawards: ['awards', 'season'], warleaderboard: ['awards', 'war'] };   // pages that are now a tab of another; old links still work
 
 // "Page shown": anything that must happen whenever a page opens registers here, in the file it belongs to, and is told the

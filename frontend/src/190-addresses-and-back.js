@@ -20,7 +20,7 @@ function updateURL(params) {
 var _navRestoring = true, _navLastPush = 0, _navHere = '';   // _navHere: the name of the page now showing, for the next Back label   // held until the first page has been shown (see the end of init)
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 function _navKey(u) {
-  try { var q = new URL(u).searchParams; return ['page', 'player', 'opponent', 'd', 't', 'o'].map(function(k) { return q.get(k) || ''; }).join('|'); } catch (e) { return u; }
+  try { var q = new URL(u).searchParams; return ['page', 'player', 'opponent', 'd', 't', 'o', 'who'].map(function(k) { return q.get(k) || ''; }).join('|'); } catch (e) { return u; }
 }
 function _navLabel() {
   var a = document.querySelector('.page.active'); if (!a) return '';

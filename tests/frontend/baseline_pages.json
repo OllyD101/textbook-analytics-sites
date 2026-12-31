@@ -39,13 +39,21 @@
   "elements": 9705,
   "sha1": "5710d11378f8"
  },
+ "claims": {
+  "active": true,
+  "buttons": 30,
+  "canvases": 0,
+  "chars": 1079,
+  "elements": 180,
+  "sha1": "16cae9242102"
+ },
  "compare": {
   "active": true,
-  "buttons": 11,
+  "buttons": 12,
   "canvases": 0,
-  "chars": 7606,
-  "elements": 716,
-  "sha1": "c9bb8bd711f2"
+  "chars": 7614,
+  "elements": 717,
+  "sha1": "b971e887f0ec"
  },
  "fielding": {
   "active": true,
@@ -57,11 +65,11 @@
  },
  "form": {
   "active": true,
-  "buttons": 520,
+  "buttons": 521,
   "canvases": 0,
-  "chars": 1763,
-  "elements": 1713,
-  "sha1": "834a4c7ac427"
+  "chars": 1771,
+  "elements": 1714,
+  "sha1": "5f90d6033846"
  },
  "league": {
   "active": true,
@@ -89,11 +97,19 @@
  },
  "network": {
   "active": true,
-  "buttons": 11,
+  "buttons": 12,
   "canvases": 0,
-  "chars": 1311,
-  "elements": 1747,
-  "sha1": "a5a07075435a"
+  "chars": 1319,
+  "elements": 1748,
+  "sha1": "43ac732a0083"
+ },
+ "numbers": {
+  "active": true,
+  "buttons": 32,
+  "canvases": 0,
+  "chars": 999,
+  "elements": 134,
+  "sha1": "2c6edd4fb98c"
  },
  "opponents": {
   "active": true,
@@ -113,11 +129,11 @@
  },
  "profiles": {
   "active": true,
-  "buttons": 62,
+  "buttons": 63,
   "canvases": 0,
-  "chars": 5206,
-  "elements": 759,
-  "sha1": "c0d01a36ab83"
+  "chars": 5214,
+  "elements": 760,
+  "sha1": "66d783f31143"
  },
  "records": {
   "active": true,
@@ -182,5 +198,13 @@
   "chars": 1771,
   "elements": 224,
   "sha1": "d104240702c7"
+ },
+ "workon": {
+  "active": true,
+  "buttons": 10,
+  "canvases": 0,
+  "chars": 172,
+  "elements": 25,
+  "sha1": "249f3a66c930"
  }
 }
