@@ -3,13 +3,12 @@
 var SQX = { stack: [], asked: '', copied: 0, sort: null, keep: null, runs: 0, held: false };
 // Its own pickers decide what's counted. When the year or XI has changed on another page, they start on that, where you can see it.
 var _sqxPick = '|';
-onPageShown(function(page) {
-  if (page !== 'statquery') return;
+function sqxFollow() {
   var pick = rsKeySafe(); if (pick === _sqxPick) return; _sqxPick = pick;
   if (getURLParam('q')) return;
   var y = [...selYears].sort();
   _sqs('sq-team', filterTeam); _sqs('sq-yearfrom', y[0] || ''); _sqs('sq-yearto', y[y.length - 1] || ''); _sqxRun();
-});
+}
 // what the seasons and XI in the question leave out
 function _sqxGaps() {
   if (_sqxPshp()) return '';   // stands say their own

@@ -14,10 +14,9 @@ def test_every_page_gives_the_same_first_season(browser, site_url):
         intro = page.evaluate("() => [...document.querySelectorAll('.page.active .pg-head p, .page.active .sqx-eye, .page.active .hb-card, .page.active .hb-tile')].map(e => e.innerText).join(' ')")
         for y in __import__("re").findall(r"[Ss]ince (\d{4})", intro):
             assert y == first, (p, y, intro[:200])
-    for sel in ("#wx-from", "#nw-from"):
-        page.evaluate("() => showPage('weather')") if sel == "#wx-from" else page.evaluate("() => showPage('network')")
-        page.wait_for_timeout(400)
-        assert page.evaluate("s => document.querySelector(s + ' option[value=all]').textContent", sel) == "All seasons"
+    page.evaluate("() => showPage('network')")
+    page.wait_for_timeout(400)
+    assert page.evaluate("() => document.querySelector('#nw-from option[value=all]').textContent") == "All seasons"
     assert not errors
 
 

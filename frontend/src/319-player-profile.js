@@ -104,7 +104,7 @@ function _pf2Pos(a) { var k = Object.keys(a.pos).sort(function(x, y) { return a.
 function _pf2MatchOf(k) { var p = k.split('|'); return CRICKET_DATA.matches.find(function(m) { return m.Date === p[0] && m.Team === p[1]; }); }
 
 // ── Player picker: a searchable grid of everyone, shown until a player is chosen
-var PF2G = { q: '', scope: null };
+var PF2G = { q: '', scope: null, pick: '' };
 function _pf2Ini(n) { return String(n).split(/\s+/).map(function(w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); }
 function _pf2Grid(C, el, sel) {
   var names = Object.keys(C.all), year = '', lab = yxLabel(), n1 = function(n) { return lab ? Array.from(C.games[n]).filter(_pf2InPick).length : C.all[n].games; };

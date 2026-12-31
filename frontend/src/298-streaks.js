@@ -3,12 +3,12 @@ function _skIn(d, t) { return yearInFilter(d.slice(0, 4)) && teamInFilter(t); }
 // two games either side of a season that isn't picked aren't in a row
 function _skGap(a, b) { var y = +(a.Date || a.d).slice(0, 4), z = +(b.Date || b.d).slice(0, 4); for (y++; y < z; y++) if (!yearInFilter(String(y))) return true; return false; }
 function _skWeekend(iso) { var d = _isoDay(iso), back = (d.getDay() + 1) % 7; d.setDate(d.getDate() - back); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-function _skRuns(list, test) {   // longest and current run of items passing test, with where each starts and ends (a, b = positions in list)
+function _skRuns(list, test, gaps) {   // longest and current run of items passing test, with where each starts and ends (a, b = positions in list). gaps: a season that isn't picked breaks a run (this page only)
   var best = { n: 0 }, cur = { n: 0 };
-  list.forEach(function(x, i) { if (i && _skGap(list[i - 1], x)) cur = { n: 0 }; if (test(x)) { if (!cur.n) { cur.from = x; cur.a = i; } cur.n++; cur.to = x; cur.b = i; if (cur.n > best.n) best = { n: cur.n, from: cur.from, to: cur.to, a: cur.a, b: cur.b }; } else cur = { n: 0 }; });
+  list.forEach(function(x, i) { if (gaps && i && _skGap(list[i - 1], x)) cur = { n: 0 }; if (test(x)) { if (!cur.n) { cur.from = x; cur.a = i; } cur.n++; cur.to = x; cur.b = i; if (cur.n > best.n) best = { n: cur.n, from: cur.from, to: cur.to, a: cur.a, b: cur.b }; } else cur = { n: 0 }; });
   best.list = list; cur.list = list;
   var all = [], run = null;   // every separate run, not just the longest
-  list.forEach(function(x, i) { if (run && _skGap(list[i - 1], x)) { all.push(run); run = null; } if (test(x)) { if (!run) run = { n: 0, from: x, a: i, list: list }; run.n++; run.to = x; run.b = i; } else if (run) { all.push(run); run = null; } });
+  list.forEach(function(x, i) { if (gaps && run && _skGap(list[i - 1], x)) { all.push(run); run = null; } if (test(x)) { if (!run) run = { n: 0, from: x, a: i, list: list }; run.n++; run.to = x; run.b = i; } else if (run) { all.push(run); run = null; } });
   if (run) all.push(run);
   return { best: best, cur: cur, all: all };
 }
@@ -55,7 +55,7 @@ function renderStreaksPage() {
   var kinds = [['Winning run', function(m) { return m.Result === 'W'; }, 'good'], ['Unbeaten run', function(m) { return m.Result !== 'L'; }, 'good'], ['Losing run', function(m) { return m.Result === 'L'; }, 'bad'], ['Without a win', function(m) { return m.Result !== 'W'; }, 'bad']];
   var club = kinds.map(function(k) {
     var best = { n: 0 }, curs = [];
-    seqs.forEach(function(s) { if (!s.length) return; var r = _skRuns(s, k[1]); if (r.best.n > best.n) { best = r.best; best.xi = s[0].Team; } if (now && r.cur.n >= 2) curs.push(s[0].Team + ' XI: ' + r.cur.n); });
+    seqs.forEach(function(s) { if (!s.length) return; var r = _skRuns(s, k[1], true); if (r.best.n > best.n) { best = r.best; best.xi = s[0].Team; } if (now && r.cur.n >= 2) curs.push(s[0].Team + ' XI: ' + r.cur.n); });
     return '<button class="sk-tile sk-' + k[2] + '"' + (best.n ? ' data-sk="' + _skReg('club', best.xi + ' XI' + ': ' + k[0].toLowerCase(), best) + '"' : '') + '><div class="wx-tl">' + k[0] + '</div><div class="wx-tv">' + (best.n || '–') + '</div><span class="wx-gm">' + (best.n ? (!one ? best.xi + ' XI · ' : '') + _skSpan(best) : '') + '</span>' + (curs.length ? '<span class="sk-now">Now: ' + curs.join(' · ') + '</span>' : '') + '</button>';
   }).join('');
   // players: weekends in a row, innings in double figures, games with a wicket
@@ -64,12 +64,12 @@ function renderStreaksPage() {
   D.batting.forEach(function(r) { add(r.Batter, r.Date, r.Team); }); D.bowling.forEach(function(r) { add(r.Bowler, r.Date, r.Team); });
   (D.fielding || []).forEach(function(r) { add(r.Fielder, r.Date, r.Team); }); (D.keeping || []).forEach(function(r) { add(r.Keeper, r.Date, r.Team); });
   var wk = W.map(function(w) { return { d: w }; });
-  var weekRuns = Object.keys(played).map(function(n) { var r = _skRuns(wk, function(x) { return played[n].has(x.d); }); return { p: n, best: r.best, cur: r.cur, all: r.all }; });
+  var weekRuns = Object.keys(played).map(function(n) { var r = _skRuns(wk, function(x) { return played[n].has(x.d); }, true); return { p: n, best: r.best, cur: r.cur, all: r.all }; });
   var inns = {}, bowls = {};
   D.batting.slice().sort(function(a, b) { return a.Date < b.Date ? -1 : 1; }).forEach(function(r) { if (!_fxNum(r.Runs) || r.Dismissal === 'DNB' || NOT_PLAYERS.has(r.Batter) || !_skIn(r.Date, r.Team)) return; (inns[r.Batter] = inns[r.Batter] || []).push(r); });
   D.bowling.slice().sort(function(a, b) { return a.Date < b.Date ? -1 : 1; }).forEach(function(r) { if (!_fxNum(r.Wickets) || NOT_PLAYERS.has(r.Bowler) || !_skIn(r.Date, r.Team)) return; (bowls[r.Bowler] = bowls[r.Bowler] || []).push(r); });
-  var dbl = Object.keys(inns).map(function(n) { var r = _skRuns(inns[n], function(x) { return x.Runs >= 10; }); return { p: n, best: r.best, cur: r.cur, all: r.all }; });
-  var wkt = Object.keys(bowls).map(function(n) { var r = _skRuns(bowls[n], function(x) { return x.Wickets > 0; }); return { p: n, best: r.best, cur: r.cur, all: r.all }; });
+  var dbl = Object.keys(inns).map(function(n) { var r = _skRuns(inns[n], function(x) { return x.Runs >= 10; }, true); return { p: n, best: r.best, cur: r.cur, all: r.all }; });
+  var wkt = Object.keys(bowls).map(function(n) { var r = _skRuns(bowls[n], function(x) { return x.Wickets > 0; }, true); return { p: n, best: r.best, cur: r.cur, all: r.all }; });
   var top = function(arr, kind, title, note) {
     var end = function(r) { return r.to.Date || r.to.d; };
     var b = [];
