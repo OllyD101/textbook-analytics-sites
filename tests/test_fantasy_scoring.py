@@ -75,3 +75,44 @@ def test_man_of_the_match_and_a_win():
     p, R = fantasy.match_points(d, "2027-06-05", "1st"), rules()
     assert p["A"]["parts"]["motm"] == R["Man of the Match"] and "motm" not in p["B"]["parts"]
     assert p["A"]["parts"]["win"] == p["B"]["parts"]["win"] == R["On the winning team"]
+
+
+# ---- picking a team, and prices
+SATS = ("2027-05-01", "2027-05-08", "2027-05-15")
+
+
+def test_a_team_costs_100_at_most():
+    cost = lambda each: fantasy.check_team(TEAM, {p: {"position": q, "price": each} for p, q in POS.items()})
+    assert cost(100 / 14) == [] and cost(100.5 / 14) == ["Over budget: £100.5m of £100m."]
+    assert "Pick 3 subs." in fantasy.check_team(dict(TEAM, bench=["Z11"]), {p: {"position": q, "price": 5} for p, q in POS.items()})
+
+
+def season(year, scores):
+    """scores: {player: runs in each of three Saturday games, None = didn't play}. One 1st XI game a week."""
+    d = {"matches": [], "bowling": [], "fielding": [], "keeping": [], "motm": []}
+    d["batting"] = [{"Date": s.replace("2027", str(year)), "Team": "1st", "Batter": p, "Runs": r[i], "Balls": 40, "Dismissal": "Caught", "Pos": 4} for p, r in scores.items() for i, s in enumerate(SATS) if r[i] is not None]
+    d["matches"] = [{"Date": s.replace("2027", str(year)), "Team": "1st", "Opponent": "X", "Result": "L"} for s in SATS]
+    return d
+
+
+def test_starting_prices_run_from_dearest_to_cheapest():
+    d = season(2026, {f"P{i}": (i, i, i) for i in range(1, 12)})
+    prices, _ = fantasy.auto_prices(d, 2027, [f"P{i}" for i in range(1, 12)])
+    assert (prices["P1"], prices["P11"]) == (3.5, 10.5) and list(prices.values()) == sorted(prices.values())
+
+
+def test_prices_follow_form_after_three_weekends():
+    """Well above what the price expects goes up, half of it or two weeks missed goes down, the rest stay."""
+    players = [{"name": n, "price": p, "expected": e} for n, p, e in (("Hot", 6.0, 20), ("Warm", 6.0, 20), ("Level", 6.0, 20), ("Cold", 6.0, 20), ("Away", 6.0, 20), ("Cheap", 4.0, 10))]
+    d = season(2027, {"Hot": (45, 45, 45), "Warm": (26, 26, 26), "Level": (20, 20, 20), "Cold": (5, 5, 5), "Away": (40, None, None), "Cheap": (10, 10, 10)})
+    history, now = fantasy.price_changes(d, 2027, players)
+    assert now == {"Hot": 6.0 + fantasy.PRICE_STEP_UP_BIG, "Warm": 6.0 + fantasy.PRICE_STEP_UP, "Level": 6.0, "Cold": 6.0 - fantasy.PRICE_STEP_DOWN, "Away": 6.0 - fantasy.PRICE_STEP_DOWN, "Cheap": 4.0}
+    assert [p for _, p in history["Hot"]][:2] == [6.0, 6.0]                                              # nothing moves before the third
+    assert fantasy.PRICE_STEP_UP_BIG > fantasy.PRICE_STEP_UP > 0 and fantasy.PRICE_STEP_DOWN > 0
+
+
+def test_who_counts_as_a_keeper():
+    """Three games behind the stumps and a third of his games"""
+    d = season(2026, {"Keeps": (10, 10, 10), "Twice": (10, 10, 10), "Bats": (10, 10, 10)})
+    d["keeping"] = [{"Date": s.replace("2027", "2026"), "Team": "1st", "Keeper": p, "Dismissal": "Caught"} for p, n in (("Keeps", 3), ("Twice", 2)) for s in SATS[:n]]
+    assert fantasy.auto_positions(d, 2027) == {"Keeps": "WK", "Twice": "BAT", "Bats": "BAT"}
