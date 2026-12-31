@@ -45,19 +45,23 @@ def test_man_of_the_match_figures_are_all_for_whats_picked(page):
     for years, xis in ((["2019"], ["3rd"]), (["2023", "2025"], ["1st", "2nd"]), ([], [])):
         pick(page, years, xis, "awards", "leaderboard")
         want = Counter(r["MOTM"] for r in rows(page, "motm", years, xis))
-        kpi = dict(page.evaluate("() => [...document.querySelectorAll('#awards-kpis .kpi')].map(k => [k.querySelector('.kpi-label').textContent, k.querySelector('.kpi-val').textContent])"))
-        assert (int(kpi["Total MoTM Awards"]), int(kpi["Different MoTM Winners"])) == (sum(want.values()), len(want))
-        top = page.evaluate("() => [...document.querySelectorAll('#tblMotmLeaderboard tbody tr')].slice(0, 8).map(r => [...r.cells].slice(1, 4).map(c => c.textContent.trim()))")
+        n = re.search(r"(\d+) winners? in (\d+) games?", text(page, "#aw-motm h2") if page.locator("#awards-motm").is_visible() else page.evaluate("() => document.querySelector('#aw-motm h2').textContent"))
+        assert (int(n[2]), int(n[1])) == (sum(want.values()), len(want))
+        top = page.evaluate("() => { awSort('motm'); return awHonours().sort((a, b) => b.motm - a.motm).slice(0, 8).map(r => [r.name, r.motm]); }")
+        board = page.evaluate("() => Object.fromEntries([...document.querySelectorAll('#tblHonours tbody tr')].map(r => [r.querySelector('.aw-who b').firstChild.textContent, +r.querySelector('.aw-c').textContent]))")
         games = page.evaluate("([y, x]) => { const g = gamesByPlayer((d, t) => (!y.length || y.includes(d.slice(0, 4))) && (!x.length || x.includes(t))); return Object.fromEntries(Object.keys(g).map(n => [n, Object.keys(g[n]).length])); }", [years, xis])
-        for name, n, rate in top:
-            assert int(n) == want[name] and abs(float(rate.rstrip("%")) - 100 * want[name] / games[name]) < 0.06, name
+        assert all(n == want[name] and board[name] == n for name, n in top)
+        often = page.evaluate("() => [...document.querySelectorAll('.aw-two > section:last-child .st-row')].map(r => [r.querySelector('b').firstChild.textContent, r.querySelector('small').textContent, r.querySelector('.st-v').textContent])")
+        assert len(often) == 5
+        for name, line, rate in often:
+            assert line == f"{want[name]} in {games[name]} games" and abs(int(rate[:-1]) - 100 * want[name] / games[name]) <= 0.5, name
 
 
 def test_a_season_at_a_time_pages_take_the_latest_picked(page):
     pick(page, ["2023", "2024"], [], "awards", "season")
-    assert "2024" in text(page, "#sa-toty-title") and "2024, the latest" in text(page, "#sa-note")
+    assert "2024" in text(page, "#sa-eye") and "2024 is the latest" in text(page, ".aw-how")
     pick(page, [], [], "awards", "season")
-    assert "2026" in text(page, "#sa-toty-title")
+    assert "2026" in text(page, "#sa-eye")
 
 
 def test_war_for_several_seasons_adds_up(page):

@@ -414,24 +414,11 @@ tbody td{padding:8px 14px;white-space:nowrap;}
 
 /* Section headings had no rule at all — give them a real one */
 .section-header{font-size:1.05rem;font-weight:700;color:var(--text);letter-spacing:0.2px;margin:28px 0 12px;}
-.page > .section-header:first-child,.sa-col > .section-header:first-child{margin-top:0;}
+.page > .section-header:first-child{margin-top:0;}
 /* Share actions: quiet text links instead of a bordered button on every row */
-button[onclick^="shareMilestoneCard"],button[onclick^="shareSeasonAward"]{border:none!important;background:none!important;color:var(--muted)!important;padding:4px 6px!important;font-size:0.75rem!important;font-weight:600!important;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;}
-button[onclick^="shareMilestoneCard"]:hover,button[onclick^="shareSeasonAward"]:hover{color:var(--link)!important;text-decoration-color:currentColor;}
+button[onclick^="shareMilestoneCard"]{border:none!important;background:none!important;color:var(--muted)!important;padding:4px 6px!important;font-size:0.75rem!important;font-weight:600!important;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;}
+button[onclick^="shareMilestoneCard"]:hover{color:var(--link)!important;text-decoration-color:currentColor;}
 /* Season Awards: team + awards side by side on wide screens */
-.sa-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start;}
-@media(max-width:1100px){.sa-layout{grid-template-columns:minmax(0,1fr);}}
-.sa-group{margin-bottom:18px;}
-.sa-group-title{font-size:0.8rem;font-weight:600;color:var(--muted);margin:0 0 8px;}
-.sa-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
-.sa-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0;}
-.sa-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
-.sa-card-label{font-size:0.75rem;font-weight:600;color:var(--link);}
-.sa-card-who{font-size:1rem;font-weight:700;color:var(--text);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.sa-card-val{font-size:0.95rem;font-weight:600;color:var(--text);opacity:0.9;}
-.sa-card-detail{font-size:0.75rem;color:var(--muted);margin-top:2px;}
-.sa-headline .sa-card-who{font-size:1.2rem;}
-.sa-headline .sa-card-who{font-size:1.15rem;}
 /* Records: club records as an even 5 x 2 board, no rainbow stripes */
 #records-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
 #records-grid .kpi-label{text-transform:none;letter-spacing:0;font-size:0.78rem;}
@@ -457,8 +444,8 @@ button[onclick^="shareMilestoneCard"]:hover,button[onclick^="shareSeasonAward"]:
 .lb-clickable:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;}
 .lb-hint{font-size:0.78rem;color:var(--muted);margin:-6px 0 12px;}
 /* Share selectors now that the onclick starts with stopPropagation */
-button[onclick*="shareMilestoneCard"],button[onclick*="shareSeasonAward"]{border:none!important;background:none!important;color:var(--muted)!important;padding:4px 6px!important;font-size:0.75rem!important;font-weight:600!important;}
-button[onclick*="shareMilestoneCard"]:hover,button[onclick*="shareSeasonAward"]:hover{color:var(--link)!important;text-decoration:underline;}
+button[onclick*="shareMilestoneCard"]{border:none!important;background:none!important;color:var(--muted)!important;padding:4px 6px!important;font-size:0.75rem!important;font-weight:600!important;}
+button[onclick*="shareMilestoneCard"]:hover{color:var(--link)!important;text-decoration:underline;}
 /* Leaderboard pop-up */
 #lb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:2000;align-items:center;justify-content:center;padding:16px;}
 #lb-overlay.open{display:flex;}
@@ -501,11 +488,6 @@ button[onclick*="shareMilestoneCard"]:hover,button[onclick*="shareSeasonAward"]:
 .table-title{font-size:0.85rem !important;font-weight:700;color:var(--text) !important;text-transform:none !important;letter-spacing:0 !important;}
 
 /* Award cards: label and top strip in the colour of what the award is for */
-.sa-card[data-chart-role]{border-top-width:3px;}
-.sa-card[data-chart-role="batting"] .sa-card-label{color:#f08a92;}
-.sa-card[data-chart-role="bowling"] .sa-card-label{color:#8db8f2;}
-.sa-card[data-chart-role="fielding"] .sa-card-label{color:#7fd6a0;}
-.sa-card[data-chart-role="club"] .sa-card-label{color:#f0717b;}
 
 /* Player profile layout: header with headline numbers, stats side by side, full-width charts, tables in pairs */
 

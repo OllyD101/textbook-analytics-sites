@@ -1,10 +1,10 @@
 {
  "awards": {
   "active": true,
-  "buttons": 474,
-  "canvases": 2,
+  "buttons": 415,
+  "canvases": 0,
   "chars": 986,
-  "elements": 11331,
+  "elements": 1899,
   "sha1": "0a2d722851f6"
  },
  "batting": {

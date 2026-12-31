@@ -37,13 +37,13 @@ def test_choices_and_menus_survive_being_cleared(browser, site_url):
     _text(page, "awards")
     year = page.evaluate("() => { setFilters([yxYears()[1]], []); return yxYears()[1]; }")
     page.wait_for_function("() => _pageDeferredPending === 0")
-    title = page.evaluate("() => document.getElementById('sa-toty-title').textContent")
+    title = page.evaluate("() => document.getElementById('sa-eye').textContent")
     _text(page, "batting")
     for o in OTHER[:4]:
         _text(page, o)
     assert page.evaluate("() => document.getElementById('page-awards').getElementsByTagName('*').length") < 400
     _text(page, "awards")
-    assert page.evaluate("() => [yxSeason(), document.getElementById('sa-toty-title').textContent]") == [year, title]
+    assert page.evaluate("() => [yxSeason(), document.getElementById('sa-eye').textContent]") == [year, title]
     _text(page, "batting")                                   # the charts fold still opens, and says so
     assert page.evaluate("""async () => { const d = document.querySelector('#page-batting details.chart-fold'); d.open = true;
         await new Promise(r => setTimeout(r, 200)); return d.querySelector('summary').textContent; }""").startswith("Charts (")

@@ -863,6 +863,32 @@ dialog.lgc[open]{display:flex;align-items:flex-end;justify-content:center}dialog
 @media(max-width:720px){.sq-jobs,.sq-when{columns:1}}
 /* Awards for one or two XIs */
 .st-pos-row.n1 .st-pos{max-width:260px}.st-tl-h+.st-tl-r{border-top:0}
+/* Awards: Man of the Match, honours board, Season Awards, WAR */
+.aw-hero{display:block}.aw-hero .st-kpis{margin-top:14px;max-width:560px}.aw-hero-h{display:flex;align-items:center;justify-content:space-between;gap:14px}.aw-big.st-face{width:84px;height:84px;font-size:1.5rem}
+.aw-more{display:block;width:100%;min-height:42px;margin-top:10px;border-radius:11px;border:1px solid #2a3442;background:none;color:inherit;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}.aw-more:hover{border-color:rgba(255,255,255,.3)}
+.aw-find{margin:14px 0}.aw-find input{width:100%;max-width:340px;box-sizing:border-box}
+.aw-weeks{columns:2;column-gap:14px}.aw-wk{break-inside:avoid;margin-bottom:14px}.aw-wk h3{margin-bottom:10px}.aw-gs{display:grid;gap:8px}.aw-gs.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.aw-gs.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.aw-g{min-width:0;padding:10px 6px 12px;border:0;border-top:3px solid;border-radius:12px;background:#1a212b;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer}.aw-g:hover{background:#202936}.aw-g.me-row{margin:0}
+.aw-g>b{font-size:.86rem;line-height:1.2;overflow-wrap:anywhere}.aw-xi{font-size:.75rem;font-weight:700}.aw-p{font-size:.75rem;line-height:1.35;color:#a8b3bd}.aw-r{font:700 1.05rem/1.55 'Barlow Condensed',sans-serif;min-width:2.3em;border-radius:7px}
+.aw-gs.n1 .aw-g{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1px 12px;padding:10px 14px 12px;text-align:left}.aw-gs.n1 .hb-face{grid-area:1/1/5/2;align-self:center}.aw-gs.n1 .aw-r{grid-area:1/3/5/4;align-self:center;text-align:center}.aw-gs.n1 .aw-g>:not(.hb-face):not(.aw-r){grid-column:2}
+#aw-most{margin-top:14px}.aw-key{margin:0 0 8px}.aw-sq{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.aw-sq i{width:13px;height:13px;border-radius:3px}.aw-sq i.b{width:auto;height:9px}.aw-n{text-align:right;white-space:nowrap}.aw-n .st-v{display:block}.aw-n small{font-size:.75rem;color:#a8b3bd}
+.aw-two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:14px}.aw-sub{margin:-4px 0 4px}
+.aw-tb{width:100%;border-collapse:collapse;table-layout:fixed}.aw-tb th:first-child{width:auto;text-align:left}.aw-tb th{width:64px;padding:0 0 6px;font-size:.75rem;font-weight:500;color:#a8b3bd;text-align:center;background:none;position:static}
+.aw-tb th button{min-height:32px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px}.aw-tb th button.on{color:#fff;font-weight:700}
+.aw-tb td{padding:6px 0;border-top:1px solid rgba(255,255,255,.07);text-align:center;background:none}.aw-tb td.aw-who{padding-right:8px}.aw-who button{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.aw-who .hb-face{width:36px;height:36px}.aw-who span:last-child{min-width:0}.aw-who b{display:block;font-size:.88rem;font-weight:600;line-height:1.25}.aw-who small{font-size:.75rem;color:#a8b3bd}
+.aw-c{display:block;margin:0 0 0 6px;padding:3px 0;border-radius:8px;background:rgba(255,255,255,.045);font:700 1.25rem/1.3 'Barlow Condensed',sans-serif}.aw-c.best{background:rgba(227,179,65,.16);color:#f0c869}.aw-c.nil{color:#8b97a3}
+.aw-sea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:start}.aw-sea .st-sec:first-child{margin-top:0}
+.aw-form .aw-hero-h{align-items:flex-start}.aw-share{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(13,17,23,.4);color:#fff;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.aw-field{display:flex;flex-direction:column;gap:15px;margin-top:18px}.aw-field>div{display:flex;justify-content:center;gap:4px}.aw-field button{flex:1;min-width:0;max-width:130px;padding:0;border:0;background:none;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;cursor:pointer}
+.aw-field .hb-face{width:54px;height:54px;border-color:var(--r)}.aw-field b{font-size:.8rem;line-height:1.2}.aw-field button:hover b{text-decoration:underline}.aw-field small{font-size:.75rem;color:#e6c9cc}
+.st-hero p.aw-roles{display:flex;max-width:none;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:18px 0 0;font-size:.75rem;color:#e6c9cc}.aw-roles span{display:inline-flex;align-items:center;gap:5px}.aw-roles i{width:10px;height:10px;border-radius:50%}.st-hero p.aw-how{max-width:none;margin:12px 0 0;font-size:.78rem;text-align:center}
+.aw-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.aw-cards.p{grid-template-columns:repeat(3,minmax(0,1fr))}.aw-card{position:relative;min-width:0;border-radius:14px;border:1px solid rgba(255,255,255,.07);background:rgba(22,27,34,.88)}.aw-card.me-row{margin:0;padding:0}
+.aw-card-b{width:100%;height:100%;padding:14px 8px 12px;border:0;background:none;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;cursor:pointer}.aw-card-b:hover b{text-decoration:underline}.aw-card-b b{font-size:.88rem;line-height:1.2}.aw-card-b strong{font:700 1.25rem/1.1 'Barlow Condensed',sans-serif;color:#f0c869}.aw-card-b small{font-size:.75rem;line-height:1.3;color:#a8b3bd}
+:is(.aw-card,.aw-g) .x1st.hb-face{border-color:#e5484d}:is(.aw-card,.aw-g) .x2nd.hb-face{border-color:#5b93e8}:is(.aw-card,.aw-g) .x3rd.hb-face{border-color:#3fb06a}
+.aw-card-s{position:absolute;top:2px;right:2px;width:34px;height:34px;display:grid;place-items:center;border:0;background:none;color:#a8b3bd;cursor:pointer}.aw-card-s:hover{color:#fff}.aw-card-s svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aw-what{margin:14px 2px;color:#a8b3bd;font-size:.88rem;line-height:1.5;max-width:70ch}.aw-wt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.aw-wt .st-v{margin:0}.aw-bar{display:flex;gap:1px;height:9px;margin:5px 0 4px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.06)}.aw-w small{display:flex;justify-content:space-between;gap:10px}
+@media(max-width:1000px){.aw-sea{grid-template-columns:minmax(0,1fr);gap:0}.aw-sea .st-sec:first-child{margin-top:18px}.aw-two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.aw-weeks{columns:1}.aw-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.aw-cards:not(.p)>:last-child:nth-child(odd){grid-column:1/-1}.aw-tb th{width:54px}.aw-parts{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 </style>
 </div>
 <script>
@@ -1583,112 +1609,8 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   <div id="awards-hub" class="sub-page active st"></div>
   <div id="awards-pos" class="sub-page st"></div>
 
-  <!-- LEADERBOARD -->
-  <div id="awards-leaderboard" class="sub-page">
-    <div class="kpi-row" id="awards-kpis"></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px;margin-bottom:20px;">
-      <div class="table-card">
-        <div class="table-header">
-          <span class="table-title">Man of the Match</span>
-          <span id="aw-l-motm" style="font-size:.75rem;color:var(--muted)">All time</span>
-        </div>
-        <div class="table-wrap"><table id="tblMotmLeaderboard"><thead><tr>
-          <th onclick="sortTable('tblMotmLeaderboard',0)">Rank</th>
-          <th onclick="sortTable('tblMotmLeaderboard',1)">Player</th>
-          <th onclick="sortTable('tblMotmLeaderboard',2)">Awards</th>
-          <th onclick="sortTable('tblMotmLeaderboard',3)">Rate %</th>
-        </tr></thead><tbody></tbody></table></div>
-      </div>
-      <div class="table-card">
-        <div class="table-header">
-          <span class="table-title">Player of the Month</span>
-          <span id="aw-l-potm" style="font-size:.75rem;color:var(--muted)">All time</span>
-        </div>
-        <div class="table-wrap"><table id="tblPotmLeaderboard"><thead><tr>
-          <th onclick="sortTable('tblPotmLeaderboard',0)">Rank</th>
-          <th onclick="sortTable('tblPotmLeaderboard',1)">Player</th>
-          <th onclick="sortTable('tblPotmLeaderboard',2)">Awards</th>
-          <th onclick="sortTable('tblPotmLeaderboard',3)">Months Won</th>
-        </tr></thead><tbody></tbody></table></div>
-      </div>
-      <div class="table-card">
-        <div class="table-header">
-          <span class="table-title">Player of the Season</span>
-          <span id="aw-l-pos" style="font-size:.75rem;color:var(--muted)">All time, by WAR</span>
-        </div>
-        <div class="table-wrap"><table id="tblSeasonLeaderboard"><thead><tr>
-          <th onclick="sortTable('tblSeasonLeaderboard',0)">Rank</th>
-          <th onclick="sortTable('tblSeasonLeaderboard',1)">Player</th>
-          <th onclick="sortTable('tblSeasonLeaderboard',2)">Awards</th>
-          <th onclick="sortTable('tblSeasonLeaderboard',3)">Seasons Won</th>
-        </tr></thead><tbody></tbody></table></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAN OF THE MATCH -->
-  <div id="awards-motm" class="sub-page">
-    <div class="kpi-row" id="motm-kpis"></div>
-
-    <!-- Inline scorecard panel — fully responsive -->
-    <div id="motm-scorecard-panel" style="display:none;margin-bottom:20px">
-      <div class="table-card">
-        <!-- Header row: title + scores + close -->
-        <div style="padding:14px 18px;border-bottom:1px solid var(--border)">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-            <div>
-              <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;color:var(--text);line-height:1.2" id="motm-sc-title"></div>
-              <div style="font-size:0.75rem;color:var(--muted);margin-top:3px" id="motm-sc-meta"></div>
-            </div>
-            <button class="close-btn" onclick="closeMotmScorecard()" style="flex-shrink:0">✕ Close</button>
-          </div>
-          <!-- Scores — wraps on mobile -->
-          <div id="motm-sc-scores" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"></div>
-          <div id="motm-sc-motm-badge"></div>
-        </div>
-        <!-- Batting table — full width, horizontal scroll -->
-        <div style="padding:14px 18px 8px">
-          <div class="chart-title" style="margin-bottom:8px">Batting</div>
-          <div class="table-wrap" style="-webkit-overflow-scrolling:touch">
-            <table id="motm-sc-batting" style="font-size:0.8rem"><thead><tr>
-              <th>Batter</th><th>Pos</th><th>R</th><th>B</th><th>SR</th><th>4s</th><th>6s</th><th>How Out</th>
-            </tr></thead><tbody></tbody></table>
-          </div>
-        </div>
-        <!-- Bowling table — full width, horizontal scroll -->
-        <div style="padding:8px 18px 16px">
-          <div class="chart-title" style="margin-bottom:8px">Bowling</div>
-          <div class="table-wrap" style="-webkit-overflow-scrolling:touch">
-            <table id="motm-sc-bowling" style="font-size:0.8rem"><thead><tr>
-              <th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th>
-            </tr></thead><tbody></tbody></table>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="charts-grid">
-      <div class="chart-card">
-        <div class="chart-title">Top MoTM Winners</div>
-        <div class="chart-wrap" style="height:280px"><canvas id="chartMotmTop"></canvas></div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-title" id="motm-rate-t">Man of the Match rate</div>
-        <div class="chart-wrap" style="height:280px"><canvas id="chartMotmRate"></canvas></div>
-      </div>
-    </div>
-    <div class="table-card">
-      <div class="table-header">
-        <span class="table-title">Full MoTM Log</span>
-        <input class="search-box" placeholder="Search player..." oninput="filterTableSearch('tblMotmLog',this.value)">
-      </div>
-      <div class="table-wrap"><table id="tblMotmLog"><thead><tr>
-        <th onclick="sortTable('tblMotmLog',0)">Date</th>
-        <th onclick="sortTable('tblMotmLog',1)">XI</th>
-        <th onclick="sortTable('tblMotmLog',2)">Opponent</th>
-        <th onclick="sortTable('tblMotmLog',3)">Player</th>
-      </tr></thead><tbody></tbody></table></div>
-    </div>
-  </div>
+  <div id="awards-leaderboard" class="sub-page"><div id="aw-honours" class="st"></div></div>
+  <div id="awards-motm" class="sub-page"><div id="aw-motm" class="st"></div></div>
 
   <!-- PLAYER OF THE MONTH -->
   <div id="awards-potm" class="sub-page">
@@ -1722,48 +1644,8 @@ function ldStep(x) { var p = document.getElementById('ldP'); if (p) { p.style.an
   </div>
 
 
-  <!-- SEASON AWARDS -->
-  <div id="awards-season" class="sub-page">
-  <div id="sa-note" style="font-size:0.82rem;color:var(--muted);margin-bottom:20px"></div>
-
-  <div class="sa-layout">
-  <div class="sa-col">
-  <div class="section-header">Team of the season</div>
-  <div class="table-card">
-    <div class="table-header">
-      <div class="table-title" id="sa-toty-title">Balanced XI by role</div>
-      <button onclick="shareSeasonTeamCard()" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:5px 12px;cursor:pointer;font-size:0.75rem;font-weight:600">Share Team</button>
-    </div>
-    <div id="sa-toty-list" style="padding:8px 16px 16px"></div>
-  </div>
-
-    </div>
-  <div class="sa-col">
-  <div class="section-header">Season awards</div>
-  <div class="lb-hint">Select any award to see the top 10 for the season.</div>
-  <div id="sa-awards-grid"></div>
-  </div>
-</div>
-</div>
-
-  <!-- WAR -->
-  <div id="awards-war" class="sub-page">
-  <div style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;line-height:1.5">
-    How many extra wins each player has been worth, from batting, bowling and fielding, compared with a stand-in. An XI’s players add up to
-    roughly the games it won beyond what a side of stand-ins would have. See <a href="#" onclick="showPage('methodology',null);setTimeout(function(){var t=document.getElementById('meth-war');if(t){t.open=true;}if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},60);return false;" style="color:var(--link)">About &amp; Methodology</a> for the full breakdown.
-  </div>
-  <div class="table-card">
-    <div class="table-header">
-      <div class="table-title" id="war-title">WAR rankings</div>
-    </div>
-    <div class="table-wrap">
-      <table id="tblWar">
-        <thead><tr><th>#</th><th>Player</th><th>WAR</th><th>Batting</th><th>Bowling</th><th>Fielding</th></tr></thead>
-        <tbody id="war-tbody"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
+  <div id="awards-season" class="sub-page"><div id="aw-season" class="st"></div></div>
+  <div id="awards-war" class="sub-page"><div id="aw-war" class="st"></div></div>
 </div>
 
 <div id="page-records" class="page">

@@ -112,19 +112,20 @@ function getPlayerOfSeasonWins() {
 }
 
 function renderWarLeaderboard() {
-  var result = computeWarLeaderboard([...selYears], [...selTeams]), title = document.getElementById('war-title');
-  if (title) title.textContent = 'WAR rankings · ' + (yxLabel() || 'all time');
-  var tbody = document.getElementById('war-tbody');
-  if (tbody) {
-    tbody.innerHTML = result.rows.map(function(r, i) {
-      return '<tr>' +
-        '<td>' + (i+1) + '</td>' +
-        '<td><strong>' + r.player + '</strong></td>' +
-        '<td style="color:' + (r.war>=0?'var(--text)':'var(--red)') + '"><strong>' + r.war.toFixed(2) + '</strong></td>' +
-        [r.bRAR, r.bwRAR, r.fRAR].map(function(v) { return '<td style="color:' + (v >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (v / result.RPW).toFixed(2) + '</td>'; }).join('') +
-        '</tr>';
-    }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No data for this selection</td></tr>';
-    if (typeof initTableLimit === 'function') initTableLimit('tblWar');
-  }
+  var el = document.getElementById('aw-war'); if (!el) return;
+  var W = computeWarLeaderboard([...selYears], [...selTeams]), L = W.rows.filter(function(r) { return !NOT_PLAYERS.has(r.player); }), v = function(x) { return (x / W.RPW).toFixed(2).replace(/^-(0\.00)$/, '$1'); };
+  if (!L.length) { el.innerHTML = '<div class="st-none big">No scorecards ' + _esc(yxIn()) + ' to work it out from.</div>'; return; }
+  var S = {}, add = function(n, k, x) { if (n) (S[n] = S[n] || { r: 0, w: 0 })[k] += x || 0; };
+  getFiltered(CRICKET_DATA.batting).forEach(function(r) { if (r.Dismissal !== 'DNB') add(r.Batter, 'r', r.Runs); }); getFiltered(CRICKET_DATA.bowling).forEach(function(r) { add(r.Bowler, 'w', r.Wickets); });
+  var parts = [['Batting', 'bRAR', '#e3b341'], ['Bowling', 'bwRAR', '#5b93e8'], ['Fielding', 'fRAR', '#3fb06a']], t = L[0], big = Math.max.apply(null, L.slice(0, 50).map(function(r) { return parts.reduce(function(s, p) { return s + Math.max(r[p[1]], 0); }, 0); })) || 1, n = AW.war, mine = L.findIndex(function(r) { return isMe(r.player); });
+  var row = function(r, i) {
+    var s = S[r.player] || { r: 0, w: 0 }, did = [s.r >= (s.w ? 100 : 1) || !s.w ? _stNum(s.r) + ' runs' : '', s.w ? _awN(s.w, 'wicket') : ''].filter(Boolean).join(' · ');
+    return '<button type="button" class="st-row aw-w' + (i ? '' : ' top') + meCls(r.player) + '" data-war="' + parts.map(function(p) { return v(r[p[1]]); }).concat(r.war.toFixed(2)).join(',') + '" onclick="' + _stProf(r.player) + '">' + _stFace(r.player, i ? '' : 'gold') + '<span class="st-nm"><span class="aw-wt"><b>' + (i + 1) + '. ' + _esc(r.player) + meTag(r.player) + '</b><b class="st-v">' + r.war.toFixed(2) + '</b></span>' +
+      '<span class="aw-bar" aria-hidden="true">' + parts.map(function(p) { return '<i style="width:' + (100 * Math.max(r[p[1]], 0) / big).toFixed(1) + '%;background:' + p[2] + '"></i>'; }).join('') + '</span><small>' + did + '<span class="aw-parts">' + parts.map(function(p) { return p[0] + ' ' + v(r[p[1]]); }).join(', ') + '</span></small></span></button>';
+  };
+  el.innerHTML = _awHero(_awEye('Most valuable'), _esc(t.player), 'Worth ' + t.war.toFixed(1) + ' extra wins' + (yxIn() ? ' ' + _esc(yxIn()) : ' since ' + firstSeason()) + '.', parts.map(function(p) { return [p[0], v(t[p[1]])]; }), t.player) +
+    '<p class="aw-what">WAR is how many more games a player wins his side than a stand-in would, from batting, bowling and fielding. <a href="#" onclick="awHowWar();return false">How it’s worked out</a></p>' +
+    '<section class="st-card"><h3>Rankings <small>extra wins</small></h3><div class="sq-key aw-key">' + parts.map(function(p) { return '<span><i style="background:' + p[2] + '"></i>' + p[0] + '</span>'; }).join('') + '</div>' +
+    L.slice(0, n).map(row).join('') + (mine >= n ? '<div class="me-gap"></div>' + row(L[mine], mine) : '') + (L.length > n ? _awMore('AW.war+=20;renderWarLeaderboard()', 'Show more') : '') + '<p class="tr-note">A part that cost his side runs isn’t in the bar, but it is in the total.</p></section>';
 }
-
+function awHowWar() { showPage('methodology'); setTimeout(function() { var t = document.getElementById('meth-war'); if (t) { t.open = true; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); }

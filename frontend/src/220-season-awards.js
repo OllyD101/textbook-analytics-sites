@@ -3,7 +3,7 @@
 // individual award categories, each shareable as an image.
 // ============================================================
 function renderSeasonAwards() {
-  if (!document.getElementById('sa-toty-list')) return;
+  var el = document.getElementById('aw-season'); if (!el) return;
   var year = yxSeason();
 
   // The season on the site's picker (the latest when it has several, or none), for the XIs on it.
@@ -19,8 +19,6 @@ function renderSeasonAwards() {
   // is filled against a normal cricket template: 5 batters, 1 keeper, 2
   // all-rounders, 3 bowlers — falling back to the next-best player
   // regardless of role if any bucket comes up short.
-  document.getElementById('sa-toty-title').textContent = 'Balanced XI by role — ' + year + (teamFilterLabel() ? ' · ' + teamFilterLabel() : '');
-  document.getElementById('sa-note').textContent = (selTeams.size ? 'The ' + teamFilterLabel() + '’s season' : 'The whole club’s season, every XI combined') + (selYears.size === 1 ? '' : ': ' + year + ', the latest. Pick a year above for another') + '. A balanced XI by role, not just the top eleven scorers.';
   var allPlayers = Array.from(new Set(batF.map(function(r) { return r.Batter; }).concat(bowlF.map(function(r) { return r.Bowler; })).filter(Boolean)));
 
   // A genuine squad regular should have played a reasonable slice of the
@@ -132,22 +130,6 @@ function renderSeasonAwards() {
   });
 
   window._seasonTeamData = { xi: picked, year: year };
-
-  var totyList = document.getElementById('sa-toty-list');
-  if (picked.length === 0) {
-    totyList.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);font-size:0.85rem">Not enough data for this season yet.</div>';
-  } else {
-    var roleColor = { Keeper: '#cfd6e0', 'All-rounder': '#4cc27c', Bowler: '#5b93e8', Batter: '#f0717b' };
-    totyList.innerHTML = picked.map(function(s, i) {
-      var newGroup = i > 0 && picked[i-1].role !== s.role;
-      return '<div style="display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--border)' + (newGroup ? ';margin-top:12px' : '') + '">' +
-        '<div style="width:24px;color:var(--muted);font-weight:700;font-size:0.85rem">' + (i + 1) + '</div>' +
-        '<div style="flex:1;min-width:0"><strong>' + s.player + '</strong> ' +
-          '<span style="font-size:.75rem;color:' + (roleColor[s.role] || 'var(--muted)') + ';font-weight:600;margin-left:6px">' + s.role + '</span></div>' +
-        '<div style="font-size:0.78rem;color:var(--muted)">' + s.impact.runs + ' runs \u00b7 ' + s.impact.wickets + ' wkts \u00b7 ' + s.impact.field + ' field</div>' +
-      '</div>';
-    }).join('');
-  }
 
   // ── Individual season awards (club-wide, both XIs combined) ──
   var awards = [];
@@ -268,42 +250,29 @@ function renderSeasonAwards() {
   var NOTES = { 'Best Batting Average': 'Minimum 5 innings', 'Best Economy Rate': 'Minimum 5 spells', 'Most Improved': 'Change in total WAR from ' + prevYear + ' (players who appeared in both seasons)' };
   awards.forEach(function(a) { a.board = BOARDS[a.label]; a.boardNote = NOTES[a.label]; a.boardYear = year; });
   window._seasonAwardsData = awards;
-  var grid = document.getElementById('sa-awards-grid');
-  if (awards.length === 0) {
-    grid.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);font-size:0.85rem">Not enough data for this season yet.</div>';
-    return;
-  }
-  var GROUPS = [
-    {name:'Headline', cls:'sa-headline', labels:TEAMS.map(function(t) { return t + ' XI Player of the Season'; }).concat(['Most Improved'])},
-    {name:'Batting', labels:['Batter of the Season','Best Batting Average']},
-    {name:'Bowling', labels:['Bowler of the Season','Best Economy Rate']},
-    {name:'Fielding & recognition', labels:['Fielder of the Season','Most Man of the Match Awards','Most Player of the Month Awards']}
-  ];
-  function cardHTML(a, idx) {
-    var who = a.valueIsWinner ? a.value : a.who;
-    var val = a.valueIsWinner ? (a.count + (a.count === 1 ? ' month' : ' months'))
-            : (a.label === 'Most Man of the Match Awards' ? (a.value + (a.value === 1 ? ' award' : ' awards')) : a.value);
-    // The year is already chosen at the top of the page, so don't repeat it on every card
-    var det = (a.detail === year) ? '' : String(a.detail).replace(' \u2014 ' + year, '');
-    var SHORT = {'Most Man of the Match Awards':'Most Man of the Match','Most Player of the Month Awards':'Most Player of the Month'};
-    var AWARD_ROLE = {'Batter of the Season': 'batting', 'Best Batting Average': 'batting', 'Bowler of the Season': 'bowling',
-                      'Best Economy Rate': 'bowling', 'Fielder of the Season': 'fielding'};
-    return '<div class="sa-card lb-clickable" data-chart-role="' + (AWARD_ROLE[a.label] || 'club') + '" role="button" tabindex="0" title="View top 10" onclick="openSeasonAwardBoard(' + idx + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openSeasonAwardBoard(' + idx + ');}"><div class="sa-card-top"><div class="sa-card-label">' + (SHORT[a.label] || a.label) + '</div>' +
-      '<button onclick="event.stopPropagation();shareSeasonAward(' + idx + ')" title="Share as image">Share</button></div>' +
-      '<div class="sa-card-who" title="' + _esc(who) + '">' + _esc(who) + '</div>' +
-      '<div class="sa-card-val">' + val + '</div>' +
-      (det ? '<div class="sa-card-detail">' + det + '</div>' : '') + '</div>';
-  }
-  var used = {};
-  var out = GROUPS.map(function(g) {
-    var cards = awards.map(function(a, idx) { return {a:a, idx:idx}; }).filter(function(x) { return g.labels.indexOf(x.a.label) !== -1; });
-    cards.forEach(function(x) { used[x.idx] = true; });
-    if (!cards.length) return '';
-    return '<div class="sa-group ' + (g.cls || '') + '"><div class="sa-group-title">' + g.name + '</div><div class="sa-cards">' +
-      cards.map(function(x) { return cardHTML(x.a, x.idx); }).join('') + '</div></div>';
-  }).join('');
-  var rest = awards.map(function(a, idx) { return used[idx] ? '' : cardHTML(a, idx); }).join('');
-  grid.innerHTML = out + (rest ? '<div class="sa-group"><div class="sa-group-title">Other</div><div class="sa-cards">' + rest + '</div></div>' : '');
+  el.innerHTML = '<div class="aw-sea">' + _awFormation(picked, year) + '<div>' + _awCards(awards, year) + '</div></div>';
+}
+// the team as it would stand: batters and keeper, all-rounders, bowlers
+var AW_ROLE = { Batter: '#f0717b', Keeper: '#cfd6e0', 'All-rounder': '#4cc27c', Bowler: '#5b93e8' };
+function _awFormation(xi, year) {
+  var rows = function(L) { var out = []; L = L.slice(); while (L.length) out.push(L.splice(0, L.length === 4 || L.length === 2 ? 2 : 3)); return out; };   // threes, and never one on his own if it can be helped
+  var of = function(r) { return xi.filter(function(x) { return x.role === r; }); }, all = rows(of('Batter').concat(of('Keeper'))).concat(rows(of('All-rounder')), rows(of('Bowler')));
+  var man = function(x) { var n = x.player.split(' '), i = x.impact; return '<button type="button" onclick="' + _stProf(x.player) + '" style="--r:' + AW_ROLE[x.role] + '" title="' + _esc(x.player) + ', ' + x.role.toLowerCase() + '">' + _stFace(x.player, 'lg') + '<b>' + _esc(n.length > 1 ? n[0][0] + '. ' + n.slice(1).join(' ') : x.player) + '</b><small>' + (x.role === 'Bowler' ? i.wickets + ' wkts' : i.runs + ' runs') + '</small></button>'; };
+  return '<section class="st-hero aw-hero aw-form"><div class="aw-hero-h"><div><div class="st-eye" id="sa-eye">' + year + ' · ' + (teamFilterLabel() || 'whole club').toUpperCase() + '</div><h2>Team of the season</h2></div>' + (xi.length ? '<button type="button" class="aw-share" onclick="shareSeasonTeamCard()">Share</button>' : '') + '</div>' +
+    (xi.length ? '<div class="aw-field">' + all.map(function(r) { return '<div>' + r.map(man).join('') + '</div>'; }).join('') + '</div><p class="aw-roles">' + Object.keys(AW_ROLE).filter(function(r) { return of(r).length; }).map(function(r) { return '<span><i style="background:' + AW_ROLE[r] + '"></i>' + r + 's</span>'; }).join('') + '</p>' : '<p>Not enough games to pick one.</p>') +
+    '<p class="aw-how">' + (selYears.size === 1 ? '' : 'One season at a time: ' + year + ' is the latest you’ve picked. ') + 'A balanced side by role, from players in at least a quarter of the games.</p></section>';
+}
+function _awCards(awards, year) {
+  var ico = _stIco('<path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/>', 15);
+  var card = function(a, i) {
+    var who = a.valueIsWinner ? a.value : a.who, x = /^(\d\w\w) XI Player/.exec(a.label), val = a.valueIsWinner ? _awN(a.count, 'month') : /Man of the Match/.test(a.label) ? _awN(+a.value, 'award') : a.value;
+    var lab = x ? 'Player of the Season' : a.label.replace(/ Awards$/, ''), det = a.detail === year ? '' : String(a.detail).replace(' \u2014 ' + year, '').replace(/ innings$/, ' innings');
+    return '<div class="aw-card' + meCls(who) + '"><button type="button" class="aw-card-b" onclick="openSeasonAwardBoard(' + i + ')" aria-label="' + _esc(a.label + ': ' + who + ', ' + val) + '. See the top 10">' + (x ? '<span class="st-xi x' + x[1] + '">' + x[1] + ' XI</span>' : '') + _stFace(who, 'lg' + (x ? ' x' + x[1] : '')) + '<b>' + _esc(who) + '</b><strong>' + _esc(val) + '</strong>' + (x ? '' : '<small>' + _esc(lab) + '</small>') + (det ? '<small class="d">' + _esc(det) + '</small>' : '') + '</button>' +
+      '<button type="button" class="aw-card-s" onclick="shareSeasonAward(' + i + ')" aria-label="Share ' + _esc(a.label) + '">' + ico + '</button></div>';
+  };
+  var pos = [], rest = []; awards.forEach(function(a, i) { if (a.count === 1 && a.valueIsWinner) return; (/ XI Player of the Season$/.test(a.label) ? pos : rest).push(card(a, i)); });   // a month each isn't a "most"
+  if (!pos.length && !rest.length) return '<div class="st-none">Not enough data for this season yet.</div>';
+  return (pos.length ? '<div class="st-sec"><h2>' + (pos.length > 1 ? 'Players' : 'Player') + ' of the season</h2></div><div class="aw-cards p">' + pos.join('') + '</div>' : '') + '<div class="st-sec"><h2>The other awards</h2></div><div class="aw-cards">' + rest.join('') + '</div><p class="tr-note">Tap an award for its top 10.</p>';
 }
 
 function shareSeasonAward(idx) {

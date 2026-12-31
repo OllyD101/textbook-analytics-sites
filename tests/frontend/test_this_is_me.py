@@ -64,7 +64,7 @@ def test_marked_on_the_leaderboards(page):
     assert all(c["gap"] == (c["rk"] > 5) and (c["pos"] == c["rk"] or c["pos"] == 6) for c in cards)
     assert any(c["gap"] for c in cards) and page.locator("#st-bat .st-pod .me-tag").count() == 1
     page.evaluate("() => { showPage('awards'); showTab('awards', 'leaderboard'); }")
-    page.wait_for_function("() => document.querySelectorAll('#tblMotmLeaderboard tr.me-tr').length === 1")
+    page.wait_for_function("() => document.querySelectorAll('#tblHonours tr.me-tr').length === 1")
     page.evaluate("() => meSet('-')")
     assert page.locator(".page.active .me-tag").count() == 0
 
