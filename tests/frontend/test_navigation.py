@@ -46,7 +46,7 @@ def test_every_old_address_still_opens_and_lights_its_section(browser, site_url)
     page, errors = open_site(browser, site_url, width=1280)
     want = {"matches": "matches", "season": "matches", "watch": "matches", "profiles": "players", "compare": "players", "form": "players",
             "network": "players", "batting": "stats", "bowling": "stats", "fielding": "stats", "trends": "team",
-            "chasing": "team", "weather": "team", "bestxi": "team", "records": "records", "awards": "records", "streaks": "records",
+            "chasing": "team", "weather": "team", "bestxi": "team", "squad": "team", "records": "records", "awards": "records", "streaks": "records",
             "league": "league", "opponents": "opponents", "statquery": "statquery", "methodology": "methodology"}
     for p, sec in want.items():
         page.goto(site_url + "/index.html?page=" + p)

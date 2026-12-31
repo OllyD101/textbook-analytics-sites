@@ -17,11 +17,11 @@
  },
  "bestxi": {
   "active": true,
-  "buttons": 21,
+  "buttons": 22,
   "canvases": 0,
-  "chars": 7649,
-  "elements": 936,
-  "sha1": "c614a86aa055"
+  "chars": 5935,
+  "elements": 629,
+  "sha1": "321c0c17be09"
  },
  "bowling": {
   "active": true,
@@ -33,11 +33,11 @@
  },
  "chasing": {
   "active": true,
-  "buttons": 103,
+  "buttons": 104,
   "canvases": 4,
-  "chars": 1355,
-  "elements": 9484,
-  "sha1": "5fcfcadac142"
+  "chars": 1367,
+  "elements": 9485,
+  "sha1": "5710d11378f8"
  },
  "compare": {
   "active": true,
@@ -135,6 +135,14 @@
   "elements": 422,
   "sha1": "486091cea051"
  },
+ "squad": {
+  "active": true,
+  "buttons": 51,
+  "canvases": 0,
+  "chars": 2866,
+  "elements": 895,
+  "sha1": "791258068bb6"
+ },
  "statquery": {
   "active": true,
   "buttons": 99,
@@ -153,11 +161,11 @@
  },
  "trends": {
   "active": true,
-  "buttons": 59,
+  "buttons": 60,
   "canvases": 10,
-  "chars": 1066,
-  "elements": 2391,
-  "sha1": "349aa4b4a9a0"
+  "chars": 1078,
+  "elements": 2392,
+  "sha1": "45d37e98e545"
  },
  "watch": {
   "active": true,
@@ -169,10 +177,10 @@
  },
  "weather": {
   "active": true,
-  "buttons": 37,
+  "buttons": 38,
   "canvases": 0,
-  "chars": 2005,
-  "elements": 251,
-  "sha1": "cae449b38664"
+  "chars": 2017,
+  "elements": 252,
+  "sha1": "4975b5bc3076"
  }
 }

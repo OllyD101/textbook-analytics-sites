@@ -18,7 +18,7 @@ def test_headings_in_order(browser, site_url):
     page, errors = open_site(browser, site_url)
     page.evaluate(AXE.read_text())
     bad = []
-    for name in ["compare", "bestxi"]:
+    for name in ["compare", "bestxi", "squad"]:
         page.evaluate(f"showPage('{name}')")
         page.wait_for_timeout(700)
         res = page.evaluate("axe.run(document.querySelector('.page.active'), {runOnly: ['heading-order']}).then(r => r.violations.length)")
