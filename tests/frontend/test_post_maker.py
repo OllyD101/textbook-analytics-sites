@@ -94,8 +94,29 @@ def test_another_account_is_turned_away_before_any_photo_is_asked_for(browser, s
 def test_the_page_is_unlisted():
     page = (ROOT / "docs/posts.html").read_text()
     assert 'name="robots" content="noindex, nofollow"' in page and "'unsafe-inline'" not in re.search(r"script-src[^;]*", page)[0]
-    for f in [*(ROOT / "frontend/src").glob("*"), ROOT / "docs/fantasy.html", ROOT / "docs/cards.html", ROOT / "docs/privacy.html"]:
+    for f in [*(ROOT / "frontend/src").glob("*"), ROOT / "docs/cards.html", ROOT / "docs/privacy.html"]:
         assert "posts.html" not in f.read_text(encoding="utf-8"), f
+
+
+@pytest.mark.parametrize("allowed", [True, False])
+def test_fantasy_shows_the_button_to_one_person(browser, site_url, allowed):
+    c = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block"); errs, asked = [], []
+
+    def supabase(r):
+        u = r.request.url; send = lambda body, status=200: r.fulfill(status=status, headers={**CORS, "content-type": "application/json"}, body=json.dumps(body))
+        if r.request.method == "OPTIONS": return r.fulfill(status=200, headers=CORS)
+        if "/auth/v1/token" in u: return send({"access_token": jwt(), "refresh_token": "r", "token_type": "bearer", "expires_in": 10 ** 8, "expires_at": int(time.time()) + 10 ** 8, "user": ME})
+        if "post_maker_ok" in u: asked.append(1); return send(allowed)
+        if "fantasy_managers" in u: row = {"user_id": ME["id"], "team_name": "Test Team", "manager_name": "Me"}; return send(row if "pgrst.object" in (r.request.headers.get("accept") or "") else [row])
+        return send([])
+    c.route("**/*", lambda r: supabase(r) if r.request.url.startswith(SUPA) else r.continue_() if r.request.url.startswith((site_url, "blob:", "data:")) else r.abort())
+    p = c.new_page(); p.on("pageerror", lambda e: errs.append(str(e))); p.goto(site_url + "/fantasy.html"); p.wait_for_selector(".login")
+    p.evaluate("async () => { S.session = { id: '%s', email: 'me@example.com' }; S.manager = { user_id: S.session.id, team_name: 'Test Team', manager_name: 'Me' }; render(); }" % ME["id"])
+    assert p.locator("[href='posts.html']").count() == 0 and asked == []
+    p.click("#more-btn"); p.wait_for_selector(".moreitem[href='privacy.html']"); link = p.locator(".moreitem[href='posts.html']")
+    if allowed: link.wait_for(); link.click(); p.wait_for_url("**/posts.html")
+    else: p.wait_for_timeout(600); assert asked and link.count() == 0
+    assert errs == []
 
 
 def test_no_player_photos_in_the_project():
