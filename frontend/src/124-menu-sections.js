@@ -8,12 +8,13 @@ var NAV_SECTIONS = [
   { k: 'players', label: 'Players', pages: ['profiles', 'compare', 'form', 'numbers'], names: ['Profiles', 'Compare', 'Form', 'Numbers'] },
   { k: 'stats', label: 'Stats', pages: ['batting', 'bowling', 'fielding'], names: ['Batting', 'Bowling', 'Fielding'] },
   { k: 'team', label: 'Team', pages: ['trends', 'bestxi', 'squad'], names: ['Trends', 'Team Picker', 'Squad Depth'] },
+  { k: 'coaching', label: 'Coaching', pages: ['coaching'] },
   { k: 'records', label: 'Records', pages: ['records', 'awards'], names: ['Club Records', 'Awards'] },
   { k: 'statquery', label: 'Stat Query', pages: ['statquery'] },
   { k: 'methodology', label: 'About', pages: ['methodology'] }
 ];
 // pages that sit inside another one: they keep their own address, but the menus and section links show the page they belong to
-var NAV_KIDS = { chasing: { of: 'trends', name: 'Chase & Defend' }, weather: { of: 'trends', name: 'Weather' }, streaks: { of: 'records', name: 'Streaks' }, network: { of: 'profiles', name: 'Club network' }, claims: { of: 'profiles', name: 'Claims to fame' }, workon: { of: 'profiles', name: 'What to work on' } };
+var NAV_KIDS = { chasing: { of: 'trends', name: 'Chase & Defend' }, weather: { of: 'trends', name: 'Weather' }, streaks: { of: 'records', name: 'Streaks' }, network: { of: 'profiles', name: 'Club network' }, claims: { of: 'profiles', name: 'Claims to fame' } };
 function navHome(page) { return NAV_KIDS[page] ? NAV_KIDS[page].of : page; }
 // the row of views on those pages: [page, tab in it or null, label]
 var PAGE_VIEWS = {

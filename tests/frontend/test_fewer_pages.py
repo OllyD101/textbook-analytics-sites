@@ -11,8 +11,8 @@ SRC = DOCS.parent / "frontend" / "src"
 def test_the_phone_menu(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     names = page.evaluate("() => [...document.querySelectorAll('#mobileNavDrawer .mobile-nav-item span')].map(s => s.textContent.trim())")
-    assert names == ["Home", "Results", "Season", "Watch", "Opponents", "Tables", "League results", "Leaders", "Profiles", "Compare", "Form",
-                     "Batting", "Bowling", "Fielding", "Stat Query", "Trends", "Team Picker", "Squad Depth", "Club Records", "Awards", "About"]
+    assert names == ["Home", "Results", "Season", "Watch", "Opponents", "Tables", "League results", "Leaders", "Profiles", "Compare", "Form", "Numbers",
+                     "Batting", "Bowling", "Fielding", "Stat Query", "Trends", "Team Picker", "Squad Depth", "What to work on", "Drills", "Team nets", "Match day", "Club Records", "Awards", "About"]
     assert not errors
 
 

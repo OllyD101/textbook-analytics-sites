@@ -27,6 +27,7 @@ It's built in two parts so a first visit is quick: `docs/index.html` has what Ho
 | Trends, Chase & Defend | `trends-and-chase-fronts` (the cards), then `trends-…`, `chasing`, `defending`, `chase-defend-bands` |
 | Players | `player-profile`, `compare`, `form-ratings`, `best-xi`, `squad-depth`, `player-photos` |
 | Hessle numbers, claims to fame, what to work on | `hessle-numbers` (`hnNumbers`), `claims-to-fame` (`cfAll`: everything a player is first or top five for), `what-to-work-on` (`woFor`) |
+| Coaching | `club-nets` (`CLUB_NETS`: the dates of Sunday nets, to change each winter), `coaching-drills` (the words of every drill, and the ECB's limits for young fast bowlers: check them each season), `coaching` (the page, drills and winter plan), `coaching-team-and-match` (`ctTeam`, `ctSession`, `ctTips`), `what-to-work-on` (For you) |
 | Records and awards | `records`, `leaderboard-popups`, `awards-page`, `season-awards`, `war`, `streaks`, `season` |
 | League | `league-…` (`league-table-data` holds the club's own tables) |
 | Opponents and scouting | `opponents`, `opponent-detail`, `scouting`, `scouting-depth`, `club-crests` |

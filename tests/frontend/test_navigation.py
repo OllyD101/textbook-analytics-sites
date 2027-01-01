@@ -5,9 +5,9 @@ SEC = "() => [...document.querySelectorAll('#mainNav .nav-btn')].map(b => b.text
 ACTIVE = "(p) => document.getElementById('page-' + p).classList.contains('active')"
 
 
-def test_desktop_menu_is_ten_sections_and_two_links(browser, site_url):
+def test_desktop_menu_is_eleven_sections_and_two_links(browser, site_url):
     page, errors = open_site(browser, site_url, width=1280)
-    assert page.evaluate(SEC) == ["Home", "Matches", "League", "Opponents", "Players", "Stats", "Team", "Records", "Stat Query", "About", "Fantasy Cricket", "Cards"]
+    assert page.evaluate(SEC) == ["Home", "Matches", "League", "Opponents", "Players", "Stats", "Team", "Coaching", "Records", "Stat Query", "About", "Fantasy Cricket", "Cards"]
     assert page.locator("#mainNav .nav-dropdown").count() == 0
     assert errors == []
 
@@ -38,14 +38,14 @@ def test_section_remembers_your_last_page(browser, site_url):
 
 def test_single_page_sections_have_no_strip(browser, site_url):
     page, _ = open_site(browser, site_url, width=1280)
-    for p in ("overview", "league", "opponents", "statquery", "methodology"):
+    for p in ("overview", "league", "opponents", "statquery", "coaching", "methodology"):
         assert page.locator(f"#page-{p} .sec-strip").count() == 0, p
 
 
 def test_every_old_address_still_opens_and_lights_its_section(browser, site_url):
     page, errors = open_site(browser, site_url, width=1280)
     want = {"matches": "matches", "season": "matches", "watch": "matches", "profiles": "players", "compare": "players", "form": "players",
-            "network": "players", "numbers": "players", "claims": "players", "workon": "players", "batting": "stats", "bowling": "stats", "fielding": "stats", "trends": "team",
+            "network": "players", "numbers": "players", "claims": "players", "coaching": "coaching", "batting": "stats", "bowling": "stats", "fielding": "stats", "trends": "team",
             "chasing": "team", "weather": "team", "bestxi": "team", "squad": "team", "records": "records", "awards": "records", "streaks": "records",
             "league": "league", "opponents": "opponents", "statquery": "statquery", "methodology": "methodology"}
     for p, sec in want.items():
@@ -75,7 +75,7 @@ def test_phone_bar_players_and_live_matches(browser, site_url):
 def test_phone_menu_lists_every_section(browser, site_url):
     page, errors = open_site(browser, site_url, width=390)
     groups = page.evaluate("() => [...document.querySelectorAll('#mobileNavDrawer .mn-gh')].map(g => g.textContent.trim())")
-    assert groups == ["Matches", "League", "Players", "Stats", "Team", "Records", "More"]
+    assert groups == ["Matches", "League", "Players", "Stats", "Team", "Coaching", "Records", "More"]
     page.evaluate("() => toggleMobileNav()")
     page.click("#mobileNavDrawer .mobile-nav-item:has-text('Trends')")
     assert page.evaluate(ACTIVE, "trends")

@@ -24,7 +24,7 @@ SHOTS = HERE / "_shots"
 
 PAGES = ["overview", "matches", "watch", "league", "season", "opponents", "profiles", "compare", "form",
          "bestxi", "squad", "batting", "bowling", "fielding", "records", "awards", "streaks", "trends",
-         "chasing", "network", "numbers", "claims", "workon", "weather", "statquery", "methodology"]
+         "chasing", "network", "numbers", "claims", "coaching", "weather", "statquery", "methodology"]
 
 
 # A page is finished when the scorecard detail is in (it loads after the first page other than the overview, then re-renders the

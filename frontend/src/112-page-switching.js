@@ -2,7 +2,7 @@
 // NAVIGATION
 // ============================================================
 // Pages that don't use the Year/Team filters (they show the picker themselves, or don't take a year) — the shared bar (yxBar) hides there
-var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'squad', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','network','numbers','claims','workon'];
+var FILTERLESS_PAGES = ['compare', 'batting', 'bowling', 'fielding', 'match', 'watch', 'bestxi', 'squad', 'league', 'methodology', 'season', 'seasonawards', 'statquery', 'warleaderboard','network','numbers','claims','coaching'];
 var OLD_PAGES = { seasonawards: ['awards', 'season'], warleaderboard: ['awards', 'war'] };   // pages that are now a tab of another; old links still work
 
 // "Page shown": anything that must happen whenever a page opens registers here, in the file it belongs to, and is told the
@@ -15,6 +15,7 @@ function _tellAll(list, args) { list.slice().forEach(function(fn) { try { fn.app
 
 function showPage(name) {
   if (!MORE.ready && name !== 'overview') return whenAll(function() { showPage(name); });
+  if (name === 'workon') return coOpen('you');   // What to work on is part of Coaching now
   var old = OLD_PAGES[name];
   if (old) { showPage(old[0]); showTab(old[0], old[1], document.querySelector('#page-' + old[0] + ' .tab[onclick*="\'' + old[1] + '\'"]')); return; }
   if (!document.getElementById('page-' + name)) name = 'overview';   // a page that no longer exists (e.g. an old link to a removed game)

@@ -113,7 +113,7 @@ def test_what_to_work_on_is_only_on_your_own_profile(browser, site_url, data):
     page.locator("#profile-content .me-btn").click()
     page.wait_for_selector("#profile-content .wo-mini")
     page.locator("#profile-content .wo-mini + .w-more").click()
-    page.wait_for_function("() => document.querySelector('#page-workon.active #wo .wo-try')")
+    page.wait_for_function("() => document.querySelector('#page-coaching.active #wo .wo-try')")
     assert who in page.locator("#wo").inner_text() and data["work"][who]["bad"][0]["line"] in page.locator("#wo").inner_text()
     other = next(p for p in data["work"] if p != who and data["work"][p]["bad"])
     page.evaluate("p => sdOpenProfile(p)", other)
@@ -181,7 +181,7 @@ def test_find_a_name_or_number_and_share_picture(browser, site_url):
 def test_pages_fit_and_open_clean(browser, site_url, width):
     page, errors = open_site(browser, site_url, width=width)
     me(page, "Matthew Stevenson")
-    for p in ("numbers", "claims", "workon"):
+    for p in ("numbers", "claims", "coaching"):
         page.evaluate("p => showPage(p)", p)
         page.wait_for_timeout(400)
         assert page.evaluate(ACTIVE) == p
