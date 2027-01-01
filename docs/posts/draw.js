@@ -76,9 +76,10 @@ function softBlur(src, w, h, sigma) {   // big blurs at a quarter of the size: n
 }
 function noise() { let s = 20270101; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 // players: back to front, each { photo, at: { head, top, cx }, fade: [from, to], light }
-async function dusk(layout, team, lost, players, story, S) {
-  const H = story ? 1920 : 1350, Y0 = story ? 340 : 0, w = Math.round(PW * S), h = Math.round(H * S), k = lost ? 'l' : team.key, solo = layout === 'one';
-  const c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(await pic(`dusk-${k}-${layout}-${story ? 'story' : 'post'}`), 0, 0, w, h);
+// band: [from, height] draws only that slice of the post, for the weekend round-up
+async function dusk(layout, team, lost, players, story, S, band) {
+  const H = band ? band[1] : story ? 1920 : 1350, Y0 = band ? -band[0] : story ? 340 : 0, w = Math.round(PW * S), h = Math.round(H * S), k = lost ? 'l' : team.key, solo = layout === 'one';
+  const c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(await pic(`dusk-${k}-${layout}-${story ? 'story' : 'post'}`), 0, band ? Y0 * S : 0, w, band ? 1350 * S : h);
   const frame = x.getImageData(0, 0, w, h), px = frame.data, n = w * h, a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { a[i * 3] = px[i * 4] / 255; a[i * 3 + 1] = px[i * 4 + 1] / 255; a[i * 3 + 2] = px[i * 4 + 2] / 255; }
   const Y = y => y / S - Y0, X = i => i / S, sx = 560, [sh0, sh1, rim] = LIGHT[k].map(v => v.map(q => q / 255)), colour = lost ? .10 : .88;
@@ -86,7 +87,7 @@ async function dusk(layout, team, lost, players, story, S) {
   // the soonest anyone fades out decides it for all, or an arm behind him would show through
   const floor = solo ? 1e4 : story ? 745 : 812; const spots = players.map(pl => placed(pl.photo, pl.at)); let soonest = Math.min(...players.map((pl, i) => fadeAt(spots[i], ...pl.fade, floor)[1]));
   for (let go = 0; go < 3; go++) for (const s of spots) if (s.logo && s.logo[1] > Math.min(soonest - 65, floor) && s.logo[0] < soonest) soonest = s.logo[0] - 2;
-  const short = soonest < (solo ? 860 : story ? 790 : 740), drop = short ? Math.min(70, (solo ? 880 : story ? 800 : 770) - soonest) : 0;   // cut off high up? bring everyone down to close the gap
+  const short = !band && soonest < (solo ? 860 : story ? 790 : 740), drop = short ? Math.min(70, (solo ? 880 : story ? 800 : 770) - soonest) : 0;   // cut off high up? bring everyone down to close the gap
   if (drop > 0) { players = players.map(pl => ({ ...pl, at: { ...pl.at, top: pl.at.top + drop } })); soonest += drop; }
   players.forEach((pl, at) => {
     const l = canvas(w, h), lc = l.getContext('2d', { willReadFrequently: true }); lc.scale(S, S); lc.translate(0, Y0); const p = placed(pl.photo, pl.at); paint(lc, pl.photo, p);
@@ -120,7 +121,7 @@ async function dusk(layout, team, lost, players, story, S) {
 }
 
 /* ---------- results ---------- */
-// spec: { xi, sub, word: 'Won'|'Lost', by, opp, us, them, people: [{ first, last, line, more, photo }] } (people: best first)
+// spec: { xi, sub, word: 'Won'|'Lost'|'Tied'|'Drawn', by, opp, us, them, people: [{ first, last, line, more, photo }] } (people: best first)
 const SPOTS = {
   one: [{ head: 193, top: 152, cx: 815, fade: [930, 1040] }],
   two: [{ head: 195, top: 200, cx: 300, fade: [870, 980] }, { head: 195, top: 166, cx: 772, fade: [870, 980] }],
@@ -220,6 +221,60 @@ async function drawMilestone(spec, story, S = 1) {
   return c;
 }
 
+/* ---------- a match off ---------- */
+// spec: { xi, sub, word: 'Match off', line, day, opp }
+function rain(x, n, top, low) { const r = noise(); x.strokeStyle = '#fff'; for (let i = 0; i < n; i++) { const px = r() * 1250 - 60, py = top + r() * (low - top), l = 46 + r() * 92; x.globalAlpha = .1 + r() * .28; x.lineWidth = 1.3 + r() * 1.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px - l * .17, py + l); x.stroke(); } x.globalAlpha = 1; }
+async function drawOff(spec, story, S = 1) {
+  await loadLetters(); const team = TEAM[spec.xi], [{ c, x }, crest, ham, badge] = await Promise.all([dusk('three', team, true, [], story, S), pic('crest'), pic('hamers-white'), spec.opp ? clubPic(spec.opp) : null]), L = (t, o) => text(x, t, { color: CREAM, ...o }), glow = 'rgba(12,14,16,0.7)';
+  rain(x, story ? 270 : 190, -60, story ? 1330 : 1010);
+  if (story) { L(team.name, { face: '125-850', size: 44, x: 60, y: capY(266, 44) }); L(spec.sub, { face: '110-500', size: 39, x: 60, y: capY(321, 39), fit: 820 }); picIn(x, crest, 907, 258, 113, 120); }
+  else { L(team.name, { face: '125-850', size: 36, x: 60, y: cssY(50, 36) }); L(spec.sub, { face: '110-500', size: 34, x: 60, y: cssY(97, 34), fit: 820 }); picIn(x, crest, 924, 50, 98, 104); }
+  L(spec.word, { script: true, size: story ? 290 : 272, x: 512, align: 'center', y: story ? 1150 : 880, color: '#e6e8ea', stroke: 2.6, shadow: glow, fit: story ? 880 : 850 }); L(spec.line, { face: '125-800', size: story ? 44 : 38, tight: -.01, x: 540, align: 'center', y: story ? 1306 : 1010, fit: 900 });
+  const y = story ? 1408 : 1146, mid = story ? 1510 : 1238, d = story ? 120 : 104, put = (b, cx, back) => { x.fillStyle = back || '#fbf8f2'; x.beginPath(); x.arc(cx, mid, d / 2, 0, 7); x.fill(); picIn(x, b, cx - d * .33, mid - d * .33, d * .66, d * .66); };
+  x.fillStyle = 'rgba(248,240,226,0.45)'; x.fillRect(60, y, 960, 2); x.fillStyle = team.bar; x.fillRect(60, y - 3, 130, 7); put(crest, 60 + d / 2); if (badge) put(badge, 76 + d * 1.5, CLUB_BACK[slugName(spec.opp)]);
+  const tx = badge ? 102 + d * 2 : 86 + d, room = (story ? 780 : 800) - tx; L(spec.day, { face: '110-500', size: story ? 34 : 30, x: tx, y: capY(mid - (story ? 42 : 38), story ? 34 : 30), fit: room }); L(spec.opp.toUpperCase(), { face: '125-850', size: story ? 40 : 34, x: tx, y: capY(mid + 8, story ? 40 : 34), fit: room });
+  if (story) picIn(x, ham, 806, 1470, 214, 85); else picIn(x, ham, 820, 1208, 200, 79); return c;
+}
+
+/* ---------- the weekend, a band for each team ---------- */
+// spec: { title, dates, sum, games: [{ xi, where, word, by, us, them, name, short, photo }] } (two to four games; photo can be missing)
+async function drawWeekend(spec, story, S = 1) {
+  await loadLetters(); const H = story ? 1920 : 1350, n = spec.games.length, c = canvas(PW * S, H * S), x = c.getContext('2d'), [crest, ham] = await Promise.all([pic('crest'), pic('hamers-white')]), L = (t, o) => text(x, t, { color: CREAM, ...o });
+  x.scale(S, S); x.imageSmoothingQuality = 'high'; x.fillStyle = '#12090c'; x.fillRect(0, 0, PW, H); if (story) { x.drawImage(await pic('dusk-l-three-story'), 0, 0, PW, H); x.fillStyle = 'rgba(18,9,12,.62)'; x.fillRect(0, 0, PW, H); }
+  const y0 = story ? 404 : 142, bh = ((story ? 1444 : 1210) - y0 - 6 * (n - 1)) / n, k = Math.min(1.16, bh / 352), from = 150;
+  for (const [i, g] of spec.games.entries()) {
+    const t = TEAM[g.xi], y = y0 + i * (bh + 6), grey = g.word === 'Lost' || !g.us, foot = (grey ? t.lostFoot : t.foot).join(), cut = from + bh, spot = z => ({ head: 188 * Math.min(1.3, bh / 352) * z, top: from + bh * .063, cx: 856 });
+    // Hamers on his shirt is all there or not there
+    const z = g.photo && [1, 1.08, 1.16, .92, .84, .76].find(v => { const l = placed(g.photo, spot(v)).logo; return !l || l[1] < cut - 10 || l[0] > cut + 8; }) || 1;
+    const b = await dusk('three', t, grey, g.photo ? [{ photo: g.photo, at: spot(z), fade: [1200, 1300], light: g.photo.light }] : [], false, S, [from, bh]); x.drawImage(b.c, 0, y, PW, bh);
+    const d = x.createLinearGradient(0, 0, 760, 0); d.addColorStop(0, `rgba(${foot},.93)`); d.addColorStop(.62, `rgba(${foot},.72)`); d.addColorStop(1, `rgba(${foot},0)`); x.fillStyle = d; x.fillRect(0, y, PW, bh); x.fillStyle = t.bar; x.fillRect(0, y, 14, bh);
+    const o = y + (bh - 352 * k) / 2, at = v => o + v * k, s = Math.max(28, 32 * k), xi = L(g.xi.toUpperCase() + ' XI', { face: '125-850', size: s, x: 60, y: capY(at(30), s) }); L(g.where, { face: '110-500', size: s, x: xi.x + xi.w + 16, y: capY(at(30), s), fit: 640 - xi.w });
+    const w = L(g.word, { script: true, size: (grey ? 142 : 166) * k, x: 58, y: at(g.us ? 186 : 222), color: grey ? '#d3d6da' : CREAM, stroke: 2, fit: 560 }); L(g.by, { face: '125-800', size: s, tight: -.01, x: w.x + w.w + 18, y: at(180), fit: 690 - w.x - w.w }); if (!g.us) continue;
+    const big = 78 * k, wide = textWidth((x.font = `${big}px A125-900`, x), g.us + g.them, big, -.045) + 34, q = Math.min(1, 620 / wide) * big, u = L(g.us, { face: '125-900', size: q, tight: -.045, x: 57, y: capY(at(226), q) }); L(g.them, { face: '125-900', size: q, tight: -.045, x: u.x + u.w + 34, y: capY(at(226), q), color: 'rgba(248,240,226,.62)' });
+    if (g.name) { const p = L(g.name, { face: '110-500', size: s, x: 60, y: capY(at(300), s), fit: 400 }); L(g.short, { face: '125-850', size: s, x: p.x + p.w + 14, y: capY(at(300), s), fit: 690 - p.x - p.w }); }
+  }
+  if (story) { L(spec.title, { face: '125-900', size: 64, tight: -.03, x: 58, y: capY(262, 64), fit: 820 }); L(spec.dates, { face: '110-500', size: 38, x: 60, y: capY(330, 38), fit: 820 }); picIn(x, crest, 907, 254, 113, 120); L(spec.sum, { face: '125-800', size: 42, x: 60, y: capY(1508, 42), fit: 690 }); picIn(x, ham, 806, 1481, 214, 85); return c; }
+  L(spec.title, { face: '125-900', size: 54, tight: -.03, x: 58, y: capY(34, 54), fit: 820 }); L(spec.dates, { face: '110-500', size: 32, x: 60, y: capY(88, 32), fit: 820 }); picIn(x, crest, 924, 20, 98, 104); L(spec.sum, { face: '125-800', size: 36, x: 60, y: capY(1268, 36), fit: 720 }); picIn(x, ham, 820, 1240, 200, 79); return c;
+}
+
+/* ---------- five wickets or more ---------- */
+// spec: { xi, sub, word: 'Five', under: 'wickets', first, last, stats: [[44, 'runs'], ...], line, more, photo }
+async function drawHaul(spec, story, S = 1) {
+  await loadLetters(); const H = story ? 1920 : 1350, team = TEAM[spec.xi], [back, crest, ham] = await Promise.all([pic(story ? 'white-story' : 'white-post'), pic('crest'), pic('hamers-dark')]), c = canvas(PW * S, H * S), x = c.getContext('2d'), L = (t, o) => text(x, t, { color: NAVY, ...o });
+  x.scale(S, S); x.imageSmoothingQuality = 'high'; x.drawImage(back, 0, 0, PW, H); const X = story ? 680 : 650, R = 1020 - X, D = story ? 250 : 0, l = canvas(PW * S, H * S), q = l.getContext('2d', { willReadFrequently: true }); let p = placed(spec.photo, story ? { head: 262, top: 470, cx: 330 } : { head: 222, top: 236, cx: 306 }); const [f0, f1] = story ? fadeAt(p, 1230, 1370) : fadeAt(p, 985, 1100);
+  // broad shoulders and bats: move him over so nothing runs under his name and figures
+  q.scale(S, S); paint(q, spec.photo, p); const ry = Math.round((720 + D) * S), rw = Math.round((PW - X + 16) * S), rh = Math.round((Math.min(980 + D, f1) - 720 - D) * S), rx = Math.round((X - 16) * S), a = rh > 0 ? q.getImageData(rx, ry, rw, rh).data : []; let over = 0;
+  for (let i = 3; i < a.length; i += 4) if (a[i] > 40) over = Math.max(over, ((i - 3) / 4 % rw + 1) / S); if (over) { p = { ...p, x: p.x - Math.min(110, over) }; q.clearRect(0, 0, PW, H); paint(q, spec.photo, p); }
+  q.globalCompositeOperation = 'destination-in'; const g = q.createLinearGradient(0, f0, 0, f1); for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, `rgba(0,0,0,${1 - ease(0, 1, i / 10)})`); q.fillStyle = g; q.fillRect(0, 0, PW, H);
+  if (over > 110) { const e = q.createLinearGradient(X - 90, 0, X - 10, 0); e.addColorStop(0, '#000'); e.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = e; q.fillRect(0, 0, PW, H); } x.drawImage(l, 0, 0, PW, H);
+  if (story) { L(team.name, { face: '125-850', size: 44, x: 60, y: capY(266, 44) }); L(spec.sub, { face: '110-500', size: 39, x: 60, y: capY(321, 39), fit: 820 }); picIn(x, crest, 907, 258, 113, 120); }
+  else { L(team.name, { face: '125-850', size: 36, x: 60, y: cssY(50, 36) }); L(spec.sub, { face: '110-500', size: 34, x: 60, y: cssY(97, 34), fit: 820 }); picIn(x, crest, 932, 52, 91, 96); }
+  L(spec.word, { script: true, size: 330, x: X - 36, y: (/g/.test(spec.word) ? 530 : 592) + D, color: team.ink, fit: R + 30 }); L(spec.under, { face: '125-900', size: 50, tight: -.02, x: X, y: capY(636 + D, 50), color: team.ink, fit: R }); L(spec.first.toUpperCase(), { face: '125-400', size: 42, x: X, y: capY(746 + D, 42), fit: R }); L(spec.last.toUpperCase(), { face: '125-900', size: 66, tight: -.035, x: X - 2, y: capY(788 + D, 66), fit: R + 2 }); x.fillStyle = NAVY; x.fillRect(X, 864 + D, R, 3);
+  spec.stats.forEach(([v, t], i) => { const px = X + [0, 110, 246][i] * R / 370; L(v, { face: '125-900', size: 46, tight: -.03, x: px, y: capY(894 + D, 46), fit: 104 }); L(t, { face: '110-500', size: 30, x: px, y: capY(942 + D, 30), fit: 1020 - px }); });
+  x.fillStyle = NAVY; if (story) { x.fillRect(60, 1414, 960, 4); L(spec.line, { face: '118-800', size: 40, tight: -.01, x: 60, y: capY(1452, 40), fit: 960 }); L(spec.more, { face: '112-500', size: 35, x: 60, y: capY(1518, 35), fit: 690 }); picIn(x, ham, 780, 1487, 240, 95); return c; }
+  x.fillRect(60, 1200, 960, 3); L(spec.line, { face: '122-850', size: 34, tight: -.01, x: 60, y: capY(1238, 34), fit: 735 }); L(spec.more, { face: '116-600', size: 30, x: 60, y: capY(1286, 30), fit: 735 }); picIn(x, ham, 820, 1240, 200, 79); return c;
+}
+
 /* ---------- league tables ---------- */
 // spec: { xi, place: '4TH', rows: [{ pos, name, P, W, L, pts, us }], caption, division, head, word, line, gap }
 const INK = '#46060f', BRICK = '#8d1a28';
@@ -244,7 +299,8 @@ async function drawTable(spec, story, S = 1) {
 // Clubs hung from the bridge by their points
 const CLUB_PIC = { 'sutton-on-hull': 'sutton', 'north-cave-coal-exporters': 'ncce', 'middleton-on-the-wolds': '', 'driffield': 'driffield-town', 'goole': 'goole-town', 'north-dalton': '' };
 const CLUB_BACK = { 'north-ferriby': '#5d0f1f' };
-function clubPic(name) { const k = name.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), f = k in CLUB_PIC ? CLUB_PIC[k] : k; return new Promise(ok => { if (!f) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'crests/' + f + '.webp'; }); }
+const slugName = n => n.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function clubPic(name) { const k = slugName(name), f = k in CLUB_PIC ? CLUB_PIC[k] : k; return new Promise(ok => { if (!f) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'crests/' + f + '.webp'; }); }
 async function drawBridge(spec, story, S = 1) {
   await loadLetters(); const H = story ? 1920 : 1350, [back, crest, ham, ...badges] = await Promise.all([pic(story ? 'bridge-story' : 'bridge-post'), pic('crest'), pic('hamers-white'), ...spec.rows.map(r => r.us ? pic('crest') : clubPic(r.name))]);
   const c = canvas(PW * S, H * S), x = c.getContext('2d'); x.scale(S, S); x.imageSmoothingQuality = 'high'; x.drawImage(back, 0, 0, PW, H); const L = (t, o) => text(x, t, { color: INK, ...o }), rows = spec.rows, n = rows.length;
@@ -254,7 +310,7 @@ async function drawBridge(spec, story, S = 1) {
   ln([[0, y0 + 34], [62, y0 - 44], ...rows.map((r, i) => [X(i), Y(r.pts)]), [1080, Y(rows[n - 1].pts) + 26]], 5); ln([[0, dk], [1080, dk]], 5); ln([[0, dk + 14], [1080, dk + 14]], 5); ln([[48, y0 - 60], [48, dk + 68]], 7); ln([[76, y0 - 60], [76, dk + 68]], 7); [40, 160, 280].forEach(v => ln([[48, y0 + v], [76, y0 + v]], 7));
   rows.forEach((r, i) => ln([[X(i), Y(r.pts)], [X(i), dk]], r.us ? 7 : 2, r.us ? '#c41828' : BRICK));
   rows.forEach((r, i) => {
-    const cx = X(i), cy = Y(r.pts), d = r.us ? big * 1.39 : big, b = badges[i], col = r.us ? '#c41828' : BRICK, k = r.name.toLowerCase().replace(/ /g, '-');
+    const cx = X(i), cy = Y(r.pts), d = r.us ? big * 1.39 : big, b = badges[i], col = r.us ? '#c41828' : BRICK, k = slugName(r.name);
     x.fillStyle = CLUB_BACK[k] || '#fbf8f2'; x.beginPath(); x.arc(cx, cy, d / 2 - 1, 0, 7); x.fill(); x.strokeStyle = col; x.lineWidth = r.us ? 5 : 3; x.beginPath(); x.arc(cx, cy, d / 2 - x.lineWidth / 2, 0, 7); x.stroke();
     if (b) { const q = d * .64; picIn(x, b, cx - q / 2, cy - q / 2, q, q); } else L(r.name.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase(), { face: '100-900', size: d * .3, x: cx, align: 'center', y: cy + d * .1 });
     x.save(); x.translate(cx + 8 + (r.us ? 6 : 3), cy - d / 2 - 10); x.rotate(-72 * Math.PI / 180); L(r.name, { face: r.us ? '118-800' : '106-600', size: r.us ? 33 : 28, x: 0, y: 6, color: r.us ? '#c41828' : INK, fit: story ? 260 : 232 }); x.restore();

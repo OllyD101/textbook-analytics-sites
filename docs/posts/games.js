@@ -11,7 +11,7 @@ const ORD = { '1st': 0, '2nd': 1, '3rd': 2 };
 // A weekend runs Tuesday to Monday, so a bank holiday Monday stays with the days before it
 function weekendOf(date) { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 5) % 7); return d.toISOString().slice(0, 10); }
 function weekends(data) {
-  const by = {}; for (const m of data.matches) (by[weekendOf(m.k8)] = by[weekendOf(m.k8)] || []).push(m);
+  const by = {}; for (const m of [...data.matches, ...(data.abandoned || []).map(a => ({ ...a, off: true }))]) (by[weekendOf(m.k8)] = by[weekendOf(m.k8)] || []).push(m);
   return Object.keys(by).sort().map(k => ({ key: k, games: by[k].sort((a, b) => ORD[a.k33] - ORD[b.k33] || (a.k8 < b.k8 ? -1 : 1)) }));
 }
 function weekendTitle(w) {
@@ -24,11 +24,11 @@ const gameId = m => `${m.k8}|${m.k33}|${m.k22}`;
 const at = m => (m.k13 === 'Away' ? 'at ' : 'v ') + club(m.k22);
 const sub = m => `${at(m)}, ${dayMonth(m.k8)}`;
 const total = (r, w) => r == null ? '' : num(w) === 10 || w == null ? String(r) : `${r}/${w}`;
-// { word: 'Won'|'Lost'|'Tied'|'', by: 'by 5 wickets', line: 'Hessle won by 5 wickets' }
+// { word: 'Won'|'Lost'|'Tied'|'Drawn'|'Off'|'', by: 'by 5 wickets', line: 'Hessle won by 5 wickets' }
 function outcome(m) {
-  const us = num(m.k30), them = num(m.k29), we = num(m.k38), they = num(m.k39), first = m.k4 === 'Bat';
+  if (m.off) return { word: 'Off', by: '', line: 'Match off' }; const us = num(m.k30), them = num(m.k29), we = num(m.k38), they = num(m.k39), first = m.k4 === 'Bat';
   if (us == null || them == null) return { word: '', by: '', line: '' };
-  if (m.k27 === 'D') return us === them ? { word: 'Tied', by: '', line: `Match tied, ${us} each` } : { word: 'Drawn', by: '', line: 'Match drawn' };
+  if (m.k27 === 'D') return us === them ? { word: 'Tied', by: `${us} each`, line: `Match tied, ${us} each` } : { word: 'Drawn', by: '', line: 'Match drawn' };
   const won = m.k27 === 'W', runs = Math.abs(us - them), left = won ? 10 - we : 10 - they, by = (won ? first : !first) ? (runs ? 'by ' + plural(runs, 'run') : '') : (left > 0 && left <= 10 ? 'by ' + plural(left, 'wicket') : '');
   return { word: won ? 'Won' : 'Lost', by, line: `${won ? 'Hessle' : club(m.k22)} won ${by}`.trim() };
 }
@@ -77,6 +77,28 @@ function motmSpec(p, m, design) {
 function resultSpec(m, people) {
   const o = outcome(m);
   return { xi: m.k33, sub: sub(m), word: o.word, by: o.by, opp: club(m.k22), us: total(num(m.k30), m.k38), them: total(num(m.k29), m.k39), people: people.map(p => { const [line, more] = lines(p); return { name: p.name, first: p.first, last: p.last, short: figures(p), line, more }; }) };
+}
+
+/* ---------- a match off ---------- */
+// m.own is one typed in on the page before it's on Play-Cricket.
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function offSpec(m) { return { xi: m.k33, sub: m.k22 ? sub(m) : dayMonth(m.k8), word: 'Match off', line: m.own ? 'Called off' : 'Abandoned', day: `${DAYS[new Date(m.k8 + 'T12:00:00Z').getUTCDay()]} ${dayMonth(m.k8)}`, opp: m.k22 ? club(m.k22) : '' }; }
+
+/* ---------- the weekend ---------- */
+function tally(games) { const o = games.map(g => outcome(g).word); return [['Won', 'won'], ['Lost', 'lost'], ['Tied', 'tied'], ['Drawn', 'drawn'], ['Off', 'off']].map(([w, t]) => { const n = o.filter(x => x === w).length; return n ? `${n} ${t}` : ''; }).filter(Boolean).join(', '); }
+// people: one for each game, or null
+function weekSpec(w, games, people) {
+  return { title: 'THE WEEKEND', dates: weekendTitle(w).replace(/ \d{4}$/, ''), sum: tally(games), games: games.map((m, i) => { const o = outcome(m), p = people[i]; return { xi: m.k33, where: at(m), word: m.off ? 'Match off' : o.word, by: o.by, us: m.off ? '' : total(num(m.k30), m.k38), them: m.off ? '' : total(num(m.k29), m.k39), name: p ? p.name : '', short: p ? figures(p) : '' }; }) };
+}
+
+/* ---------- five wickets or more ---------- */
+const hauls = list => list.filter(p => p.wickets >= 5);
+const COUNT = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+function haulSpec(data, m, p) {
+  const mine = data.bowling.filter(b => b.k7 === p.name), n = mine.filter(b => num(b.k37) >= 5 && (b.k8 < m.k8 || b.k8 === m.k8 && b.k33 === m.k33)).length, name = small(p.wickets);
+  // scorecards from before 2017 are patchy, so nobody from back then is told it's his first, or his tenth
+  const old = [...mine, ...data.batting.filter(b => b.k5 === p.name)].some(b => b.k8 < '2017'), nth = COUNT[n] || `${n}${['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th'}`;
+  return { xi: m.k33, sub: sub(m), word: name[0].toUpperCase() + name.slice(1), under: 'wickets', first: p.first, last: p.last, stats: [[p.conceded, p.conceded === 1 ? 'run' : 'runs'], [p.overs, 'overs'], [p.maidens, p.maidens === 1 ? 'maiden' : 'maidens']], line: `${ballWords(p)} from ${plural(p.overs, 'over')}`, more: old ? outcome(m).line : `His ${nth} five-wicket haul for Hessle` };
 }
 
 /* ---------- milestones ---------- */
