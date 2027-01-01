@@ -44,6 +44,11 @@ It's built in two parts so a first visit is quick: `docs/index.html` has what Ho
 
 Fantasy (`docs/fantasy.html`) and Cards (`docs/cards.html`) are separate pages, edited directly.
 
+The post maker (`docs/posts.html`, not linked from anywhere) is the same. It makes the club's result and Man of the Match posts for one person,
+chosen in `fantasy/post_maker.sql`. `docs/posts/games.js` turns the match data into words, `draw.js` paints the picture, `photos.js` has the
+private photo store and gets a new photo ready, `app.js` has the screens. Never put a player's cut-out in this project: they live in that store.
+`tests/frontend/test_post_maker.py` and `tests/test_post_maker_rules.py` check it.
+
 ## How search works
 
 No AI: fixed rules in the browser. `qxRead` turns the words into a list of parts (who, when, where, what to count); `qxAnswer` tries each
