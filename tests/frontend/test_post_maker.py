@@ -1,0 +1,152 @@
+"""The post maker (docs/posts.html): only the right person gets in, and a post says what the scorecard says.
+Supabase is played by the test. The photos are drawn here too: no real player's photo belongs in this project.
+
+    python3 -m pytest tests/frontend/test_post_maker.py -q
+"""
+import base64
+import io
+import json
+import pathlib
+import re
+import time
+
+import pytest
+from PIL import Image, ImageDraw
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SUPA = "https://jsnjgqhkicsyjvwvazah.supabase.co"
+ME = {"id": "11111111-1111-1111-1111-111111111111", "aud": "authenticated", "role": "authenticated", "email": "me@example.com", "app_metadata": {}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"}
+META = {"w": 700, "h": 1200, "top": 4, "head": 230, "cx": 350, "solid": 1200}
+CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*", "access-control-expose-headers": "*"}
+
+
+def figure(background=None):
+    im = Image.new("RGBA", (700, 1200), background or (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((60, 380, 640, 1300), 120, fill=(214, 214, 210, 255)); d.rectangle((295, 270, 405, 420), fill=(190, 150, 125, 255)); d.ellipse((235, 4, 465, 312), fill=(200, 160, 135, 255))
+    b = io.BytesIO(); im.save(b, "PNG"); return b.getvalue()
+
+
+def jwt():
+    part = lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip("=")
+    return ".".join([part({"alg": "HS256", "typ": "JWT"}), part({"sub": ME["id"], "exp": int(time.time()) + 10 ** 8, "role": "authenticated"}), "x"])
+
+
+def open_maker(browser, site_url, allowed=True, names=(), width=390, height=844, signed_in=True):
+    c = browser.new_context(viewport={"width": width, "height": height}, accept_downloads=True); calls, rows = [], [{"name": n, "file": re.sub("[^a-z]+", "-", n.lower()) + ".png", "meta": dict(META), "updated_at": "2026-12-01T00:00:00Z"} for n in names]
+
+    def supabase(r):
+        u, m = r.request.url, r.request.method; calls.append((m, u.replace(SUPA, "").split("?")[0]))
+        send = lambda body, status=200: r.fulfill(status=status, headers={**CORS, "content-type": "application/json"}, body=json.dumps(body))
+        if m == "OPTIONS": return r.fulfill(status=200, headers=CORS)
+        if "/auth/v1/token" in u:
+            if r.request.post_data_json.get("password") != "right": return send({"error": "invalid_grant", "error_description": "Invalid login credentials"}, 400)
+            return send({"access_token": jwt(), "refresh_token": "r", "token_type": "bearer", "expires_in": 10 ** 8, "expires_at": int(time.time()) + 10 ** 8, "user": ME})
+        if "/auth/v1/" in u: return send(ME)
+        if "/rpc/post_maker_ok" in u: return send(allowed)
+        if "/rest/v1/post_photos" in u:
+            if m == "GET": return send(rows if allowed else [])
+            if m == "DELETE": rows[:] = [x for x in rows if x["name"] not in re.sub(r"%20|\+", " ", u)]; return send([], 200)
+            new = r.request.post_data_json; rows[:] = [x for x in rows if x["name"] != new["name"]] + [new]; return send([], 201)
+        if "/storage/v1/object/" in u:
+            if m == "GET": return r.fulfill(status=200, headers={**CORS, "content-type": "image/png"}, body=figure())
+            return send({"Key": "x", "path": "x", "Id": "x"})
+        return send({}, 404)
+    c.route("**/*", lambda r: supabase(r) if r.request.url.startswith(SUPA) else r.continue_() if r.request.url.startswith((site_url, "blob:", "data:")) else r.abort())
+    p = c.new_page(); errs = []; p.on("pageerror", lambda e: errs.append(str(e))); p.on("console", lambda m: errs.append(m.text) if "Content Security" in m.text else None)
+    p.goto(site_url + "/posts.html"); p.wait_for_selector("input[type=email]")
+    if signed_in:
+        p.fill("input[type=email]", ME["email"]); p.fill("input[type=password]", "right"); p.click("form .big")
+    return p, calls, errs, rows
+
+
+def everyone(p): return p.evaluate("[...new Set(S.data.batting.filter(b => b.k8 >= '2026').map(b => b.k5))]")
+
+
+NAMES = ["Jonny Leighton", "Adnan Khan", "James Adams", "Tariq Mehmood", "Ethan Chappell"]
+
+
+def to_week(p, title):
+    p.wait_for_selector(".games"); p.evaluate("t => { S.week = S.weeks.findIndex(w => weekendTitle(w) === t); step(0); }", title); p.wait_for_selector(f".week b:text-is('{title}')")
+
+
+def test_nothing_but_a_sign_in_without_an_account(browser, site_url):
+    p, calls, errs, _ = open_maker(browser, site_url, signed_in=False)
+    assert p.locator(".games, .game, #photosBtn:visible").count() == 0 and not [c for c in calls if "post_photos" in c[1] or "storage" in c[1]]
+    p.fill("input[type=email]", "me@example.com"); p.fill("input[type=password]", "wrong"); p.click("form .big")
+    p.wait_for_selector("[role=alert]:text('match an account')"); assert p.locator(".games").count() == 0 and errs == []
+
+
+def test_another_account_is_turned_away_before_any_photo_is_asked_for(browser, site_url):
+    p, calls, errs, _ = open_maker(browser, site_url, allowed=False, names=NAMES)
+    p.wait_for_selector("h1:text('This page is private')")
+    assert not [c for c in calls if "post_photos" in c[1] or "storage" in c[1]] and p.locator("#photosBtn:visible, .game").count() == 0 and errs == []
+
+
+def test_the_page_is_unlisted():
+    page = (ROOT / "docs/posts.html").read_text()
+    assert 'name="robots" content="noindex, nofollow"' in page and "'unsafe-inline'" not in re.search(r"script-src[^;]*", page)[0]
+    for f in [*(ROOT / "frontend/src").glob("*"), ROOT / "docs/fantasy.html", ROOT / "docs/cards.html", ROOT / "docs/privacy.html"]:
+        assert "posts.html" not in f.read_text(encoding="utf-8"), f
+
+
+def test_no_player_photos_in_the_project():
+    for f in (ROOT / "docs/posts/img").iterdir(): assert re.match(r"(dusk-[rbgl]-(one|two|three)|white)-(post|story)\.webp$|hamers-(dark|white)\.webp$|crest\.webp$", f.name), f
+
+
+def test_the_weekend_and_a_result(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); to_week(p, "22 and 23 August 2026")
+    first, second = p.locator(".game").nth(0), p.locator(".game").nth(1)
+    assert "1st XI v Brandesburton" in first.inner_text() and "Won by 5 wickets" in first.inner_text() and "Won by 44 runs" in second.inner_text()
+    assert "Add a photo of Aamir" in second.inner_text()           # the Man of the Match has none yet
+    p.locator('.thumb canvas').nth(2).wait_for()
+    first.locator(".thumb").first.click(); p.wait_for_selector(".paper:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled")
+    assert p.locator(".row b").all_inner_texts() == ["Jonny Leighton", "Adnan Khan"]
+    assert p.locator(".field input").evaluate_all("a => a.map(i => i.value)") == ["5 for 44", "85 not out", "by 5 wickets", "v Brandesburton, 22 August"]
+    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    assert got.value.suggested_filename == "hessle-1st-brandesburton-2026-08-22-result.png" and Image.open(got.value.path()).size == (1080, 1350)
+    p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled")
+    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    assert Image.open(got.value.path()).size == (1080, 1920)
+    p.go_back(); p.wait_for_selector(".games"); assert errs == []
+
+
+def test_wording_can_be_changed_and_put_back(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); to_week(p, "22 and 23 August 2026"); p.locator(".thumb").first.click(); p.wait_for_selector(".paper:not(.busy) canvas")
+    before = p.evaluate("document.querySelector('.paper canvas').toDataURL()"); p.locator(".field input").nth(2).fill("<b>by 5</b> wickets, DLS"); p.wait_for_selector(".paper.busy"); p.wait_for_selector(".paper:not(.busy) canvas")
+    assert p.evaluate("document.querySelector('.paper canvas').toDataURL()") != before and p.evaluate("spec(draft(S.post)).by") == "<b>by 5</b> wickets, DLS"
+    p.click("button:text-is('One')"); assert p.locator(".row b").count() == 1; p.click("button:has-text('Put the wording back')")
+    assert p.evaluate("spec(draft(S.post)).by") == "by 5 wickets" and errs == []
+
+
+def test_man_of_the_match_fits_what_he_did(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); to_week(p, "22 and 23 August 2026"); p.locator(".game").first.locator(".thumb").nth(1).click(); p.wait_for_selector(".paper:not(.busy) canvas")
+    d = p.locator(".designs button"); assert [d.nth(i).is_enabled() for i in range(4)] == [True, True, False, False] and d.first.get_attribute("aria-pressed") == "true"
+    assert p.locator(".field input").evaluate_all("a => a.map(i => i.value)") == ["5 for 44", "Hessle won by 5 wickets", "The red lines are his wickets"]
+    p.click(".row .pill"); p.locator("dialog .pick", has_text="Adnan Khan").click(); p.wait_for_selector(".row b:text('Adnan Khan')")
+    assert p.locator(".designs [aria-pressed=true]").inner_text().startswith(("Sixes", "Ring")) and p.evaluate("spec(draft(S.post)).notOut") is True and errs == []
+
+
+def test_adding_a_photo(browser, site_url, tmp_path):
+    p, calls, errs, rows = open_maker(browser, site_url, names=NAMES); to_week(p, "22 and 23 August 2026"); p.click("button:has-text('Add a photo of Aamir')")
+    solid, cut = tmp_path / "a.png", tmp_path / "b.png"; solid.write_bytes(figure((90, 140, 90, 255))); cut.write_bytes(figure())
+    p.set_input_files("dialog input[type=file]", str(solid)); p.wait_for_selector("dialog .note:text('still has its background')"); assert not [c for c in calls if c[0] == "POST" and "storage" in c[1]]
+    p.set_input_files("dialog input[type=file]", str(cut)); p.click("dialog button:text-is('Save photo')"); p.wait_for_selector("#said :text('photo is saved')")
+    new = next(r for r in rows if r["name"] == "Aamir Farooq"); assert new["file"].startswith("aamir-farooq.") and abs(new["meta"]["head"] - 230) < 25 and abs(new["meta"]["cx"] - 290) < 12
+    p.locator('.thumb canvas').nth(3).wait_for(); assert errs == []
+
+
+def test_every_game_makes_a_sensible_post(browser, site_url):
+    """Every game since 2019: nothing breaks, no gaps or code words in the writing, and the figures are the scorecard's."""
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); p.wait_for_selector(".games")
+    bad = p.evaluate("""() => { const bad = []; for (const m of S.data.matches) { const all = performers(S.data, m), o = outcome(m), t = JSON.stringify(resultSpec(m, all.slice(0, 3))) + o.line;
+      if (/undefined|null|NaN|by 0 |-\\d/.test(t)) bad.push([gameId(m), t]);
+      for (const p of all) for (const d of motmDesigns(p, m)) { const s = JSON.stringify(motmSpec(p, m, d)); if (/undefined|null|NaN/.test(s)) bad.push([gameId(m), p.name, s]); if (d !== 'ring' && d !== 'rays' && p.wickets > m.k39) bad.push('more wickets than fell'); } } return bad.slice(0, 5); }""")
+    assert bad == [] and errs == []
+
+
+@pytest.mark.parametrize("width", [320, 390, 1280])
+def test_fits_and_reads(browser, site_url, width):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES, width=width); to_week(p, "22 and 23 August 2026")
+    look = """() => { const w = document.documentElement, out = []; if (w.scrollWidth > innerWidth) out.push('wide ' + w.scrollWidth); for (const e of document.querySelectorAll('main *, dialog[open] *')) { const r = e.getBoundingClientRect(); if (!r.width) continue; if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12) out.push('small ' + e.textContent); if (/BUTTON|INPUT/.test(e.tagName) && Math.min(r.width, r.height) < 22) out.push('tiny ' + e.outerHTML.slice(0, 80)); } return out; }"""
+    assert p.evaluate(look) == []; p.locator(".thumb").first.click(); p.wait_for_selector(".paper:not(.busy) canvas"); assert p.evaluate(look) == []
+    p.click("#photosBtn"); p.wait_for_selector("h1:text-is('Photos')"); assert p.evaluate(look) == []; p.locator("button:text-is('Change')").first.click(); p.wait_for_selector("dialog button:text-is('Save photo')"); assert p.evaluate(look) == [] and errs == []

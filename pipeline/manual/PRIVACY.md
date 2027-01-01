@@ -27,6 +27,8 @@ Requests come to textbookanalytics@outlook.co.uk (on the privacy page) or throug
 - Photos are listed in `docs/players/index.json` (name -> file) and kept in `docs/players/`.
 - To take one down, delete its line in `index.json` **and** the image file in `docs/players/`. The file is public
   for as long as it's there, even when nothing links to it.
+- The post maker keeps its own photos in a private store. Open it, then **Photos > Change > Delete this photo**, and delete the
+  file from `post-photos/` in the private `hessle-backups` project, with its line in `photos.json`.
 
 ## Fantasy and cards accounts
 
