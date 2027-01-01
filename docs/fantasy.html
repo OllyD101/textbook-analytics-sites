@@ -794,6 +794,7 @@ const DemoAPI = {
       return { user_id: m.user_id, team_name: m.team_name, manager_name: m.manager_name, total: sc.reduce((t, s) => t + s.points, 0), last_week: (sc.find(s => s.gw === last) || {}).points || 0 }; });
     rows.sort((a, b) => b.total - a.total); rows.forEach((r, i) => r.position = i && rows[i - 1].total === r.total ? rows[i - 1].position : i + 1); return rows;
   },
+  async postMaker() { return false; },
   async isAdmin() { return true; },   // in the demo you can try the admin page on the pretend managers
   async adminOverview() {
     const ng = nextGw(), now = this.now(), sg = scoredGws(now);
@@ -874,6 +875,7 @@ const LiveAPI = {
   async allScores() { return this.all('fantasy_gw_scores', 'user_id,gw,points', 'gw'); },
   async pickStats() { const rows = await this.all('fantasy_pick_stats', 'player,picked_pct,captain_pct,managers,gw', 'player'); const out = {}; for (const r of rows) out[r.player] = { picked_pct: Number(r.picked_pct), captain_pct: Number(r.captain_pct) }; return { gw: rows[0] ? rows[0].gw : null, managers: rows[0] ? rows[0].managers : 0, rows: out }; },
   async standings() { const { data, error } = await this.sb.from('fantasy_standings').select('*').order('position'); if (error) throw error; return data; },
+  async postMaker() { const { data } = await this.sb.rpc('post_maker_ok'); return data === true; },   // the one person posts.html opens for (fantasy/post_maker.sql)
   async isAdmin() { const { data } = await this.sb.from('fantasy_admins').select('user_id').eq('user_id', S.session.id).maybeSingle(); return !!data; },
   async adminOverview() { const { data, error } = await this.sb.rpc('fantasy_admin_overview'); if (error) throw new Error(friendly(error.message)); return data; },
   async adminEntries(user_id) { const { data, error } = await this.sb.from('fantasy_entries').select('*').eq('user_id', user_id).order('gw'); if (error) throw new Error(dbProblem(error)); return data; },
@@ -1417,6 +1419,10 @@ function moreMenu() {
     ${item('awards', 'Awards')}${item('rules', 'How to play')}${S.isAdmin ? item('admin', 'Admin') : ''}
     <a class="moreitem" href="index.html">Stats dashboard</a>${LIVE && S.session ? '<button class="moreitem" onclick="closeModal();signOut()">Sign out</button><button class="moreitem" onclick="closeModal();deleteAccount()">Delete my account</button>' : ''}<a class="moreitem" href="privacy.html">Privacy</a>`;
   document.getElementById('modal').classList.add('open');
+  // Last on the list, so nothing moves under a thumb when the answer comes. Nobody else is told it's there.
+  const who = S.session && S.session.id; if (!who) return;
+  if (!S.postMaker || S.postMaker.who !== who) S.postMaker = { who, ok: API.postMaker().catch(() => false) };
+  S.postMaker.ok.then(ok => { if (ok && S.session && S.session.id === who && mb.querySelector('.moreitem') && !mb.querySelector('[href="posts.html"]')) mb.insertAdjacentHTML('beforeend', '<a class="moreitem" href="posts.html">Post maker</a>'); });
 }
 function moveSub(i, dir) { const b = S.draft.bench, j = i + dir; if (j < 0 || j >= b.length) return; [b[i], b[j]] = [b[j], b[i]]; teamView(); }
 function startSwap(name) { S.swap = S.swap === name ? null : name; teamView(); }
