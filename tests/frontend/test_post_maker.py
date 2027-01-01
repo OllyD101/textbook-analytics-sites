@@ -14,6 +14,8 @@ import zlib
 
 import pytest
 
+from conftest import data_file
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SUPA = "https://jsnjgqhkicsyjvwvazah.supabase.co"
 ME = {"id": "11111111-1111-1111-1111-111111111111", "aud": "authenticated", "role": "authenticated", "email": "me@example.com", "app_metadata": {}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"}
@@ -120,7 +122,7 @@ def test_fantasy_shows_the_button_to_one_person(browser, site_url, allowed):
 
 
 def test_no_player_photos_in_the_project():
-    for f in (ROOT / "docs/posts/img").iterdir(): assert re.match(r"(dusk-[rbgl]-(one|two|three)|white)-(post|story)\.webp$|hamers-(dark|white)\.webp$|crest\.webp$", f.name), f
+    for f in (ROOT / "docs/posts/img").iterdir(): assert re.match(r"(dusk-[rbgl]-(one|two|three)|white|table|bridge)-(post|story)\.webp$|table-letters\.webp$|wall-[rbg]\.webp$|hamers-(dark|white)\.webp$|crest\.webp$", f.name), f
 
 
 def test_the_weekend_and_a_result(browser, site_url):
@@ -163,6 +165,49 @@ def test_adding_a_photo(browser, site_url, tmp_path):
     p.set_input_files("dialog input[type=file]", str(cut)); p.click("dialog button:text-is('Save photo')"); p.wait_for_selector("#said :text('photo is saved')")
     new = next(r for r in rows if r["name"] == "Aamir Farooq"); assert new["file"].startswith("aamir-farooq.") and abs(new["meta"]["head"] - 230) < 25 and abs(new["meta"]["cx"] - 290) < 12
     p.locator('.thumb canvas').nth(3).wait_for(); assert errs == []
+
+
+def test_milestones(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=["Jason Kemp", "Adnan Khan"]); to_week(p, "15 and 16 August 2026"); box = p.locator(".game", has_text="Milestones")
+    assert "Adnan Khan, 50 games" in box.inner_text() and "Jason Kemp, 1,000 runs" in box.inner_text() and "Add a photo of Harvey" in box.inner_text()
+    box.locator(".thumb", has_text="Jason Kemp").click(); p.wait_for_selector(".paper:not(.busy) canvas")
+    assert p.locator(".field input").evaluate_all("a => a.map(i => i.value)") == ["1,000", "RUNS", "Reached with 103 not out v Kirkella, 16 August"]
+    p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled")
+    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    assert got.value.suggested_filename == "hessle-jason-kemp-1000-runs-story.png" and png_size(got.value.path()) == (1080, 1920) and errs == []
+
+
+def test_milestones_count_like_the_site(browser, site_url):
+    """Games, runs, wickets and catches are the ones on the players' own pages."""
+    from conftest import open_site
+    p, _, errs, _ = open_maker(browser, site_url); p.wait_for_selector(".games"); ours = p.evaluate("S.miles.now")
+    q, _ = open_site(browser, site_url)
+    games = q.evaluate("() => { const g = gamesByPlayer(), o = {}; for (const n in g) o[n] = Object.keys(g[n]).length; return o; }")
+    sums = q.evaluate("""() => { const o = {}, add = (n, k, v) => { if (!n || typeof v !== 'number') return; (o[n] = o[n] || { runs: 0, wickets: 0, catches: 0 })[k] += v; };
+      CRICKET_DATA.batting.forEach(r => add(r.Batter, 'runs', r.Runs)); CRICKET_DATA.bowling.forEach(r => add(r.Bowler, 'wickets', r.Wickets)); getSqFieldingRows().forEach(r => { if (/^caught$/i.test(r.Dismissal)) add(r.Fielder, 'catches', 1); }); return o; }""")
+    assert len(games) > 200 and {n: t["games"] for n, t in ours.items()} == games
+    for n, t in sums.items():
+        if n in ours: assert {k: ours[n][k] for k in t} == t, n
+    assert errs == []
+
+
+def test_league_tables(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); to_week(p, "12 and 13 September 2026"); box = p.locator(".game", has_text="League tables")
+    assert "How 2026 finished." in box.inner_text() and box.locator(".thumb").count() == 3; box.locator(".thumb").first.click(); p.wait_for_selector(".paper:not(.busy) canvas")
+    table = json.loads(data_file("league.json").read_text())["history"]["2026"]["1st"]["rows"]; us = next(r for r in table if r["isHessle"])
+    assert p.evaluate("spec(draft(S.post)).rows.map(r => [r.pos, r.P, r.W, r.L, r.pts])") == [[r["pos"], r["P"], r["W"], r["L"], r["pts"]] for r in table]
+    assert p.locator(".field input").input_value() == "Division 1 Holderness, final table"; p.click("button:text-is('Bridge')"); p.wait_for_selector(".paper:not(.busy) canvas")
+    assert p.locator(".field input").evaluate_all("a => a.map(i => i.value)") == ["FINISHED", "FOURTH", f"{us['pts']} points.", "Four behind Driffield Town, eight behind Beverley Town."]
+    p.go_back(); to_week(p, "22 and 23 August 2026"); assert p.locator(".game", has_text="League tables").count() == 0 and errs == []   # that weekend's table isn't kept
+
+
+def test_a_table_in_the_middle_of_a_season(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url); p.wait_for_selector(".games")
+    got = p.evaluate("""() => { const row = (pos, short, P, pts, rem, isHessle) => ({ pos, short, P, W: 1, L: 1, pts, rem, isHessle }), lg = us => ({ history: { 2027: { '1st': { division_name: 'Division 1', rows: us } } } });
+      const go = rows => tableSpec(leagueTable(lg(rows), '2027', '1st'));
+      const mid = go([row(1, 'A CC', 1, 20, 5), row(2, 'Hessle', 1, 12, 5, true), row(3, 'B CC', 1, 12, 5)]), top = go([row(1, 'Hessle', 6, 60, 5, true), row(2, 'Sutton', 6, 60, 5)]), tied = go([row(1, 'A CC', 6, 60, 0), row(2, 'B CC', 6, 60, 0), row(3, 'Hessle', 6, 54, 0, true)]);
+      return [mid.head, mid.caption, mid.gap, top.gap, top.word, tied.gap, leagueTable(lg([row(1, 'Hessle', 0, 0, 22, true)]), '2027', '1st')]; }""")
+    assert got == ["AFTER 1 GAME", "Division 1, after 1 game", "Eight behind A.", "Level with Sutton-on-Hull.", "FIRST", "Six behind B and A.", None] and errs == []
 
 
 def test_every_game_makes_a_sensible_post(browser, site_url):

@@ -3,7 +3,7 @@
 // batting: k5 who, k9 how out, k28 runs, k3 balls, k1 fours, k2 sixes   bowling: k7 who, k23 overs, k17 maidens, k28 runs, k37 wickets
 const num = v => v === '-' || v == null || v === '' || isNaN(v) ? null : Number(v);
 const FULL_NAME = { 'Sutton': 'Sutton-on-Hull', 'South Cave & Brantingham': 'South Cave' };
-const club = n => { const s = String(n).replace(/ C\.?C\.?$/i, '').trim(); return FULL_NAME[s] || s; };
+const club = n => { const s = String(n).replace(/ C\.?C\.?$/i, '').replace(/ ?, .*$/, '').trim(); return FULL_NAME[s] || s; };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const dayMonth = d => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]}`;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
@@ -77,4 +77,53 @@ function motmSpec(p, m, design) {
 function resultSpec(m, people) {
   const o = outcome(m);
   return { xi: m.k33, sub: sub(m), word: o.word, by: o.by, opp: club(m.k22), us: total(num(m.k30), m.k38), them: total(num(m.k29), m.k39), people: people.map(p => { const [line, more] = lines(p); return { name: p.name, first: p.first, last: p.last, short: figures(p), line, more }; }) };
+}
+
+/* ---------- milestones ---------- */
+// Games are counted as on the rest of the site: anywhere on the scorecard, or on the team sheet of an abandoned or old game.
+const MILE = { games: { step: 50, one: 'GAMES', near: 1 }, runs: { step: 1000, one: 'RUNS', near: 50 }, wickets: { step: 50, one: 'WICKETS', near: 3 }, catches: { step: 50, one: 'CATCHES', near: 2 } };
+const commas = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+// { hit: [{ name, kind, n, date, xi, opp, away, runs, notOut }], now: { name: { games, runs, wickets, catches, last } } }, oldest first
+function milestones(data) {
+  const P = {}, add = (name, r, fn) => { if (!name || name === 'Unsure' || !r.k8 || !r.k33) return; const g = (P[name] = P[name] || {}), k = r.k8 + '|' + (ORD[r.k33] || 0), e = g[k] = g[k] || { date: r.k8, xi: r.k33, opp: r.k22, away: r.k13 === 'Away', games: 1, runs: 0, wickets: 0, catches: 0 }; if (fn) fn(e); };
+  for (const b of data.batting) add(b.k5, b, e => { const r = num(b.k28); if (r != null) { e.runs += r; e.bat = r; e.notOut = /not out/i.test(b.k9); } });
+  for (const b of data.bowling) add(b.k7, b, e => { e.wickets += num(b.k37) || 0; });
+  for (const f of data.fielding || []) add(f.k12, f, e => { if (/^caught$/i.test(f.k9)) e.catches++; });
+  for (const f of data.keeping || []) add(f.k15, f, e => { if (/^caught$/i.test(f.k9)) e.catches++; });
+  for (const a of data.appearances || []) add(a.Player, a);
+  const hit = [], now = {};
+  for (const name of Object.keys(P)) {
+    const t = { games: 0, runs: 0, wickets: 0, catches: 0, last: '' };
+    for (const k of Object.keys(P[name]).sort()) { const e = P[name][k]; for (const kind of Object.keys(MILE)) { const was = t[kind], s = MILE[kind].step; t[kind] += e[kind]; if (Math.floor(t[kind] / s) > Math.floor(was / s)) hit.push({ name, kind, n: Math.floor(t[kind] / s) * s, date: e.date, xi: e.xi, opp: e.opp, away: e.away, bat: e.bat, notOut: e.notOut }); } t.last = e.date; }
+    now[name] = t;
+  }
+  return { hit: hit.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : ORD[a.xi] - ORD[b.xi]), now };
+}
+// Who could reach one next game, of everyone who played this season or last
+function nearly(now, latest) {
+  const since = String(+latest.slice(0, 4) - (+latest.slice(5, 7) < 4 ? 1 : 0)), out = [];
+  for (const [name, t] of Object.entries(now)) if (t.last >= since) for (const kind of Object.keys(MILE)) { const s = MILE[kind].step, n = Math.floor(t[kind] / s) * s + s, left = n - t[kind]; if (left <= MILE[kind].near) out.push({ name, kind, n, left }); }
+  return out.sort((a, b) => a.left / MILE[a.kind].near - b.left / MILE[b.kind].near || b.n - a.n);
+}
+const mileId = e => `${e.name}|${e.kind}|${e.n}`;
+function mileSpec(e) {
+  const where = `${e.away ? 'at' : 'v'} ${club(e.opp)}, ${dayMonth(e.date)}`, [first, ...rest] = e.name.split(' ');
+  return { xi: e.xi, big: commas(e.n), word: MILE[e.kind].one, first, last: rest.join(' ') || first, line: e.kind === 'runs' && e.bat >= 50 ? `Reached with ${e.bat}${e.notOut ? ' not out' : ''} ${where}` : `Reached ${where}` };
+}
+
+/* ---------- league tables ---------- */
+const PLACE = ['', 'FIRST', 'SECOND', 'THIRD', 'FOURTH', 'FIFTH', 'SIXTH', 'SEVENTH', 'EIGHTH', 'NINTH', 'TENTH', 'ELEVENTH', 'TWELFTH', 'THIRTEENTH', 'FOURTEENTH', 'FIFTEENTH', 'SIXTEENTH', 'SEVENTEENTH', 'EIGHTEENTH', 'NINETEENTH', 'TWENTIETH'];
+const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'TH' : ['TH', 'ST', 'ND', 'RD'][n % 10] || 'TH');
+const small = n => ['nought', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] || String(n);
+// The table for an XI in a season, or null: none kept, none started, or from before the points were kept properly
+function leagueTable(league, year, xi) {
+  const t = ((league.history || {})[year] || {})[xi], us = t && t.rows.find(r => r.isHessle); if (!us || !(us.P > 0) || +year < 2022) return null;
+  return { year, xi, rows: t.rows, us, division: t.division_name, done: t.rows.every(r => !r.rem) };
+}
+// Twelve clubs at most, with Hessle among them
+function tableWindow(rows) { if (rows.length <= 13) return rows; const i = rows.findIndex(r => r.isHessle), from = Math.max(0, Math.min(rows.length - 12, i - 6)); return rows.slice(from, from + 12); }
+function tableSpec(t) {
+  const u = t.us, cap = s => s[0].toUpperCase() + s.slice(1), at = r => u.pts === r.pts ? `level with ${club(r.short)}` : `${small(r.pts - u.pts)} behind ${club(r.short)}`, above = t.rows.filter(r => r.pos < u.pos).slice(-2).reverse(), under = t.rows.find(r => r.pos === u.pos + 1);
+  const gap = above.length === 2 && above[0].pts === above[1].pts ? `${at(above[0])} and ${club(above[1].short)}` : above.length ? above.map(at).join(', ') : under ? (u.pts === under.pts ? `level with ${club(under.short)}` : `${small(u.pts - under.pts)} clear of ${club(under.short)}`) : '', when = t.done ? 'final table' : `after ${plural(u.P, 'game')}`;
+  return { xi: t.xi, pos: u.pos, place: nth(u.pos), rows: tableWindow(t.rows).map(r => ({ pos: r.pos, name: club(r.short), P: r.P, W: r.W, L: r.L, pts: r.pts, us: r.isHessle })), caption: `${t.division.replace(/^Y&DSCL /, '')}, ${when}`, division: t.division.replace(/^Y&DSCL /, ''), head: t.done ? 'FINISHED' : `AFTER ${plural(u.P, 'GAME')}`.replace('GAMEs', 'GAMES'), word: PLACE[u.pos] || nth(u.pos), line: `${plural(u.pts, 'point')}.`, gap: gap && cap(gap) + '.' };
 }

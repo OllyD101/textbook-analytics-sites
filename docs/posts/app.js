@@ -9,7 +9,7 @@ function h(tag, a, ...kids) {
 const ICONS = { left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>', share: '<path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/>', save: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>', camera: '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.4"/>', bridge: '<path d="M1 18h22M12 3v18M1 14C7 12 10 8 12 4c2 4 5 8 11 10M6 12v6M18 12v6"/>', dots: '<circle cx="12" cy="13" r="3"/><g fill="currentColor" stroke="none"><circle cx="3.5" cy="15" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="10" cy="3.8" r="2"/><circle cx="15" cy="4" r="2"/><circle cx="19.5" cy="8.5" r="2"/><circle cx="20.5" cy="15" r="1.4"/></g>', ring: '<circle cx="12" cy="12" r="9" stroke-dasharray="1.6 1.9" stroke-width="3.4"/>', rays: '<path d="M12 17L3 13M12 17L6 6M12 17V4M12 17l6-11M12 17l9-4"/>' };
 function icon(n, size = 18) { const s = h('span', { 'aria-hidden': 'true', style: 'display:inline-flex' }); s.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`; return s; }
 const COLOURS = { '1st': '#c8202f', '2nd': '#3d7fe0', '3rd': '#2fa35a' }, DESIGN = { bridge: 'Bridge', dots: 'Dots', ring: 'Ring', rays: 'Sixes' };
-const S = { data: null, weeks: [], week: 0, screen: 'home', post: null, drafts: {}, thumbs: {} };
+const S = { data: null, league: {}, miles: null, weeks: [], week: 0, screen: 'home', post: null, drafts: {}, thumbs: {} };
 let saidTimer; function say(t) { clearTimeout(saidTimer); $('said').replaceChildren(h('p', {}, t)); saidTimer = setTimeout(() => $('said').replaceChildren(), 4000); }
 const nice = e => e && e.background ? 'This photo still has its background.' : /picture didn|photo couldn/i.test(e && e.message || '') ? e.message : plain(e);
 const show = (...kids) => { main.replaceChildren(...kids.flat(9).filter(Boolean)); };
@@ -22,8 +22,8 @@ async function start() {
     Store.open(); const user = await Store.who(); if (!user) return signIn();
     if (!await Store.allowed()) return notYou(user.email);
     show(h('p', { class: 'wait' }, 'Getting the scorecards…'));
-    const [d] = await Promise.all([fetch('data.json').then(r => { if (!r.ok) throw new Error('fetch'); return r.json(); }), Store.load()]);
-    S.data = d; S.weeks = weekends(d); S.week = S.weeks.length - 1; $('photosBtn').hidden = false;
+    const get = f => fetch(f).then(r => { if (!r.ok) throw new Error('fetch'); return r.json(); }), [d, lg] = await Promise.all([get('data.json'), get('league.json').catch(() => ({})), Store.load()]);
+    S.data = d; S.league = lg; S.miles = milestones(d); S.weeks = weekends(d); S.week = S.weeks.length - 1; $('photosBtn').hidden = false;
     history.replaceState({ screen: 'home', post: null, week: S.week }, ''); draw();
   } catch (e) { show(h('section', { class: 'card signin' }, h('h1', {}, 'That didn\u2019t work'), h('p', { class: 'soft', style: 'margin:6px 0 0' }, nice(e)), h('button', { type: 'button', class: 'big', onclick: start }, 'Try again'))); }
 }
@@ -37,23 +37,29 @@ function draw() { ({ home, edit, photos })[S.screen](); document.title = { home:
 
 /* ---------- a post: what it says by default, and anything changed on it ---------- */
 const findGame = id => S.data.matches.find(m => gameId(m) === id);
-function draft(id) {   // id: 'result|date|xi|opponent' or 'motm|...'
+function draft(id) {   // id: 'result|date|xi|opponent', 'motm|...', 'mile|name|kind|number' or 'table|year|xi'
   if (S.drafts[id]) return S.drafts[id];
-  const kind = id.split('|')[0], m = findGame(id.slice(kind.length + 1)), all = performers(S.data, m), star = all.find(p => p.motm);
+  const kind = id.split('|')[0];
+  if (kind === 'mile') { const e = S.miles.hit.find(x => 'mile|' + mileId(x) === id); return S.drafts[id] = { kind, e, people: [e.name], words: {}, title: `${commas(e.n)} ${e.kind}`, under: e.name, file: `${slugOf(e.name)}-${e.n}-${e.kind}` }; }
+  if (kind === 'table') { const [, year, xi] = id.split('|'), t = leagueTable(S.league, year, xi); return S.drafts[id] = { kind, t, people: [], design: 'list', words: {}, title: 'League table', under: `${xi} XI, ${year}`, file: `${xi}-${year}-table` }; }
+  const m = findGame(id.slice(kind.length + 1)), all = performers(S.data, m), star = all.find(p => p.motm);
   return S.drafts[id] = kind === 'result' ? { kind, m, all, people: standouts(all, n => Store.has(n)).map(p => p.name), words: {} } : { kind, m, all, people: star ? [star.name] : [], design: star && motmDesigns(star, m)[0], words: {} };
 }
 function spec(d) {
-  const who = d.people.map(n => d.all.find(p => p.name === n)), w = d.words;
+  const w = d.words; if (d.kind === 'mile') return { ...mileSpec(d.e), ...w }; if (d.kind === 'table') return { ...tableSpec(d.t), ...w };
+  const who = d.people.map(n => d.all.find(p => p.name === n));
   if (d.kind === 'motm') { const s = motmSpec(who[0], d.m, d.design); return { ...s, ...(w.figure ? { figure: w.figure } : {}), ...(w.l2 != null ? { l2: w.l2 } : {}), ...(w.l3 != null ? { l3: w.l3 } : {}) }; }
   const s = resultSpec(d.m, who); if (w.by != null) s.by = w.by; if (w.sub != null) s.sub = w.sub; s.people.forEach(p => { for (const k of ['short', 'line', 'more']) if (w[k + p.name] != null) p[k] = w[k + p.name]; }); return s;
 }
 async function render(d, story, scale) {
   const s = spec(d), got = await Promise.all(d.people.map(n => Store.photo(n)));
+  if (d.kind === 'table') return (d.design === 'list' ? drawTable : drawBridge)(s, story, scale); if (d.kind === 'mile') { s.photo = got[0]; return drawMilestone(s, story, scale); }
   if (d.kind === 'motm') { s.photo = got[0]; return drawMotm(s, story, scale); }
   s.people.forEach((p, i) => { p.photo = got[i]; }); return drawResult(s, story, scale);
 }
 // What stops a post being made, in words; '' when it's ready
 function missing(d) {
+  if (d.kind === 'mile' || d.kind === 'table') return '';
   const o = outcome(d.m); if (d.kind === 'result' && !(o.word === 'Won' || o.word === 'Lost')) return o.word === 'Tied' ? 'No design for a tie yet' : o.word === 'Drawn' ? 'No design for a draw yet' : 'No score yet';
   if (!d.people.length) return d.kind === 'motm' ? 'No Man of the Match yet' : 'Nobody in this game has a photo'; if (d.kind === 'motm' && !d.design) return 'No figures to draw'; return '';
 }
@@ -63,8 +69,9 @@ let thumbRun = 0;
 function home() {
   const w = S.weeks[S.week], run = ++thumbRun, jobs = [];
   const sum = () => { const o = w.games.map(g => outcome(g).word), n = t => o.filter(x => x === t).length, won = n('Won'), lost = n('Lost'); return [plural(w.games.length, 'game'), won && `${won} won`, lost && `${lost} lost`, n('Tied') && `${n('Tied')} tied`, n('Drawn') && `${n('Drawn')} drawn`].filter(Boolean).join(', '); };
-  const thumb = (kind, m) => {
-    const id = kind + '|' + gameId(m), d = draft(id), name = kind === 'result' ? 'Result' : 'Man of the Match', stop = missing(d), need = !stop && d.people.find(n => !Store.has(n));
+  const thumb = (kind, m) => card(kind + '|' + gameId(m), kind === 'result' ? 'Result' : 'Man of the Match');
+  const card = (id, name) => {
+    const d = draft(id), stop = missing(d), need = !stop && d.people.find(n => !Store.has(n));
     if (stop) return h('div', { class: 'thumb' }, h('span', { class: 'pic', style: 'padding:8px' }, stop), name);
     if (need) return h('button', { type: 'button', class: 'thumb', onclick: () => editPhoto(need) }, h('span', { class: 'pic add' }, icon('camera', 24), 'Add a photo of ' + need.split(' ')[0]), name);
     const pic = h('span', { class: 'pic' }, 'Drawing…'); jobs.push(async () => { const key = id + JSON.stringify([d.people, d.design, d.words]), c = S.thumbs[key] || await render(d, false, .32); S.thumbs[key] = c; if (run === thumbRun) { const v = canvas(c.width, c.height); v.getContext('2d').drawImage(c, 0, 0); pic.replaceChildren(v); } });
@@ -72,15 +79,26 @@ function home() {
   };
   show(h('div', {}, h('h1', {}, 'The weekend\u2019s posts'), h('p', { class: 'soft' }, 'Tap one to check it, change it and share it.')),
     h('div', { class: 'week' }, h('button', { type: 'button', class: 'round', 'aria-label': 'Earlier weekend', disabled: S.week === 0, onclick: () => step(-1) }, icon('left')), h('div', { 'aria-live': 'polite' }, h('b', {}, weekendTitle(w)), h('span', { class: 'soft' }, sum())), h('button', { type: 'button', class: 'round', 'aria-label': 'Later weekend', disabled: S.week === S.weeks.length - 1, onclick: () => step(1) }, icon('right'))),
-    h('div', { class: 'games' }, w.games.map(m => { const o = outcome(m), star = performers(S.data, m).find(p => p.motm); return h('section', { class: 'card game', style: '--team:' + COLOURS[m.k33] }, h('h2', {}, `${m.k33} XI ${at(m)}`), h('p', { class: 'soft' }, [o.word === 'Won' || o.word === 'Lost' ? `${o.word} ${o.by}` : o.line || 'No score yet', star && star.name + ' was Man of the Match'].filter(Boolean).join('. ')), h('div', { class: 'thumbs' }, thumb('result', m), thumb('motm', m))); })));
+    h('div', { class: 'games' }, [...w.games.map(m => { const o = outcome(m), star = performers(S.data, m).find(p => p.motm); return h('section', { class: 'card game', style: '--team:' + COLOURS[m.k33] }, h('h2', {}, `${m.k33} XI ${at(m)}`), h('p', { class: 'soft' }, [o.word === 'Won' || o.word === 'Lost' ? `${o.word} ${o.by}` : o.line || 'No score yet', star && star.name + ' was Man of the Match'].filter(Boolean).join('. ')), h('div', { class: 'thumbs' }, thumb('result', m), thumb('motm', m))); }), ...more(w, card)]));
   (async () => { for (const j of jobs) { if (run !== thumbRun) return; try { await j(); } catch (e) { if (run === thumbRun) say(nice(e)); } await new Promise(r => setTimeout(r)); } })();
+}
+// Under the games: anyone who reached something that weekend, the tables at the end of a season (or now), and who's close
+function more(w, card) {
+  const end = S.week + 1 < S.weeks.length ? S.weeks[S.week + 1].key : '9999', year = w.games[w.games.length - 1].k8.slice(0, 4), next = S.weeks[S.week + 1], out = [];
+  const hit = S.miles.hit.filter(e => weekendOf(e.date) >= w.key && weekendOf(e.date) < end);
+  if (hit.length) out.push(h('section', { class: 'card game', style: '--team:#d9a441' }, h('h2', {}, hit.length === 1 ? 'A milestone' : 'Milestones'), h('p', { class: 'soft' }, 'Counted from the site\u2019s records, in every team.'), h('div', { class: 'thumbs' }, hit.map(e => card('mile|' + mileId(e), `${e.name}, ${commas(e.n)} ${e.kind}`)))));
+  const tables = !next || next.games[0].k8.slice(0, 4) !== year ? ['1st', '2nd', '3rd'].filter(xi => leagueTable(S.league, year, xi)) : [];
+  if (tables.length) out.push(h('section', { class: 'card game', style: '--team:#8d1a28' }, h('h2', {}, 'League tables'), h('p', { class: 'soft' }, tables.every(xi => leagueTable(S.league, year, xi).done) ? `How ${year} finished.` : 'As they are now.'), h('div', { class: 'thumbs' }, tables.map(xi => card(`table|${year}|${xi}`, xi + ' XI')))));
+  const close = next ? [] : nearly(S.miles.now, w.games[w.games.length - 1].k8);
+  if (close.length) out.push(h('section', { class: 'card game', style: '--team:#56616e' }, h('h2', {}, 'Close to a milestone'), h('p', { class: 'soft' }, 'They could get there in their next game.'), close.slice(0, 8).map(e => h('div', { class: 'row' }, face(e.name), h('div', {}, h('b', {}, e.name), h('span', { class: 'soft' }, e.kind === 'games' ? `His next game is number ${commas(e.n)}` : `Needs ${e.left} ${e.left === 1 ? { runs: 'run', wickets: 'wicket', catches: 'catch' }[e.kind] : e.kind} for ${commas(e.n)}`))))));
+  return out;
 }
 const step = n => { S.week += n; history.replaceState({ screen: 'home', post: null, week: S.week }, ''); home(); };
 
 /* ---------- checking a post ---------- */
 let drawRun = 0;
 function edit() {
-  const d = draft(S.post), m = d.m, paper = h('div', { class: 'paper busy', role: 'img', 'aria-label': `The ${d.kind === 'result' ? 'result' : 'Man of the Match'} ${S.story ? 'Story' : 'post'} as it will be saved` });
+  const d = draft(S.post), m = d.m, paper = h('div', { class: 'paper busy', role: 'img', 'aria-label': `The ${d.title || (d.kind === 'result' ? 'result' : 'Man of the Match')} ${S.story ? 'Story' : 'post'} as it will be saved` });
   let file = null, timer, url; thumbRun++;
   const share = h('button', { type: 'button', class: 'big', disabled: true, onclick: async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') say('Your phone couldn\u2019t share that. Use Save.'); } } }, icon('share'), 'Share');
   const save = h('button', { type: 'button', class: 'big two', disabled: true, onclick: () => { const a = h('a', { href: url, download: file.name }); document.body.append(a); a.click(); a.remove(); say('Saved to your downloads.'); } }, icon('save'), 'Save');
@@ -88,22 +106,22 @@ function edit() {
   const redraw = (wait = 0) => { const run = ++drawRun; clearTimeout(timer); paper.classList.add('busy'); share.disabled = save.disabled = true; timer = setTimeout(async () => {
     try {
       const c = await render(d, !!S.story, 1); if (run !== drawRun) return; c.setAttribute('aria-hidden', 'true'); paper.replaceChildren(c); paper.classList.remove('busy');
-      const b = await new Promise(ok => c.toBlob(ok, 'image/png')); if (run !== drawRun) return; file = new File([b], `hessle-${m.k33}-${slugOf(club(m.k22))}-${m.k8}-${d.kind === 'motm' ? 'man-of-the-match' : 'result'}${S.story ? '-story' : ''}.png`, { type: 'image/png' }); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); share.disabled = save.disabled = false;
+      const b = await new Promise(ok => c.toBlob(ok, 'image/png')); if (run !== drawRun) return; file = new File([b], `hessle-${d.file || `${m.k33}-${slugOf(club(m.k22))}-${m.k8}-${d.kind === 'motm' ? 'man-of-the-match' : 'result'}`}${S.story ? '-story' : ''}.png`, { type: 'image/png' }); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); share.disabled = save.disabled = false;
     } catch (e) { if (run === drawRun) { paper.replaceChildren(h('p', { class: 'wait' }, nice(e))); paper.classList.remove('busy'); } }
   }, wait); };
   const again = () => { edit(); };
   const shape = seg(['Post', 'Story'], S.story ? 'Story' : 'Post', v => { S.story = v === 'Story'; again(); }, 'Shape');
   const person = (n, i) => { const p = d.all.find(q => q.name === n); return h('div', { class: 'row' }, face(n), h('div', {}, h('b', {}, n), h('span', { class: 'soft' }, d.kind === 'motm' && p.rating ? `${figures(p)}. Rated ${p.rating}` : figures(p))), h('button', { type: 'button', class: 'pill', 'aria-label': `Swap ${n}`, onclick: () => swap(d, i, again) }, 'Swap')); };
   const field = (label, key, value) => { const i = h('input', { type: 'text', value, maxlength: 60, oninput: () => { d.words[key] = i.value.trim(); redraw(350); } }); return h('label', { class: 'field' }, label, i); };
-  const s = spec(d), have = d.all.filter(p => Store.has(p.name) && figures(p)).length;
-  const who = h('section', { class: 'card' }, h('h2', { style: 'margin-bottom:10px' }, 'Who\u2019s in it'), d.kind === 'result' && seg(['One', 'Two', 'Three'], ['One', 'Two', 'Three'][d.people.length - 1], v => { const n = { One: 1, Two: 2, Three: 3 }[v]; d.people = d.people.slice(0, n); for (const p of d.all) if (d.people.length < n && Store.has(p.name) && figures(p) && !d.people.includes(p.name)) d.people.push(p.name); again(); }, 'How many players', t => ({ One: 1, Two: 2, Three: 3 })[t] > have), d.people.map(person));
+  const s = spec(d), game = d.kind === 'result' || d.kind === 'motm', have = (d.all || []).filter(p => Store.has(p.name) && figures(p)).length;
+  const who = game && h('section', { class: 'card' }, h('h2', { style: 'margin-bottom:10px' }, 'Who\u2019s in it'), d.kind === 'result' && seg(['One', 'Two', 'Three'], ['One', 'Two', 'Three'][d.people.length - 1], v => { const n = { One: 1, Two: 2, Three: 3 }[v]; d.people = d.people.slice(0, n); for (const p of d.all) if (d.people.length < n && Store.has(p.name) && figures(p) && !d.people.includes(p.name)) d.people.push(p.name); again(); }, 'How many players', t => ({ One: 1, Two: 2, Three: 3 })[t] > have), d.people.map(person));
   const fits = d.kind === 'motm' ? motmDesigns(d.all.find(p => p.name === d.people[0]), m) : [];
-  const designs = d.kind === 'motm' && h('section', { class: 'card' }, h('h2', {}, 'Design'), h('div', { class: 'designs' }, ['bridge', 'dots', 'ring', 'rays'].map(k => h('button', { type: 'button', 'aria-pressed': String(k === d.design), disabled: !fits.includes(k), onclick: () => { d.design = k; delete d.words.figure; delete d.words.l3; again(); } }, icon(k, 26), DESIGN[k], h('small', {}, !fits.includes(k) ? 'Doesn\u2019t fit' : k === fits[0] ? 'Best fit' : k === 'ring' || k === 'rays' ? 'Runs' : 'Wickets')))));
-  const words = h('section', { class: 'card' }, h('h2', {}, 'Wording'), h('p', { class: 'soft' }, 'Filled in from the scorecard. Change anything.'),
-    d.kind === 'motm' ? [field('Figures', 'figure', s.figure), field('Result', 'l2', s.l2), field('Bottom line', 'l3', s.l3)] : [s.people.length === 1 ? [field('First line', 'line' + s.people[0].name, s.people[0].line), field('Second line', 'more' + s.people[0].name, s.people[0].more)] : s.people.map(p => field(`${p.first}\u2019s figures`, 'short' + p.name, p.short)), field('Won or lost by', 'by', s.by), field('Game', 'sub', s.sub)],
+  const designs = d.kind === 'table' ? h('section', { class: 'card' }, h('h2', { style: 'margin-bottom:10px' }, 'Design'), seg(['Table', 'Bridge'], d.design === 'list' ? 'Table' : 'Bridge', v => { d.design = v === 'Table' ? 'list' : 'bridge'; d.words = {}; again(); }, 'Design')) : d.kind === 'motm' && h('section', { class: 'card' }, h('h2', {}, 'Design'), h('div', { class: 'designs' }, ['bridge', 'dots', 'ring', 'rays'].map(k => h('button', { type: 'button', 'aria-pressed': String(k === d.design), disabled: !fits.includes(k), onclick: () => { d.design = k; delete d.words.figure; delete d.words.l3; again(); } }, icon(k, 26), DESIGN[k], h('small', {}, !fits.includes(k) ? 'Doesn\u2019t fit' : k === fits[0] ? 'Best fit' : k === 'ring' || k === 'rays' ? 'Runs' : 'Wickets')))));
+  const words = h('section', { class: 'card' }, h('h2', {}, 'Wording'), h('p', { class: 'soft' }, `Filled in from the ${d.kind === 'table' ? 'league table' : d.kind === 'mile' ? 'records' : 'scorecard'}. Change anything.`),
+    d.kind === 'mile' ? [field('Number', 'big', s.big), field('Word', 'word', s.word), field('Bottom line', 'line', s.line)] : d.kind === 'table' ? (d.design === 'list' ? [field('Top line', 'caption', s.caption)] : [field('Small heading', 'head', s.head), field('Big heading', 'word', s.word), field('Points', 'line', s.line), field('Gap', 'gap', s.gap)]) : d.kind === 'motm' ? [field('Figures', 'figure', s.figure), field('Result', 'l2', s.l2), field('Bottom line', 'l3', s.l3)] : [s.people.length === 1 ? [field('First line', 'line' + s.people[0].name, s.people[0].line), field('Second line', 'more' + s.people[0].name, s.people[0].more)] : s.people.map(p => field(`${p.first}\u2019s figures`, 'short' + p.name, p.short)), field('Won or lost by', 'by', s.by), field('Game', 'sub', s.sub)],
     Object.keys(d.words).length ? h('button', { type: 'button', class: 'pill', style: 'margin-top:14px', onclick: () => { d.words = {}; again(); } }, 'Put the wording back') : null);
   paper.classList.toggle('story', !!S.story);
-  show(h('div', {}, h('button', { type: 'button', class: 'pill', onclick: () => history.back() }, icon('left', 14), weekendTitle(S.weeks[S.week]))), h('div', {}, h('h1', {}, d.kind === 'result' ? 'Result' : 'Man of the Match'), h('p', { class: 'soft' }, `${m.k33} XI ${at(m)}`)),
+  show(h('div', {}, h('button', { type: 'button', class: 'pill', onclick: () => history.back() }, icon('left', 14), weekendTitle(S.weeks[S.week]))), h('div', {}, h('h1', {}, d.title || (d.kind === 'result' ? 'Result' : 'Man of the Match')), h('p', { class: 'soft' }, d.under || `${m.k33} XI ${at(m)}`)),
     h('div', { class: 'edit' }, h('div', { class: 'view' }, shape, paper), h('div', { class: 'tools' }, h('div', { class: 'acts' }, share, save), designs, who, words)));
   redraw();
 }
@@ -150,7 +168,7 @@ function editPhoto(name, after) {
   const fill = () => {
     if (!now) return tools.replaceChildren(); const m = now.m, a = m.adj = m.adj || {}, band = Math.round(m.head * .6);
     const shirt = h('input', { type: 'checkbox', checked: !!m.logo, style: 'width:22px;height:22px;accent-color:var(--red)', onchange: () => { if (shirt.checked) { const y = Math.round(m.top + m.head * 2.6); m.logo = [y, y + band]; } else delete m.logo; fill(); preview(); } });
-    const b = h('button', { type: 'button', class: 'big', style: 'margin-top:16px', onclick: async () => { b.disabled = true; b.textContent = 'Saving…'; try { await Store.save(name, m, now.blob); S.thumbs = {}; $('sheet').close(); say(`${first}\u2019s photo is saved.`); if (after) after(); else { if (!old) for (const k of Object.keys(S.drafts)) { const d = S.drafts[k]; if (d.all.some(p => p.name === name) && !Object.keys(d.words).length) delete S.drafts[k]; } draw(); } } catch (e) { b.disabled = false; b.textContent = 'Save photo'; msg.replaceChildren(h('p', { class: 'note' }, nice(e))); } } }, 'Save photo');
+    const b = h('button', { type: 'button', class: 'big', style: 'margin-top:16px', onclick: async () => { b.disabled = true; b.textContent = 'Saving…'; try { await Store.save(name, m, now.blob); S.thumbs = {}; $('sheet').close(); say(`${first}\u2019s photo is saved.`); if (after) after(); else { if (!old) for (const k of Object.keys(S.drafts)) { const d = S.drafts[k]; if ((d.all || []).some(p => p.name === name) && !Object.keys(d.words).length) delete S.drafts[k]; } draw(); } } catch (e) { b.disabled = false; b.textContent = 'Save photo'; msg.replaceChildren(h('p', { class: 'note' }, nice(e))); } } }, 'Save photo');
     tools.replaceChildren(h('p', { class: 'soft', style: 'margin-top:8px' }, 'Match his head to the dotted outline, chin at the bottom.'), range('Size', .6, 1.6, .01, a.size || 1, v => { a.size = v; }), range('Up or down', -120, 120, 1, a.y || 0, v => { a.y = v; }), range('Left or right', -160, 160, 1, a.x || 0, v => { a.x = v; }),
       h('label', { style: 'display:flex;gap:11px;align-items:center;margin-top:12px' }, shirt, 'Hamers is on his shirt'), m.logo ? range('Put the yellow line just above it', Math.round(m.top + m.head * 1.5), Math.max(m.h, Math.round(m.top + m.head * 4)), 2, m.logo[0], v => { m.logo = [v, v + band]; }) : null, b,
       old ? h('button', { type: 'button', class: 'pill', style: 'margin-top:12px', onclick: e => { const btn = e.currentTarget; if (btn.dataset.sure) { btn.disabled = true; Store.remove(name).then(() => { S.thumbs = {}; S.drafts = {}; $('sheet').close(); say(`${first}\u2019s photo is deleted.`); if (S.screen === 'edit') go({ screen: 'home', post: null }); else draw(); }, x => { btn.disabled = false; msg.replaceChildren(h('p', { class: 'note' }, nice(x))); }); } else { btn.dataset.sure = '1'; btn.textContent = 'Tap again to delete it for good'; } } }, 'Delete this photo') : null);
