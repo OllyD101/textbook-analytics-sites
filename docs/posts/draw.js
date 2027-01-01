@@ -12,10 +12,10 @@ const LIGHT = { r: [[232, 206, 204], [268, 244, 222], [255, 176, 116]], b: [[204
 const CREAM = '#f8f0e2', NAVY = '#1b2a44';
 
 /* ---------- pictures and lettering ---------- */
-const FACES = ['125-400', '125-500', '125-800', '125-850', '125-900', '122-850', '118-800', '116-600', '112-500', '110-500', '110-650'];
+const FACES = ['125-400', '125-500', '125-800', '125-850', '125-900', '122-850', '118-800', '116-600', '112-500', '110-500', '110-650', '106-600', '102-500', '100-900'];
 let fontsReady = null;
 function loadLetters() {
-  return fontsReady = fontsReady || Promise.all([...FACES.map(f => ['A' + f, `posts/fonts/archivo-${f}.woff2`]), ['Script', 'posts/fonts/pinyon.woff2']].map(([n, u]) => new FontFace(n, `url(${u})`).load().then(f => document.fonts.add(f)))).catch(e => { fontsReady = null; throw e; });
+  return fontsReady = fontsReady || Promise.all([...FACES.map(f => ['A' + f, `posts/fonts/archivo-${f}.woff2`]), ['Script', 'posts/fonts/pinyon.woff2'], ['Anton', 'posts/fonts/anton.woff2']].map(([n, u]) => new FontFace(n, `url(${u})`).load().then(f => document.fonts.add(f)))).catch(e => { fontsReady = null; throw e; });
 }
 const PICS = {};
 function pic(file) {
@@ -24,7 +24,7 @@ function pic(file) {
 // One line of lettering. y is the baseline. Letter by letter when it's tightened, because Safari can't tighten it itself.
 function textWidth(c, t, size, tight) { return c.measureText(t).width + tight * size * Math.max(0, t.length - 1); }
 function text(c, t, o) {
-  t = String(t); const face = o.script ? 'Script' : 'A' + o.face, tight = o.tight || 0; let size = o.size;
+  t = String(t); const face = o.script ? 'Script' : o.face === 'Anton' ? 'Anton' : 'A' + o.face, tight = o.tight || 0; let size = o.size;
   c.font = `${size}px ${face}`;
   if (o.fit) { const w = textWidth(c, t, size, tight); if (w > o.fit) { size = size * o.fit / w; c.font = `${size}px ${face}`; } }
   const w = textWidth(c, t, size, tight); let x = o.x; if (o.align === 'right') x -= w; if (o.align === 'center') x -= w / 2;
@@ -196,4 +196,72 @@ async function drawMotm(spec, story, S = 1) {
   if (bat) { if (spec.notOut) { L(spec.figure, { script: true, size: 190, color: ink, x: 850, align: 'right', y: 1390, fit: room - 170 }); L('not out', { face: '118-800', size: 38, color: ink, x: 1018, align: 'right', y: capY(1362, 38) }); } else L(spec.figure, { script: true, size: 235, color: ink, x: 1018, align: 'right', y: 1382, fit: room }); }
   else { const z = spec.design === 'dots' ? 222 : 178; L(spec.figure, { script: true, size: z, color: ink, x: 1018, align: 'right', y: (spec.design === 'dots' ? 1052 : 1124) + SCRIPT_CAP * z, fit: 720 }); }
   x.fillStyle = NAVY; x.fillRect(60, 1414, 960, 4); L(spec.l1, { face: '118-800', size: 40, tight: -.01, x: 60, y: capY(1436, 40), fit: 960 }); L(spec.l2, { face: '112-500', size: 35, x: 60, y: capY(1494, 35), fit: 690 }); L(spec.l3, { face: '110-500', size: 32, x: 60, y: capY(1545, 32), fit: 690 }); picIn(x, ham, 780, 1487, 240, 95); return c;
+}
+
+/* ---------- milestones ---------- */
+// spec: { xi, big: '1,000', word: 'RUNS', first, last, line, photo }
+const WALL = { r: ['#a01222', '#b3152a', '70,4,13'], b: ['#0f3379', '#1a47a3', '6,19,47'], g: ['#0c5c37', '#168052', '4,40,24'] };
+async function drawMilestone(spec, story, S = 1) {
+  await loadLetters(); const H = story ? 1920 : 1350, team = TEAM[spec.xi], [dark, light, foot] = WALL[team.key], [back, crest, ham] = await Promise.all([pic('wall-' + team.key), pic('crest'), pic('hamers-white')]);
+  const c = canvas(PW * S, H * S), x = c.getContext('2d'); x.scale(S, S); x.imageSmoothingQuality = 'high'; x.drawImage(back, 0, 0, PW, H); const L = (t, o) => text(x, t, { color: '#fff', ...o });
+  // the words running up the wall
+  const say = `${spec.big} ${spec.word} `, len = story ? 2800 : 2000; [-30, 186, 402, 618, 834].forEach((cx, i) => { x.save(); x.translate(cx + 115 + 78.8, [-120, -420, -40, -330, -190][i] + len); x.rotate(-Math.PI / 2); x.globalAlpha = .95; text(x, say.repeat(Math.ceil(len / (say.length * 105)) + 1).trim(), { face: '100-900', size: 236, tight: -.03, x: 0, y: 0, color: i % 2 ? light : dark }); x.restore(); });
+  const y1 = story ? 352 : 118, wide = story ? 940 : 900; const a = L(spec.big, { face: '125-900', size: story ? 262 : 230, tight: -.045, x: 540, align: 'center', y: 0, fit: story ? 690 : 660, color: 'transparent' }); L(spec.big, { face: '125-900', size: a.size, tight: -.045, x: 540, align: 'center', y: y1 + CAP * a.size });
+  const y2 = y1 + CAP * a.size + (spec.big.includes(',') ? .19 * a.size : story ? 30 : 24), w = L(spec.word, { face: '125-900', size: story ? 200 : 179, tight: -.045, x: 540, align: 'center', y: 0, fit: wide, color: 'transparent' }); L(spec.word, { face: '125-900', size: w.size, tight: -.045, x: 540, align: 'center', y: y2 + CAP * w.size });
+  // him, in front of the letters. Hamers on his shirt is above the dark foot or hidden behind it, never half there.
+  const under = y2 + CAP * w.size, at = { head: story ? 236 : 215, top: under - (story ? 26 : 14), cx: 540 }, cut = story ? 1245 : 1075; let p = placed(spec.photo, at);
+  if (p.logo && p.logo[1] > cut && p.logo[0] < cut + 90) { const up = Math.min(1.3, (cut + 92 - at.top) / (p.logo[0] - at.top)); p = placed(spec.photo, { ...at, head: at.head * up }); }
+  const [f0, f1] = fadeAt(p, cut, cut + 130, cut + 40), l = canvas(PW * S, H * S), q = l.getContext('2d'); q.scale(S, S); paint(q, spec.photo, p); q.globalCompositeOperation = 'destination-in'; const g = q.createLinearGradient(0, f0, 0, f1); for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, `rgba(0,0,0,${1 - ease(0, 1, i / 10)})`); q.fillStyle = g; q.fillRect(0, 0, PW, H);
+  x.save(); x.shadowColor = `rgba(${foot},.72)`; x.shadowBlur = 84 * S; x.shadowOffsetX = -70 * S; x.shadowOffsetY = 44 * S; x.drawImage(l, 0, 0, PW, H); x.shadowBlur = 28 * S; x.shadowOffsetX = -14 * S; x.shadowOffsetY = 10 * S; x.drawImage(l, 0, 0, PW, H); x.restore();
+  const fy = story ? 1200 : 1010, fh = H - fy, d = x.createLinearGradient(0, fy, 0, H); d.addColorStop(0, `rgba(${foot},0)`); d.addColorStop(story ? .21 : .6, `rgba(${foot},${story ? .97 : .92})`); d.addColorStop(story ? .27 : 1, `rgb(${foot})`); x.fillStyle = d; x.fillRect(0, fy, PW, fh);
+  const F = spec.first.toUpperCase(), N = spec.last.toUpperCase();
+  if (story) { L('HESSLE CC', { face: '125-800', size: 38, x: 60, y: capY(266, 38) }); picIn(x, crest, 907, 258, 113, 120); L(F, { face: '125-400', size: 50, x: 60, y: capY(1352, 50), fit: 900 }); L(N, { face: '125-900', size: 112, tight: -.035, x: 57, y: capY(1408, 112), fit: 700 }); L(spec.line, { face: '112-500', size: 36, x: 60, y: capY(1550, 36), fit: 695 }); picIn(x, ham, 780, 1487, 240, 95); }
+  else { L('HESSLE CC', { face: '125-800', size: 30, x: 60, y: cssY(52, 30) }); picIn(x, crest, 932, 52, 91, 96); L(F, { face: '125-400', size: 40, x: 60, y: cssY(1140.2, 40), fit: 700 }); L(N, { face: '125-900', size: 92, tight: -.035, x: 58, y: cssY(1176.7, 92), fit: 740 }); L(spec.line, { face: '112-500', size: 30, x: 60, y: cssY(1278, 30), fit: 735 }); picIn(x, ham, 820, 1240, 200, 79); }
+  return c;
+}
+
+/* ---------- league tables ---------- */
+// spec: { xi, place: '4TH', rows: [{ pos, name, P, W, L, pts, us }], caption, division, head, word, line, gap }
+const INK = '#46060f', BRICK = '#8d1a28';
+async function drawTable(spec, story, S = 1) {
+  await loadLetters(); const H = story ? 1920 : 1350, [back, photo, crest, ham] = await Promise.all([pic(story ? 'table-story' : 'table-post'), pic('table-letters'), pic('crest'), pic('hamers-dark')]), name = TEAM[spec.xi].name;
+  const c = canvas(PW * S, H * S), x = c.getContext('2d'); x.scale(S, S); x.imageSmoothingQuality = 'high'; x.drawImage(back, 0, 0, PW, H); const L = (t, o) => text(x, t, { color: INK, ...o });
+  // the Humber Bridge in ink, then the ground and the bridge again inside the letters
+  const z = story ? .92 : 1, ty = story ? 270 : 0, l = canvas(PW * S, H * S), q = l.getContext('2d'), frame = k => { k.scale(S, S); k.translate(540 * (1 - z), ty); k.scale(z, z); };
+  x.save(); frame(x); const ln = (pts, w, al) => { x.globalAlpha = al; x.strokeStyle = BRICK; x.lineWidth = w; x.beginPath(); pts.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b)); x.stroke(); }, T0 = [524.56, 304.76], sl = (384.14 - 304.76) / (524.56 - 258), sr = (451.76 - 304.76) / (836.2 - 524.56), dk = 455.68;
+  x.setTransform(S, 0, 0, S, 0, 0); x.translate(540 * (1 - z), ty); x.scale(z, z); ln([[T0[0] - (dk - T0[1]) / sl, dk], T0, [836.2, 451.76]], 2.4, 1); ln([[-200, dk], [1280, dk]], 2.4, 1); ln([[-200, dk + 9], [1280, dk + 9]], 2.4, .5); for (let k = -30; k < 20; k++) { const px = T0[0] + k * 36, py = T0[1] + (k < 0 ? sl : sr) * Math.abs(px - T0[0]); if (k && px > 0 && px < 1080 && py < dk - 3) ln([[px, py], [px, dk]], 2.4, .5); } x.restore();
+  frame(q); const word = text(q, spec.place, { face: 'Anton', size: 590, x: 529, align: 'center', y: 0, fit: 880, color: 'transparent' }), base = 615; text(q, spec.place, { face: 'Anton', size: word.size, x: 529, align: 'center', y: base, color: '#000' });
+  x.save(); x.globalAlpha = .26; x.shadowColor = '#46141a'; x.shadowBlur = 40 * S; x.shadowOffsetX = -18 * S + 4000 * S; x.shadowOffsetY = 16 * S; x.drawImage(l, -4000, 0, PW, H); x.restore();
+  q.globalCompositeOperation = 'source-in'; q.drawImage(photo, 0, 60, 1080, 600); x.drawImage(l, 0, 0, PW, H);
+  if (story) { L(name, { face: '125-800', size: 42, x: 60, y: capY(266, 42) }); L(spec.caption, { face: '110-500', size: 36, x: 60, y: capY(318, 36), fit: 810 }); picIn(x, crest, 907, 258, 113, 120); }
+  else { const n = L(name, { face: '125-800', size: 30, x: 60, y: capY(54, 30) }); L(spec.caption, { face: '102-500', size: 28, x: 908, align: 'right', y: capY(55, 28), fit: 908 - n.w - 90 }); picIn(x, crest, 938, 34, 84, 90); }
+  const n = spec.rows.length, y0 = story ? 905 : 707, pitch = Math.min(story ? 54 : 48, (story ? 570 : 526) / n), size = Math.min(story ? 33 : 30, pitch * .7), cols = [['P', 700], ['W', 784], ['L', 880], ['Pts', 1020]];
+  cols.forEach(([t, px]) => L(t, { face: '106-600', size: 28, x: px, align: 'right', y: capY(y0 - (story ? 42 : 39), 28) }));
+  spec.rows.forEach((r, i) => { const top = y0 + i * pitch, y = top + pitch / 2 + CAP * size / 2 - 5, col = r.us ? '#f6eee2' : INK, mid = top + pitch / 2 - 5; if (r.us) { x.fillStyle = '#c41828'; x.fillRect(40, mid - pitch / 2 - 1, 1000, pitch + 2); } else if (i < n - 1 && !spec.rows[i + 1].us) { x.fillStyle = 'rgba(70,6,15,0.22)'; x.fillRect(60, mid + pitch / 2 - .5, 960, 1); }
+    L(r.pos, { face: '102-500', size, x: 60, y, color: col }); L(r.name, { face: r.us ? '118-800' : '106-600', size, x: 118, y, color: col, fit: 500 }); [[r.P, 700], [r.W, 784], [r.L, 880]].forEach(([v, px]) => L(v, { face: '102-500', size, x: px, align: 'right', y, color: col })); L(r.pts, { face: '100-900', size, x: 1020, align: 'right', y, color: col }); });
+  if (story) picIn(x, ham, 780, 1487, 240, 95); else picIn(x, ham, 820, 1240, 200, 79); return c;
+}
+// Clubs hung from the bridge by their points
+const CLUB_PIC = { 'sutton-on-hull': 'sutton', 'north-cave-coal-exporters': 'ncce', 'middleton-on-the-wolds': '', 'driffield': 'driffield-town', 'goole': 'goole-town', 'north-dalton': '' };
+const CLUB_BACK = { 'north-ferriby': '#5d0f1f' };
+function clubPic(name) { const k = name.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), f = k in CLUB_PIC ? CLUB_PIC[k] : k; return new Promise(ok => { if (!f) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'crests/' + f + '.webp'; }); }
+async function drawBridge(spec, story, S = 1) {
+  await loadLetters(); const H = story ? 1920 : 1350, [back, crest, ham, ...badges] = await Promise.all([pic(story ? 'bridge-story' : 'bridge-post'), pic('crest'), pic('hamers-white'), ...spec.rows.map(r => r.us ? pic('crest') : clubPic(r.name))]);
+  const c = canvas(PW * S, H * S), x = c.getContext('2d'); x.scale(S, S); x.imageSmoothingQuality = 'high'; x.drawImage(back, 0, 0, PW, H); const L = (t, o) => text(x, t, { color: INK, ...o }), rows = spec.rows, n = rows.length;
+  L(spec.place, { face: 'Anton', size: story ? 370 : 338.5, x: 1010, align: 'right', y: story ? 800 : 400, fit: 470, color: '#dccfba' });
+  const dk = story ? 1162 : 862, y0 = story ? 612 : 392, drop = story ? 440 : 375, hi = Math.max(...rows.map(r => r.pts)), lo = Math.min(...rows.map(r => r.pts)), Y = p => y0 + (hi - p) / Math.max(1, hi - lo) * drop, gapX = n > 1 ? Math.min(96, 836 / (n - 1)) : 0, X = i => 126 + i * gapX, big = Math.min(66, gapX - 9 || 66);
+  const ln = (pts, w, col = BRICK) => { x.strokeStyle = col; x.lineWidth = w; x.lineJoin = 'round'; x.beginPath(); pts.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b)); x.stroke(); };
+  ln([[0, y0 + 34], [62, y0 - 44], ...rows.map((r, i) => [X(i), Y(r.pts)]), [1080, Y(rows[n - 1].pts) + 26]], 5); ln([[0, dk], [1080, dk]], 5); ln([[0, dk + 14], [1080, dk + 14]], 5); ln([[48, y0 - 60], [48, dk + 68]], 7); ln([[76, y0 - 60], [76, dk + 68]], 7); [40, 160, 280].forEach(v => ln([[48, y0 + v], [76, y0 + v]], 7));
+  rows.forEach((r, i) => ln([[X(i), Y(r.pts)], [X(i), dk]], r.us ? 7 : 2, r.us ? '#c41828' : BRICK));
+  rows.forEach((r, i) => {
+    const cx = X(i), cy = Y(r.pts), d = r.us ? big * 1.39 : big, b = badges[i], col = r.us ? '#c41828' : BRICK, k = r.name.toLowerCase().replace(/ /g, '-');
+    x.fillStyle = CLUB_BACK[k] || '#fbf8f2'; x.beginPath(); x.arc(cx, cy, d / 2 - 1, 0, 7); x.fill(); x.strokeStyle = col; x.lineWidth = r.us ? 5 : 3; x.beginPath(); x.arc(cx, cy, d / 2 - x.lineWidth / 2, 0, 7); x.stroke();
+    if (b) { const q = d * .64; picIn(x, b, cx - q / 2, cy - q / 2, q, q); } else L(r.name.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase(), { face: '100-900', size: d * .3, x: cx, align: 'center', y: cy + d * .1 });
+    x.save(); x.translate(cx + 8 + (r.us ? 6 : 3), cy - d / 2 - 10); x.rotate(-72 * Math.PI / 180); L(r.name, { face: r.us ? '118-800' : '106-600', size: r.us ? 33 : 28, x: 0, y: 6, color: r.us ? '#c41828' : INK, fit: story ? 260 : 232 }); x.restore();
+    const size = r.us ? 33 : Math.min(28, gapX * .38), t = cy + d / 2 + 11; x.font = `${size}px A100-900`; const w = x.measureText(String(r.pts)).width; x.fillStyle = '#ede7dc'; x.fillRect(cx - w / 2 - 3, t - 5, w + 6, size * CAP + 10); L(r.pts, { face: r.us ? '100-900' : '106-600', size, x: cx, align: 'center', y: capY(t, size), color: r.us ? '#c41828' : INK });
+  });
+  const name = TEAM[spec.xi].name, white = { color: '#fff' }, fy = story ? 1230 : 930, g = x.createLinearGradient(0, fy, 0, story ? 1650 : H); g.addColorStop(0, 'rgba(46,6,16,0)'); g.addColorStop(.6, 'rgba(46,6,16,0.92)'); g.addColorStop(1, 'rgb(46,6,16)'); x.fillStyle = g; x.fillRect(0, fy, PW, H - fy);
+  if (story) { L(name, { face: '125-800', size: 42, x: 60, y: capY(266, 42) }); L(spec.division, { face: '110-500', size: 36, x: 60, y: capY(318, 36), fit: 820 }); picIn(x, crest, 907, 258, 113, 120); L(spec.head, { face: '125-400', size: 46, x: 60, y: capY(1300, 46), ...white }); L(spec.word, { face: '125-900', size: 104, tight: -.035, x: 57, y: capY(1350, 104), fit: 960, ...white }); L(spec.line, { face: '110-500', size: 36, x: 60, y: capY(1462, 36), fit: 900, ...white }); const two = spec.gap.split(', '); two.forEach((t, i) => L(t + (i < two.length - 1 ? ',' : ''), { face: '110-500', size: 36, x: 60, y: capY(1508 + i * 44, 36), fit: 700, ...white })); picIn(x, ham, 780, 1487, 240, 95); return c; }
+  L(name, { face: '125-800', size: 30, x: 60, y: capY(58, 30) }); L(spec.division, { face: '110-500', size: 29, x: 60, y: capY(97, 29), fit: 480 }); L(spec.head, { face: '125-400', size: 40, x: 60, y: cssY(998, 40), ...white }); L(spec.word, { face: '125-900', size: 84, tight: -.035, x: 58, y: cssY(1036, 84), fit: 830, ...white }); picIn(x, crest, 916, 1004, 121, 128);
+  const all = spec.line + ' ' + spec.gap, at = all.indexOf(', '); (at > 0 ? [all.slice(0, at + 1), all.slice(at + 2)] : [all]).forEach((t, i) => L(t, { face: '110-500', size: 30, x: 60, y: capY(1160 + i * 41, 30), fit: i ? 735 : 940, ...white })); picIn(x, ham, 820, 1240, 200, 79); return c;
 }
