@@ -4,14 +4,15 @@ Supabase is played by the test. The photos are drawn here too: no real player's 
     python3 -m pytest tests/frontend/test_post_maker.py -q
 """
 import base64
-import io
+import functools
 import json
 import pathlib
 import re
+import struct
 import time
+import zlib
 
 import pytest
-from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SUPA = "https://jsnjgqhkicsyjvwvazah.supabase.co"
@@ -20,10 +21,18 @@ META = {"w": 700, "h": 1200, "top": 4, "head": 230, "cx": 350, "solid": 1200}
 CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*", "access-control-expose-headers": "*"}
 
 
-def figure(background=None):
-    im = Image.new("RGBA", (700, 1200), background or (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((60, 380, 640, 1300), 120, fill=(214, 214, 210, 255)); d.rectangle((295, 270, 405, 420), fill=(190, 150, 125, 255)); d.ellipse((235, 4, 465, 312), fill=(200, 160, 135, 255))
-    b = io.BytesIO(); im.save(b, "PNG"); return b.getvalue()
+@functools.lru_cache
+def figure(background=(0, 0, 0, 0)):
+    """A head and shoulders, 700 x 1200, as a PNG."""
+    w, back, rows = 700, bytes(background), []
+    for y in range(1200):
+        half, col = (230 * max(0, 1 - ((y - 158) / 154) ** 2) ** .5 / 2, (200, 160, 135, 255)) if y < 300 else (55, (190, 150, 125, 255)) if y < 380 else (min(290, 170 + (y - 380)), (214, 214, 210, 255))
+        half = int(half); rows.append(b"\0" + back * (w // 2 - half) + bytes(col) * (2 * half) + back * (w // 2 - half))
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, 1200, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"".join(rows))) + chunk(b"IEND", b"")
+
+
+def png_size(path): return struct.unpack(">II", pathlib.Path(path).read_bytes()[16:24])
 
 
 def jwt():
@@ -103,10 +112,10 @@ def test_the_weekend_and_a_result(browser, site_url):
     assert p.locator(".row b").all_inner_texts() == ["Jonny Leighton", "Adnan Khan"]
     assert p.locator(".field input").evaluate_all("a => a.map(i => i.value)") == ["5 for 44", "85 not out", "by 5 wickets", "v Brandesburton, 22 August"]
     with p.expect_download() as got: p.click(".acts button:has-text('Save')")
-    assert got.value.suggested_filename == "hessle-1st-brandesburton-2026-08-22-result.png" and Image.open(got.value.path()).size == (1080, 1350)
+    assert got.value.suggested_filename == "hessle-1st-brandesburton-2026-08-22-result.png" and png_size(got.value.path()) == (1080, 1350)
     p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled")
     with p.expect_download() as got: p.click(".acts button:has-text('Save')")
-    assert Image.open(got.value.path()).size == (1080, 1920)
+    assert png_size(got.value.path()) == (1080, 1920)
     p.go_back(); p.wait_for_selector(".games"); assert errs == []
 
 
