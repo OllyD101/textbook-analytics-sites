@@ -48,7 +48,8 @@ def baseline():
 
 def run(tmp, *extra, ok=True):
     p = subprocess.run([sys.executable, "pipeline/run.py", "--mode", "publish", "--fixtures", "tests/fixtures", *extra],
-                       cwd=tmp, capture_output=True, text=True)
+                       cwd=tmp, capture_output=True, text=True,
+                       env={"PIPELINE_SEASONS": "2026", "PIPELINE_TODAY": "2026-12-09", **os.environ})   # the fixtures are 2026's, whatever year it is now
     if ok and p.returncode != 0:
         raise AssertionError(p.stdout + p.stderr)
     return p
