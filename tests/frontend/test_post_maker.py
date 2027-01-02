@@ -5,6 +5,7 @@ Supabase is played by the test. The photos are drawn here too: no real player's 
 """
 import base64
 import functools
+import datetime
 import json
 import pathlib
 import re
@@ -122,7 +123,7 @@ def test_fantasy_shows_the_button_to_one_person(browser, site_url, allowed):
 
 
 def test_no_player_photos_in_the_project():
-    for f in (ROOT / "docs/posts/img").iterdir(): assert re.match(r"(dusk-[rbgl]-(one|two|three)|white|table|bridge)-(post|story)\.webp$|table-letters\.webp$|wall-[rbg]\.webp$|hamers-(dark|white)\.webp$|crest\.webp$", f.name), f
+    for f in (ROOT / "docs/posts/img").iterdir(): assert re.match(r"(dusk-[rbgl]-(one|two|three)|white|table|bridge)-(post|story)\.webp$|table-letters\.webp$|wall-[rbg]\.webp$|home-[rbg]-(post|story)\.webp$|(home|road)-words\.webp$|hamers-(dark|white)\.webp$|crest\.webp$", f.name), f
 
 
 def test_the_weekend_and_a_result(browser, site_url):
@@ -260,6 +261,38 @@ def test_a_season(browser, site_url):
     s = p.evaluate("spec(draft(S.post))"); assert s["figure"] == str(runs) and len(s["marks"]) == len(bat) and s["l2"] == "Red is 50 or more"
     p.go_back(); to_week(p, "22 and 23 August 2026"); assert p.locator(".game", has_text="The 2026 season").count() == 0 and errs == []
     assert p.evaluate("""() => ['2017','2018','2019','2020','2021','2022','2023','2024','2025','2026'].flatMap(y => ['runs', 'wickets'].flatMap(k => seasons(S.data, y, k))).filter(p => /undefined|NaN|null|Infinity/.test(JSON.stringify(seasonSpec(p)))).length""") == 0
+
+
+def add_game(p, xi, opp, away, date, time=""):
+    p.click("text=Add a game"); p.click(f"#sheet button:text-is('{xi} XI')"); p.fill("#sheet label:has-text('Opponent') input", opp); p.click(f"#sheet button:text-is('{'Away' if away else 'Home'}')"); p.fill("#sheet input[type=date]", date)
+    if time: p.fill("#sheet input[type=time]", time)
+    p.click("#sheet button:has-text('Save the game')")
+
+
+@pytest.mark.parametrize("batters", [True, False])
+def test_before_the_game(browser, site_url, batters):
+    sat = datetime.date.today() + datetime.timedelta((5 - datetime.date.today().weekday()) % 7 + 7); sun = sat + datetime.timedelta(1); long = lambda d: f"{d:%A} {d.day} {d:%B}"
+    p, calls, errs, _ = open_maker(browser, site_url); p.wait_for_selector(".games"); box = p.locator(".game", has_text="Before the game")
+    if not batters: p.route(SUPA + "/storage/v1/object/**", lambda r: r.fulfill(status=400, headers={**CORS, "content-type": "application/json"}, body='{"error":"not_found"}'))
+    assert "Add the next games" in box.inner_text(); add_game(p, "1st", "", False, sat.isoformat()); assert "Who are they playing?" in p.locator("#sheet").inner_text(); p.click("#sheet button:text-is('Close')")
+    add_game(p, "1st", "Beverley Town", False, sat.isoformat(), "13:00"); add_game(p, "3rd", "Hensall", True, sun.isoformat(), "12:30"); box.locator(".thumb canvas").nth(2).wait_for(); assert box.locator(".thumb").count() == 3 and p.evaluate("Object.keys(S.thumbs).filter(k => /^ahead/.test(k)).length") == 1
+    add_game(p, "2nd", "Swanland", True, (sat + datetime.timedelta(14)).isoformat()); assert "a different weekend" in p.locator("#sheet").inner_text(); p.click("#sheet button:text-is('Close')")
+    def see(name): box.locator(".thumb", has_text=name).click(); p.wait_for_selector(".paper:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled"); return p.evaluate("spec(draft(S.post))")
+    s = see("This weekend"); assert s["games"] == [{"xi": "1st", "opp": "Beverley Town", "when": f"Sat {sat.day}, home, 1pm"}, {"xi": "3rd", "opp": "Hensall", "when": f"Sun {sun.day}, away, 12.30pm"}]; p.go_back()
+    s = see("1st XI v Beverley"); assert (s["away"], s["line"], s["ground"]) == (False, long(sat) + ", 1pm", None); p.go_back()
+    s = see("3rd XI at Hensall"); assert (s["away"], s["line"], s["ground"]) == (True, f"3rd XI, {long(sun)}, 12.30pm", [53.7, -1.11])
+    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    assert got.value.suggested_filename == f"hessle-3rd-hensall-{sun}-matchday.png" and png_size(got.value.path()) == (1080, 1350)
+    p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.reload(); p.wait_for_selector(".games"); assert "3rd XI at Hensall" in box.inner_text()      # still there next time
+    p.click("[aria-label='Change the 3rd XI game']"); p.click("text=Remove it"); assert "Hensall" not in box.inner_text() and errs == []
+
+
+def test_fixtures_come_from_the_file(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url); p.wait_for_selector(".games")
+    got = p.evaluate(r"""() => comingUp(parseFixtures('\uFEFFDate,XI,Opponent,Home/Away,Time\r\n08/05/2027,2nd XI,Swanland,A,12:30\r\n2027-05-09,3rd,"Hensall CC",Home,\r\n01/05/2027,1st,Old Game,H,13:00\r\n15/05/2027,1st,Later,H,\r\nrubbish\r\n'), '2027-05-02').map(g => [g.k33, g.k8, g.k22, g.k13, g.time, matchSpec(g).line])""")
+    assert got == [["2nd", "2027-05-08", "Swanland", "Away", "12:30", "2nd XI, Saturday 8 May, 12.30pm"], ["3rd", "2027-05-09", "Hensall CC", "Home", "", "Sunday 9 May"]]
+    # every club's ground is the one on the site's weather
+    want = json.loads(re.search(r"WX_GROUNDS = (\{.*?\});", (ROOT / "frontend/src/292-weather.js").read_text())[1]); assert p.evaluate("GROUNDS") == want and errs == []
 
 
 def test_every_new_post_has_its_words(browser, site_url):
