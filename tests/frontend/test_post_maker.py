@@ -210,6 +210,50 @@ def test_a_table_in_the_middle_of_a_season(browser, site_url):
     assert got == ["AFTER 1 GAME", "Division 1, after 1 game", "Eight behind A.", "Level with Sutton-on-Hull.", "FIRST", "Six behind B and A.", None] and errs == []
 
 
+def fields(p): return p.locator(".field input").evaluate_all("a => a.map(i => i.value)")
+
+
+def test_the_weekend_round_up(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=["Joel Connell", "Sam Asquith"]); to_week(p, "12 and 13 September 2026")
+    p.locator(".thumb", has_text="Round-up").click(); p.wait_for_selector(".paper:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled")
+    s = p.evaluate("spec(draft(S.post))"); assert [(g["xi"], g["word"], g["us"], g["them"], g["name"], g["short"]) for g in s["games"]] == [("1st", "Won", "134/5", "133", "Joel Connell", "3 for 34"), ("2nd", "Won", "113/8", "112/9", "Sam Asquith", "5 for 17"), ("3rd", "Lost", "111", "112/5", "", "")]
+    assert "Nobody in this game has a photo" in p.locator(".tools").inner_text()     # his band is the ground on its own
+    assert fields(p) == ["THE WEEKEND", "12 and 13 September", "by 5 wickets", "by 2 wickets", "by 5 wickets", "2 won, 1 lost"]
+    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    assert got.value.suggested_filename == "hessle-weekend-2026-09-12.png" and png_size(got.value.path()) == (1080, 1350)
+    p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.click("[aria-label='Add someone from the 3rd XI']"); assert p.locator("#sheet .pick").count() > 3 and errs == []
+
+
+def test_five_wickets(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=["Sam Asquith", "Jonny Leighton"]); to_week(p, "12 and 13 September 2026"); assert p.locator(".thumb", has_text="5 for").count() == 1
+    p.locator(".thumb", has_text="Asquith, 5 for 17").click(); p.wait_for_selector(".paper:not(.busy) canvas"); assert fields(p) == ["Five", "5 for 17 from 5.4 overs", "His first five-wicket haul for Hessle"]
+    # the records before 2017 have gaps, so nobody from then is given a count
+    p.go_back(); to_week(p, "22 and 23 August 2026"); p.locator(".thumb", has_text="Leighton, 5 for 44").click(); p.wait_for_selector(".paper:not(.busy) canvas"); assert fields(p)[2] == "Hessle won by 5 wickets" and errs == []
+
+
+def test_a_match_off(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url); to_week(p, "29 August 2026"); box = p.locator(".game", has_text="Hull Strikers")
+    assert "Match off" in box.inner_text() and box.locator(".thumb").count() == 1 and "1 off" in p.locator(".week").inner_text(); box.locator(".thumb").click(); p.wait_for_selector(".paper:not(.busy) canvas")
+    s = p.evaluate("spec(draft(S.post))"); assert (s["sub"], s["day"], s["opp"]) == ("at Hull Strikers, 29 August", "Saturday 29 August", "Hull Strikers"); p.go_back()
+    p.wait_for_selector(".games"); p.evaluate("() => { S.week = S.weeks.length - 1; step(0); }"); p.click("text=Make a match off post"); p.wait_for_selector(".paper:not(.busy) canvas")
+    p.click("button:text-is('2nd XI')"); p.click("button:text-is('Away')"); p.fill("label:has-text('Opponent') input", "Swanland"); p.fill("input[type=date]", "2027-05-08"); p.wait_for_timeout(500); p.wait_for_selector(".acts .big:visible:enabled")
+    s = p.evaluate("spec(draft(S.post))"); assert (s["xi"], s["sub"], s["day"], s["line"]) == ("2nd", "at Swanland, 8 May", "Saturday 8 May", "Called off")
+    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    assert got.value.suggested_filename == "hessle-2nd-swanland-2027-05-08-match-off.png" and errs == []
+
+
+def test_a_tie(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=["Salman Malik"]); to_week(p, "30 and 31 May 2026"); p.locator(".game", has_text="v Walkington").locator(".thumb").first.click(); p.wait_for_selector(".paper:not(.busy) canvas")
+    s = p.evaluate("spec(draft(S.post))"); assert (s["word"], s["by"], s["us"], s["them"]) == ("Tied", "218 each", "218/7", "218/7") and errs == []
+
+
+def test_every_new_post_has_its_words(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url); p.wait_for_selector(".games")
+    bad = p.evaluate("""() => { const bad = [], check = (id, s) => { if (/undefined|NaN|null/.test(JSON.stringify(s))) bad.push(id); };
+      for (const w of S.weeks) { const gs = w.games.filter(g => outcome(g).word); check(w.key, weekSpec(w, gs, gs.map(m => m.off ? null : performers(S.data, m).find(p => figures(p)) || null))); for (const m of gs) { if (m.off) check(gameId(m), offSpec(m)); else if (m.k8 > '2017') for (const q of hauls(performers(S.data, m))) check(gameId(m) + q.name, haulSpec(S.data, m, q)); } } return bad; }""")
+    assert bad == [] and errs == []
+
+
 def test_every_game_makes_a_sensible_post(browser, site_url):
     """Every game since 2019: nothing breaks, no gaps or code words in the writing, and the figures are the scorecard's."""
     p, _, errs, _ = open_maker(browser, site_url, names=NAMES); p.wait_for_selector(".games")
