@@ -74,9 +74,11 @@ function motmSpec(p, m, design) {
   const also = bat ? (p.wickets >= 2 ? `. He also took ${ballWords(p)}` : '') : (p.runs >= 20 ? `. He also made ${batWords(p)}` : '');
   return { xi: m.k33, design, first: p.first, last: p.last, figure: bat ? String(p.runs) : ballWords(p), notOut: bat && p.notOut, l1: `${m.k33} XI ${sub(m)}`, l2: outcome(m).line, l3: l3.replace(/\.$/, '') + also, wickets: num(m.k39), his: p.wickets, runs: num(m.k30), hisRuns: p.runs, fours: p.fours, sixes: p.sixes };
 }
-function resultSpec(m, people) {
+// Won chasing with fewer runs than they made, or lost the other way: the target must have come down for rain
+const shortened = m => { const o = outcome(m).word, us = num(m.k30), them = num(m.k29); return o === 'Won' && us < them || o === 'Lost' && us > them; };
+function resultSpec(m, people, rain = shortened(m)) {
   const o = outcome(m);
-  return { xi: m.k33, sub: sub(m), word: o.word, by: o.by, opp: club(m.k22), us: total(num(m.k30), m.k38), them: total(num(m.k29), m.k39), people: people.map(p => { const [line, more] = lines(p); return { name: p.name, first: p.first, last: p.last, short: figures(p), line, more }; }) };
+  return { xi: m.k33, sub: sub(m) + (rain ? ', rain-reduced' : ''), word: o.word, by: o.by, opp: club(m.k22), us: total(num(m.k30), m.k38), them: total(num(m.k29), m.k39), people: people.map(p => { const [line, more] = lines(p); return { name: p.name, first: p.first, last: p.last, short: figures(p), line, more }; }) };
 }
 
 /* ---------- a match off ---------- */
@@ -104,8 +106,8 @@ function aheadSpec(games) { return { month: SHORT[+games.map(g => g.k8).sort()[0
 /* ---------- the weekend ---------- */
 function tally(games) { const o = games.map(g => outcome(g).word); return [['Won', 'won'], ['Lost', 'lost'], ['Tied', 'tied'], ['Drawn', 'drawn'], ['Off', 'off']].map(([w, t]) => { const n = o.filter(x => x === w).length; return n ? `${n} ${t}` : ''; }).filter(Boolean).join(', '); }
 // people: one for each game, or null
-function weekSpec(w, games, people) {
-  return { title: 'THE WEEKEND', dates: weekendTitle(w).replace(/ \d{4}$/, ''), sum: tally(games), games: games.map((m, i) => { const o = outcome(m), p = people[i]; return { xi: m.k33, where: at(m), word: m.off ? 'Match off' : o.word, by: o.by, us: m.off ? '' : total(num(m.k30), m.k38), them: m.off ? '' : total(num(m.k29), m.k39), name: p ? p.name : '', short: p ? figures(p) : '' }; }) };
+function weekSpec(w, games, people, rain = shortened) {
+  return { title: 'THE WEEKEND', dates: weekendTitle(w).replace(/ \d{4}$/, ''), sum: tally(games), games: games.map((m, i) => { const o = outcome(m), p = people[i]; return { xi: m.k33, where: at(m) + (!m.off && rain(m) ? ', rain-reduced' : ''), word: m.off ? 'Match off' : o.word, by: o.by, us: m.off ? '' : total(num(m.k30), m.k38), them: m.off ? '' : total(num(m.k29), m.k39), name: p ? p.name : '', short: p ? figures(p) : '' }; }) };
 }
 
 /* ---------- five wickets or more ---------- */
@@ -220,4 +222,27 @@ function tableSpec(t) {
   const u = t.us, cap = s => s[0].toUpperCase() + s.slice(1), at = r => u.pts === r.pts ? `level with ${club(r.short)}` : `${small(r.pts - u.pts)} behind ${club(r.short)}`, above = t.rows.filter(r => r.pos < u.pos).slice(-2).reverse(), under = t.rows.find(r => r.pos === u.pos + 1);
   const gap = above.length === 2 && above[0].pts === above[1].pts ? `${at(above[0])} and ${club(above[1].short)}` : above.length ? above.map(at).join(', ') : under ? (u.pts === under.pts ? `level with ${club(under.short)}` : `${small(u.pts - under.pts)} clear of ${club(under.short)}`) : '', when = t.done ? 'final table' : `after ${plural(u.P, 'game')}`;
   return { xi: t.xi, pos: u.pos, place: nth(u.pos), rows: tableWindow(t.rows).map(r => ({ pos: r.pos, name: club(r.short), P: r.P, W: r.W, L: r.L, pts: r.pts, us: r.isHessle })), caption: `${t.division.replace(/^Y&DSCL /, '')}, ${when}`, division: t.division.replace(/^Y&DSCL /, ''), head: t.done ? 'FINISHED' : `AFTER ${plural(u.P, 'GAME')}`.replace('GAMEs', 'GAMES'), word: PLACE[u.pos] || nth(u.pos), line: `${plural(u.pts, 'point')}.`, gap: gap && cap(gap) + '.' };
+}
+
+/* ---------- the caption to paste beside a post ---------- */
+// d: the draft (docs/posts/app.js), s: its spec with any changed wording, rain: this game was shortened
+function captionFor(d, s, rain) {
+  const m = d.m, team = `Hessle ${s.xi} XI`, game = m && m.k22 && `${m.k33} XI ${sub(m)}`, stop = t => t && !/[.!?]$/.test(t) ? t + '.' : t || '', join = (...l) => l.flat().filter(Boolean).join('\n'), man = `${s.first} ${s.last}`;
+  const did = (word, by, where, opp) => word === 'Tied' ? `tied with ${opp}, ${by}` : word === 'Drawn' ? `drew with ${opp}` : word === 'Won' || word === 'Lost' ? [word.toLowerCase(), by, where].filter(Boolean).join(' ') : `${where}: match off`;
+  const para = (...p) => p.filter(Boolean).join('\n\n');
+  if (d.kind === 'result') return para(join(stop(`${team} ${did(s.word, s.by, at(m), s.opp)}`), stop(`Hessle ${s.us}, ${s.opp} ${s.them}`) + (rain ? ' Rain-reduced.' : '')), join(s.people.map(p => `${p.name} ${s.people.length === 1 ? [p.line, p.more].filter(Boolean).join(', ') : p.short}`)));
+  if (d.kind === 'motm') return para(stop(`Man of the Match: ${man}`), join(stop(`${figures(d.all.find(p => p.name === d.people[0]))} for the ${game}`), stop(s.l2)));
+  if (d.kind === 'five') return para(stop(`${man}: ${s.line}`), join(stop(game), stop(s.more)));
+  if (d.kind === '100') return para(stop(`${man}: ${s.word}${s.under === 'not out' ? ' not out' : ''}${d.p.balls ? ` from ${plural(d.p.balls, 'ball')}` : ''}`), join(stop(game), stop(s.line)));
+  if (d.kind === 'stand') return para(stop(`${s.people.map(p => p.name).join(' and ')}: a ${s.stand} of ${s.figure}, ${s.line}`), stop(game));
+  if (d.kind === 'made') return para(stop(`How we made ${inFull(m)}`), join(stop(game), stop(outcome(m).line)));
+  if (d.kind === 'run') return para(stop(`${s.head[0] + s.head.slice(1).toLowerCase()} ${s.tail.toLowerCase()} for ${team}`), join(s.wins.map(w => [w.opp, w.by].filter(Boolean).join(' '))));
+  if (d.kind === 'off') return para(stop(`${s.word}: ${team}${m.k22 ? ' ' + at(m) : ''}, ${s.day}`), stop(s.line) === 'Called off.' || stop(s.line) === 'Abandoned.' ? '' : stop(s.line));
+  if (d.kind === 'week') return para(stop(`The weekend, ${s.dates}`), join(s.games.map(g => { const opp = g.where.replace(/^(v|at) /, '').replace(/, rain-reduced$/, ''); return !g.us ? stop(`${g.xi} XI ${g.where}: match off`) : [stop(`${g.xi} XI ${did(g.word, g.by, g.where, opp)}`), stop(`${g.us} to ${g.them}`), g.name && stop(`${g.name} ${g.short}`)].filter(Boolean).join(' '); })));
+  if (d.kind === 'mile') return para(stop(`${s.big} ${d.e.kind} for ${man}`), stop(s.line));
+  if (d.kind === 'season') return para(stop(`${man}: ${s.figure} ${s.word} in ${d.p.year}`), stop([s.s1.replace(/, \d{4}$/, ''), s.s2, s.s3].filter(Boolean).join(', ')));
+  if (d.kind === 'table') return para(stop(`${team}${d.t.done ? ' finished' : ':'} ${s.word.toLowerCase()} in ${s.division}${d.t.done ? '' : `, ${s.head.toLowerCase()}`}`), [stop(s.line), s.gap].filter(Boolean).join(' '));
+  if (d.kind === 'game') return stop(`${team} ${s.away ? 'at' : 'v'} ${s.opp}${s.away ? '' : ' at home'}, ${s.line.replace(/^\d\w\w XI, /, '')}`);
+  if (d.kind === 'ahead') return para(`${s.top[0] + s.top.slice(1).toLowerCase()} ${s.big.toLowerCase()}:`, join(s.games.map(g => `${g.xi} XI v ${g.opp}, ${g.when}`)));
+  return '';
 }

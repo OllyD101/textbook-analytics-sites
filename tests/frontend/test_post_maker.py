@@ -135,10 +135,10 @@ def test_the_weekend_and_a_result(browser, site_url):
     first.locator(".thumb").first.click(); p.wait_for_selector(".paper:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled")
     assert p.locator(".row b").all_inner_texts() == ["Jonny Leighton", "Adnan Khan"]
     assert p.locator(".field input").evaluate_all("a => a.map(i => i.value)") == ["5 for 44", "85 not out", "by 5 wickets", "v Brandesburton, 22 August"]
-    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    with p.expect_download() as got: p.locator('.acts .big:visible').click()
     assert got.value.suggested_filename == "hessle-1st-brandesburton-2026-08-22-result.png" and png_size(got.value.path()) == (1080, 1350)
     p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled")
-    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    with p.expect_download() as got: p.locator('.acts .big:visible').click()
     assert png_size(got.value.path()) == (1080, 1920)
     p.go_back(); p.wait_for_selector(".games"); assert errs == []
 
@@ -161,11 +161,58 @@ def test_man_of_the_match_fits_what_he_did(browser, site_url):
 
 def test_adding_a_photo(browser, site_url, tmp_path):
     p, calls, errs, rows = open_maker(browser, site_url, names=NAMES); to_week(p, "22 and 23 August 2026"); p.click("button:has-text('Add a photo of Aamir')")
+    assert "never one of anyone under 18" in p.locator("dialog .note").inner_text()
     solid, cut = tmp_path / "a.png", tmp_path / "b.png"; solid.write_bytes(figure((90, 140, 90, 255))); cut.write_bytes(figure())
     p.set_input_files("dialog input[type=file]", str(solid)); p.wait_for_selector("dialog .note:text('still has its background')"); assert not [c for c in calls if c[0] == "POST" and "storage" in c[1]]
     p.set_input_files("dialog input[type=file]", str(cut)); p.click("dialog button:text-is('Save photo')"); p.wait_for_selector("#said :text('photo is saved')")
     new = next(r for r in rows if r["name"] == "Aamir Farooq"); assert new["file"].startswith("aamir-farooq.") and abs(new["meta"]["head"] - 230) < 25 and abs(new["meta"]["cx"] - 290) < 12
     p.locator('.thumb canvas').nth(3).wait_for(); assert errs == []
+
+
+def open_post(p, id):
+    p.wait_for_selector(".games, .edit"); p.evaluate("id => go({ screen: 'edit', post: id })", id); p.wait_for_selector(".acts .big:visible:enabled")
+
+
+def test_a_caption_to_copy(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); p.context.grant_permissions(["clipboard-read", "clipboard-write"]); open_post(p, "result|2026-08-22|1st|Brandesburton CC"); cap = p.locator("textarea")
+    assert cap.input_value() == "Hessle 1st XI won by 5 wickets v Brandesburton.\nHessle 178/5, Brandesburton 176/9.\n\nJonny Leighton 5 for 44\nAdnan Khan 85 not out"
+    p.locator("label:has-text('Won or lost by') input").fill("by 5 wickets on DLS"); assert "won by 5 wickets on DLS v" in cap.input_value()      # follows the wording
+    cap.fill(cap.input_value() + "\n\nWhat a day."); p.click("[aria-label='Swap Adnan Khan']"); p.locator("#sheet .pick", has_text="James Adams").click()
+    assert cap.input_value().endswith("What a day.") and "James Adams" in cap.input_value() and "Adnan Khan" not in cap.input_value()                # his own words stay, the player changes
+    p.click("button:text-is('Copy caption')"); p.wait_for_selector("#said :text('Caption copied')"); assert p.evaluate("navigator.clipboard.readText()") == cap.input_value()
+    p.reload(); p.wait_for_selector(".acts .big:visible:enabled"); assert cap.input_value().endswith("What a day."); p.click("button:has-text('Put the wording back')"); assert "What a day" not in cap.input_value() and errs == []
+
+
+def test_every_post_has_a_caption(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); p.wait_for_selector(".games"); p.evaluate("getStands()")
+    bad = p.evaluate("""() => { const bad = [], look = id => { const d = draft(id); if (missing(d)) return; const t = captionFor(d, spec(d), d.kind === 'result' && rained(d.m)); if (!t || /undefined|null|NaN|\\.\\.|  |\u2013|\u2014/.test(t)) bad.push([id, t]); };
+      for (const w of S.weeks.slice(-60)) { look('week|' + w.key); for (const m of w.games) { const id = gameId(m); if (m.off) { look('off|' + id); continue; } if (!outcome(m).word) continue; look('result|' + id); look('motm|' + id); for (const q of hauls(performers(S.data, m))) look('five|' + id + '|' + q.name); } }
+      for (const e of S.miles.hit.slice(-40)) look('mile|' + mileId(e)); for (const xi of ['1st', '2nd', '3rd']) look('table|2026|' + xi); for (const k of ['runs', 'wickets']) look('season|' + seasons(S.data, '2026', k)[0].name + '|' + k + '|2026'); look('off|own'); return bad.slice(0, 5); }""")
+    assert bad == [] and errs == []
+
+
+def test_a_rain_reduced_game(browser, site_url):
+    """A side that won with fewer runs must have had its target cut, so the post says so. He can turn it on or off."""
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); open_post(p, "result|2023-09-09|1st|Sutton"); box = p.locator(".check input"); game = p.locator("label:has-text('Game') input[type=text]")
+    assert box.is_checked() and game.input_value().endswith(", rain-reduced") and "Rain-reduced." in p.locator("textarea").input_value()
+    box.uncheck(); assert "rain" not in game.input_value().lower() and "Rain" not in p.locator("textarea").input_value()
+    assert p.evaluate("S.data.matches.filter(m => m.k8 > '2019' && shortened(m)).length") == 3
+    open_post(p, "result|2026-08-22|1st|Brandesburton CC"); assert not box.is_checked(); box.check(); assert game.input_value() == "v Brandesburton, 22 August, rain-reduced"
+    assert p.evaluate("spec(draft('week|' + S.weeks.find(w => w.games.some(m => m.k8 === '2026-08-22')).key)).games[0].where") == "v Brandesburton, rain-reduced" and errs == []
+
+
+def test_post_and_story_together_and_the_posted_tick(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); to_week(p, "22 and 23 August 2026"); p.locator(".thumb").first.click(); p.wait_for_selector(".acts .big:visible:enabled"); got = []; p.on("download", lambda d: got.append(d))
+    p.click("button:text-is('Save Post and Story')"); p.wait_for_selector("#said :text('are in your downloads')"); assert [g.suggested_filename[-16:] for g in got] == ["08-22-result.png", "result-story.png"] and [png_size(g.path()) for g in got] == [(1080, 1350), (1080, 1920)]
+    p.click("button:has-text('Mark as posted')"); p.go_back(); p.wait_for_selector(".games"); assert p.locator(".thumb .done").count() == 1 and "Posted" in p.locator(".thumb").first.inner_text()
+    p.reload(); p.wait_for_selector(".thumb .done"); p.locator(".thumb").first.click(); p.click(".acts [aria-pressed=true]"); p.go_back(); p.wait_for_selector(".games"); assert p.locator(".thumb .done").count() == 0 and errs == []
+
+
+def test_a_phone_shares_both_in_one_go(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); p.wait_for_selector(".games")
+    p.evaluate("() => { window.sent = []; let first = true; navigator.canShare = () => true; navigator.share = async d => { if (d.files.length > 1 && first) { first = false; throw new DOMException('too slow', 'NotAllowedError'); } sent.push(d.files.map(f => f.name)); }; }")
+    open_post(p, "result|2026-08-22|1st|Brandesburton CC"); p.click("button:text-is('Share Post and Story')"); p.click("button:text-is('Ready. Tap to share both')"); p.wait_for_selector(".acts [aria-pressed=true]:has-text('Posted')")
+    assert p.evaluate("sent") == [["hessle-1st-brandesburton-2026-08-22-result.png", "hessle-1st-brandesburton-2026-08-22-result-story.png"]] and errs == []
 
 
 def test_milestones(browser, site_url):
@@ -174,7 +221,7 @@ def test_milestones(browser, site_url):
     box.locator(".thumb", has_text="Jason Kemp").click(); p.wait_for_selector(".paper:not(.busy) canvas")
     assert p.locator(".field input").evaluate_all("a => a.map(i => i.value)") == ["1,000", "RUNS", "Reached with 103 not out v Kirkella, 16 August"]
     p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled")
-    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    with p.expect_download() as got: p.locator('.acts .big:visible').click()
     assert got.value.suggested_filename == "hessle-jason-kemp-1000-runs-story.png" and png_size(got.value.path()) == (1080, 1920) and errs == []
 
 
@@ -220,7 +267,7 @@ def test_the_weekend_round_up(browser, site_url):
     s = p.evaluate("spec(draft(S.post))"); assert [(g["xi"], g["word"], g["us"], g["them"], g["name"], g["short"]) for g in s["games"]] == [("1st", "Won", "134/5", "133", "Joel Connell", "3 for 34"), ("2nd", "Won", "113/8", "112/9", "Sam Asquith", "5 for 17"), ("3rd", "Lost", "111", "112/5", "", "")]
     assert "Nobody in this game has a photo" in p.locator(".tools").inner_text()     # his band is the ground on its own
     assert fields(p) == ["THE WEEKEND", "12 and 13 September", "by 5 wickets", "by 2 wickets", "by 5 wickets", "2 won, 1 lost"]
-    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    with p.expect_download() as got: p.locator('.acts .big:visible').click()
     assert got.value.suggested_filename == "hessle-weekend-2026-09-12.png" and png_size(got.value.path()) == (1080, 1350)
     p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.click("[aria-label='Add someone from the 3rd XI']"); assert p.locator("#sheet .pick").count() > 3 and errs == []
 
@@ -239,7 +286,7 @@ def test_a_match_off(browser, site_url):
     p.wait_for_selector(".games"); p.evaluate("() => { S.week = S.weeks.length - 1; step(0); }"); p.click("text=Make a match off post"); p.wait_for_selector(".paper:not(.busy) canvas")
     p.click("button:text-is('2nd XI')"); p.click("button:text-is('Away')"); p.fill("label:has-text('Opponent') input", "Swanland"); p.fill("input[type=date]", "2027-05-08"); p.wait_for_timeout(500); p.wait_for_selector(".acts .big:visible:enabled")
     s = p.evaluate("spec(draft(S.post))"); assert (s["xi"], s["sub"], s["day"], s["line"]) == ("2nd", "at Swanland, 8 May", "Saturday 8 May", "Called off")
-    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    with p.expect_download() as got: p.locator('.acts .big:visible').click()
     assert got.value.suggested_filename == "hessle-2nd-swanland-2027-05-08-match-off.png" and errs == []
 
 
@@ -254,7 +301,7 @@ def test_a_season(browser, site_url):
     assert f"Adnan Khan, {runs} runs" in box.inner_text() and "Jonny Leighton, 43 wickets" in box.inner_text() and box.locator(".thumb").count() == 4
     box.locator(".thumb", has_text="Jonny Leighton").click(); p.wait_for_selector(".paper:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled")
     assert fields(p) == ["43", "wickets", "18 games, 2026", "17.8 average", "best 6 for 42", "One dot a wicket, one line a game", "Red: five or more. Hollow: none"] and p.evaluate("spec(draft(S.post)).marks.reduce((t, m) => t + m.n, 0)") == 43
-    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    with p.expect_download() as got: p.locator('.acts .big:visible').click()
     assert got.value.suggested_filename == "hessle-jonny-leighton-2026-wickets.png" and png_size(got.value.path()) == (1080, 1350)
     p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.go_back(); p.wait_for_selector(".games")
     p.click("text=Choose someone else"); p.locator("#sheet .pick", has_text="Adnan Khan").click(); p.wait_for_selector(".paper:not(.busy) canvas")
@@ -281,7 +328,7 @@ def test_before_the_game(browser, site_url, batters):
     s = see("This weekend"); assert s["games"] == [{"xi": "1st", "opp": "Beverley Town", "when": f"Sat {sat.day}, home, 1pm"}, {"xi": "3rd", "opp": "Hensall", "when": f"Sun {sun.day}, away, 12.30pm"}]; p.go_back()
     s = see("1st XI v Beverley"); assert (s["away"], s["line"], s["ground"]) == (False, long(sat) + ", 1pm", None); p.go_back()
     s = see("3rd XI at Hensall"); assert (s["away"], s["line"], s["ground"]) == (True, f"3rd XI, {long(sun)}, 12.30pm", [53.7, -1.11])
-    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    with p.expect_download() as got: p.locator('.acts .big:visible').click()
     assert got.value.suggested_filename == f"hessle-3rd-hensall-{sun}-matchday.png" and png_size(got.value.path()) == (1080, 1350)
     p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.reload(); p.wait_for_selector(".paper.story:not(.busy) canvas, .paper:not(.busy) canvas"); p.go_back(); p.wait_for_selector(".games"); assert "3rd XI at Hensall" in box.inner_text()      # still there next time
     add_game(p, "1st", "Beverley Town", False, sat.isoformat()); assert "already there" in p.locator("#sheet").inner_text(); p.click("#sheet button:text-is('Close')")
@@ -303,7 +350,7 @@ def test_the_big_moments(browser, site_url):
     s = see("Khan, 116"); assert (s["word"], s["under"], s["stats"], s["line"]) == ("116", "runs", [[69, "balls"], [13, "fours"], [5, "sixes"]], "Hessle won by 172 runs"); p.go_back()
     s = see("Stand of 117"); assert [x["name"] for x in s["people"]] == ["Adnan Khan", "Alex Waterson"] and (s["stand"], s["line"]) == ("fifth-wicket stand", "in a total of 400 for 8"); p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.click("button:text-is('Post')"); p.go_back()
     s = see("How we made 400"); assert sum(x["runs"] for x in s["stands"]) == 400 and [x["who"] for x in s["stands"] if x["hi"]] == ["Adams, Khan", "Khan, A Waterson"] and s["total"] == "400 FOR 8"
-    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    with p.expect_download() as got: p.locator('.acts .big:visible').click()
     assert got.value.suggested_filename == "hessle-1st-2026-08-15-how-we-made-it.png" and png_size(got.value.path()) == (1080, 1350); p.go_back()
     to_week(p, "12 and 13 September 2026"); box = p.locator(".game", has_text="1st XI v Beverley Town"); s = see("Five in a row"); assert [w["opp"] for w in s["wins"]] == ["Cherry Burton", "Driffield Town", "Brandesburton", "Sutton-on-Hull", "Beverley Town"] and sum(g["hi"] for g in s["games"]) == 5 and errs == []
     bad = p.evaluate("""() => { const bad = []; let n = 0; for (const m of S.data.matches.filter(m => m.k8 > '2017')) { const st = S.stands[gameId(m)] || [], b = bigStand(st), r = winningRun(S.data, m), all = [b && standSpec(m, b), madeIt(m, st) && madeSpec(m, st), r.n > 2 && runSpec(m, r), ...performers(S.data, m).filter(p => p.runs >= 100).map(p => hundredSpec(S.data, m, p))].filter(Boolean); n += all.length; if (all.some(s => /undefined|NaN|null/.test(JSON.stringify(s)))) bad.push(gameId(m)); } return [n > 50, bad]; }""")
