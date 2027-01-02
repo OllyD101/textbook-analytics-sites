@@ -199,6 +199,32 @@ async function drawMotm(spec, story, S = 1) {
   x.fillStyle = NAVY; x.fillRect(60, 1414, 960, 4); L(spec.l1, { face: '118-800', size: 40, tight: -.01, x: 60, y: capY(1436, 40), fit: 960 }); L(spec.l2, { face: '112-500', size: 35, x: 60, y: capY(1494, 35), fit: 690 }); L(spec.l3, { face: '110-500', size: 32, x: 60, y: capY(1545, 32), fit: 690 }); picIn(x, ham, 780, 1487, 240, 95); return c;
 }
 
+/* ---------- a season in runs or wickets ---------- */
+// spec: { xi, kind, first, last, figure, word, s1, s2, s3, l1, l2, marks: [{ n, hi }], photo }
+async function drawSeason(spec, story, S = 1) {
+  await loadLetters(); const H = story ? 1920 : 1350, ink = TEAM[spec.xi].ink, [back, crest, ham] = await Promise.all([pic(story ? 'white-story' : 'white-post'), pic('crest'), pic('hamers-dark')]), c = canvas(PW * S, H * S), x = c.getContext('2d'), L = (t, o) => text(x, t, { color: NAVY, ...o });
+  x.scale(S, S); x.imageSmoothingQuality = 'high'; x.drawImage(back, 0, 0, PW, H);
+  // a fan round his head: a line for each innings, or a dot for each wicket
+  const bat = spec.kind === 'runs', [ox, oy, r, room] = story ? [540, 840, 374, 118] : [590, bat ? 500 : 520, bat ? 322 : 334, 106], M = spec.marks, top = Math.max(1, ...M.map(m => m.n)), step = Math.min(story ? 20 : 17, room / Math.max(1, top - 1)), turn = Math.min(216, 24 * (M.length - 1)), wide = Math.min(story ? 11 : 9, r * rad(turn || 1) / Math.max(1, M.length - 1) * .36);
+  M.forEach((m, i) => {
+    const a = rad(-90 - turn / 2 + (M.length > 1 ? i * turn / (M.length - 1) : 0)), u = Math.cos(a), v = Math.sin(a), col = m.hi ? ink : NAVY; x.strokeStyle = x.fillStyle = col;
+    if (bat) { const e = r + Math.max(3, m.n / top * room); x.lineCap = 'round'; x.lineWidth = wide; x.beginPath(); x.moveTo(ox + r * u, oy + r * v); x.lineTo(ox + e * u, oy + e * v); x.stroke(); return; }
+    const d = Math.min(step * .365, wide * .7); if (!m.n) { x.lineWidth = 2.2; x.beginPath(); x.arc(ox + r * u, oy + r * v, d * .9, 0, 7); x.stroke(); }
+    for (let k = 0; k < m.n; k++) { x.beginPath(); x.arc(ox + (r + k * step) * u, oy + (r + k * step) * v, d, 0, 7); x.fill(); }
+  });
+  const p = placed(spec.photo, story ? { head: 262, top: 528, cx: 540 } : { head: 222, top: 214, cx: 590 }), [f0, f1] = story ? fadeAt(p, 1100, 1240) : fadeAt(p, 910, 1040), l = canvas(PW * S, H * S), q = l.getContext('2d'); q.scale(S, S); paint(q, spec.photo, p); q.globalCompositeOperation = 'destination-in';
+  const g = q.createLinearGradient(0, f0, 0, f1); for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, `rgba(0,0,0,${1 - ease(0, 1, i / 10)})`); q.fillStyle = g; q.fillRect(0, 0, PW, H); x.drawImage(l, 0, 0, PW, H);
+  const F = spec.first.toUpperCase(), N = spec.last.toUpperCase(), s = [spec.s1, spec.s2, spec.s3];
+  if (story) {
+    L(F, { face: '125-400', size: 44, x: 60, y: capY(266, 44), fit: 700 }); L(N, { face: '125-900', size: 66, tight: -.035, x: 58, y: capY(316, 66), fit: 640 }); picIn(x, crest, 907, 258, 113, 120);
+    L(spec.figure, { script: true, size: 300, color: ink, x: 680, align: 'right', y: 1372, fit: 600 }); L(spec.word, { face: '125-800', size: 50, color: ink, x: 720, y: capY(1206, 50), fit: 300 }); s.forEach((t, i) => L(t, { face: '110-500', size: 35, x: 720, y: capY(1272 + i * 47, 35), fit: 300 }));
+    x.fillStyle = NAVY; x.fillRect(60, 1452, 960, 4); L(spec.l1, { face: '110-500', size: 33, x: 60, y: capY(1496, 33), fit: 690 }); L(spec.l2, { face: '110-500', size: 33, x: 60, y: capY(1544, 33), fit: 690 }); picIn(x, ham, 780, 1487, 240, 95); return c;
+  }
+  L(F, { face: '125-400', size: 30, x: 60, y: cssY(57.6, 30), fit: 380 }); L(N, { face: '125-900', size: 44, tight: -.03, x: 59, y: cssY(91.6, 44), fit: 370 }); picIn(x, crest, 932, 52, 91, 96);
+  L(spec.figure, { script: true, size: 270, color: ink, x: 730, align: 'right', y: 1178, fit: 620 }); L(spec.word, { face: '125-800', size: 42, color: ink, x: 768, y: cssY(1028, 42), fit: 252 }); s.forEach((t, i) => L(t, { face: '110-500', size: 30, x: 768, y: cssY(1084 + i * 39, 30), fit: 252 }));
+  L(spec.l1, { face: '110-500', size: 28, x: 60, y: cssY(1257.9, 28), fit: 735 }); L(spec.l2, { face: '110-500', size: 28, x: 60, y: cssY(1295.9, 28), fit: 735 }); picIn(x, ham, 820, 1240, 200, 79); return c;
+}
+
 /* ---------- milestones ---------- */
 // spec: { xi, big: '1,000', word: 'RUNS', first, last, line, photo }
 const WALL = { r: ['#a01222', '#b3152a', '70,4,13'], b: ['#0f3379', '#1a47a3', '6,19,47'], g: ['#0c5c37', '#168052', '4,40,24'] };
