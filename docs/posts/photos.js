@@ -15,6 +15,8 @@ const Store = {
     const r = this.list[n]; if (!r) return Promise.reject(new Error('No photo'));
     return this.got[n] = this.got[n] || (async () => { const { data, error } = await this.sb.storage.from('post-photos').download(r.file); if (error) throw error; return { img: await picture(data), m: r.meta, adj: r.meta.adj || {} }; })().catch(e => { delete this.got[n]; throw e; });
   },
+  // the pictures with players' backs in them, kept in the same private store. null until they're put there: the post has another design for that.
+  scenes: {}, scene(f) { return this.scenes[f] = this.scenes[f] || (async () => { const { data, error } = await this.sb.storage.from('post-photos').download('scene-' + f + '.webp'); if (error || !data) return null; return picture(data); })().catch(() => null); },
   async save(n, meta, blob) {
     const old = this.list[n], file = blob ? slugOf(n) + (blob.type === 'image/png' ? '.png' : '.webp') : old.file;
     if (blob) { const { error } = await this.sb.storage.from('post-photos').upload(file, blob, { upsert: true, contentType: blob.type, cacheControl: '0' }); if (error) throw error; }

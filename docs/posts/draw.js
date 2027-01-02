@@ -247,6 +247,40 @@ async function drawMilestone(spec, story, S = 1) {
   return c;
 }
 
+/* ---------- before the game ---------- */
+// The little map on an away post: both grounds, the coast and the Humber, top right
+function wayThere(x, at, name, down, S) {
+  const P = ([lat, lon]) => [(lon + 1.35) / 1.7 * 520, (54.62 - lat) / 1.2 * 624.48], a = P([53.724, -0.436]), b = P(at), dx = b[0] - a[0], dy = b[1] - a[1], up = Math.abs(dy) > Math.abs(dx) * .9, k = Math.min(4, (up ? 126 : 165) / Math.hypot(dx, dy)), ox = up ? Math.min(922 - (a[0] + b[0]) / 2 * k, 922 - a[0] * k) : 908 - (a[0] + b[0]) / 2 * k, oy = 236 + down - (a[1] + b[1]) / 2 * k, h = [a[0] * k + ox, a[1] * k + oy], t = [b[0] * k + ox, b[1] * k + oy];
+  const l = canvas(440 * S, 440 * S), q = l.getContext('2d'); q.scale(S, S); q.translate(-690, -10 - down); q.save(); q.translate(ox, oy); q.scale(k, k); q.strokeStyle = 'rgba(255,255,255,.75)'; q.lineWidth = 1.8 / k; q.lineJoin = 'round'; q.stroke(new Path2D(COAST)); q.restore();
+  q.globalCompositeOperation = 'destination-in'; const g = q.createRadialGradient(930, 236 + down, 90, 930, 236 + down, 205); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(690, 10 + down, 440, 440); x.drawImage(l, 690, 10 + down, 440, 440);
+  x.save(); x.strokeStyle = x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 14 * S; x.lineCap = 'round'; x.lineWidth = 2.6; x.setLineDash([1.6, 7.5]); x.beginPath(); x.moveTo(...h); x.lineTo(...t); x.stroke(); x.setLineDash([]); x.beginPath(); x.arc(h[0], h[1], 6, 0, 7); x.stroke();
+  x.translate(t[0], t[1]); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-4, -11, -14, -17, -14, -29); x.arc(0, -29, 14, Math.PI, 0); x.bezierCurveTo(14, -17, 4, -11, 0, 0); x.fill(); x.shadowColor = 'transparent'; x.fillStyle = '#20242c'; x.beginPath(); x.arc(0, -29, 5.4, 0, 7); x.fill(); x.restore();
+  const L = (s, o) => text(x, s, { color: '#fff', size: 29, fit: 230, shadow: 'rgba(0,0,0,.6)', ...o }), mid = (s, face, cx, y) => { const w = Math.min(230, textWidth((x.font = `29px A${face}`, x), s, 29, 0)); L(s, { face, x: Math.max(700, Math.min(1036 - w, cx - w / 2)), y }); };
+  if (up) { L(name, { face: '106-600', x: t[0] - 24, align: 'right', y: t[1] - 20, fit: 320 }); L('Hessle', { face: '106-600', x: h[0] + 16, y: h[1] + (dy < 0 ? 4 : 8) }); } else { mid(name, '106-600', t[0], t[1] - 56); mid('Hessle', '106-600', h[0], h[1] + 38); }
+}
+// spec: { xi, away, opp, line, ground: [lat, lon] or null }. scene: the private photo behind an away post, or null for the ground at dusk.
+async function drawMatchday(spec, story, S = 1, scene = null) {
+  await loadLetters(); const H = story ? 1920 : 1350, D = story ? 250 : 0, team = TEAM[spec.xi], k = team.key, c = canvas(PW * S, H * S), x = c.getContext('2d'), L = (t, o) => text(x, t, { color: '#fff', ...o }), [words, crest, ham, badge] = await Promise.all([pic(spec.away ? 'road-words' : 'home-words'), pic('crest'), pic('hamers-white'), clubPic(spec.opp)]);
+  x.scale(S, S); x.imageSmoothingQuality = 'high'; if (spec.away && !scene) { const b = await dusk('three', team, false, [], story, S); x.drawImage(b.c, 0, 0, PW, H); } else x.drawImage(scene || await pic(`home-${k}-${story ? 'story' : 'post'}`), 0, 0, PW, H);
+  x.save(); x.shadowColor = `rgba(${team.foot.join()},.55)`; x.shadowBlur = 40 * S; x.drawImage(words, 0, (spec.away ? 740 : 750) + D, 1080, 460); x.restore(); const y = spec.away ? 1114.5 : 1138;
+  if (!spec.away) L(team.name, { face: '125-800', size: story ? 40 : 30, x: 60, y: story ? capY(266, 40) : cssY(53.6, 30) }); else if (spec.ground) wayThere(x, spec.ground, spec.opp.replace(/ Town$/, ''), D, S);
+  L(spec.opp.toUpperCase(), { face: '125-800', size: 42, x: 540, align: 'center', y: cssY(y, 42) + D, fit: 940 }); L(spec.line, { face: '112-500', size: 33, x: 540, align: 'center', y: cssY(y + 56, 33) + D, fit: 620 });
+  const cy = 1264 + D; picIn(x, crest, 60, cy - 42, 79, 84); if (badge) { x.fillStyle = CLUB_BACK[slugName(spec.opp)] || '#f6f1e8'; x.beginPath(); x.arc(200, cy, 42, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 2; x.stroke(); picIn(x, badge, 168, cy - 32, 64, 64); } picIn(x, ham, story ? 806 : 820, 1235 + D, story ? 214 : 200, story ? 85 : 79); return c;
+}
+// spec: { month, top, big, games: [{ xi, opp, when }] }. scene: the two batters walking out, or null for the ground inside the month.
+async function drawAhead(spec, story, S = 1, scene = null) {
+  await loadLetters(); const H = story ? 1920 : 1350, c = canvas(PW * S, H * S), x = c.getContext('2d'), D = story ? 250 : 0, [back, crest, ham, ground] = await Promise.all([pic(story ? 'table-story' : 'table-post'), pic('crest'), pic('hamers-white'), scene ? null : pic('table-letters')]), L = (t, o) => text(x, t, { color: '#fff', ...o });
+  x.scale(S, S); x.imageSmoothingQuality = 'high'; x.drawImage(back, 0, 0, PW, H); x.translate(0, D); const line = (pts, w, al = 1) => { x.globalAlpha = al; x.strokeStyle = BRICK; x.lineWidth = w; x.beginPath(); pts.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b)); x.stroke(); x.globalAlpha = 1; };
+  const base = 612, face = { face: 'Anton', size: 590, x: 540, align: 'center', fit: 990 }; if (scene) text(x, spec.month, { ...face, y: base, color: '#dccfba' });
+  line([[206.9, 712], [724, 558], [1042, 708]], 2.4); line([[0, 712], [1080, 712]], 2.4); line([[0, 721], [1080, 721]], 2.4, .5); for (let px = 220; px < 1040; px += 36) { const py = px < 724 ? 712 - (px - 206.9) * .2978 : 558 + (px - 724) * .4717; if (Math.abs(px - 724) > 9) line([[px, py], [px, 712]], 2.4, .5); }
+  if (scene) x.drawImage(scene, 0, 0, 1080, 1350);
+  else { const l = canvas(PW * S, 1350 * S), q = l.getContext('2d'); q.scale(S, S); text(q, spec.month, { ...face, y: 700, size: 640, color: '#000' }); x.save(); x.globalAlpha = .26; x.shadowColor = '#201418'; x.shadowBlur = 40 * S; x.shadowOffsetX = 3982 * S; x.shadowOffsetY = 16 * S; x.drawImage(l, -4000, 0, PW, 1350); x.restore(); q.globalCompositeOperation = 'source-in'; q.drawImage(ground, 0, 110, 1080, 600); x.drawImage(l, 0, 0, PW, 1350); }
+  const g = x.createLinearGradient(0, 840, 0, 1350); g.addColorStop(0, 'rgba(46,6,16,0)'); g.addColorStop(.42, 'rgba(46,6,16,.95)'); g.addColorStop(1, 'rgb(46,6,16)'); x.fillStyle = g; x.fillRect(0, 840, PW, H - D - 840);
+  L('HESSLE CC', { face: '125-800', size: story ? 38 : 30, x: 60, y: story ? capY(14, 38) : cssY(53.6, 30), color: INK }); L(spec.top, { face: '125-400', size: 40, x: 60, y: cssY(940.2, 40), fit: 600 }); L(spec.big, { face: '125-900', size: 84, tight: -.035, x: 58, y: cssY(977.8, 84), fit: 820 }); picIn(x, crest, 916, 938, 121, 128);
+  const n = spec.games.length, w = (960 - 30 * (n - 1)) / n; spec.games.forEach((m, i) => { const px = 60 + i * (w + 30); x.fillStyle = TEAM[m.xi].bar; x.fillRect(px, 1098, w, 8); L(`${m.xi} XI`, { face: '110-500', size: 30, x: px, y: cssY(1118, 30) }); L(m.opp, { face: '116-600', size: 33, x: px, y: cssY(1154, 33), fit: w }); L(m.when, { face: '110-500', size: 30, x: px, y: cssY(1194, 30), fit: w }); });
+  picIn(x, ham, 820, 1246, 200, 79); return c;
+}
+
 /* ---------- a match off ---------- */
 // spec: { xi, sub, word: 'Match off', line, day, opp }
 function rain(x, n, top, low) { const r = noise(); x.strokeStyle = '#fff'; for (let i = 0; i < n; i++) { const px = r() * 1250 - 60, py = top + r() * (low - top), l = 46 + r() * 92; x.globalAlpha = .1 + r() * .28; x.lineWidth = 1.3 + r() * 1.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px - l * .17, py + l); x.stroke(); } x.globalAlpha = 1; }
@@ -323,7 +357,7 @@ async function drawTable(spec, story, S = 1) {
   if (story) picIn(x, ham, 780, 1487, 240, 95); else picIn(x, ham, 820, 1240, 200, 79); return c;
 }
 // Clubs hung from the bridge by their points
-const CLUB_PIC = { 'sutton-on-hull': 'sutton', 'north-cave-coal-exporters': 'ncce', 'middleton-on-the-wolds': '', 'driffield': 'driffield-town', 'goole': 'goole-town', 'north-dalton': '' };
+const CLUB_PIC = { 'north-cave-coal-exporters': 'ncce', 'middleton-north-dalton': 'middleton-nd', 'sutton-on-hull': 'sutton', 'north-cave-coal-exporters': 'ncce', 'middleton-on-the-wolds': '', 'driffield': 'driffield-town', 'goole': 'goole-town', 'north-dalton': '' };
 const CLUB_BACK = { 'north-ferriby': '#5d0f1f' };
 const slugName = n => n.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function clubPic(name) { const k = slugName(name), f = k in CLUB_PIC ? CLUB_PIC[k] : k; return new Promise(ok => { if (!f) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'crests/' + f + '.webp'; }); }

@@ -2,7 +2,7 @@
 // matches: k8 date, k33 XI, k22 opponent, k13 Home/Away, k4 Bat/Field first, k27 W/L/D, k30/k38 ours, k29/k39 theirs
 // batting: k5 who, k9 how out, k28 runs, k3 balls, k1 fours, k2 sixes   bowling: k7 who, k23 overs, k17 maidens, k28 runs, k37 wickets
 const num = v => v === '-' || v == null || v === '' || isNaN(v) ? null : Number(v);
-const FULL_NAME = { 'Sutton': 'Sutton-on-Hull', 'South Cave & Brantingham': 'South Cave' };
+const FULL_NAME = { 'Sutton': 'Sutton-on-Hull', 'South Cave & Brantingham': 'South Cave', 'NCCE': 'North Cave Coal Exporters', 'Middleton & ND': 'Middleton & North Dalton', 'Bransholme & Kingswood': 'Bransholme' };
 const club = n => { const s = String(n).replace(/ C\.?C\.?$/i, '').replace(/ ?, .*$/, '').trim(); return FULL_NAME[s] || s; };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const dayMonth = d => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]}`;
@@ -83,6 +83,23 @@ function resultSpec(m, people) {
 // m.own is one typed in on the page before it's on Play-Cricket.
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 function offSpec(m) { return { xi: m.k33, sub: m.k22 ? sub(m) : dayMonth(m.k8), word: 'Match off', line: m.own ? 'Called off' : 'Abandoned', day: `${DAYS[new Date(m.k8 + 'T12:00:00Z').getUTCDay()]} ${dayMonth(m.k8)}`, opp: m.k22 ? club(m.k22) : '' }; }
+
+/* ---------- before the game ---------- */
+// Where each club plays [lat, lon], as on the site's weather (frontend/src/292-weather.js)
+const GROUNDS = { 'NCCE': [53.775, -0.36], 'Cottingham CC': [53.781, -0.414], 'Sutton': [53.783, -0.3], 'Beverley Town': [53.842, -0.43], 'Welton CC': [53.733, -0.553], 'Driffield Town': [54.006, -0.443], 'Hull Zingari': [53.765, -0.375], 'Patrington CC': [53.684, -0.012], 'South Holderness': [53.745, -0.215], 'Kirkella CC': [53.753, -0.468], 'North Ferriby': [53.721, -0.507], 'Brandesburton CC': [53.912, -0.3], 'Gilberdyke': [53.749, -0.735], 'Middleton & ND': [53.928, -0.567], 'Humbleton': [53.789, -0.145], 'Hornsea CC': [53.911, -0.168], 'Walkington': [53.817, -0.497], 'Newport CC': [53.76, -0.7], 'Skirlaugh': [53.84, -0.27], 'Pelican CC': [53.75, -0.33], 'Drax CC': [53.733, -0.988], 'Hutton Cranswick': [53.956, -0.437], 'Eastrington CC': [53.774, -0.787], 'Carlton Towers CC': [53.708, -1.032], 'Cherry Burton CC': [53.861, -0.502], 'Dalton Holme': [53.893, -0.537], 'Swanland': [53.741, -0.494], 'Hull Strikers CC': [53.76, -0.35], 'Goole Town CC': [53.703, -0.877], 'North Dalton CC': [53.957, -0.583], 'Old Hymerians CC': [53.766, -0.38], 'Airmyn CC': [53.722, -0.9], 'South Cave & Brantingham CC': [53.77, -0.598], 'Hull CC': [53.77, -0.38], 'Hill Top CC': [53.75, -0.4], 'Roos CC': [53.751, -0.04], 'Bransholme': [53.795, -0.325], 'Londesborough Park CC': [53.89, -0.68], 'East Halton CC': [53.66, -0.3], 'Hensall CC': [53.7, -1.11], 'Middleton on the Wolds CC': [53.931, -0.564], 'Newland CC, Yorks': [53.775, -0.365], 'Skidby CC': [53.79, -0.465], 'Pocklington CC': [53.93, -0.778], 'Filey CC': [54.21, -0.289], 'Nafferton CC': [54.017, -0.388], 'Fenner CC': [53.745, -0.27], 'Leven CC': [53.89, -0.312], 'North Cave CC': [53.784, -0.647] };
+const groundOf = name => { const k = Object.keys(GROUNDS).find(g => club(g) === club(name)); return k ? GROUNDS[k] : null; };
+// docs/fixtures.csv: Date (DD/MM/YYYY or YYYY-MM-DD), XI, Opponent, Home/Away and maybe Time, in any order
+function parseFixtures(csv) {
+  const rows = String(csv || '').split(/\r?\n/).map(l => l.split(',').map(v => v.replace(/^\uFEFF/, '').replace(/^"|"$/g, '').trim())), head = (rows.shift() || []).map(t => t.toLowerCase()), col = re => head.findIndex(t => re.test(t)), [d, x, o, a, t] = [/date/, /^xi|team/, /oppo/, /home|away|venue/, /time|start/].map(col);
+  return d < 0 || x < 0 || o < 0 ? [] : rows.map(r => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(r[d] || ''), k33 = (r[x] || '').replace(/\s*xi$/i, ''); return { k8: m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : r[d] || '', k33, k22: r[o] || '', k13: /^a/i.test(r[a] || '') ? 'Away' : 'Home', time: /^\d{1,2}[:.]\d\d$/.test(r[t] || '') ? r[t].replace('.', ':') : '' }; }).filter(g => /^\d{4}-\d\d-\d\d$/.test(g.k8) && g.k33 in ORD && g.k22);
+}
+// The next weekend with a game in it
+function comingUp(list, today) { const left = list.filter(g => g.k8 >= today), key = left.map(g => weekendOf(g.k8)).sort()[0]; return left.filter(g => weekendOf(g.k8) === key).sort((a, b) => ORD[a.k33] - ORD[b.k33] || (a.k8 < b.k8 ? -1 : 1)).slice(0, 4); }
+const clock = t => { const m = /^(\d{1,2}):(\d\d)$/.exec(t || ''); return m ? `${(+m[1] + 11) % 12 + 1}${m[2] === '00' ? '' : '.' + m[2]}${+m[1] < 12 ? 'am' : 'pm'}` : ''; };
+const dayOf = d => DAYS[new Date(d + 'T12:00:00Z').getUTCDay()];
+function matchSpec(g) { const away = g.k13 === 'Away', when = [`${dayOf(g.k8)} ${dayMonth(g.k8)}`, clock(g.time)].filter(Boolean).join(', '); return { xi: g.k33, away, opp: club(g.k22), line: away ? `${g.k33} XI, ${when}` : when, ground: away ? groundOf(g.k22) : null }; }
+const SHORT = ['JAN', 'FEB', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUG', 'SEPT', 'OCT', 'NOV', 'DEC'];
+function aheadSpec(games) { return { month: SHORT[+games.map(g => g.k8).sort()[0].slice(5, 7) - 1], top: 'THIS', big: 'WEEKEND', games: games.map(g => ({ xi: g.k33, opp: club(g.k22), when: [`${dayOf(g.k8).slice(0, 3)} ${+g.k8.slice(8)}`, g.k13.toLowerCase(), clock(g.time)].filter(Boolean).join(', ') })) }; }
 
 /* ---------- the weekend ---------- */
 function tally(games) { const o = games.map(g => outcome(g).word); return [['Won', 'won'], ['Lost', 'lost'], ['Tied', 'tied'], ['Drawn', 'drawn'], ['Off', 'off']].map(([w, t]) => { const n = o.filter(x => x === w).length; return n ? `${n} ${t}` : ''; }).filter(Boolean).join(', '); }
