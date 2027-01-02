@@ -34,7 +34,10 @@ main{max-width:1240px;margin:0 auto;padding:16px max(14px,env(safe-area-inset-ri
 .paper{position:relative;width:100%;max-width:460px;border-radius:14px;overflow:hidden;background:#1b2330;aspect-ratio:4/5}.paper.story{aspect-ratio:9/16;max-width:min(330px,80vw)}
 .paper canvas{display:block;width:100%;height:100%;transition:opacity .15s}.paper.busy canvas{opacity:.55}
 .edit .tools{display:flex;flex-direction:column;gap:14px}
-.acts{display:flex;gap:9px}
+.acts{display:flex;gap:9px}.acts.small .pill{flex:1;justify-content:center;padding:0 8px;min-height:44px;height:auto;white-space:normal}.acts [aria-pressed=true]{background:#1d5c38;border-color:#2fa35a}
+textarea{display:block;width:100%;margin:10px 0;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:#0e141c;color:var(--ink);font:inherit;font-size:16px;resize:vertical;field-sizing:content;min-height:120px}
+.check{display:flex;gap:11px;align-items:center;margin-top:14px;min-height:32px}.check input{width:22px;height:22px;accent-color:var(--red)}
+.thumb .done{display:inline-flex;align-items:center;gap:4px;margin-right:7px;padding:1px 8px;border-radius:999px;background:#1d5c38;font-size:12px}
 .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}.row:first-of-type{border-top:0}.row>div{flex:1}.row b{font-weight:600;display:block}
 .face{width:40px;height:40px;flex:none!important;border-radius:50%;border:2px solid #30363d;background:#21262d;overflow:hidden;display:grid;place-items:center;font-size:13px;font-weight:700;color:#c9d1d9}.face canvas{width:100%;height:100%;display:block}
 label.field{display:block;margin-top:12px;font-size:13px;color:var(--soft)}label.field input[type=text],label.field input[type=email],label.field input[type=date],label.field input[type=time],label.field input[type=password],label.field input[type=search]{display:block;width:100%;height:46px;margin-top:5px;padding:0 13px;border-radius:11px;border:1px solid var(--line);background:#0e141c;color:var(--ink);font-size:16px}
