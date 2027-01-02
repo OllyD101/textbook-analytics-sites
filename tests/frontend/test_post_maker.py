@@ -283,7 +283,8 @@ def test_before_the_game(browser, site_url, batters):
     s = see("3rd XI at Hensall"); assert (s["away"], s["line"], s["ground"]) == (True, f"3rd XI, {long(sun)}, 12.30pm", [53.7, -1.11])
     with p.expect_download() as got: p.click(".acts button:has-text('Save')")
     assert got.value.suggested_filename == f"hessle-3rd-hensall-{sun}-matchday.png" and png_size(got.value.path()) == (1080, 1350)
-    p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.reload(); p.wait_for_selector(".games"); assert "3rd XI at Hensall" in box.inner_text()      # still there next time
+    p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.reload(); p.wait_for_selector(".paper.story:not(.busy) canvas, .paper:not(.busy) canvas"); p.go_back(); p.wait_for_selector(".games"); assert "3rd XI at Hensall" in box.inner_text()      # still there next time
+    add_game(p, "1st", "Beverley Town", False, sat.isoformat()); assert "already there" in p.locator("#sheet").inner_text(); p.click("#sheet button:text-is('Close')")
     p.click("[aria-label='Change the 3rd XI game']"); p.click("text=Remove it"); assert "Hensall" not in box.inner_text() and errs == []
 
 
@@ -307,6 +308,37 @@ def test_the_big_moments(browser, site_url):
     to_week(p, "12 and 13 September 2026"); box = p.locator(".game", has_text="1st XI v Beverley Town"); s = see("Five in a row"); assert [w["opp"] for w in s["wins"]] == ["Cherry Burton", "Driffield Town", "Brandesburton", "Sutton-on-Hull", "Beverley Town"] and sum(g["hi"] for g in s["games"]) == 5 and errs == []
     bad = p.evaluate("""() => { const bad = []; let n = 0; for (const m of S.data.matches.filter(m => m.k8 > '2017')) { const st = S.stands[gameId(m)] || [], b = bigStand(st), r = winningRun(S.data, m), all = [b && standSpec(m, b), madeIt(m, st) && madeSpec(m, st), r.n > 2 && runSpec(m, r), ...performers(S.data, m).filter(p => p.runs >= 100).map(p => hundredSpec(S.data, m, p))].filter(Boolean); n += all.length; if (all.some(s => /undefined|NaN|null/.test(JSON.stringify(s)))) bad.push(gameId(m)); } return [n > 50, bad]; }""")
     assert bad == [True, []]
+
+
+SIZES = """async () => { const real = text, small = []; let now = ''; window.text = function (c, t, o) { const r = real(c, t, o), k = c.getTransform(), up = Math.hypot(k.c, k.d) / .1; if (!o.script && o.face !== 'Anton' && o.color !== 'transparent' && String(t).trim() && r.size * up < 27.4) small.push([now, String(t), Math.round(r.size * up * 10) / 10]); return r; };
+  for (const w of S.weeks.filter(w => w.key > '2026')) { S.week = S.weeks.indexOf(w); home(); thumbRun++; } const made = Object.keys(S.drafts).filter(id => !missing(draft(id)) && draft(id).people.every(n => !n || Store.has(n)));
+  for (const id of made) for (const story of [false, true]) { now = id + (story ? ' Story' : ''); await render(draft(id), story, .1); } window.text = real; return [made.length, small]; }"""
+
+
+def test_nothing_on_a_post_is_too_small_to_read(browser, site_url):
+    p, _, errs, rows = open_maker(browser, site_url); p.wait_for_selector(".games"); rows += [{"name": n, "file": "x.png", "meta": dict(META), "updated_at": "2026-12-01T00:00:00Z"} for n in everyone(p)]; p.reload(); p.wait_for_selector(".games")
+    while not p.evaluate("!!S.stands"): p.wait_for_timeout(100)
+    made, small = p.evaluate(SIZES); assert made > 120 and small == [] and errs == []
+
+
+def test_a_sponsor_behind_a_teammate_is_hidden(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, signed_in=False)
+    got = p.evaluate("""() => { const c = canvas(400, 900), x = c.getContext('2d'); x.fillRect(0, 0, 400, 900); const ph = { img: c, m: { w: 400, h: 900, top: 0, head: 200, cx: 200, solid: 900 } }, at = { head: 180, top: 200, cx: 200 }, front = cx => [[ph, placed(ph, { head: 190, top: 180, cx })]]; return [inTheWay(front(420), at, [600, 680]), inTheWay(front(760), at, [600, 680])]; }""")
+    assert got == [True, False] and errs == []
+
+
+def test_changes_are_kept(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES); to_week(p, "22 and 23 August 2026"); p.locator(".game").nth(0).locator(".thumb").first.click(); p.wait_for_selector(".acts .big:visible:enabled"); by = p.locator("label:has-text('Won or lost by') input")
+    by.fill("by 5 wickets on DLS"); p.click("[aria-label='Swap Adnan Khan']"); p.go_back(); assert p.locator("#sheet").evaluate("e => e.open") is False and by.input_value() == "by 5 wickets on DLS"      # Back only closes the list
+    p.click("[aria-label='Swap Adnan Khan']"); p.locator("#sheet .pick", has_text="James Adams").click(); assert by.input_value() == "by 5 wickets on DLS"
+    p.click("button:text-is('Story')"); assert p.evaluate("document.activeElement.textContent") == "Story"
+    p.reload(); by.wait_for(); assert by.input_value() == "by 5 wickets on DLS" and p.locator(".row b").all_inner_texts() == ["Jonny Leighton", "James Adams"]; p.go_back(); p.wait_for_selector(".week b:text-is('22 and 23 August 2026')"); assert errs == []
+
+
+def test_a_photo_that_will_not_load_can_be_tried_again(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=NAMES, signed_in=False); down = [True]; p.route(SUPA + "/storage/v1/object/**", lambda r: r.abort() if down[0] else r.fallback())
+    p.fill("input[type=email]", ME["email"]); p.fill("input[type=password]", "right"); p.click("form .big"); to_week(p, "22 and 23 August 2026"); t = p.locator(".game").nth(0).locator(".thumb").first; p.wait_for_selector(".thumb:has-text('Tap to try again')")
+    t.click(); p.wait_for_selector("button:text-is('Try again')"); down[0] = False; p.click("button:text-is('Try again')"); p.wait_for_selector(".acts .big:visible:enabled"); assert errs == []
 
 
 def test_every_new_post_has_its_words(browser, site_url):
