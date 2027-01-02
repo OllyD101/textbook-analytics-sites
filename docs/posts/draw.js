@@ -23,11 +23,17 @@ function pic(file) {
 }
 // One line of lettering. y is the baseline. Letter by letter when it's tightened, because Safari can't tighten it itself.
 function textWidth(c, t, size, tight) { return c.measureText(t).width + tight * size * Math.max(0, t.length - 1); }
+const SMALL = 28, NARROW = { '125-900': '100-900', '125-850': '106-600', '125-800': '106-600', '125-500': '102-500', '125-400': '102-500', '122-850': '106-600', '118-800': '106-600', '116-600': '106-600', '112-500': '102-500', '110-650': '106-600', '110-500': '102-500' };
 function text(c, t, o) {
   t = String(t); const face = o.script ? 'Script' : o.face === 'Anton' ? 'Anton' : 'A' + o.face, tight = o.tight || 0; let size = o.size;
-  c.font = `${size}px ${face}`;
-  if (o.fit) { const w = textWidth(c, t, size, tight); if (w > o.fit) { size = size * o.fit / w; c.font = `${size}px ${face}`; } }
-  const w = textWidth(c, t, size, tight); let x = o.x; if (o.align === 'right') x -= w; if (o.align === 'center') x -= w / 2;
+  let name = face, q = 1; const wide = () => { c.font = `${size}px ${name}`; return textWidth(c, t, size, tight); }, fit = () => { const w = wide(); if (w > o.fit) size *= o.fit / w; }; wide();
+  if (o.fit) {
+    fit();   // never under 28: narrower lettering first, then up to a seventh squeezed out of it, and only then smaller
+    if (size < SMALL && o.size >= SMALL && NARROW[o.face]) { name = 'A' + NARROW[o.face]; size = o.size; fit(); }
+    if (size < SMALL && o.size >= SMALL && !o.script && face !== 'Anton') { size = SMALL; q = Math.max(.86, Math.min(1, o.fit / wide())); if (wide() * q > o.fit) size *= o.fit / (wide() * q); }
+  }
+  const w = wide(); if (q < 1) { const left = o.align === 'right' ? o.x - w * q : o.align === 'center' ? o.x - w * q / 2 : o.x; c.save(); c.translate(left, 0); c.scale(q, 1); text(c, t, { ...o, face: name.slice(1), size, fit: 0, align: 'left', x: 0 }); c.restore(); return { w: w * q, x: left, size }; }
+  let x = o.x; if (o.align === 'right') x -= w; if (o.align === 'center') x -= w / 2;
   c.fillStyle = c.strokeStyle = o.color; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   const put = (s, px) => { c.fillText(s, px, o.y); if (o.stroke) { c.shadowColor = 'transparent'; c.lineWidth = o.stroke; c.lineJoin = 'round'; c.strokeText(s, px, o.y); } };
   c.save(); if (o.shadow) { const k = c.getTransform().a; c.shadowColor = o.shadow; c.shadowBlur = 34 * k; c.shadowOffsetY = 4 * k; }
@@ -75,6 +81,11 @@ function softBlur(src, w, h, sigma) {   // big blurs at a quarter of the size: n
   return out;
 }
 function noise() { let s = 20270101; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Does anyone in front cover the lettering across his chest?
+function inTheWay(others, at, logo) {
+  const c = canvas(108, 192), x = c.getContext('2d', { willReadFrequently: true }); x.scale(.1, .1); others.forEach(([photo, p]) => paint(x, photo, p));
+  const l = Math.max(0, Math.round((at.cx - at.head * .64) / 10)), t = Math.max(0, Math.round(logo[0] / 10)), w = Math.min(108 - l, Math.round(at.head * .128)), h = Math.max(1, Math.round((logo[1] - logo[0]) / 10)), d = x.getImageData(l, t, w, h).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 90) return true; return false;
+}
 // players: back to front, each { photo, at: { head, top, cx }, fade: [from, to], light }
 // band: [from, height] draws only that slice of the post, for the weekend round-up
 async function dusk(layout, team, lost, players, story, S, band) {
@@ -86,6 +97,8 @@ async function dusk(layout, team, lost, players, story, S, band) {
   if (solo) for (let y = 0; y < h; y++) { const fy = Math.pow((Y(y) - 690) / 150, 4); for (let i = 0; i < w; i++) { const f = 1 - .38 * Math.exp(-Math.pow((X(i) - 230) / 330, 4) - fy), o = (y * w + i) * 3; a[o] *= f; a[o + 1] *= f; a[o + 2] *= f; } }
   // the soonest anyone fades out decides it for all, or an arm behind him would show through
   const floor = solo ? 1e4 : story ? 745 : 812; const spots = players.map(pl => placed(pl.photo, pl.at)); let soonest = Math.min(...players.map((pl, i) => fadeAt(spots[i], ...pl.fade, floor)[1]));
+  // and a teammate standing in front of the sponsor's name on his shirt would cut it, so then it's hidden for everyone
+  players.forEach((pl, i) => { const s = spots[i]; if (i < players.length - 1 && s.logo && s.logo[0] < soonest && inTheWay(players.slice(i + 1).map((o, k) => [o.photo, spots[i + 1 + k]]), pl.at, s.logo)) soonest = s.logo[0] - 2; });
   for (let go = 0; go < 3; go++) for (const s of spots) if (s.logo && s.logo[1] > Math.min(soonest - 65, floor) && s.logo[0] < soonest) soonest = s.logo[0] - 2;
   const short = !band && soonest < (solo ? 860 : story ? 790 : 740), drop = short ? Math.min(70, (solo ? 880 : story ? 800 : 770) - soonest) : 0;   // cut off high up? bring everyone down to close the gap
   if (drop > 0) { players = players.map(pl => ({ ...pl, at: { ...pl.at, top: pl.at.top + drop } })); soonest += drop; }
@@ -147,7 +160,7 @@ async function drawResult(spec, story, S = 1) {
     else people.forEach((p, i) => { const al = lay === 'two' ? ['left', 'right'][i] : ['left', 'center', 'right'][i], px = { left: 60, center: 540, right: 1020 }[al], three = lay === 'three', room = three ? 305 : i || people[1].short.length < 5 ? (people[0].short.length > 14 && i ? 300 : 620) : 620; L(p.first + ' ' + p.last, { face: '110-500', size: three ? 32 : 34, x: px, align: al, y: cssY(1028, three ? 32 : 34), fit: three ? 305 : 465 }); L(p.short, { face: '125-900', size: three ? 46 : 50, tight: -.03, x: px, align: al, y: cssY(1068, three ? 46 : 50), fit: room }); });
     x.fillStyle = 'rgba(248,240,226,0.45)'; x.fillRect(60, 1146, 960, 2); x.fillStyle = team.bar; x.fillRect(60, 1143, 130, 7);
     L(team.name, { face: '125-850', size: 28, x: 60, y: cssY(1172, 28), fit: 350 }); L(spec.us, { face: '125-900', size: 100, tight: -.045, x: 57, y: cssY(1206, 100), fit: 345 });
-    L(spec.opp.toUpperCase(), { face: spec.opp.length > 14 ? '112-500' : '125-850', size: 28, x: 430, y: cssY(1172, 28), fit: 372 }); L(spec.them, { face: '125-900', size: 100, tight: -.045, x: 427, y: cssY(1206, 100), fit: 345 });
+    L(spec.opp.length > 17 ? spec.opp : spec.opp.toUpperCase(), { face: spec.opp.length > 17 ? '106-600' : spec.opp.length > 14 ? '112-500' : '125-850', size: spec.opp.length > 17 ? 30 : 28, x: 430, y: cssY(1172, 28), fit: 372 }); L(spec.them, { face: '125-900', size: 100, tight: -.045, x: 427, y: cssY(1206, 100), fit: 345 });
     picIn(x, ham, 820, 1208, 200, 79); return c;
   }
   L(team.name, { face: '125-850', size: 44, x: 60, y: capY(266, 44) }); L(spec.sub, { face: '110-500', size: 39, x: 60, y: capY(321, 39), fit: 820 }); picIn(x, crest, 907, 258, 113, 120);
@@ -157,7 +170,7 @@ async function drawResult(spec, story, S = 1) {
   else people.forEach((p, i) => { const three = lay === 'three', al = three ? ['left', 'center', 'right'][i] : ['left', 'right'][i], px = { left: 60, center: 550, right: 1020 }[al]; L(p.first + ' ' + p.last, { face: '110-500', size: three ? 34 : 38, x: px, align: al, y: capY(1298, three ? 34 : 38), fit: three ? 305 : 465 }); L(p.short, { face: '125-900', size: three ? 54 : 62, tight: -.03, x: px, align: al, y: capY(1342, three ? 54 : 62), fit: three ? 305 : people[1 - i].short.length > 14 ? 300 : 620 }); });
   x.fillStyle = 'rgba(248,240,226,0.45)'; x.fillRect(60, 1408, 960, 3); x.fillStyle = team.bar; x.fillRect(60, 1405, 140, 9);
   L(team.name, { face: '118-800', size: 30, x: 60, y: capY(1440, 30), fit: 340 }); L(spec.us, { face: '122-850', size: 107, tight: -.05, x: 57, y: capY(1484, 107), fit: 335 });
-  L(spec.opp.toUpperCase(), { face: spec.opp.length > 14 ? '112-500' : '118-800', size: 30, x: 418, y: capY(1440, 30), fit: 370 }); L(spec.them, { face: '122-850', size: 107, tight: -.05, x: 415, y: capY(1484, 107), fit: 345 });
+  L(spec.opp.length > 17 ? spec.opp : spec.opp.toUpperCase(), { face: spec.opp.length > 17 ? '106-600' : spec.opp.length > 14 ? '112-500' : '118-800', size: 30, x: 418, y: capY(1440, 30), fit: 370 }); L(spec.them, { face: '122-850', size: 107, tight: -.05, x: 415, y: capY(1484, 107), fit: 345 });
   picIn(x, ham, 806, 1481, 214, 85); return c;
 }
 
@@ -176,7 +189,7 @@ function marks(x, spec, ink, story) {
   if (spec.design === 'rays') { const s6 = spec.sixes, n = spec.fours + s6, S6 = new Set(); for (let i = 0; i < s6; i++) S6.add(Math.round((i + .5) * n / s6 - .5)); for (let i = 0; i < n; i++) { const a = rad(n === 1 ? -90 : -196 + i * 212 / (n - 1)), hi = S6.has(i), col = hi || !s6 ? ink : NAVY, cy = story ? 905 : 600, rx = story ? (hi ? 480 : 395) : (hi ? 486 : 385), ry = story ? (hi ? 465 : 400) : rx, px = 540 + rx * Math.cos(a), py = cy + ry * Math.sin(a); line(540, cy, px, py, col, story ? (hi ? 8 : 4) : (hi ? 6 : 3)); dot(px, py, story ? (hi ? 26 : 15) : (hi ? 20 : 11), col); } }
 }
 const MSPOT = { dots: { head: 232, top: 208, cx: 600, fade: [880, 1030] }, bridge: { head: 212, top: 252, cx: 540, fade: [885, 1005] }, ring: { head: 214, top: 248, cx: 540, disc: [540, 520, 342] }, rays: { head: 198, top: 253, cx: 540, fade: [890, 1010] } };
-const MSTORY = { dots: { head: 267, top: 503, cx: 540, fade: [1040, 1230] }, bridge: { head: 229, top: 434, cx: 540, fade: [1120, 1240] }, ring: { head: 232, top: 537, cx: 540, disc: [540, 835, 362] }, rays: { head: 231, top: 521, cx: 540, fade: [1200, 1330] } };
+const MSTORY = { dots: { head: 267, top: 470, cx: 540, fade: [930, 1050] }, bridge: { head: 229, top: 434, cx: 540, fade: [1120, 1240] }, ring: { head: 232, top: 537, cx: 540, disc: [540, 835, 362] }, rays: { head: 231, top: 521, cx: 540, fade: [1200, 1330] } };
 async function drawMotm(spec, story, S = 1) {
   await loadLetters(); const H = story ? 1920 : 1350, team = TEAM[spec.xi], ink = team.ink, [back, crest, ham] = await Promise.all([pic(story ? 'white-story' : 'white-post'), pic('crest'), pic('hamers-dark')]);
   const c = canvas(PW * S, H * S), x = c.getContext('2d'); x.scale(S, S); x.imageSmoothingQuality = 'high'; x.drawImage(back, 0, 0, PW, H);
@@ -204,8 +217,10 @@ async function drawMotm(spec, story, S = 1) {
 async function drawStand(spec, story, S = 1) {
   await loadLetters(); const H = story ? 1920 : 1350, team = TEAM[spec.xi], [back, crest, ham] = await Promise.all([pic(story ? 'white-story' : 'white-post'), pic('crest'), pic('hamers-dark')]), c = canvas(PW * S, H * S), x = c.getContext('2d'), L = (t, o) => text(x, t, { color: NAVY, ...o });
   x.scale(S, S); x.imageSmoothingQuality = 'high'; x.drawImage(back, 0, 0, PW, H);
+  const spot = i => story ? { head: 222, top: [500, 420][i], cx: [286, 786][i] } : { head: 200, top: [258, 182][i], cx: [286, 784][i] }, front = placed(spec.people[1].photo, spot(1));
   spec.people.forEach((p, i) => {
-    const at = story ? { head: 222, top: [500, 420][i], cx: [286, 786][i] } : { head: 200, top: [258, 182][i], cx: [286, 784][i] }, l = canvas(PW * S, H * S), q = l.getContext('2d'), z = placed(p.photo, at), [f0, f1] = story ? fadeAt(z, 930, 1040) : fadeAt(z, 850, 960); q.scale(S, S); paint(q, p.photo, z); q.globalCompositeOperation = 'destination-in';
+    // the number is over them from here down, and the second man stands in front of the first
+    const at = spot(i), l = canvas(PW * S, H * S), q = l.getContext('2d'), z = placed(p.photo, at), hide = !i && z.logo && inTheWay([[spec.people[1].photo, front]], at, z.logo), [f0, f1] = hide ? fadeAt(z, z.logo[0] - 62, z.logo[0] - 2) : story ? fadeAt(z, 930, 1040, 975) : fadeAt(z, 850, 960, 828); q.scale(S, S); paint(q, p.photo, z); q.globalCompositeOperation = 'destination-in';
     const g = q.createLinearGradient(0, f0, 0, f1); for (let k = 0; k <= 10; k++) g.addColorStop(k / 10, `rgba(0,0,0,${1 - ease(0, 1, k / 10)})`); q.fillStyle = g; q.fillRect(0, 0, PW, H); x.save(); if (i) { x.shadowColor = 'rgba(20,26,40,.32)'; x.shadowBlur = 40 * S; x.shadowOffsetX = -12 * S; } x.drawImage(l, 0, 0, PW, H); x.restore();
   });
   const [a, b] = spec.people, y = story ? 1244 : 1119;
@@ -254,11 +269,12 @@ async function drawSeason(spec, story, S = 1) {
   x.scale(S, S); x.imageSmoothingQuality = 'high'; x.drawImage(back, 0, 0, PW, H);
   // a fan round his head: a line for each innings, or a dot for each wicket
   const bat = spec.kind === 'runs', [ox, oy, r, room] = story ? [540, 840, 374, 118] : [590, bat ? 500 : 520, bat ? 322 : 334, 106], M = spec.marks, top = Math.max(1, ...M.map(m => m.n)), step = Math.min(story ? 20 : 17, room / Math.max(1, top - 1)), turn = Math.min(216, 24 * (M.length - 1)), wide = Math.min(story ? 11 : 9, r * rad(turn || 1) / Math.max(1, M.length - 1) * .36);
+  const last = spec.last.toUpperCase(), ns = story ? 66 : 44; x.font = `${ns}px A125-900`; const nx = 84 + Math.min(story ? 640 : 370, textWidth(x, last, ns, -.03)), ny = story ? 392 : 152, clear = (u, v, e) => { while (e > r + 4 && oy + e * v < ny && ox + e * u < nx) e -= 3; return e; };
   M.forEach((m, i) => {
     const a = rad(-90 - turn / 2 + (M.length > 1 ? i * turn / (M.length - 1) : 0)), u = Math.cos(a), v = Math.sin(a), col = m.hi ? ink : NAVY; x.strokeStyle = x.fillStyle = col;
-    if (bat) { const e = r + Math.max(3, m.n / top * room); x.lineCap = 'round'; x.lineWidth = wide; x.beginPath(); x.moveTo(ox + r * u, oy + r * v); x.lineTo(ox + e * u, oy + e * v); x.stroke(); return; }
+    if (bat) { const e = clear(u, v, r + Math.max(3, m.n / top * room)); x.lineCap = 'round'; x.lineWidth = wide; x.beginPath(); x.moveTo(ox + r * u, oy + r * v); x.lineTo(ox + e * u, oy + e * v); x.stroke(); return; }
     const d = Math.min(step * .365, wide * .7); if (!m.n) { x.lineWidth = 2.2; x.beginPath(); x.arc(ox + r * u, oy + r * v, d * .9, 0, 7); x.stroke(); }
-    for (let k = 0; k < m.n; k++) { x.beginPath(); x.arc(ox + (r + k * step) * u, oy + (r + k * step) * v, d, 0, 7); x.fill(); }
+    const gap = m.n > 1 ? Math.min(step, (clear(u, v, r + (m.n - 1) * step) - r) / (m.n - 1)) : 0; for (let k = 0; k < m.n; k++) { x.beginPath(); x.arc(ox + (r + k * gap) * u, oy + (r + k * gap) * v, d, 0, 7); x.fill(); }
   });
   const p = placed(spec.photo, story ? { head: 262, top: 528, cx: 540 } : { head: 222, top: 214, cx: 590 }), [f0, f1] = story ? fadeAt(p, 1100, 1240) : fadeAt(p, 910, 1040), l = canvas(PW * S, H * S), q = l.getContext('2d'); q.scale(S, S); paint(q, spec.photo, p); q.globalCompositeOperation = 'destination-in';
   const g = q.createLinearGradient(0, f0, 0, f1); for (let i = 0; i <= 10; i++) g.addColorStop(i / 10, `rgba(0,0,0,${1 - ease(0, 1, i / 10)})`); q.fillStyle = g; q.fillRect(0, 0, PW, H); x.drawImage(l, 0, 0, PW, H);
@@ -325,7 +341,9 @@ async function drawAhead(spec, story, S = 1, scene = null) {
   else { const l = canvas(PW * S, 1350 * S), q = l.getContext('2d'); q.scale(S, S); text(q, spec.month, { ...face, y: 700, size: 640, color: '#000' }); x.save(); x.globalAlpha = .26; x.shadowColor = '#201418'; x.shadowBlur = 40 * S; x.shadowOffsetX = 3982 * S; x.shadowOffsetY = 16 * S; x.drawImage(l, -4000, 0, PW, 1350); x.restore(); q.globalCompositeOperation = 'source-in'; q.drawImage(ground, 0, 110, 1080, 600); x.drawImage(l, 0, 0, PW, 1350); }
   const g = x.createLinearGradient(0, 840, 0, 1350); g.addColorStop(0, 'rgba(46,6,16,0)'); g.addColorStop(.42, 'rgba(46,6,16,.95)'); g.addColorStop(1, 'rgb(46,6,16)'); x.fillStyle = g; x.fillRect(0, 840, PW, H - D - 840);
   L('HESSLE CC', { face: '125-800', size: story ? 38 : 30, x: 60, y: story ? capY(14, 38) : cssY(53.6, 30), color: INK }); L(spec.top, { face: '125-400', size: 40, x: 60, y: cssY(940.2, 40), fit: 600 }); L(spec.big, { face: '125-900', size: 84, tight: -.035, x: 58, y: cssY(977.8, 84), fit: 820 }); picIn(x, crest, 916, 938, 121, 128);
-  const n = spec.games.length, w = (960 - 30 * (n - 1)) / n; spec.games.forEach((m, i) => { const px = 60 + i * (w + 30); x.fillStyle = TEAM[m.xi].bar; x.fillRect(px, 1098, w, 8); L(`${m.xi} XI`, { face: '110-500', size: 30, x: px, y: cssY(1118, 30) }); L(m.opp, { face: '116-600', size: 33, x: px, y: cssY(1154, 33), fit: w }); L(m.when, { face: '110-500', size: 30, x: px, y: cssY(1194, 30), fit: w }); });
+  const n = spec.games.length, w = (960 - 30 * (n - 1)) / n;
+  if (n > 3) spec.games.forEach((m, i) => { const px = 60 + i % 2 * 490, y = 1092 + Math.floor(i / 2) * 76; x.fillStyle = TEAM[m.xi].bar; x.fillRect(px, y, 8, 64); const t = L(`${m.xi} XI`, { face: '110-500', size: 30, x: px + 24, y: cssY(y, 30) }); L(m.opp, { face: '116-600', size: 31, x: t.x + t.w + 12, y: cssY(y, 31), fit: 470 - 36 - t.w }); L(m.when, { face: '110-500', size: 29, x: px + 24, y: cssY(y + 35, 29), fit: 440 }); });
+  else spec.games.forEach((m, i) => { const px = 60 + i * (w + 30); x.fillStyle = TEAM[m.xi].bar; x.fillRect(px, 1098, w, 8); L(`${m.xi} XI`, { face: '110-500', size: 30, x: px, y: cssY(1118, 30) }); L(m.opp, { face: '116-600', size: 33, x: px, y: cssY(1154, 33), fit: w }); L(m.when, { face: '110-500', size: 30, x: px, y: cssY(1194, 30), fit: w }); });
   picIn(x, ham, 820, 1246, 200, 79); return c;
 }
 
@@ -406,7 +424,7 @@ async function drawTable(spec, story, S = 1) {
 }
 // Clubs hung from the bridge by their points
 const CLUB_PIC = { 'north-cave-coal-exporters': 'ncce', 'middleton-north-dalton': 'middleton-nd', 'sutton-on-hull': 'sutton', 'north-cave-coal-exporters': 'ncce', 'middleton-on-the-wolds': '', 'driffield': 'driffield-town', 'goole': 'goole-town', 'north-dalton': '' };
-const CLUB_BACK = { 'north-ferriby': '#5d0f1f' };
+const CLUB_BACK = {};
 const slugName = n => n.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function clubPic(name) { const k = slugName(name), f = k in CLUB_PIC ? CLUB_PIC[k] : k; return new Promise(ok => { if (!f) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'crests/' + f + '.webp'; }); }
 async function drawBridge(spec, story, S = 1) {
@@ -420,8 +438,8 @@ async function drawBridge(spec, story, S = 1) {
   rows.forEach((r, i) => {
     const cx = X(i), cy = Y(r.pts), d = r.us ? big * 1.39 : big, b = badges[i], col = r.us ? '#c41828' : BRICK, k = slugName(r.name);
     x.fillStyle = CLUB_BACK[k] || '#fbf8f2'; x.beginPath(); x.arc(cx, cy, d / 2 - 1, 0, 7); x.fill(); x.strokeStyle = col; x.lineWidth = r.us ? 5 : 3; x.beginPath(); x.arc(cx, cy, d / 2 - x.lineWidth / 2, 0, 7); x.stroke();
-    if (b) { const q = d * .64; picIn(x, b, cx - q / 2, cy - q / 2, q, q); } else L(r.name.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase(), { face: '100-900', size: d * .3, x: cx, align: 'center', y: cy + d * .1 });
-    x.save(); x.translate(cx + 8 + (r.us ? 6 : 3), cy - d / 2 - 10); x.rotate(-72 * Math.PI / 180); L(r.name, { face: r.us ? '118-800' : '106-600', size: r.us ? 33 : 28, x: 0, y: 6, color: r.us ? '#c41828' : INK, fit: story ? 260 : 232 }); x.restore();
+    if (b) { const q = d * .64; picIn(x, b, cx - q / 2, cy - q / 2, q, q); } else L(r.name.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase(), { face: '100-900', size: 28, x: cx, align: 'center', y: cy + 10, fit: d * .8 });
+    x.save(); x.translate(cx + 8 + (r.us ? 6 : 3), cy - d / 2 - 10); x.rotate(-72 * Math.PI / 180); const long = r.name.length > 18 && r.name.indexOf(' ', 8); if (long > 0) [r.name.slice(0, long), r.name.slice(long + 1)].forEach((t, k) => L(t, { face: '102-500', size: 28, x: k * 4, y: k * 27 - 8, fit: story ? 260 : 232 })); else L(r.name, { face: r.us ? '118-800' : '106-600', size: r.us ? 33 : 28, x: 0, y: 6, color: r.us ? '#c41828' : INK, fit: story ? 260 : 232 }); x.restore();
     const size = r.us ? 33 : Math.min(28, gapX * .38), t = cy + d / 2 + 11; x.font = `${size}px A100-900`; const w = x.measureText(String(r.pts)).width; x.fillStyle = '#ede7dc'; x.fillRect(cx - w / 2 - 3, t - 5, w + 6, size * CAP + 10); L(r.pts, { face: r.us ? '100-900' : '106-600', size, x: cx, align: 'center', y: capY(t, size), color: r.us ? '#c41828' : INK });
   });
   const name = TEAM[spec.xi].name, white = { color: '#fff' }, fy = story ? 1230 : 930, g = x.createLinearGradient(0, fy, 0, story ? 1650 : H); g.addColorStop(0, 'rgba(46,6,16,0)'); g.addColorStop(.6, 'rgba(46,6,16,0.92)'); g.addColorStop(1, 'rgb(46,6,16)'); x.fillStyle = g; x.fillRect(0, fy, PW, H - fy);
