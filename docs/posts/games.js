@@ -101,6 +101,28 @@ function haulSpec(data, m, p) {
   return { xi: m.k33, sub: sub(m), word: name[0].toUpperCase() + name.slice(1), under: 'wickets', first: p.first, last: p.last, stats: [[p.conceded, p.conceded === 1 ? 'run' : 'runs'], [p.overs, 'overs'], [p.maidens, p.maidens === 1 ? 'maiden' : 'maidens']], line: `${ballWords(p)} from ${plural(p.overs, 'over')}`, more: old ? outcome(m).line : `His ${nth} five-wicket haul for Hessle` };
 }
 
+/* ---------- a season ---------- */
+// Everyone's season, most first: { name, kind: 'runs'|'wickets', year, n, xi, games: [{ n, out, conceded }] }. Every team counts together.
+const SEASON = { runs: 100, wickets: 10 };
+function seasons(data, year, kind) {
+  const P = {}, bat = kind === 'runs';
+  for (const r of bat ? data.batting : data.bowling) {
+    const name = bat ? r.k5 : r.k7, n = num(bat ? r.k28 : r.k37); if (r.k8.slice(0, 4) !== year || !name || name === 'Unsure' || (bat ? n == null : num(r.k23) == null)) continue;
+    const p = P[name] = P[name] || { name, kind, year, n: 0, games: [], in: {} }; p.n += n || 0; p.in[r.k33] = (p.in[r.k33] || 0) + 1;
+    p.games.push({ date: r.k8, n: n || 0, notOut: bat && /not out/i.test(r.k9), conceded: num(r.k28), fours: bat ? num(r.k1) : null });
+  }
+  return Object.values(P).filter(p => p.n >= SEASON[kind]).map(p => ({ ...p, xi: Object.keys(p.in).sort((a, b) => p.in[b] - p.in[a] || ORD[a] - ORD[b])[0], games: p.games.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0) })).sort((a, b) => b.n - a.n || a.games.length - b.games.length);
+}
+function seasonSpec(p) {
+  const bat = p.kind === 'runs', [first, ...rest] = p.name.split(' '), g = p.games, top = Math.max(...g.map(x => x.n)), ink = { '1st': 'Red', '2nd': 'Blue', '3rd': 'Green' }[p.xi], mark = (bat ? [50, 40, 30] : [5, 4, 3]).find(v => top >= v) || 0, best = g.filter(x => x.n === top), sum = k => g.reduce((t, x) => t + (x[k] || 0), 0);
+  const outs = g.filter(x => !x.notOut).length, fours = g.every(x => x.fours != null) && sum('fours');
+  const stats = bat ? [`${g.length} innings, ${p.year}`, fours ? plural(fours, 'four') : outs ? `${(p.n / outs).toFixed(1)} average` : 'never out', `best ${top}${best.some(x => x.notOut) ? ' not out' : ''}`]
+    : [`${plural(g.length, 'game')}, ${p.year}`, `${(sum('conceded') / p.n).toFixed(1)} average`, `best ${top} for ${Math.min(...best.map(x => x.conceded))}`];
+  const say = bat ? String(mark) : small(mark), none = !bat && g.some(x => !x.n);
+  return { xi: p.xi, kind: p.kind, first, last: rest.join(' ') || first, figure: String(p.n), word: p.kind, s1: stats[0], s2: stats[1], s3: stats[2], marks: g.map(x => ({ n: x.n, hi: !!mark && x.n >= mark })),
+    l1: bat ? 'One line an innings, longer for more runs' : 'One dot a wicket, one line a game', l2: [mark && `${ink}${bat ? ' is' : ':'} ${say} or more`, none && 'Hollow: none'].filter(Boolean).join('. ') };
+}
+
 /* ---------- milestones ---------- */
 // Games are counted as on the rest of the site: anywhere on the scorecard, or on the team sheet of an abandoned or old game.
 const MILE = { games: { step: 50, one: 'GAMES', near: 1 }, runs: { step: 1000, one: 'RUNS', near: 50 }, wickets: { step: 50, one: 'WICKETS', near: 3 }, catches: { step: 50, one: 'CATCHES', near: 2 } };

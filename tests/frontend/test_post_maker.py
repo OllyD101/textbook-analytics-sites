@@ -247,6 +247,21 @@ def test_a_tie(browser, site_url):
     s = p.evaluate("spec(draft(S.post))"); assert (s["word"], s["by"], s["us"], s["them"]) == ("Tied", "218 each", "218/7", "218/7") and errs == []
 
 
+def test_a_season(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=["Jonny Leighton", "Adnan Khan"]); to_week(p, "12 and 13 September 2026"); box = p.locator(".game", has_text="The 2026 season")
+    bat = [b for b in json.loads(data_file("data.json").read_text())["batting"] if b["k8"] >= "2026" and b["k5"] == "Adnan Khan" and isinstance(b["k28"], (int, float))]; runs = sum(b["k28"] for b in bat)
+    assert f"Adnan Khan, {runs} runs" in box.inner_text() and "Jonny Leighton, 43 wickets" in box.inner_text() and box.locator(".thumb").count() == 4
+    box.locator(".thumb", has_text="Jonny Leighton").click(); p.wait_for_selector(".paper:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled")
+    assert fields(p) == ["43", "wickets", "18 games, 2026", "17.8 average", "best 6 for 42", "One dot a wicket, one line a game", "Red: five or more. Hollow: none"] and p.evaluate("spec(draft(S.post)).marks.reduce((t, m) => t + m.n, 0)") == 43
+    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    assert got.value.suggested_filename == "hessle-jonny-leighton-2026-wickets.png" and png_size(got.value.path()) == (1080, 1350)
+    p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.go_back(); p.wait_for_selector(".games")
+    p.click("text=Choose someone else"); p.locator("#sheet .pick", has_text="Adnan Khan").click(); p.wait_for_selector(".paper:not(.busy) canvas")
+    s = p.evaluate("spec(draft(S.post))"); assert s["figure"] == str(runs) and len(s["marks"]) == len(bat) and s["l2"] == "Red is 50 or more"
+    p.go_back(); to_week(p, "22 and 23 August 2026"); assert p.locator(".game", has_text="The 2026 season").count() == 0 and errs == []
+    assert p.evaluate("""() => ['2017','2018','2019','2020','2021','2022','2023','2024','2025','2026'].flatMap(y => ['runs', 'wickets'].flatMap(k => seasons(S.data, y, k))).filter(p => /undefined|NaN|null|Infinity/.test(JSON.stringify(seasonSpec(p)))).length""") == 0
+
+
 def test_every_new_post_has_its_words(browser, site_url):
     p, _, errs, _ = open_maker(browser, site_url); p.wait_for_selector(".games")
     bad = p.evaluate("""() => { const bad = [], check = (id, s) => { if (/undefined|NaN|null/.test(JSON.stringify(s))) bad.push(id); };
