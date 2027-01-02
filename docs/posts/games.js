@@ -111,11 +111,44 @@ function weekSpec(w, games, people) {
 /* ---------- five wickets or more ---------- */
 const hauls = list => list.filter(p => p.wickets >= 5);
 const COUNT = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const ordinal = n => COUNT[n] || `${n}${['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th'}`;
 function haulSpec(data, m, p) {
   const mine = data.bowling.filter(b => b.k7 === p.name), n = mine.filter(b => num(b.k37) >= 5 && (b.k8 < m.k8 || b.k8 === m.k8 && b.k33 === m.k33)).length, name = small(p.wickets);
   // scorecards from before 2017 are patchy, so nobody from back then is told it's his first, or his tenth
-  const old = [...mine, ...data.batting.filter(b => b.k5 === p.name)].some(b => b.k8 < '2017'), nth = COUNT[n] || `${n}${['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th'}`;
-  return { xi: m.k33, sub: sub(m), word: name[0].toUpperCase() + name.slice(1), under: 'wickets', first: p.first, last: p.last, stats: [[p.conceded, p.conceded === 1 ? 'run' : 'runs'], [p.overs, 'overs'], [p.maidens, p.maidens === 1 ? 'maiden' : 'maidens']], line: `${ballWords(p)} from ${plural(p.overs, 'over')}`, more: old ? outcome(m).line : `His ${nth} five-wicket haul for Hessle` };
+  const old = [...mine, ...data.batting.filter(b => b.k5 === p.name)].some(b => b.k8 < '2017');
+  return { xi: m.k33, sub: sub(m), word: name[0].toUpperCase() + name.slice(1), under: 'wickets', first: p.first, last: p.last, stats: [[p.conceded, p.conceded === 1 ? 'run' : 'runs'], [p.overs, 'overs'], [p.maidens, p.maidens === 1 ? 'maiden' : 'maidens']], line: `${ballWords(p)} from ${plural(p.overs, 'over')}`, more: old ? outcome(m).line : `His ${ordinal(n)} five-wicket haul for Hessle` };
+}
+
+/* ---------- a hundred: drawn like five wickets ---------- */
+function hundredSpec(data, m, p) {
+  const mine = data.batting.filter(b => b.k5 === p.name), n = mine.filter(b => num(b.k28) >= 100 && (b.k8 < m.k8 || b.k8 === m.k8 && b.k33 === m.k33)).length, old = [...mine, ...data.bowling.filter(b => b.k7 === p.name)].some(b => b.k8 < '2017');
+  return { xi: m.k33, sub: sub(m), word: String(p.runs), under: p.notOut ? 'not out' : 'runs', first: p.first, last: p.last, stats: [p.balls && [p.balls, 'balls'], p.known && [p.fours, p.fours === 1 ? 'four' : 'fours'], p.known && p.sixes ? [p.sixes, p.sixes === 1 ? 'six' : 'sixes'] : p.balls && [Math.round(p.runs / p.balls * 100), 'strike rate']].filter(Boolean), cols: p.sixes ? [0, 138, 250] : [0, 128, 222],
+    line: outcome(m).line, more: old ? `${batWords(p)} in our ${inFull(m)}` : `His ${ordinal(n)} hundred for Hessle` };
+}
+const inFull = m => num(m.k38) === 10 || m.k38 == null ? String(num(m.k30)) : `${num(m.k30)} for ${m.k38}`;
+
+/* ---------- a partnership, and how we made it (stands: this game's rows from data-detail.json's partnerships) ---------- */
+// k49 which wicket, k28 runs, k52 and k53 who, k54 still going at the end
+const bigStand = stands => { const b = stands.slice().sort((a, c) => c.k28 - a.k28)[0]; return b && b.k28 >= 75 ? b : null; };
+function standSpec(m, s) {
+  const who = n => ({ name: n, first: n.split(' ')[0], last: n.split(' ').slice(1).join(' ') || n });
+  return { xi: m.k33, sub: sub(m), figure: String(s.k28), stand: `${ordinal(s.k49)}-wicket stand`, line: `${s.k54 ? 'unbroken, in our' : 'in a total of'} ${inFull(m)}`, people: [who(s.k52), who(s.k53)] };
+}
+const madeIt = (m, stands) => num(m.k30) >= 200 && stands.length > 2 && stands.reduce((t, s) => t + s.k28, 0) === num(m.k30);
+function madeSpec(m, stands) {
+  const names = [...new Set(stands.flatMap(s => [s.k52, s.k53]))], last = n => n.split(' ').slice(1).join(' ') || n, short = n => names.filter(o => last(o) === last(n)).length > 1 ? `${n[0]} ${last(n)}` : last(n), top = Math.max(...stands.map(s => s.k28)), o = outcome(m);
+  return { xi: m.k33, big: String(num(m.k30)), head: 'HOW WE MADE', total: inFull(m).toUpperCase(), l1: `Every stand from our innings ${at(m)},`, l2: `${dayMonth(m.k8)}. ${o.word === 'Won' || o.word === 'Lost' ? `${o.word} ${o.by}` : o.line}.`, stands: stands.slice().sort((a, b) => a.k49 - b.k49).map(s => ({ runs: s.k28, who: `${short(s.k52)}, ${short(s.k53)}`, hi: s.k28 >= 100 || s.k28 === top })) };
+}
+
+/* ---------- a winning run ---------- */
+// Wins in a row for that XI up to and including this game, this season. A match off doesn't end a run.
+function winningRun(data, m) {
+  const year = m.k8.slice(0, 4), games = data.matches.filter(g => g.k33 === m.k33 && g.k8.slice(0, 4) === year && g.k8 <= m.k8 && outcome(g).word).sort((a, b) => a.k8 < b.k8 ? -1 : 1); let n = 0;
+  while (n < games.length && games[games.length - 1 - n].k27 === 'W') n++; return { games, n };
+}
+function runSpec(m, r) {
+  const n = r.n, word = small(n).toUpperCase(), show = r.games.slice(-Math.min(n, n > 5 ? 7 : 5));
+  return { xi: m.k33, big: word, head: `${word} WINS`, tail: 'IN A ROW', key: 'One line a game, a solid dot for a win', games: r.games.map((g, i) => ({ won: g.k27 === 'W', hi: i >= r.games.length - n })), wins: show.map(g => ({ opp: n > 5 ? club(g.k22).replace(/ Park$/, '') : club(g.k22), by: outcome(g).by })) };
 }
 
 /* ---------- a season ---------- */
