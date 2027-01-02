@@ -44,7 +44,7 @@ It's built in two parts so a first visit is quick: `docs/index.html` has what Ho
 
 Fantasy (`docs/fantasy.html`) and Cards (`docs/cards.html`) are separate pages, edited directly.
 
-The post maker (`docs/posts.html`) is the same. Its only link is in Fantasy, under More, and only the person it opens for is shown it. It makes the club's before-the-game, result, Man of the Match, weekend, five-wicket, match off, milestone, season and league table posts for one person,
+The post maker (`docs/posts.html`) is the same. Its only link is in Fantasy, under More, and only the person it opens for is shown it. It makes the club's before-the-game, result, Man of the Match, weekend, five-wicket, hundred, partnership, big total, winning run, match off, milestone, season and league table posts for one person,
 chosen in `fantasy/post_maker.sql`. `docs/posts/games.js` turns the match data into words, `draw.js` paints the picture, `photos.js` has the
 private photo store and gets a new photo ready, `app.js` has the screens. Never put a player's cut-out in this project: they live in that store.
 `tests/frontend/test_post_maker.py` and `tests/test_post_maker_rules.py` check it.

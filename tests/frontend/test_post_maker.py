@@ -295,6 +295,20 @@ def test_fixtures_come_from_the_file(browser, site_url):
     want = json.loads(re.search(r"WX_GROUNDS = (\{.*?\});", (ROOT / "frontend/src/292-weather.js").read_text())[1]); assert p.evaluate("GROUNDS") == want and errs == []
 
 
+def test_the_big_moments(browser, site_url):
+    p, _, errs, _ = open_maker(browser, site_url, names=["Adnan Khan", "James Adams", "Alex Waterson"]); to_week(p, "15 and 16 August 2026"); box = p.locator(".game", has_text="1st XI at Driffield Town"); box.locator(".thumb", has_text="Stand of 117").wait_for()
+    assert all(t in box.inner_text() for t in ["Khan, 116", "Adams, 101", "How we made 400"]) and "in a row" not in box.inner_text()
+    def see(name): box.locator(".thumb", has_text=name).click(); p.wait_for_selector(".paper:not(.busy) canvas"); p.wait_for_selector(".acts .big:visible:enabled"); return p.evaluate("spec(draft(S.post))")
+    s = see("Khan, 116"); assert (s["word"], s["under"], s["stats"], s["line"]) == ("116", "runs", [[69, "balls"], [13, "fours"], [5, "sixes"]], "Hessle won by 172 runs"); p.go_back()
+    s = see("Stand of 117"); assert [x["name"] for x in s["people"]] == ["Adnan Khan", "Alex Waterson"] and (s["stand"], s["line"]) == ("fifth-wicket stand", "in a total of 400 for 8"); p.click("button:text-is('Story')"); p.wait_for_selector(".paper.story:not(.busy) canvas"); p.click("button:text-is('Post')"); p.go_back()
+    s = see("How we made 400"); assert sum(x["runs"] for x in s["stands"]) == 400 and [x["who"] for x in s["stands"] if x["hi"]] == ["Adams, Khan", "Khan, A Waterson"] and s["total"] == "400 FOR 8"
+    with p.expect_download() as got: p.click(".acts button:has-text('Save')")
+    assert got.value.suggested_filename == "hessle-1st-2026-08-15-how-we-made-it.png" and png_size(got.value.path()) == (1080, 1350); p.go_back()
+    to_week(p, "12 and 13 September 2026"); box = p.locator(".game", has_text="1st XI v Beverley Town"); s = see("Five in a row"); assert [w["opp"] for w in s["wins"]] == ["Cherry Burton", "Driffield Town", "Brandesburton", "Sutton-on-Hull", "Beverley Town"] and sum(g["hi"] for g in s["games"]) == 5 and errs == []
+    bad = p.evaluate("""() => { const bad = []; let n = 0; for (const m of S.data.matches.filter(m => m.k8 > '2017')) { const st = S.stands[gameId(m)] || [], b = bigStand(st), r = winningRun(S.data, m), all = [b && standSpec(m, b), madeIt(m, st) && madeSpec(m, st), r.n > 2 && runSpec(m, r), ...performers(S.data, m).filter(p => p.runs >= 100).map(p => hundredSpec(S.data, m, p))].filter(Boolean); n += all.length; if (all.some(s => /undefined|NaN|null/.test(JSON.stringify(s)))) bad.push(gameId(m)); } return [n > 50, bad]; }""")
+    assert bad == [True, []]
+
+
 def test_every_new_post_has_its_words(browser, site_url):
     p, _, errs, _ = open_maker(browser, site_url); p.wait_for_selector(".games")
     bad = p.evaluate("""() => { const bad = [], check = (id, s) => { if (/undefined|NaN|null/.test(JSON.stringify(s))) bad.push(id); };
